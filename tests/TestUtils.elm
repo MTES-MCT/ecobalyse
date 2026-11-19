@@ -25,6 +25,7 @@ module TestUtils exposing
 import Data.Component as Component
 import Data.Country.Code as CountryCode
 import Data.Db exposing (Db)
+import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Trigrams)
 import Data.Impacts as Impacts exposing (Impacts)
 import Data.Process as Process
@@ -33,7 +34,6 @@ import Data.Textile.Fabric as Fabric
 import Data.Textile.Material as Material
 import Data.Textile.Product as Product
 import Data.Textile.Query as TextileQuery
-import Data.Unit as Unit
 import Expect exposing (Expectation)
 import Json.Encode as Encode
 import Mass
@@ -151,7 +151,7 @@ expectImpactsEqual impacts subject =
     Definition.trigrams
         |> List.map
             (\trigram ->
-                Impacts.getImpact trigram >> Unit.impactToFloat >> Definition.get trigram impacts
+                Impacts.getImpact trigram >> Impact.impactToFloat >> Definition.get trigram impacts
             )
         |> (\expectations ->
                 Expect.all expectations subject

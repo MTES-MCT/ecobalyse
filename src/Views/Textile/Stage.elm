@@ -9,6 +9,7 @@ import Data.Db exposing (Db)
 import Data.Env as Env
 import Data.Format as DataFormat
 import Data.Gitbook as Gitbook
+import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition)
 import Data.Impacts as Impacts
 import Data.Process as Process
@@ -895,7 +896,7 @@ ennoblingToxicityView db { inputs, selectedImpact } current =
                                 [ text <| label ++ "\u{00A0}: "
                                 , impacts
                                     |> Impacts.getImpact Definition.Ecs
-                                    |> Unit.impactToFloat
+                                    |> Impact.impactToFloat
                                     |> RichFormat.float 2 "Pts"
                                 ]
                         )
@@ -1169,7 +1170,7 @@ advancedStepView ({ db, inputs, selectedImpact, current } as config) =
                                 [ span [ class "fw-bold" ] [ text "Complément" ]
                                 , div [ class "d-flex justify-content-between" ]
                                     [ text "-\u{00A0}Export hors-Europe"
-                                    , RichFormat.complement (current.complementsImpacts.outOfEuropeEOL |> Maybe.withDefault Unit.noImpacts)
+                                    , RichFormat.complement (current.complementsImpacts.outOfEuropeEOL |> Maybe.withDefault Impact.noImpacts)
                                     ]
                                 , div [ class "d-flex justify-content-between" ]
                                     [ span [ class "me-2 text-truncate" ] [ text "-\u{00A0}Probabilité de fin de vie hors-Europe" ]

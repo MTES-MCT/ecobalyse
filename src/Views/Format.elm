@@ -28,6 +28,7 @@ module Views.Format exposing
 import Area exposing (Area)
 import Data.Component.Amount as Amount exposing (Amount)
 import Data.Format as DataFormat
+import Data.Impact as Impact exposing (Impact)
 import Data.Impact.Definition exposing (Definition)
 import Data.Impacts as Impacts exposing (Impacts)
 import Data.Process as Process exposing (Process)
@@ -69,12 +70,12 @@ amount { unit } amount_ =
                 |> text
 
 
-complement : Unit.Impact -> Html msg
+complement : Impact -> Html msg
 complement impact_ =
     let
         formatted =
             impact_
-                |> Unit.impactToFloat
+                |> Impact.impactToFloat
                 |> DataFormat.float 2
     in
     span []
@@ -116,7 +117,7 @@ hours =
 impact : Definition -> Impacts -> Html msg
 impact { decimals, trigram, unit } =
     Impacts.getImpact trigram
-        >> Unit.impactToFloat
+        >> Impact.impactToFloat
         >> float decimals unit
 
 
