@@ -28,8 +28,8 @@ module Views.Format exposing
 import Area exposing (Area)
 import Data.Component.Amount as Amount exposing (Amount)
 import Data.Format as DataFormat
-import Data.Impact as Impact exposing (Impacts)
 import Data.Impact.Definition exposing (Definition)
+import Data.Impacts as Impacts exposing (Impacts)
 import Data.Process as Process exposing (Process)
 import Data.Split as Split exposing (Split)
 import Data.Textile.Economics as Economics
@@ -115,7 +115,7 @@ hours =
 
 impact : Definition -> Impacts -> Html msg
 impact { decimals, trigram, unit } =
-    Impact.getImpact trigram
+    Impacts.getImpact trigram
         >> Unit.impactToFloat
         >> float decimals unit
 
