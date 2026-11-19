@@ -75,7 +75,7 @@ complement impact_ =
     let
         formatted =
             impact_
-                |> Impact.impactToFloat
+                |> Impact.toFloat
                 |> DataFormat.float 2
     in
     span []
@@ -117,7 +117,7 @@ hours =
 impact : Definition -> Impacts -> Html msg
 impact { decimals, trigram, unit } =
     Impacts.getImpact trigram
-        >> Impact.impactToFloat
+        >> Impact.toFloat
         >> float decimals unit
 
 

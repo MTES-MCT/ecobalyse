@@ -137,7 +137,7 @@ table { detailed, sector } =
                                 (\( label, impact ) ->
                                     span []
                                         [ text <| label ++ ": "
-                                        , Impact.impactToFloat impact
+                                        , Impact.toFloat impact
                                             |> RichFormat.impactAsFloat { unit = "Pts/kg", decimals = 2 }
                                         ]
                                 )

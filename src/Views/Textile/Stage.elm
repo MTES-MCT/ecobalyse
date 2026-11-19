@@ -896,7 +896,7 @@ ennoblingToxicityView db { inputs, selectedImpact } current =
                                 [ text <| label ++ "\u{00A0}: "
                                 , impacts
                                     |> Impacts.getImpact Definition.Ecs
-                                    |> Impact.impactToFloat
+                                    |> Impact.toFloat
                                     |> RichFormat.float 2 "Pts"
                                 ]
                         )
@@ -1170,7 +1170,7 @@ advancedStepView ({ db, inputs, selectedImpact, current } as config) =
                                 [ span [ class "fw-bold" ] [ text "Complément" ]
                                 , div [ class "d-flex justify-content-between" ]
                                     [ text "-\u{00A0}Export hors-Europe"
-                                    , RichFormat.complement (current.complementsImpacts.outOfEuropeEOL |> Maybe.withDefault Impact.noImpacts)
+                                    , RichFormat.complement (current.complementsImpacts.outOfEuropeEOL |> Maybe.withDefault Impact.none)
                                     ]
                                 , div [ class "d-flex justify-content-between" ]
                                     [ span [ class "me-2 text-truncate" ] [ text "-\u{00A0}Probabilité de fin de vie hors-Europe" ]
