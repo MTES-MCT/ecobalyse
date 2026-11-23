@@ -3517,7 +3517,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Impression (pigmentaire)",
     "elecKwh": 0,
@@ -3554,7 +3554,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Impression fixé-lavé (colorants)",
     "elecKwh": 0,
@@ -3591,7 +3591,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Impression fixé-lavé, procédé représentatif, traitement moyen des eaux usées",
     "elecKwh": 1.45,
@@ -3628,7 +3628,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Impression pigmentaire, procédé représentatif, traitement moyen des eaux usées",
     "elecKwh": 1.267,
@@ -3977,7 +3977,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Teinture en continu",
     "elecKwh": 0.8,
@@ -4014,7 +4014,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Teinture en discontinu",
     "elecKwh": 1.2,
@@ -4051,7 +4051,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Teinture fibres cellulosiques",
     "elecKwh": 0,
@@ -4088,7 +4088,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Teinture fibres synthétiques",
     "elecKwh": 0,
@@ -4125,7 +4125,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Teinture moyenne",
     "elecKwh": 1.0,
