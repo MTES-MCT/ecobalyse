@@ -33,7 +33,8 @@ import Json.Decode.Pipeline as Decode
 
 
 type alias Config =
-    { defaultExamples : Sector.Dict Uuid
+    { aquaticPollutionScenarios : AquaticPollutionConfig
+    , defaultExamples : Sector.Dict Uuid
     , distribution : DistributionConfig
     , docLinks : DocLinksConfig
     , durability : DurabilityConfig
@@ -54,6 +55,13 @@ type alias Db db =
     { db
         | countries : List Country
         , processes : List Process
+    }
+
+
+type alias AquaticPollutionConfig =
+    { average : Split
+    , best : Split
+    , worst : Split
     }
 
 
@@ -136,6 +144,7 @@ type alias UseConfig =
 decode : Db db -> Decoder Config
 decode { countries, processes } =
     Decode.succeed Config
+        |> Decode.required "aquaticPollutionScenarios" decodeAquaticPollutionConfig
         |> DU.strictOptionalWithDefault "defaultExamples" (Sector.decodeDict Uuid.decoder) (AnyDict.empty Sector.toString)
         |> Decode.required "distribution" (decodeDistributionConfig processes countries)
         |> Decode.required "docLinks" decodeDocLinksConfig
@@ -145,6 +154,14 @@ decode { countries, processes } =
         |> Decode.required "production" (decodeProductionConfig processes)
         |> Decode.required "transports" (decodeTransportConfig processes)
         |> Decode.required "use" (decodeUseConfig processes)
+
+
+decodeAquaticPollutionConfig : Decoder AquaticPollutionConfig
+decodeAquaticPollutionConfig =
+    Decode.succeed AquaticPollutionConfig
+        |> Decode.required "Average" Split.decodePercent
+        |> Decode.required "Best" Split.decodePercent
+        |> Decode.required "Worst" Split.decodePercent
 
 
 decodeDistributionConfig : List Process -> List Country -> Decoder DistributionConfig
