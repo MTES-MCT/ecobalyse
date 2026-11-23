@@ -286,13 +286,18 @@ countriesExplorer :
     -> Maybe CountryCode.Code
     -> List (Html Msg)
 countriesExplorer { distances, countries } tableConfig tableState sector maybeCode =
+    let
+        table : { detailed : Bool, sector : Sector } -> Table.Table Country String msg
+        table =
+            ExploreCountries.table distances countries
+    in
     [ countries
         |> List.filter (.sectors >> List.member sector)
         |> Table.viewList (.code >> CountryCode.toString >> OpenDetail)
             tableConfig
             tableState
             sector
-            (ExploreCountries.table distances countries)
+            table
     , case maybeCode of
         Just code ->
             detailsModal
@@ -302,7 +307,7 @@ countriesExplorer { distances, countries } tableConfig tableState sector maybeCo
 
                     Ok country ->
                         country
-                            |> Table.viewDetails sector (ExploreCountries.table distances countries)
+                            |> Table.viewDetails sector table
                 )
 
         Nothing ->
