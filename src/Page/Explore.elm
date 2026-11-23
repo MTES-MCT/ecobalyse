@@ -23,6 +23,7 @@ import Data.Food.Query as FoodQuery
 import Data.Food.Recipe as Recipe
 import Data.Generic as Generic
 import Data.Generic.Component as Component exposing (Component)
+import Data.Generic.Config as GenericConfig
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Generic.Query as Query
@@ -279,17 +280,18 @@ alert error =
 
 
 countriesExplorer :
-    Db
+    GenericConfig.Config
+    -> Db
     -> Table.Config Country Msg
     -> SortableTable.State
     -> Sector
     -> Maybe CountryCode.Code
     -> List (Html Msg)
-countriesExplorer { distances, countries } tableConfig tableState sector maybeCode =
+countriesExplorer componentConfig { distances, countries } tableConfig tableState sector maybeCode =
     let
         table : { detailed : Bool, sector : Sector } -> Table.Table Country String msg
         table =
-            ExploreCountries.table distances countries
+            ExploreCountries.table componentConfig.aquaticPollutionScenarios distances countries
     in
     [ countries
         |> List.filter (.sectors >> List.member sector)
@@ -830,7 +832,7 @@ exploreView ({ db } as session) { facetValues, sector, dataset, tableState, sear
             componentsExplorer session sector_ tableConfig tableState maybeId
 
         Dataset.Countries maybeCode ->
-            countriesExplorer db tableConfig tableState sector maybeCode
+            countriesExplorer session.componentConfig db tableConfig tableState sector maybeCode
 
         Dataset.FoodExamples maybeId ->
             foodExamplesExplorer db tableConfig tableState maybeId

@@ -19,7 +19,6 @@ import Data.AutocompleteSelector as AutocompleteSelector
 import Data.Bookmark as Bookmark exposing (Bookmark)
 import Data.Country.Code as CountryCode
 import Data.Dataset as Dataset
-import Data.Db exposing (Db)
 import Data.Example as Example
 import Data.Format as DataFormat
 import Data.Generic.Item as Item exposing (Index)
@@ -945,13 +944,14 @@ massField massInput =
         ]
 
 
-lifeCycleStagesView : Db -> Model -> Simulator -> Html Msg
-lifeCycleStagesView db { activeTab, impact } simulator =
+lifeCycleStagesView : Session -> Model -> Simulator -> Html Msg
+lifeCycleStagesView session { activeTab, impact } simulator =
     simulator.lifeCycle
         |> Array.indexedMap
             (\index current ->
                 StageView.view
-                    { db = db
+                    { db = session.db
+                    , componentConfig = session.componentConfig
                     , current = current
                     , daysOfWear = simulator.daysOfWear
                     , useNbCycles = simulator.useNbCycles
@@ -1165,7 +1165,7 @@ simulatorFormView session model ({ inputs } as simulator) =
             text ""
         ]
     , div []
-        [ lifeCycleStagesView session.db model simulator
+        [ lifeCycleStagesView session model simulator
         , div [ class "d-flex align-items-center justify-content-between mt-3" ]
             [ a [ Route.href Route.Home ]
                 [ text "« Retour à l'accueil" ]

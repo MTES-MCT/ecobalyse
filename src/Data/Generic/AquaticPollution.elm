@@ -1,4 +1,12 @@
-module Data.Generic.AquaticPollution exposing (Config, Scenario, configDecoder, ratio, scenarioDecoder, scenarioToString)
+module Data.Generic.AquaticPollution exposing
+    ( Config
+    , Scenario
+    , configDecoder
+    , ratio
+    , scenarioDecoder
+    , scenarioToString
+    , textileRatio
+    )
 
 import Data.Split as Split exposing (Split)
 import Json.Decode as Decode exposing (Decoder)
@@ -63,8 +71,24 @@ scenarioToString scenario =
             "Worst"
 
 
-ratio : Scenario -> Split
-ratio scenario =
+ratio : Config -> Scenario -> Split
+ratio config scenario =
+    case scenario of
+        Average ->
+            config.average
+
+        Best ->
+            config.best
+
+        Worst ->
+            config.worst
+
+
+{-| @deprecated Old version of `ratio` with hardcoded values. Only used for legacy textile.
+Feel free to remove when legacy textile gets removed.
+-}
+textileRatio : Scenario -> Split
+textileRatio scenario =
     Result.withDefault Split.full <|
         case scenario of
             Average ->

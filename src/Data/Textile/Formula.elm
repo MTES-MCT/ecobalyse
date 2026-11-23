@@ -258,7 +258,7 @@ materialDyeingToxicityImpacts impacts { aquaticPollutionScenario, dyeingToxicity
                     |> Unit.forKg (Process.getImpact trigram dyeingToxicityProcess)
                     |> Quantity.multiplyBy
                         (aquaticPollutionScenario
-                            |> AquaticPollution.ratio
+                            |> AquaticPollution.textileRatio
                             |> Split.toFloat
                         )
                     |> (\impact -> Split.applyToQuantity impact split)
@@ -284,7 +284,7 @@ materialPrintingToxicityImpacts impacts { aquaticPollutionScenario, printingToxi
                     |> Unit.forSquareMeter (Process.getImpact trigram printingToxicityProcess)
                     |> Quantity.multiplyBy
                         (aquaticPollutionScenario
-                            |> AquaticPollution.ratio
+                            |> AquaticPollution.textileRatio
                             |> Split.toFloat
                         )
                     |> (\impact -> Split.applyToQuantity impact split)

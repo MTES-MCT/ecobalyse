@@ -213,7 +213,7 @@ computePreTreatment country mass process =
         process.impacts
             |> ImpactSet.multiplyBy
                 (country.aquaticPollutionScenario
-                    |> AquaticPollution.ratio
+                    |> AquaticPollution.textileRatio
                     |> Split.apply massInKg
                 )
     }
