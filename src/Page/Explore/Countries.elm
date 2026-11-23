@@ -3,6 +3,7 @@ module Page.Explore.Countries exposing (table)
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Dataset as Dataset
+import Data.Generic.AquaticPollution as AquaticPollution
 import Data.Gitbook as Gitbook
 import Data.Process as Process
 import Data.Sector as Sector exposing (Sector)
@@ -31,7 +32,7 @@ table distances countries { detailed, sector } =
         , Table.Facet "Chaleur" (.heatProcess >> Process.getDisplayName >> List.singleton)
         , Table.Facet "Taux de pollution aquatique"
             (.aquaticPollutionScenario
-                >> Country.getAquaticPollutionRatio
+                >> AquaticPollution.ratio
                 >> Split.toPercentString 0
                 >> (\p -> [ p ++ "%" ])
             )
@@ -64,11 +65,11 @@ table distances countries { detailed, sector } =
             , if sector == Sector.Textile then
                 Just
                     { label = "Taux de pollution aquatique"
-                    , toValue = Table.FloatValue (.aquaticPollutionScenario >> Country.getAquaticPollutionRatio >> Split.toPercent)
+                    , toValue = Table.FloatValue (.aquaticPollutionScenario >> AquaticPollution.ratio >> Split.toPercent)
                     , toCell =
                         \country ->
                             div [ classList [ ( "text-end", not detailed ) ] ]
-                                [ RichFormat.splitAsPercentage 2 (Country.getAquaticPollutionRatio country.aquaticPollutionScenario)
+                                [ RichFormat.splitAsPercentage 2 (AquaticPollution.ratio country.aquaticPollutionScenario)
                                 , Link.smallPillExternal
                                     [ href (Gitbook.publicUrlFromPath Gitbook.TextileEnnoblingCountriesAquaticPollution) ]
                                     [ Icon.info ]

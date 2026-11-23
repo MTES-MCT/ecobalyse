@@ -18,7 +18,7 @@ module Data.Textile.Formula exposing
     )
 
 import Area exposing (Area)
-import Data.Country as Country
+import Data.Generic.AquaticPollution as AquaticPollution
 import Data.Impact as Impact
 import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Data.Process as Process exposing (Process)
@@ -244,7 +244,7 @@ finishingImpacts impacts { elecProcess, finishingProcess, heatProcess } baseMass
 materialDyeingToxicityImpacts :
     Impacts
     ->
-        { aquaticPollutionScenario : Country.AquaticPollutionScenario
+        { aquaticPollutionScenario : AquaticPollution.Scenario
         , dyeingToxicityProcess : Process -- Inbound: dyeing process
         }
     -> Mass
@@ -258,7 +258,7 @@ materialDyeingToxicityImpacts impacts { aquaticPollutionScenario, dyeingToxicity
                     |> Unit.forKg (Process.getImpact trigram dyeingToxicityProcess)
                     |> Quantity.multiplyBy
                         (aquaticPollutionScenario
-                            |> Country.getAquaticPollutionRatio
+                            |> AquaticPollution.ratio
                             |> Split.toFloat
                         )
                     |> (\impact -> Split.applyToQuantity impact split)
@@ -268,7 +268,7 @@ materialDyeingToxicityImpacts impacts { aquaticPollutionScenario, dyeingToxicity
 materialPrintingToxicityImpacts :
     Impacts
     ->
-        { aquaticPollutionScenario : Country.AquaticPollutionScenario
+        { aquaticPollutionScenario : AquaticPollution.Scenario
         , printingToxicityProcess : Process -- Inbound: printing process
         , surfaceMass : Unit.SurfaceMass
         }
@@ -284,7 +284,7 @@ materialPrintingToxicityImpacts impacts { aquaticPollutionScenario, printingToxi
                     |> Unit.forSquareMeter (Process.getImpact trigram printingToxicityProcess)
                     |> Quantity.multiplyBy
                         (aquaticPollutionScenario
-                            |> Country.getAquaticPollutionRatio
+                            |> AquaticPollution.ratio
                             |> Split.toFloat
                         )
                     |> (\impact -> Split.applyToQuantity impact split)
