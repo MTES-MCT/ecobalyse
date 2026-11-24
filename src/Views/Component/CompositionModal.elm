@@ -19,7 +19,7 @@ import Data.Component.Amount exposing (Amount)
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Impact.Definition exposing (Definition)
-import Data.Impacts as Impacts exposing (Impacts)
+import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Data.Process as Process exposing (Process)
 import Data.Process.Category as Category exposing (Category)
 import Data.Sector as Sector exposing (Sector)
@@ -255,7 +255,7 @@ elementCompositionRows config targetElement expandedElement itemResults elementR
             stageItems
                 |> List.filter (Component.extractStage >> (==) (Just Component.TransportStage))
                 |> List.map Component.extractImpacts
-                |> Impacts.sumImpacts
+                |> ImpactSet.sumImpacts
 
         totalImpact =
             impactPill config <| Component.getTotalImpacts elementResults
@@ -267,7 +267,7 @@ elementCompositionRows config targetElement expandedElement itemResults elementR
                         finalAmount
                             |> elementAmountInput config targetElement material.process
                     , impact =
-                        if transportImpacts == Impacts.empty then
+                        if transportImpacts == ImpactSet.empty then
                             totalImpact
 
                         else
