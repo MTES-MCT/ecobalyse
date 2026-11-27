@@ -78,6 +78,7 @@ module Data.Component exposing
     , extractMass
     , extractStage
     , extractUnitMass
+    , finalElementAmount
     , findById
     , getAssemblyOperations
     , getAvailableDistributionProcesses
@@ -2274,6 +2275,15 @@ extractUnitMass (Results { mass, quantity }) =
 
     else
         mass |> Quantity.divideBy (toFloat quantity)
+
+
+{-| Final element amount once the item unit mass is applied.
+-}
+finalElementAmount : DataContainer db -> Component -> Item -> Amount -> Result String Amount
+finalElementAmount db component item amount =
+    item.unitMass
+        |> unitMassRatio db (item.custom |> customElements component)
+        |> Result.map (\ratio -> amount |> Amount.applyRatio ratio)
 
 
 {-| Lookup a Component from a provided Id
