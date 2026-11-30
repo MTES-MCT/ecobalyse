@@ -14,9 +14,9 @@ import TestUtils exposing (db, jupeCotonAsie, suiteFromResult, suiteFromResult2,
 
 sampleQuery : Result String Query
 sampleQuery =
-    Result.map2
-        (\polyesterId jupe ->
-            { jupe
+    Result.map
+        (\polyesterId ->
+            { jupeCotonAsie
                 | materials =
                     [ { id = polyesterId
                       , share = Split.full
@@ -27,7 +27,6 @@ sampleQuery =
             }
         )
         (Material.idFromString "9dba0e95-0c35-4f8b-9267-62ddf47d4984")
-        jupeCotonAsie
 
 
 suite : Test
@@ -58,52 +57,42 @@ suite =
                 )
             ]
         , describe "handleUpcycling"
-            [ suiteFromResult "should not touch disabled stages when not upcycled"
-                jupeCotonAsie
-                (\query ->
-                    [ test "not touch disabled stages when not upcycled" <|
-                        \() ->
-                            { query | upcycled = False }
-                                |> Query.handleUpcycling
-                                |> .disabledStages
-                                |> Expect.equal []
-                    ]
-                )
-            , suiteFromResult "should not touch making complexity when not upcycled"
-                jupeCotonAsie
-                (\query ->
-                    [ test "not touch making complexity when not upcycled" <|
-                        \() ->
-                            { query | upcycled = False }
-                                |> Query.handleUpcycling
-                                |> .makingComplexity
-                                |> Expect.equal query.makingComplexity
-                    ]
-                )
-            , suiteFromResult
-                "should disable specific stages when upcycled"
-                jupeCotonAsie
-                (\query ->
-                    [ test "disable specific stages when upcycled" <|
-                        \() ->
-                            { query | upcycled = True }
-                                |> Query.handleUpcycling
-                                |> .disabledStages
-                                |> Expect.equal Label.upcyclables
-                    ]
-                )
-            , suiteFromResult
-                "should update making complexity to High when upcycled"
-                jupeCotonAsie
-                (\query ->
-                    [ test "update making complexity to High when upcycled" <|
-                        \() ->
-                            { query | upcycled = True }
-                                |> Query.handleUpcycling
-                                |> .makingComplexity
-                                |> Expect.equal (Just MakingComplexity.High)
-                    ]
-                )
+            [ describe "should not touch disabled stages when not upcycled"
+                [ test "not touch disabled stages when not upcycled" <|
+                    \() ->
+                        { jupeCotonAsie | upcycled = False }
+                            |> Query.handleUpcycling
+                            |> .disabledStages
+                            |> Expect.equal []
+                ]
+            , describe "should not touch making complexity when not upcycled"
+                [ test "not touch making complexity when not upcycled" <|
+                    \() ->
+                        let
+                            query =
+                                jupeCotonAsie
+                        in
+                        { query | upcycled = False }
+                            |> Query.handleUpcycling
+                            |> .makingComplexity
+                            |> Expect.equal query.makingComplexity
+                ]
+            , describe "should disable specific stages when upcycled"
+                [ test "disable specific stages when upcycled" <|
+                    \() ->
+                        { jupeCotonAsie | upcycled = True }
+                            |> Query.handleUpcycling
+                            |> .disabledStages
+                            |> Expect.equal Label.upcyclables
+                ]
+            , describe "should update making complexity to High when upcycled"
+                [ test "update making complexity to High when upcycled" <|
+                    \() ->
+                        { jupeCotonAsie | upcycled = True }
+                            |> Query.handleUpcycling
+                            |> .makingComplexity
+                            |> Expect.equal (Just MakingComplexity.High)
+                ]
             ]
         , describe "validateMaterials"
             [ test "validate the sum of an empty list of materials" <|

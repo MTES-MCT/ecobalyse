@@ -205,7 +205,7 @@ createServerRequest dbs method url body =
     }
 
 
-textileQueryFromMaterialId : String -> Result String TextileQuery.Query
+textileQueryFromMaterialId : String -> TextileQuery.Query
 textileQueryFromMaterialId id =
     let
         default =
@@ -224,34 +224,32 @@ textileQueryFromMaterialId id =
                         ]
                 }
             )
+        |> orCrash ("textileQueryFromMaterialId (" ++ id ++ ")")
 
 
-jupeCotonAsie : Result String TextileQuery.Query
+jupeCotonAsie : TextileQuery.Query
 jupeCotonAsie =
     textileQueryFromMaterialId "457e9b0d-9eda-4dca-b199-deeb0a154fa9"
-        |> Result.map
-            (\query ->
+        |> (\query ->
                 { query
                     | fabricProcess = Just Fabric.Weaving
                     , mass = Mass.kilograms 0.3
                     , product = Product.Id "jupe"
                 }
-            )
+           )
 
 
 tShirtCotonFrance : TextileQuery.Query
 tShirtCotonFrance =
     textileQueryFromMaterialId "62a4d6fb-3276-4ba5-93a3-889ecd3bff84"
-        |> Result.map
-            (\query ->
+        |> (\query ->
                 { query
                     | countryDyeing = Just CountryCode.france
                     , countryFabric = Just CountryCode.france
                     , countryMaking = Just CountryCode.france
                     , countrySpinning = Just CountryCode.france
                 }
-            )
-        |> orCrash "tShirtCotonFrance"
+           )
 
 
 orCrash : String -> Result String a -> a
