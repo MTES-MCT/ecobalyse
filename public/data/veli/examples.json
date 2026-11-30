@@ -61,10 +61,13 @@
             },
             {
               "amount": 0.6,
-              "material": "21a0d5b0-861e-4bed-98a9-46c61d2a0618",
-              "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
+              "material": { "country": "FR", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" },
+              "transforms": [
+                { "country": "FR", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+                { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
             },
-            { "amount": 0.2, "material": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
+            { "amount": 0.2, "material": { "country": "FR", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" } }
           ],
           "name": "Siège 1 place",
           "quantity": 2,
@@ -106,25 +109,7 @@
           "quantity": 4,
           "unitMass": 0.2
         },
-        {
-          "elements": [
-            {
-              "amount": 0.4,
-              "material": "30212fbf-5912-40eb-b2ab-87837361c462",
-              "transforms": ["981e74ea-ef7d-40d1-b25e-c5534446474e", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-            },
-            {
-              "amount": 0.4,
-              "material": "c5295f47-0307-48a6-8552-3705063af767",
-              "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
-            },
-            { "amount": 0.1, "material": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
-          ],
-          "id": "f134b3fd-0439-4b25-a06e-f1b8fd6e201c",
-          "name": "Composants non détaillés",
-          "quantity": 1,
-          "unitMass": 9
-        }
+        { "id": "f134b3fd-0439-4b25-a06e-f1b8fd6e201c", "quantity": 1, "unitMass": 9 }
       ],
       "consumptions": [
         { "amount": 2.5, "processId": "9357c6da-88b3-4a71-b1f9-1ffb13efee2e" }
@@ -171,7 +156,6 @@
               ]
             }
           ],
-          "id": "2285d4ab-9fc6-4aa1-a2b7-2db38fa4e2d1",
           "name": "Chassis - Aluminium",
           "quantity": 1,
           "unitMass": 20
@@ -214,10 +198,13 @@
             },
             {
               "amount": 0.6,
-              "material": "21a0d5b0-861e-4bed-98a9-46c61d2a0618",
-              "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
+              "material": { "country": "FR", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" },
+              "transforms": [
+                { "country": "FR", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+                { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
             },
-            { "amount": 0.2, "material": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
+            { "amount": 0.2, "material": { "country": "FR", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" } }
           ],
           "name": "Siège 1 place",
           "quantity": 2,
@@ -230,7 +217,6 @@
               "material": { "country": "FR", "id": "6445c1fa-13a6-4058-8978-bcf2be63cd56" }
             }
           ],
-          "id": "6cb4338a-4663-4325-90b6-f7279a498c9b",
           "name": "Vitrage (PC)",
           "quantity": 1,
           "unitMass": 10
@@ -331,11 +317,14 @@
               ]
             },
             {
-              "amount": 0.4,
-              "material": "21a0d5b0-861e-4bed-98a9-46c61d2a0618",
-              "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
+              "amount": 0.6,
+              "material": { "country": "FR", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" },
+              "transforms": [
+                { "country": "FR", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+                { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
             },
-            { "amount": 0.2, "material": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
+            { "amount": 0.2, "material": { "country": "FR", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" } }
           ],
           "name": "Siège 1 place",
           "quantity": 2,
@@ -439,11 +428,14 @@
               ]
             },
             {
-              "amount": 0.4,
-              "material": "21a0d5b0-861e-4bed-98a9-46c61d2a0618",
-              "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
+              "amount": 0.6,
+              "material": { "country": "FR", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" },
+              "transforms": [
+                { "country": "FR", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+                { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
             },
-            { "amount": 0.2, "material": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
+            { "amount": 0.2, "material": { "country": "FR", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" } }
           ],
           "name": "Siège 1 place",
           "quantity": 2,
@@ -523,7 +515,6 @@
               ]
             }
           ],
-          "id": "2285d4ab-9fc6-4aa1-a2b7-2db38fa4e2d1",
           "name": "Chassis - Aluminium",
           "quantity": 1,
           "unitMass": 20
@@ -566,10 +557,13 @@
             },
             {
               "amount": 0.6,
-              "material": "21a0d5b0-861e-4bed-98a9-46c61d2a0618",
-              "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
+              "material": { "country": "FR", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" },
+              "transforms": [
+                { "country": "FR", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+                { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
             },
-            { "amount": 0.2, "material": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
+            { "amount": 0.2, "material": { "country": "FR", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" } }
           ],
           "name": "Siège 1 place",
           "quantity": 2,
@@ -582,7 +576,6 @@
               "material": { "country": "FR", "id": "6445c1fa-13a6-4058-8978-bcf2be63cd56" }
             }
           ],
-          "id": "6cb4338a-4663-4325-90b6-f7279a498c9b",
           "name": "Vitrage (PC)",
           "quantity": 1,
           "unitMass": 10
@@ -1434,7 +1427,6 @@
               "material": { "country": "REO", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
             }
           ],
-          "id": "c4a8eb8f-b4c6-42b8-bd04-0f68e9083424",
           "name": "Selle vélo (dont tige, 60°)",
           "quantity": 1
         },
@@ -1500,7 +1492,6 @@
               ]
             }
           ],
-          "id": "d2228b50-8187-4940-92a5-6dffe2a2ba85",
           "name": "Transmission vélo - kit complet AV+AR",
           "quantity": 1,
           "unitMass": 2.6
@@ -1509,7 +1500,7 @@
           "elements": [
             {
               "amount": 0.5,
-              "material": { "country": "RAS", "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
+              "material": { "country": "RAS", "id": "58030a01-e69f-43df-a8da-f950b29d7388" },
               "transforms": [
                 { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
                 { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
@@ -1529,7 +1520,6 @@
               ]
             }
           ],
-          "id": "6ab7bcdf-7648-43b5-beb6-b4fa11c2d5d3",
           "name": "Composants non détaillés",
           "quantity": 1,
           "unitMass": 0.3
@@ -1568,7 +1558,7 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a" },
+              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
               "transforms": [
                 { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
                 { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
@@ -1577,7 +1567,7 @@
               ]
             }
           ],
-          "id": "a4d621eb-dee9-4758-8522-fc1746bb08ea",
+          "id": "128b5347-386e-4e10-9112-41d0309a3024",
           "name": "Cadre, fourche et cintre, Aluminium",
           "quantity": 1,
           "unitMass": 2.8
@@ -1586,7 +1576,7 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a" },
+              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
               "transforms": [
                 { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
                 { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
@@ -1666,7 +1656,6 @@
               "material": { "country": "RAS", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
             }
           ],
-          "id": "c4a8eb8f-b4c6-42b8-bd04-0f68e9083424",
           "name": "Selle vélo (dont tige, 60°)",
           "quantity": 1
         },
@@ -1732,7 +1721,6 @@
               ]
             }
           ],
-          "id": "d2228b50-8187-4940-92a5-6dffe2a2ba85",
           "name": "Transmission vélo - kit complet AV+AR",
           "quantity": 1,
           "unitMass": 2.6
@@ -1741,7 +1729,7 @@
           "elements": [
             {
               "amount": 0.5,
-              "material": { "country": "RAS", "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
+              "material": { "country": "RAS", "id": "58030a01-e69f-43df-a8da-f950b29d7388" },
               "transforms": [
                 { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
                 { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
@@ -1761,7 +1749,6 @@
               ]
             }
           ],
-          "id": "6ab7bcdf-7648-43b5-beb6-b4fa11c2d5d3",
           "name": "Composants non détaillés",
           "quantity": 1,
           "unitMass": 0.3
@@ -1770,7 +1757,7 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a" },
+              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
               "transforms": [
                 { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
                 { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
@@ -1779,7 +1766,7 @@
               ]
             }
           ],
-          "id": "a4d621eb-dee9-4758-8522-fc1746bb08ea",
+          "id": "128b5347-386e-4e10-9112-41d0309a3024",
           "name": "Porte-bagage, Aluminium",
           "quantity": 1,
           "unitMass": 0.8
@@ -1910,7 +1897,6 @@
               "material": { "country": "REO", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
             }
           ],
-          "id": "c4a8eb8f-b4c6-42b8-bd04-0f68e9083424",
           "name": "Selle vélo (dont tige, 60°)",
           "quantity": 1,
           "unitMass": 1
@@ -1977,40 +1963,11 @@
               ]
             }
           ],
-          "id": "d2228b50-8187-4940-92a5-6dffe2a2ba85",
           "name": "Transmission vélo - kit complet AR",
           "quantity": 1,
           "unitMass": 2.2
         },
-        {
-          "elements": [
-            {
-              "amount": 0.5,
-              "material": { "country": "RAS", "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
-              "transforms": [
-                { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
-                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
-                { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" }
-              ]
-            },
-            {
-              "amount": 0.1,
-              "material": { "country": "RAS", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
-            },
-            {
-              "amount": 0.4,
-              "material": { "country": "RAS", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
-              "transforms": [
-                { "country": "RAS", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" },
-                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
-              ]
-            }
-          ],
-          "id": "6ab7bcdf-7648-43b5-beb6-b4fa11c2d5d3",
-          "name": "Composants non détaillés",
-          "quantity": 1,
-          "unitMass": 0.3
-        },
+        { "id": "f134b3fd-0439-4b25-a06e-f1b8fd6e201c", "quantity": 1, "unitMass": 0.3 },
         {
           "elements": [
             {
@@ -2071,7 +2028,7 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a" },
+              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
               "transforms": [
                 { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
                 { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
@@ -2080,7 +2037,7 @@
               ]
             }
           ],
-          "id": "a4d621eb-dee9-4758-8522-fc1746bb08ea",
+          "id": "128b5347-386e-4e10-9112-41d0309a3024",
           "name": "Cadre, fourche et cintre, Aluminium",
           "quantity": 1,
           "unitMass": 3.8
@@ -2101,7 +2058,7 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a" },
+              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
               "transforms": [
                 { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
                 { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
@@ -2181,7 +2138,6 @@
               "material": { "country": "RAS", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
             }
           ],
-          "id": "c4a8eb8f-b4c6-42b8-bd04-0f68e9083424",
           "name": "Selle vélo (dont tige, 60°)",
           "quantity": 1,
           "unitMass": 1
@@ -2248,50 +2204,21 @@
               ]
             }
           ],
-          "id": "d2228b50-8187-4940-92a5-6dffe2a2ba85",
           "name": "Transmission vélo - kit complet AR",
           "quantity": 1,
           "unitMass": 2.2
         },
-        {
-          "elements": [
-            {
-              "amount": 0.5,
-              "material": { "country": "RAS", "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
-              "transforms": [
-                { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
-                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
-                { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" }
-              ]
-            },
-            {
-              "amount": 0.1,
-              "material": { "country": "RAS", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
-            },
-            {
-              "amount": 0.4,
-              "material": { "country": "RAS", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
-              "transforms": [
-                { "country": "RAS", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" },
-                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
-              ]
-            }
-          ],
-          "id": "6ab7bcdf-7648-43b5-beb6-b4fa11c2d5d3",
-          "name": "Composants non détaillés",
-          "quantity": 1,
-          "unitMass": 0.3
-        },
+        { "id": "f134b3fd-0439-4b25-a06e-f1b8fd6e201c", "quantity": 1, "unitMass": 0.3 },
         {
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "REO", "id": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a" },
+              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
               "transforms": [
-                { "country": "REO", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
-                { "country": "REO", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
-                { "country": "REO", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
-                { "country": "REO", "id": "2e1cabad-3987-4810-84fa-4c752fc10ae0" }
+                { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+                { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
+                { "country": "RAS", "id": "2e1cabad-3987-4810-84fa-4c752fc10ae0" }
               ]
             }
           ],
@@ -2304,21 +2231,21 @@
           "elements": [
             {
               "amount": 0.85,
-              "material": { "country": "REO", "id": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a" },
+              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
               "transforms": [
-                { "country": "REO", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
-                { "country": "REO", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
-                { "country": "REO", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
-                { "country": "REO", "id": "2e1cabad-3987-4810-84fa-4c752fc10ae0" }
+                { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+                { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
+                { "country": "RAS", "id": "2e1cabad-3987-4810-84fa-4c752fc10ae0" }
               ]
             },
             {
               "amount": 0.05,
-              "material": "c5295f47-0307-48a6-8552-3705063af767",
+              "material": { "country": "RAS", "id": "c5295f47-0307-48a6-8552-3705063af767" },
               "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
             }
           ],
-          "id": "a4d621eb-dee9-4758-8522-fc1746bb08ea",
+          "id": "128b5347-386e-4e10-9112-41d0309a3024",
           "name": "Béquille, Aluminium",
           "quantity": 1,
           "unitMass": 0.35
