@@ -9734,14 +9734,8 @@
     "comment": "Water use, including consumption and treatment, for 1 liter",
     "database": "BAFU 2025v2",
     "exchanges": [
-      {
-        "amount": 1,
-        "name": "Tap water, at user"
-      },
-      {
-        "amount": 0.001,
-        "name": "Treatment, sewage, to wastewater treatment, class 3"
-      }
+      { "amount": 1, "name": "Tap water, at user" },
+      { "amount": 0.001, "name": "Treatment, sewage, to wastewater treatment, class 3" }
     ],
     "newName": "Water use, RER"
   }
