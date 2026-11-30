@@ -54,7 +54,7 @@ suite =
                     \() ->
                         charts
                             |> Result.map2 Tuple.pair (cookedHamComplements db)
-                            |> Result.map
+                            |> TestUtils.expectOk
                                 (\( expected, series ) ->
                                     Expect.all
                                         [ \_ ->
@@ -74,7 +74,6 @@ suite =
                                         ]
                                         ()
                                 )
-                            |> TestUtils.resultToExpectation
                 ]
             )
         ]

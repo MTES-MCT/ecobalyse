@@ -185,7 +185,7 @@ suite =
                                     )
                                 |> List.head
                                 |> Result.fromMaybe "No country found with mixes different from defaults"
-                                |> Result.map
+                                |> TestUtils.expectOk
                                     (\country ->
                                         let
                                             getImpact steps =
@@ -205,7 +205,6 @@ suite =
                                         in
                                         expectFloatDifferent defaultImpact localizedImpact
                                     )
-                                |> TestUtils.resultToExpectation
                     , test "should add impacts when multiple transforms are passed (no elec, no heat)" <|
                         \() ->
                             getTestEcsImpact
@@ -355,7 +354,7 @@ suite =
                         \() ->
                             db.countries
                                 |> Country.findByCode CountryCode.france
-                                |> Result.map
+                                |> TestUtils.expectOk
                                     (\france ->
                                         let
                                             getEcsForByAir byAir =
@@ -370,13 +369,12 @@ suite =
                                         getEcsForByAir Split.full
                                             |> expectFloatMostlyEqual (getEcsForByAir Split.zero)
                                     )
-                                |> TestUtils.resultToExpectation
                     ]
                 ]
             , describe "assembledMass"
                 [ test "should keep the displayed component mass as post-assembly mass" <|
                     \() ->
-                        Result.map
+                        TestUtils.expectOk
                             (\confection ->
                                 let
                                     missingId =
@@ -407,7 +405,6 @@ suite =
                                     ]
                             )
                             fixtures.confection
-                            |> TestUtils.resultToExpectation
                 ]
             , describe "compute"
                 [ test "should compute results from decoded component items" <|
@@ -802,37 +799,36 @@ suite =
                     \() ->
                         """{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1}"""
                             |> toComputedResults
-                            |> Result.map
+                            |> TestUtils.expectOk
                                 (\results ->
                                     expectFloatMostlyEqual
                                         (Results.extractUnitMass results |> Mass.inKilograms)
                                         (Results.extractMass results |> Mass.inKilograms)
                                 )
-                            |> TestUtils.resultToExpectation
                  , test "should keep unit mass unchanged when quantity is scaled" <|
                     \() ->
-                        Result.map2
-                            (\unitResults doubledResults ->
-                                expectAllSucceed
-                                    [ expectFloatMostlyEqual
-                                        (Results.extractUnitMass unitResults |> Mass.inKilograms)
-                                        (Results.extractUnitMass doubledResults |> Mass.inKilograms)
-                                    , expectFloatMostlyEqual
-                                        ((Results.extractMass unitResults |> Mass.inKilograms) * 2)
-                                        (Results.extractMass doubledResults |> Mass.inKilograms)
-                                    , expectFloatMostlyEqual
-                                        ((Results.getTotalImpacts unitResults |> GTU.getEcsImpact) * 2)
-                                        (Results.getTotalImpacts doubledResults |> GTU.getEcsImpact)
-                                    ]
-                            )
+                        Result.map2 Tuple.pair
                             ("""{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1}"""
                                 |> toComputedResults
                             )
                             ("""{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 2}"""
                                 |> toComputedResults
                             )
-                            |> TestUtils.resultToExpectation
-                 , test "should split unit mass evenly across two 1kg elements" <|
+                            |> TestUtils.expectOk
+                                (\( unitResults, doubledResults ) ->
+                                    expectAllSucceed
+                                        [ expectFloatMostlyEqual
+                                            (Results.extractUnitMass unitResults |> Mass.inKilograms)
+                                            (Results.extractUnitMass doubledResults |> Mass.inKilograms)
+                                        , expectFloatMostlyEqual
+                                            ((Results.extractMass unitResults |> Mass.inKilograms) * 2)
+                                            (Results.extractMass doubledResults |> Mass.inKilograms)
+                                        , expectFloatMostlyEqual
+                                            ((Results.getTotalImpacts unitResults |> GTU.getEcsImpact) * 2)
+                                            (Results.getTotalImpacts doubledResults |> GTU.getEcsImpact)
+                                        ]
+                                )
+                , test "should split unit mass evenly across two 1kg elements" <|
                     \() ->
                         """{ "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973",
                                   "quantity": 1,
@@ -844,7 +840,7 @@ suite =
                                   }
                                 }"""
                             |> toComputedResults
-                            |> Result.map
+                            |> TestUtils.expectOk
                                 (\results ->
                                     let
                                         unitMass =
@@ -865,34 +861,9 @@ suite =
                                             |> Expect.equal [ Split.half, Split.half ]
                                         ]
                                 )
-                            |> TestUtils.resultToExpectation
                  , test "should keep element mass shares unchanged when quantity is scaled" <|
                     \() ->
-                        Result.map2
-                            (\unitResults doubledResults ->
-                                let
-                                    extractShares results =
-                                        let
-                                            unitMass =
-                                                Results.extractUnitMass results
-                                        in
-                                        Results.extractItems results
-                                            |> List.map
-                                                (\elementResults ->
-                                                    unitMass
-                                                        |> Component.elementMassShare (Results.extractMass elementResults)
-                                                )
-                                in
-                                expectAllSucceed
-                                    [ extractShares doubledResults
-                                        |> Expect.equal (extractShares unitResults)
-                                    , extractShares doubledResults
-                                        |> Expect.equal [ Split.half, Split.half ]
-                                    , Results.extractUnitMass doubledResults
-                                        |> Mass.inKilograms
-                                        |> expectFloatMostlyEqual (Results.extractUnitMass unitResults |> Mass.inKilograms)
-                                    ]
-                            )
+                        Result.map2 Tuple.pair
                             -- initial quantity
                             ("""{ "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973",
                                   "quantity": 1,
@@ -917,9 +888,32 @@ suite =
                                 }"""
                                 |> toComputedResults
                             )
-                            |> TestUtils.resultToExpectation
-                 ]
-                )
+                            |> TestUtils.expectOk
+                                (\( unitResults, doubledResults ) ->
+                                    let
+                                        extractShares results =
+                                            let
+                                                unitMass =
+                                                    Results.extractUnitMass results
+                                            in
+                                            Results.extractItems results
+                                                |> List.map
+                                                    (\elementResults ->
+                                                        unitMass
+                                                            |> Component.elementMassShare (Results.extractMass elementResults)
+                                                    )
+                                    in
+                                    expectAllSucceed
+                                        [ extractShares doubledResults
+                                            |> Expect.equal (extractShares unitResults)
+                                        , extractShares doubledResults
+                                            |> Expect.equal [ Split.half, Split.half ]
+                                        , Results.extractUnitMass doubledResults
+                                            |> Mass.inKilograms
+                                            |> expectFloatMostlyEqual (Results.extractUnitMass unitResults |> Mass.inKilograms)
+                                        ]
+                                )
+                ]
             , let
                 computePackagingEcsImpacts packagings =
                     LifeCycle.empty
@@ -931,16 +925,10 @@ suite =
                 [ test "should compute no packaging impacts for a query without packagings" <|
                     \() ->
                         computePackagingEcsImpacts []
-                            |> Result.map
-                                (Expect.equal [])
-                            |> TestUtils.resultToExpectation
+                            |> TestUtils.expectOk (Expect.equal [])
                 , test "should compute packaging impacts from their amount" <|
                     \() ->
-                        Result.map2
-                            (\chipsBagEcsImpactFloat packagingImpacts ->
-                                -- As we added 2 bags, check that the packaging impacts is strictly twice one bag ecs impact
-                                Expect.within (Expect.Absolute 0.0001) (2 * chipsBagEcsImpactFloat) packagingImpacts
-                            )
+                        Result.map2 Tuple.pair
                             (fixtures.chipsBag
                                 |> Result.map (.impacts >> ImpactSet.getImpact Definition.Ecs >> Impact.toFloat)
                             )
@@ -952,7 +940,11 @@ suite =
                                     )
                                 |> Result.map (List.head >> Maybe.withDefault -99)
                             )
-                            |> TestUtils.resultToExpectation
+                            |> TestUtils.expectOk
+                                (\( chipsBagEcsImpactFloat, packagingImpacts ) ->
+                                    -- As we added 2 bags, check that the packaging impacts is strictly twice one bag ecs impact
+                                    Expect.within (Expect.Absolute 0.0001) (2 * chipsBagEcsImpactFloat) packagingImpacts
+                                )
                 , test "should propagate the error for an unknown packaging process" <|
                     \() ->
                         let
@@ -998,13 +990,12 @@ suite =
                                                     |> LifeCycle.compute requirements
                                             )
                                 )
-                            |> Result.map
+                            |> TestUtils.expectOk
                                 (Expect.all
                                     [ .assembly >> Results.extractItems >> List.length >> Expect.equal 1
                                     , .assembly >> Results.extractImpacts >> GTU.getEcsImpact >> Expect.greaterThan 0
                                     ]
                                 )
-                            |> TestUtils.resultToExpectation
                 , suiteFromResult "should apply 50% waste ratios sequentially"
                     ("""{
                                   "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }],
@@ -1046,11 +1037,10 @@ suite =
                         [ test "should halve mass after the first 50% waste operation" <|
                             \() ->
                                 firstMass
-                                    |> Result.map
+                                    |> TestUtils.expectOk
                                         (expectFloatMostlyEqual
                                             (productionMass * qtyVariationRatioFloat)
                                         )
-                                    |> TestUtils.resultToExpectation
                         , test "should reduce end product mass to a quarter after two 50% waste operations" <|
                             \() ->
                                 expectFloatMostlyEqual
@@ -1059,21 +1049,15 @@ suite =
                         , test "should apply the second 50% waste ratio on the remaining mass" <|
                             \() ->
                                 secondMass
-                                    |> Result.map
+                                    |> TestUtils.expectOk
                                         (expectFloatMostlyEqual
                                             (productionMass * qtyVariationRatioFloat * qtyVariationRatioFloat)
                                         )
-                                    |> TestUtils.resultToExpectation
                         ]
                     )
                 , test "should localize energy mixes to the assembly country when it is set" <|
                     \() ->
-                        Result.map2
-                            (\frAssemblyImpact defaultEnergyMixImpact ->
-                                -- The FR electricity mix and the default mix are different processes.
-                                frAssemblyImpact
-                                    |> expectFloatDifferent defaultEnergyMixImpact
-                            )
+                        Result.map2 Tuple.pair
                             (computeAssemblyEcsImpact requirements
                                 """{
                                      "assembly": {
@@ -1095,7 +1079,12 @@ suite =
                                      "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]
                                    }"""
                             )
-                            |> TestUtils.resultToExpectation
+                            |> TestUtils.expectOk
+                                (\( frAssemblyImpact, defaultEnergyMixImpact ) ->
+                                    -- The FR electricity mix and the default mix are different processes.
+                                    frAssemblyImpact
+                                        |> expectFloatDifferent defaultEnergyMixImpact
+                                )
                 , test "should decode a legacy assemblyCountry field" <|
                     \() ->
                         """{
@@ -1103,49 +1092,11 @@ suite =
                                   "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]
                                 }"""
                             |> decodeJsonThen (Query.decode db.processes) Ok
-                            |> Result.map .assembly
-                            |> Result.map
-                                (.country >> Expect.equal (Just CountryCode.france))
-                            |> TestUtils.resultToExpectation
+                            |> TestUtils.expectOk
+                                (.assembly >> .country >> Expect.equal (Just CountryCode.france))
                 , test "should apply assembly losses backwards onto the element amount" <|
                     \() ->
-                        Result.map2
-                            (\confectionProcess lifeCycle ->
-                                let
-                                    confectionRatio =
-                                        Unit.qtyVariationRatioToFloat confectionProcess.qtyVariationRatio
-
-                                    weavingRatio =
-                                        Unit.qtyVariationRatioToFloat weaving.qtyVariationRatio
-
-                                    element =
-                                        Results.extractItems lifeCycle.production
-                                            |> List.head
-                                            |> Maybe.andThen (Results.extractItems >> List.head)
-                                in
-                                case element of
-                                    Just elementResults ->
-                                        case elementResults |> Results.extractItems |> List.head of
-                                            Just material ->
-                                                expectAllSucceed
-                                                    [ material
-                                                        |> Results.extractAmount
-                                                        |> Amount.toFloat
-                                                        |> expectFloatMostlyEqual (1 / weavingRatio / confectionRatio)
-                                                    , Results.extractMass elementResults
-                                                        |> Mass.inKilograms
-                                                        |> expectFloatMostlyEqual (1 / confectionRatio)
-                                                    , lifeCycle.productMass
-                                                        |> Mass.inKilograms
-                                                        |> expectFloatMostlyEqual 1
-                                                    ]
-
-                                            Nothing ->
-                                                Expect.fail "missing material amount"
-
-                                    Nothing ->
-                                        Expect.fail "missing element results"
-                            )
+                        Result.map2 Tuple.pair
                             fixtures.confection
                             -- Cotton, woven then assembled as confection (20% waste)
                             ("""{
@@ -1161,7 +1112,43 @@ suite =
                                 }"""
                                 |> decodeAndComputeQueryThen requirements
                             )
-                            |> TestUtils.resultToExpectation
+                            |> TestUtils.expectOk
+                                (\( confectionProcess, lifeCycle ) ->
+                                    let
+                                        confectionRatio =
+                                            Unit.qtyVariationRatioToFloat confectionProcess.qtyVariationRatio
+
+                                        weavingRatio =
+                                            Unit.qtyVariationRatioToFloat weaving.qtyVariationRatio
+
+                                        element =
+                                            Results.extractItems lifeCycle.production
+                                                |> List.head
+                                                |> Maybe.andThen (Results.extractItems >> List.head)
+                                    in
+                                    case element of
+                                        Just elementResults ->
+                                            case elementResults |> Results.extractItems |> List.head of
+                                                Just material ->
+                                                    expectAllSucceed
+                                                        [ material
+                                                            |> Results.extractAmount
+                                                            |> Amount.toFloat
+                                                            |> expectFloatMostlyEqual (1 / weavingRatio / confectionRatio)
+                                                        , Results.extractMass elementResults
+                                                            |> Mass.inKilograms
+                                                            |> expectFloatMostlyEqual (1 / confectionRatio)
+                                                        , lifeCycle.productMass
+                                                            |> Mass.inKilograms
+                                                            |> expectFloatMostlyEqual 1
+                                                        ]
+
+                                                Nothing ->
+                                                    Expect.fail "missing material amount"
+
+                                        Nothing ->
+                                            Expect.fail "missing element results"
+                                )
                 , suiteFromResult2 "should propagate assembly waste down to distribution and EoL stages"
                     -- no assembly operations, hence no assembly waste
                     ("""{
@@ -1564,21 +1551,7 @@ suite =
                     )
                 , test "should include transport stage impacts when applying transforms" <|
                     \() ->
-                        Result.map2
-                            (\country cotton ->
-                                { amount = Amount.fromFloat 1
-                                , material = { country = Just country.code, id = cotton.id }
-                                , transforms =
-                                    [ { id = fading.id
-                                      , country = Just country.code
-                                      }
-                                    ]
-                                }
-                                    |> LifeCycle.computeElementResults requirements defaultTransportOptions
-                                    |> Result.map Results.extractItems
-                                    |> Result.map (List.any (Results.extractStage >> (==) (Just Results.TransportStage)))
-                                    |> Expect.equal (Ok True)
-                            )
+                        Result.map2 Tuple.pair
                             -- setup
                             -- test country
                             (requirements.db.countries
@@ -1589,7 +1562,21 @@ suite =
                             -- cotton
                             (GTU.findProcessByLabel requirements "Production de fibres de coton")
                             -- tests
-                            |> TestUtils.resultToExpectation
+                            |> TestUtils.expectOk
+                                (\( country, cotton ) ->
+                                    { amount = Amount.fromFloat 1
+                                    , material = { country = Just country.code, id = cotton.id }
+                                    , transforms =
+                                        [ { id = fading.id
+                                          , country = Just country.code
+                                          }
+                                        ]
+                                    }
+                                        |> LifeCycle.computeElementResults requirements defaultTransportOptions
+                                        |> Result.map Results.extractItems
+                                        |> Result.map (List.any (Results.extractStage >> (==) (Just Results.TransportStage)))
+                                        |> Expect.equal (Ok True)
+                                )
                 , let
                     getTransportStageEcs =
                         LifeCycle.stagesImpacts >> .transports >> Maybe.map GTU.getEcsImpact >> Maybe.withDefault 0
@@ -1597,12 +1584,7 @@ suite =
                   describe "transport options"
                     [ test "should handle transport cooling" <|
                         \() ->
-                            Result.map2
-                                (\noTransportCooling withTransportCooling ->
-                                    -- Cooled transport uses Agribalyse processes, which score above the Ecoinvent defaults.
-                                    withTransportCooling
-                                        |> Expect.greaterThan noTransportCooling
-                                )
+                            Result.map2 Tuple.pair
                                 ("""{"components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]}"""
                                     |> decodeAndComputeQueryThen requirements
                                     |> Result.map getTransportStageEcs
@@ -1614,15 +1596,15 @@ suite =
                                     |> decodeAndComputeQueryThen requirements
                                     |> Result.map getTransportStageEcs
                                 )
-                                |> TestUtils.resultToExpectation
+                                |> TestUtils.expectOk
+                                    (\( noTransportCooling, withTransportCooling ) ->
+                                        -- Cooled transport uses Agribalyse processes, which score above the Ecoinvent defaults.
+                                        withTransportCooling
+                                            |> Expect.greaterThan noTransportCooling
+                                    )
                     , test "should handle air transport" <|
                         \() ->
-                            Result.map2
-                                (\noAirTransport withAirTransport ->
-                                    -- Long-haul air scores above the default sea itinerary.
-                                    withAirTransport
-                                        |> Expect.greaterThan noAirTransport
-                                )
+                            Result.map2 Tuple.pair
                                 ("""{"components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]}"""
                                     |> decodeAndComputeQueryThen requirements
                                     |> Result.map getTransportStageEcs
@@ -1634,7 +1616,12 @@ suite =
                                     |> decodeAndComputeQueryThen requirements
                                     |> Result.map getTransportStageEcs
                                 )
-                                |> TestUtils.resultToExpectation
+                                |> TestUtils.expectOk
+                                    (\( noAirTransport, withAirTransport ) ->
+                                        -- Long-haul air scores above the default sea itinerary.
+                                        withAirTransport
+                                            |> Expect.greaterThan noAirTransport
+                                    )
                     , test "should cool pre-assembly transports for a `transported_cooled` material, even when cooling is disabled" <|
                         \() ->
                             -- note: using wood as an example, which is not tagged as transported_cooled
@@ -1659,13 +1646,12 @@ suite =
                                       "transportOptions": { "cooling": true }
                                     }"""
                                 |> decodeAndComputeQueryThen requirements
-                                |> Result.map
+                                |> TestUtils.expectOk
                                     (\product ->
                                         product.transports.toAssembly.roadCooled
                                             |> Length.inKilometers
                                             |> Expect.equal 0
                                     )
-                                |> TestUtils.resultToExpectation
                     , test "should cool assembly to distribution transpoerts when the cooling option is enabled" <|
                         \() ->
                             """{
@@ -1673,13 +1659,12 @@ suite =
                                       "transportOptions": { "cooling": true }
                                     }"""
                                 |> decodeAndComputeQueryThen requirements
-                                |> Result.map
+                                |> TestUtils.expectOk
                                     (\product ->
                                         product.transports.toDistribution.roadCooled
                                             |> Length.inKilometers
                                             |> Expect.greaterThan 0
                                     )
-                                |> TestUtils.resultToExpectation
                     ]
                 ]
             , suiteFromResult2 "computeTransportDistance"
