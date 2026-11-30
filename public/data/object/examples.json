@@ -25,24 +25,18 @@
       "assembly": { "country": "FR" },
       "components": [
         {
-          "id": "190276e9-5b90-42d6-8fbd-bc7ddfd4c960",
-          "quantity": 1,
-          "unitMass": 1.26,
           "elements": [
             {
               "amount": 1,
-              "material": {
-                "country": "FR",
-                "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b"
-              },
+              "material": { "country": "FR", "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b" },
               "transforms": [
-                {
-                  "country": "FR",
-                  "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"
-                }
+                { "country": "FR", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
               ]
             }
-          ]
+          ],
+          "id": "190276e9-5b90-42d6-8fbd-bc7ddfd4c960",
+          "quantity": 1,
+          "unitMass": 1.26
         }
       ]
     },
@@ -372,24 +366,18 @@
       "assembly": { "country": "CN" },
       "components": [
         {
-          "id": "190276e9-5b90-42d6-8fbd-bc7ddfd4c960",
-          "quantity": 1,
-          "unitMass": 1.26,
           "elements": [
             {
               "amount": 1,
-              "material": {
-                "country": "CN",
-                "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b"
-              },
+              "material": { "country": "CN", "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b" },
               "transforms": [
-                {
-                  "country": "CN",
-                  "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"
-                }
+                { "country": "CN", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
               ]
             }
-          ]
+          ],
+          "id": "190276e9-5b90-42d6-8fbd-bc7ddfd4c960",
+          "quantity": 1,
+          "unitMass": 1.26
         }
       ]
     },
