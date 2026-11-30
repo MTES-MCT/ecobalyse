@@ -1,6 +1,7 @@
 module TestUtils exposing
     ( componentConfig
     , createServerRequest
+    , db
     , decodeJson
     , decodeJsonThen
     , expectAllSucceed
@@ -18,7 +19,6 @@ module TestUtils exposing
     , suiteFromResult2
     , suiteFromResult3
     , suiteFromResult4
-    , suiteWithDb
     , tShirtCotonFrance
     )
 
@@ -145,11 +145,6 @@ db =
 
         Err error ->
             Debug.todo ("Couldn't parse static database: " ++ error)
-
-
-suiteWithDb : String -> (Db -> List Test) -> Test
-suiteWithDb name suite =
-    describe name (suite db)
 
 
 expectImpactsEqual : Trigrams (Float -> Expectation) -> Impacts -> Expectation
