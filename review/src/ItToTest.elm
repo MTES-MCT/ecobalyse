@@ -76,27 +76,17 @@ initialContext =
 expressionVisitor : Node Expression -> Context -> ( List (Rule.Error {}), Context )
 expressionVisitor (Node _ node) context =
     case node of
-        Expression.Application [ Node itFromResultRange (Expression.FunctionOrValue [] "itFromResult"), Node titleRange _, Node resultRange result, Node fnRange _ ] ->
+        Expression.Application [ Node itFromResultRange (Expression.FunctionOrValue [] "itFromResult2"), Node titleRange _, Node resultRange1 result, Node resultRange2 _, Node fnRange _ ] ->
             ( [ Rule.errorWithFix
                     { message = "Use test instead"
                     , details = [ "" ]
                     }
                     itFromResultRange
-                    (case result of
-                        Expression.ParenthesizedExpression (Node insideParensRange _) ->
-                            [ Fix.replaceRangeBy itFromResultRange "test"
-                            , Fix.insertAt titleRange.end " <| \\() -> "
-                            , Fix.replaceRangeBy { start = insideParensRange.end, end = resultRange.end } "|> Result.map ("
-                            , Fix.insertAt fnRange.end ") |> TestUtils.resultToExpectation)"
-                            ]
-
-                        _ ->
-                            [ Fix.replaceRangeBy itFromResultRange "test"
-                            , Fix.insertAt titleRange.end " <| \\() -> "
-                            , Fix.insertAt fnRange.start "|> Result.map ("
-                            , Fix.insertAt fnRange.end " |> TestUtils.resultToExpectation"
-                            ]
-                    )
+                    [ Fix.replaceRangeBy itFromResultRange "test"
+                    , Fix.insertAt titleRange.end (" <| \\() -> Result.map2 " ++ context.extractSourceCode fnRange)
+                    , Fix.removeRange fnRange
+                    , Fix.insertAt fnRange.end "|> TestUtils.resultToExpectation"
+                    ]
               ]
             , context
             )
