@@ -1300,7 +1300,7 @@
       }
     ],
     "id": "c1c8cc20-4e0b-4e80-abcd-17fb7acffde4",
-    "name": "Pièce en bois de feuillus (1kg)",
+    "name": "Bois de feuillus",
     "scopes": ["furniture", "object"]
   },
   {
@@ -1313,47 +1313,7 @@
       }
     ],
     "id": "f27f7f37-5165-49b8-9f41-36d4f15a9170",
-    "name": "Pièce en bois de résineux (1kg)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.016,
-        "material": "dc58fc13-b036-46ed-ab5f-fd0a112e8b78",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      }
-    ],
-    "id": "c1400dbc-61a5-4919-8197-02fead63781a",
-    "name": "Planche bois chêne (200 x 40 x 2 cm) ",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.016,
-        "material": "dc58fc13-b036-46ed-ab5f-fd0a112e8b78",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      },
-      { "amount": 0.1, "material": "76fa04fe-e6ab-46a7-91c9-28589035d4f2" }
-    ],
-    "id": "466908f9-a278-4666-b9af-1bd31e73d35d",
-    "name": "Planche bois chêne verni (200 x 40 x 2 cm)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.016,
-        "material": "fba45d5f-64fc-44ae-ac75-9301c95c4657",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      }
-    ],
-    "id": "9b38745b-f3d5-49b6-9102-822add63a1fe",
-    "name": "Planche bois pin (200 x 40 x 2 cm)",
+    "name": "Bois de résineux",
     "scopes": ["furniture", "object"]
   },
   {
@@ -1467,8 +1427,8 @@
       }
     ],
     "id": "76409804-bb92-4bb0-9e87-6d91cfce63ae",
-    "name": "Tissu 1kg (100% coton)",
-    "scopes": ["furniture", "object"]
+    "name": "Tissu 100% coton",
+    "scopes": ["furniture", "object", "veli"]
   },
   {
     "comment": null,
@@ -1485,8 +1445,8 @@
       }
     ],
     "id": "5e0e8932-6183-4912-9a7c-8a282b889a60",
-    "name": "Tissu 1kg (100% polyester) ",
-    "scopes": ["furniture", "object"]
+    "name": "Tissu 100% polyester",
+    "scopes": ["furniture", "object", "veli"]
   },
   {
     "comment": null,
@@ -1513,7 +1473,7 @@
       }
     ],
     "id": "b99b2141-12c8-4a33-bd16-4f9fa10eb3ae",
-    "name": "Tissu 1kg (50%coton 50%polyester)",
-    "scopes": ["furniture", "object"]
+    "name": "Tissu 50% coton + 50% polyester",
+    "scopes": ["furniture", "object", "veli"]
   }
 ]
