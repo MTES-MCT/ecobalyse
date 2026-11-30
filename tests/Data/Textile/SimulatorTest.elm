@@ -15,7 +15,7 @@ import Data.Unit as Unit
 import Expect exposing (Expectation)
 import Json.Decode as Decode
 import Test exposing (..)
-import TestUtils exposing (componentConfig, db, suiteFromResult, tShirtCotonFrance)
+import TestUtils exposing (componentConfig, db, tShirtCotonFrance)
 
 
 getImpact : Db -> Definition.Trigram -> Query -> Result String Float
@@ -54,183 +54,160 @@ suite : Test
 suite =
     describe "Data.Textile.Simulator"
         [ describe "Simulator.compute"
-            [ suiteFromResult "should compute a simulation ecs impact"
-                tShirtCotonFrance
-                (\query ->
-                    [ test "compute a simulation ecs impact" <|
-                        \() ->
-                            { query
-                                | countrySpinning = Nothing
-                            }
-                                |> expectImpact db ecs 1290.38
-                    ]
-                )
+            [ describe "should compute a simulation ecs impact"
+                [ test "compute a simulation ecs impact" <|
+                    \() ->
+                        { tShirtCotonFrance
+                            | countrySpinning = Nothing
+                        }
+                            |> expectImpact db ecs 1290.38
+                ]
             , describe "disabled stages"
-                [ suiteFromResult "should be handled from passed query"
-                    tShirtCotonFrance
-                    (\query ->
-                        [ test "be handled from passed query" <|
-                            \() ->
-                                { query | disabledStages = [ Label.Ennobling ] }
-                                    |> computeWithDefaultComponentConfig db
-                                    |> Result.map (.lifeCycle >> LifeCycle.getStageProp Label.Ennobling .enabled True)
-                                    |> Expect.equal (Ok False)
-                        ]
-                    )
-                , suiteFromResult "should handle disabled stages"
-                    tShirtCotonFrance
-                    (\query ->
-                        [ test "handle disabled stages" <|
-                            \() ->
-                                case
-                                    ( getImpact db ecs query
-                                    , getImpact db ecs { query | disabledStages = [ Label.Ennobling ] }
-                                    )
-                                of
-                                    ( Ok full, Ok partial ) ->
-                                        full |> Expect.greaterThan partial
+                [ describe "should be handled from passed query"
+                    [ test "be handled from passed query" <|
+                        \() ->
+                            { tShirtCotonFrance | disabledStages = [ Label.Ennobling ] }
+                                |> computeWithDefaultComponentConfig db
+                                |> Result.map (.lifeCycle >> LifeCycle.getStageProp Label.Ennobling .enabled True)
+                                |> Expect.equal (Ok False)
+                    ]
+                , describe "should handle disabled stages"
+                    [ test "handle disabled stages" <|
+                        \() ->
+                            let
+                                query =
+                                    tShirtCotonFrance
+                            in
+                            case
+                                ( getImpact db ecs query
+                                , getImpact db ecs { query | disabledStages = [ Label.Ennobling ] }
+                                )
+                            of
+                                ( Ok full, Ok partial ) ->
+                                    full |> Expect.greaterThan partial
 
-                                    _ ->
-                                        Expect.fail "bogus simulator results"
-                        ]
-                    )
-                , suiteFromResult "should allow disabling stages"
-                    tShirtCotonFrance
-                    (\query ->
-                        [ test "allow disabling stages" <|
-                            \() ->
-                                case
-                                    ( getImpact db ecs query
-                                    , getImpact db ecs { query | disabledStages = [ Label.Ennobling ] }
-                                    )
-                                of
-                                    ( Ok full, Ok partial ) ->
-                                        full |> Expect.greaterThan partial
+                                _ ->
+                                    Expect.fail "bogus simulator results"
+                    ]
+                , describe "should allow disabling stages"
+                    [ test "allow disabling stages" <|
+                        \() ->
+                            let
+                                query =
+                                    tShirtCotonFrance
+                            in
+                            case
+                                ( getImpact db ecs query
+                                , getImpact db ecs { query | disabledStages = [ Label.Ennobling ] }
+                                )
+                            of
+                                ( Ok full, Ok partial ) ->
+                                    full |> Expect.greaterThan partial
 
-                                    _ ->
-                                        Expect.fail "bogus simulator results"
-                        ]
-                    )
+                                _ ->
+                                    Expect.fail "bogus simulator results"
+                    ]
                 ]
             ]
         , describe "compute holistic durability"
-            [ suiteFromResult "should have default durability"
-                tShirtCotonFrance
-                (\query ->
-                    [ test "have default durability" <|
-                        \() ->
-                            query
-                                |> computeWithDefaultComponentConfig db
-                                |> Result.map .durability
-                                |> Expect.equal (Ok { physical = Unit.physicalDurability 1.45, nonPhysical = Unit.nonPhysicalDurability 0.67 })
-                    ]
-                )
+            [ describe "should have default durability"
+                [ test "have default durability" <|
+                    \() ->
+                        tShirtCotonFrance
+                            |> computeWithDefaultComponentConfig db
+                            |> Result.map .durability
+                            |> Expect.equal (Ok { physical = Unit.physicalDurability 1.45, nonPhysical = Unit.nonPhysicalDurability 0.67 })
+                ]
             , test "take the min of the two durabilities" <|
                 \() ->
                     { physical = Unit.physicalDurability 1.45, nonPhysical = Unit.nonPhysicalDurability 0.67 }
                         |> Unit.floatDurabilityFromHolistic
                         |> Expect.within (Expect.Absolute 0.001) 0.67
-            , suiteFromResult "should take into account when non physical durability changes"
-                tShirtCotonFrance
-                (\query ->
-                    let
-                        tShirtCotonWithSmallerPhysicalDurability =
-                            { query
-                                | numberOfReferences = Just 10
-                                , price = Just <| Economics.priceFromFloat 100
-                                , physicalDurability = Just <| Unit.physicalDurability 1
-                            }
-                    in
-                    [ test "take into account when non physical durability changes" <|
-                        \() ->
-                            tShirtCotonWithSmallerPhysicalDurability
-                                |> computeWithDefaultComponentConfig db
-                                |> Result.map .durability
-                                |> Expect.equal (Ok { physical = Unit.physicalDurability 1, nonPhysical = Unit.nonPhysicalDurability 1.32 })
-                    , test "return non physical durability if it is the smallest" <|
-                        \() ->
-                            tShirtCotonWithSmallerPhysicalDurability
-                                |> computeWithDefaultComponentConfig db
-                                |> Result.map (.durability >> Unit.floatDurabilityFromHolistic)
-                                |> Expect.equal (Ok 1)
-                    ]
+            , describe "should take into account when non physical durability changes"
+                (let
+                    tShirtCotonWithSmallerPhysicalDurability =
+                        { tShirtCotonFrance
+                            | numberOfReferences = Just 10
+                            , price = Just <| Economics.priceFromFloat 100
+                            , physicalDurability = Just <| Unit.physicalDurability 1
+                        }
+                 in
+                 [ test "take into account when non physical durability changes" <|
+                    \() ->
+                        tShirtCotonWithSmallerPhysicalDurability
+                            |> computeWithDefaultComponentConfig db
+                            |> Result.map .durability
+                            |> Expect.equal (Ok { physical = Unit.physicalDurability 1, nonPhysical = Unit.nonPhysicalDurability 1.32 })
+                 , test "return non physical durability if it is the smallest" <|
+                    \() ->
+                        tShirtCotonWithSmallerPhysicalDurability
+                            |> computeWithDefaultComponentConfig db
+                            |> Result.map (.durability >> Unit.floatDurabilityFromHolistic)
+                            |> Expect.equal (Ok 1)
+                 ]
                 )
             ]
         , describe "compute airTransportRatio"
-            [ suiteFromResult "should be zero for products from Europe or Turkey"
-                tShirtCotonFrance
-                (\query ->
-                    [ test "be zero for products from Europe or Turkey" <|
-                        \() ->
-                            query
-                                |> computeWithDefaultComponentConfig db
-                                |> Result.map (.lifeCycle >> LifeCycle.getStageProp Label.Making .airTransportRatio Split.half)
-                                |> Expect.equal (Ok Split.zero)
-                    ]
+            [ describe "should be zero for products from Europe or Turkey"
+                [ test "be zero for products from Europe or Turkey" <|
+                    \() ->
+                        tShirtCotonFrance
+                            |> computeWithDefaultComponentConfig db
+                            |> Result.map (.lifeCycle >> LifeCycle.getStageProp Label.Making .airTransportRatio Split.half)
+                            |> Expect.equal (Ok Split.zero)
+                ]
+            , describe "should be full for products not coming from Europe or Turkey"
+                [ test "be full for products not coming from Europe or Turkey" <|
+                    \() ->
+                        { tShirtCotonFrance | countryMaking = Just CountryCode.china }
+                            |> computeWithDefaultComponentConfig db
+                            |> Result.map (.lifeCycle >> LifeCycle.getStageProp Label.Making .airTransportRatio Split.half)
+                            |> Expect.equal (Ok Split.full)
+                ]
+            , describe "should be 0.33 for products not coming from Europe or Turkey but with a durability >= 1"
+                (let
+                    tShirtCotonWithSmallerPhysicalDurabilityCn =
+                        { tShirtCotonFrance
+                            | numberOfReferences = Just 10
+                            , price = Just <| Economics.priceFromFloat 100
+                            , physicalDurability = Just <| Unit.physicalDurability 1.1
+                            , countryMaking = Just CountryCode.china
+                        }
+                 in
+                 [ test "be 0.33 for products not coming from Europe or Turkey but with a durability >= 1" <|
+                    \() ->
+                        tShirtCotonWithSmallerPhysicalDurabilityCn
+                            |> computeWithDefaultComponentConfig db
+                            |> Result.map (.lifeCycle >> LifeCycle.getStageProp Label.Making .airTransportRatio Split.half)
+                            |> Expect.equal (Ok Split.third)
+                 ]
                 )
-            , suiteFromResult "should be full for products not coming from Europe or Turkey"
-                tShirtCotonFrance
-                (\query ->
-                    [ test "be full for products not coming from Europe or Turkey" <|
-                        \() ->
-                            { query | countryMaking = Just CountryCode.china }
-                                |> computeWithDefaultComponentConfig db
-                                |> Result.map (.lifeCycle >> LifeCycle.getStageProp Label.Making .airTransportRatio Split.half)
-                                |> Expect.equal (Ok Split.full)
-                    ]
-                )
-            , suiteFromResult "should be 0.33 for products not coming from Europe or Turkey but with a durability >= 1"
-                tShirtCotonFrance
-                (\query ->
-                    let
-                        tShirtCotonWithSmallerPhysicalDurabilityCn =
-                            { query
-                                | numberOfReferences = Just 10
-                                , price = Just <| Economics.priceFromFloat 100
-                                , physicalDurability = Just <| Unit.physicalDurability 1.1
-                                , countryMaking = Just CountryCode.china
-                            }
-                    in
-                    [ test "be 0.33 for products not coming from Europe or Turkey but with a durability >= 1" <|
-                        \() ->
-                            tShirtCotonWithSmallerPhysicalDurabilityCn
-                                |> computeWithDefaultComponentConfig db
-                                |> Result.map (.lifeCycle >> LifeCycle.getStageProp Label.Making .airTransportRatio Split.half)
-                                |> Expect.equal (Ok Split.third)
-                    ]
-                )
-            , suiteFromResult "should keep the user provided value"
-                tShirtCotonFrance
-                (\query ->
-                    [ test "keep the user provided value" <|
-                        \() ->
-                            { query
-                                | countryMaking = Just CountryCode.china
-                                , airTransportRatio = Just Split.two
-                            }
-                                |> computeWithDefaultComponentConfig db
-                                |> Result.map (.lifeCycle >> LifeCycle.getStageProp Label.Making .airTransportRatio Split.half)
-                                |> Expect.equal (Ok Split.two)
-                    ]
-                )
+            , describe "should keep the user provided value"
+                [ test "keep the user provided value" <|
+                    \() ->
+                        { tShirtCotonFrance
+                            | countryMaking = Just CountryCode.china
+                            , airTransportRatio = Just Split.two
+                        }
+                            |> computeWithDefaultComponentConfig db
+                            |> Result.map (.lifeCycle >> LifeCycle.getStageProp Label.Making .airTransportRatio Split.half)
+                            |> Expect.equal (Ok Split.two)
+                ]
             ]
         , describe "getTotalImpactsWithoutComplements"
-            [ suiteFromResult "should compute total impacts without complements"
-                tShirtCotonFrance
-                (\query ->
-                    [ test "compute total impacts without complements" <|
-                        \() ->
-                            query
-                                |> Simulator.compute db (componentConfig db)
-                                |> Result.map
-                                    (Simulator.getTotalImpactsWithoutComplements
-                                        >> ImpactSet.getImpact Definition.Ecs
-                                        >> Impact.toFloat
-                                    )
-                                |> Result.withDefault 0
-                                |> Expect.greaterThan 0
-                    ]
-                )
+            [ describe "should compute total impacts without complements"
+                [ test "compute total impacts without complements" <|
+                    \() ->
+                        tShirtCotonFrance
+                            |> Simulator.compute db (componentConfig db)
+                            |> Result.map
+                                (Simulator.getTotalImpactsWithoutComplements
+                                    >> ImpactSet.getImpact Definition.Ecs
+                                    >> Impact.toFloat
+                                )
+                            |> Result.withDefault 0
+                            |> Expect.greaterThan 0
+                ]
             ]
         , describe "Simulator.getTotalImpactsWithoutDurability" <|
             let
