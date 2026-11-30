@@ -29,66 +29,67 @@ suite =
     let
         requirements =
             GTU.createTestRequirements db
+
+        mashedTomato =
+            findComponentByName requirements "Purée de tomate FR"
+                |> TestUtils.orCrash "mashedTomato"
     in
     describe "Data.Generic"
         [ describe "setupRequirements"
             [ describe "applyDefaultOrigins"
-                [ suiteFromResult "process default origin handling"
-                    (findComponentByName requirements "Purée de tomate FR")
-                    (\mashedTomato ->
-                        [ test "should pick the material process default origin" <|
-                            \() ->
-                                mashedTomato.elements
-                                    |> List.head
-                                    |> Maybe.map (.material >> .country)
-                                    |> Expect.equal (Just (Just CountryCode.france))
-                        , test "should leave a transform without a default origin unset" <|
-                            \() ->
-                                mashedTomato.elements
-                                    |> List.head
-                                    |> Maybe.andThen (.transforms >> List.head)
-                                    |> Maybe.map .country
-                                    |> Expect.equal (Just Nothing)
-                        , test "should expose that origin once the component is expanded" <|
-                            \() ->
-                                Component.expandElements requirements.db mashedTomato.elements
-                                    |> Result.map
-                                        (List.head
-                                            >> Maybe.andThen (.material >> .country)
-                                            >> Maybe.map (\country -> ( country.code, country.name ))
-                                            >> Expect.equal (Just ( CountryCode.france, "France" ))
-                                        )
-                                    |> TestUtils.resultToExpectation
-                        , test "should include that origin in the component score" <|
-                            \() ->
-                                Result.map2
-                                    (\withDefaultOrigin withoutOrigin ->
-                                        withoutOrigin
-                                            |> Expect.greaterThan withDefaultOrigin
+                [ describe "process default origin handling"
+                    [ test "should pick the material process default origin" <|
+                        \() ->
+                            mashedTomato.elements
+                                |> List.head
+                                |> Maybe.map (.material >> .country)
+                                |> Expect.equal (Just (Just CountryCode.france))
+                    , test "should leave a transform without a default origin unset" <|
+                        \() ->
+                            mashedTomato.elements
+                                |> List.head
+                                |> Maybe.andThen (.transforms >> List.head)
+                                |> Maybe.map .country
+                                |> Expect.equal (Just Nothing)
+                    , test "should expose that origin once the component is expanded" <|
+                        \() ->
+                            Component.expandElements requirements.db mashedTomato.elements
+                                |> Result.map
+                                    (List.head
+                                        >> Maybe.andThen (.material >> .country)
+                                        >> Maybe.map (\country -> ( country.code, country.name ))
+                                        >> Expect.equal (Just ( CountryCode.france, "France" ))
                                     )
-                                    (mashedTomato
-                                        |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
-                                        |> Result.map GTU.extractEcsImpact
-                                    )
-                                    ({ mashedTomato
-                                        | elements =
-                                            mashedTomato.elements
-                                                |> List.map
-                                                    (\element ->
-                                                        { element
-                                                            | material =
-                                                                { country = Nothing
-                                                                , id = element.material.id
-                                                                }
-                                                        }
-                                                    )
-                                     }
-                                        |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
-                                        |> Result.map GTU.extractEcsImpact
-                                    )
-                                    |> TestUtils.resultToExpectation
-                        ]
-                    )
+                                |> TestUtils.resultToExpectation
+                    , test "should include that origin in the component score" <|
+                        \() ->
+                            Result.map2
+                                (\withDefaultOrigin withoutOrigin ->
+                                    withoutOrigin
+                                        |> Expect.greaterThan withDefaultOrigin
+                                )
+                                (mashedTomato
+                                    |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
+                                    |> Result.map GTU.extractEcsImpact
+                                )
+                                ({ mashedTomato
+                                    | elements =
+                                        mashedTomato.elements
+                                            |> List.map
+                                                (\element ->
+                                                    { element
+                                                        | material =
+                                                            { country = Nothing
+                                                            , id = element.material.id
+                                                            }
+                                                    }
+                                                )
+                                 }
+                                    |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
+                                    |> Result.map GTU.extractEcsImpact
+                                )
+                                |> TestUtils.resultToExpectation
+                    ]
                 , suiteFromResult "explicit countries and missing defaults"
                     (Ok
                         (\tomato cooking ->
