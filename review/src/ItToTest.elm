@@ -76,17 +76,27 @@ initialContext =
 expressionVisitor : Node Expression -> Context -> ( List (Rule.Error {}), Context )
 expressionVisitor (Node _ node) context =
     case node of
-        Expression.Application [ Node itFromResultRange (Expression.FunctionOrValue [] "itFromResult"), Node titleRange _, Node resultRange _, Node fnRange _ ] ->
+        Expression.Application [ Node itFromResultRange (Expression.FunctionOrValue [] "itFromResult"), Node titleRange _, Node resultRange result, Node fnRange _ ] ->
             ( [ Rule.errorWithFix
                     { message = "Use test instead"
                     , details = [ "" ]
                     }
                     itFromResultRange
-                    [ Fix.replaceRangeBy itFromResultRange "test"
-                    , Fix.insertAt titleRange.end " <| \\() -> "
-                    , Fix.insertAt fnRange.start "|> Result.map ("
-                    , Fix.insertAt fnRange.end ") |> TestUtils.resultToExpectation"
-                    ]
+                    (case result of
+                        Expression.ParenthesizedExpression (Node insideParensRange _) ->
+                            [ Fix.replaceRangeBy itFromResultRange "test"
+                            , Fix.insertAt titleRange.end " <| \\() -> "
+                            , Fix.replaceRangeBy { start = { row = resultRange.end.row, column = resultRange.end.column - 1 }, end = resultRange.end } "|> Result.map ("
+                            , Fix.insertAt fnRange.end ") |> TestUtils.resultToExpectation"
+                            ]
+
+                        _ ->
+                            [ Fix.replaceRangeBy itFromResultRange "test"
+                            , Fix.insertAt titleRange.end " <| \\() -> "
+                            , Fix.insertAt fnRange.start "|> Result.map ("
+                            , Fix.insertAt fnRange.end ") |> TestUtils.resultToExpectation"
+                            ]
+                    )
               ]
             , context
             )
