@@ -1,0 +1,73 @@
+{
+  "categories": ["material", "textile_material", "material_type:synthetic_fibers"],
+  "comment": "Upcycled material. Manufacturing impact is null. See usage modalities at this link : https://fabrique-numerique.gitbook.io/ecobalyse/methodes-tous-secteurs/surcyclage-upcycling",
+  "displayName": "Matériau remanufacturé",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "d05cf6c9-93f8-4cc4-9959-77b712f2ba9f",
+  "impacts": {
+    "acd": 0,
+    "cch": 0,
+    "etf": 0,
+    "etf-c": 0,
+    "fru": 0,
+    "fwe": 0,
+    "htc": 0,
+    "htc-c": 0,
+    "htn": 0,
+    "htn-c": 0,
+    "ior": 0,
+    "ldu": 0,
+    "mru": 0,
+    "ozd": 0,
+    "pco": 0,
+    "pma": 0,
+    "swe": 0,
+    "tre": 0,
+    "wtu": 0
+  },
+  "metadata": [
+    {
+      "categories": ["material", "textile_material", "material_type:synthetic_fibers"],
+      "defaultCountry": "FR",
+      "displayName": "Fibre synthétique remanufacturée",
+      "id": "8abb79e4-28ab-4017-91fb-2f2d147456ab",
+      "name": "Fibre synthétique remanufacturée",
+      "origin": "Synthetic",
+      "primary": true,
+      "scopes": ["apparel", "furniture", "object", "textile"]
+    },
+    {
+      "categories": ["material", "textile_material", "material_type:organic_fibers"],
+      "defaultCountry": "FR",
+      "displayName": "Fibre naturelle remanufacturée",
+      "id": "be047cb8-c3fa-4bab-9083-85979db4b130",
+      "name": "Fibre naturelle remanufacturée",
+      "origin": "NaturalFromVegetal",
+      "primary": true,
+      "scopes": ["apparel", "furniture", "object", "textile"]
+    },
+    {
+      "categories": ["material", "material_type:steel"],
+      "displayName": "Acier remanufacturé",
+      "id": "64fff9c6-685e-435f-91e6-1ab10bd4faca",
+      "scopes": ["furniture", "object", "veli"]
+    },
+    {
+      "categories": ["material", "material_type:aluminium"],
+      "displayName": "Aluminium remanufacturé",
+      "id": "7a1ced48-5d2b-4ea4-a73a-6aed85b570a0",
+      "scopes": ["furniture", "object", "veli"]
+    },
+    {
+      "categories": ["material", "material_type:wood"],
+      "displayName": "Bois remanufacturé",
+      "id": "d2ff63ea-f470-4805-9673-4c789bdb1a6d",
+      "scopes": ["furniture", "object", "veli"]
+    }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["apparel", "textile", "furniture", "object", "veli"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}
