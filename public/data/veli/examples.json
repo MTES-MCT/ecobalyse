@@ -1157,7 +1157,7 @@
   },
   {
     "category": "Voiture",
-    "id": "4582eb3a-e6fd-40e2-9c0c-fd65ac222e20",
+    "id": "4582eb3a-e6fd-40e2-9c0c-fd65ac222e30",
     "name": "Voiture diesel CatB, 5L/100km - Europe de l'Ouest",
     "query": {
       "assembly": { "country": "REO", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
@@ -1342,7 +1342,7 @@
   },
   {
     "category": "Voiture",
-    "id": "4582eb3a-e6fd-40e2-9c0c-fd65ac222e30",
+    "id": "4582eb3a-e6fd-40e2-9c0c-fd65ac222e50",
     "name": "Utilitaire léger diesel, 5.5L/100km - Europe de l'Ouest",
     "query": {
       "assembly": { "country": "REO", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
@@ -2524,11 +2524,11 @@
   {
     "category": "Batterie",
     "id": "ffdbbb2b-96b0-4356-b83d-9a95436d767c",
-    "name": "Batterie de 52kWh, LFP - Chine / UPDATE COMPONENT ID",
+    "name": "Batterie de 52kWh, LFP - Chine",
     "query": {
       "assembly": { "country": "CN" },
       "components": [
-        { "id": "7fd8dd70-2807-420f-8637-a1f2b669d0d7", "quantity": 1 }
+        { "id": "652ffb28-2ae1-45a1-a8bf-4a54109ef896", "quantity": 1 }
       ],
       "durability": 1.5,
       "recyclable": true
@@ -2538,11 +2538,11 @@
   {
     "category": "Batterie",
     "id": "ffdbbb2b-96b0-4356-b83d-9a95436d767d",
-    "name": "Batterie de 52kWh, NMC622 - Chine / UPDATE COMPONENT ID",
+    "name": "Batterie de 52kWh, NMC622 - Chine",
     "query": {
       "assembly": { "country": "CN" },
       "components": [
-        { "id": "7fd8dd70-2807-420f-8637-a1f2b669d0d7", "quantity": 1 }
+        { "id": "a1cb65d8-d17e-4381-b42f-b82a23feef6a", "quantity": 1 }
       ],
       "durability": 0.56,
       "recyclable": true
@@ -2556,58 +2556,7 @@
     "query": {
       "assembly": { "country": "CN" },
       "components": [
-        {
-          "elements": [
-            {
-              "amount": 3.57,
-              "material": { "country": "CN", "id": "402dc798-bcd8-47be-803a-2a93c5db1040" },
-              "transforms": [
-                { "country": "CN", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
-              ]
-            },
-            {
-              "amount": 1.5,
-              "material": { "country": "CN", "id": "cc8e1090-e90a-4dcb-89a2-4b45daac88af" },
-              "transforms": [
-                { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
-              ]
-            },
-            {
-              "amount": 0.3,
-              "material": { "country": "CN", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
-              "transforms": [
-                { "country": "CN", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
-              ]
-            },
-            {
-              "amount": 1.9,
-              "material": { "country": "CN", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
-              "transforms": [
-                { "country": "CN", "id": "ea284007-49a8-4be1-95fc-452ea180285a" }
-              ]
-            },
-            {
-              "amount": 0.8,
-              "material": { "country": "CN", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
-              "transforms": [
-                { "country": "CN", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
-              ]
-            },
-            {
-              "amount": 0.9,
-              "material": { "country": "CN", "id": "c5295f47-0307-48a6-8552-3705063af767" },
-              "transforms": [
-                { "country": "CN", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
-              ]
-            },
-            {
-              "amount": 0.6,
-              "material": { "country": "CN", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
-            }
-          ],
-          "name": "Batterie Li-ion 1.2kWh, NMC811 - Chine",
-          "quantity": 1
-        }
+        { "id": "7cfe659e-3764-4a8c-a25b-201396cbc09f", "quantity": 1 }
       ],
       "durability": 0.56,
       "recyclable": true
