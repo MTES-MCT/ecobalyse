@@ -378,6 +378,120 @@
   },
   {
     "category": "Veli",
+    "id": "1fd65352-4574-4800-853c-5623dd9eb421",
+    "name": "Veli, 45km/h max, 5kWh/100km - Asie",
+    "query": {
+      "assembly": { "country": "RAS", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
+      "components": [
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "RAS", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
+              "transforms": [
+                { "country": "RAS", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+                { "country": "RAS", "id": "0d8c7dc1-83a8-4459-adb7-184dfa832b86" }
+              ]
+            }
+          ],
+          "id": "2285d4ab-9fc6-4aa1-a2b7-2db38fa4e2d1",
+          "name": "Chassis - Acier",
+          "quantity": 1,
+          "unitMass": 180
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "RAS", "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b" },
+              "transforms": [
+                { "country": "RAS", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+              ]
+            }
+          ],
+          "id": "190276e9-5b90-42d6-8fbd-bc7ddfd4c960",
+          "name": "Chassis - Plastique PP",
+          "quantity": 1,
+          "unitMass": 40
+        },
+        { "id": "7cfe659e-3764-4a8c-a25b-201396cbc09f", "quantity": 2 },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "RAS", "id": "97a70d45-d7d5-4ee5-86b4-ee506300cdaa" }
+            }
+          ],
+          "name": "Moteur électrique 6kW",
+          "quantity": 1,
+          "unitMass": 20
+        },
+        {
+          "elements": [
+            {
+              "amount": 0.4,
+              "material": { "country": "RAS", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+              "transforms": [
+                { "country": "RAS", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+              ]
+            },
+            {
+              "amount": 0.6,
+              "material": { "country": "RAS", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
+              "transforms": [
+                { "country": "RAS", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
+            },
+            {
+              "amount": 0.2,
+              "material": { "country": "RAS", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
+            }
+          ],
+          "name": "Siège 1 place",
+          "quantity": 2,
+          "unitMass": 7
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "RAS", "id": "42748244-0939-4da2-ad5f-206ce541d7ee" }
+            }
+          ],
+          "name": "Vitrage (verre)",
+          "quantity": 1,
+          "unitMass": 20
+        },
+        {
+          "elements": [
+            {
+              "amount": 8,
+              "material": { "country": "RAS", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
+              "transforms": [
+                { "country": "RAS", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
+            }
+          ],
+          "name": "Roues, Acier",
+          "quantity": 4,
+          "unitMass": 8
+        },
+        { "id": "a3a49642-1083-41af-85cb-f47e6770352a", "quantity": 4, "unitMass": 6 },
+        { "id": "f134b3fd-0439-4b25-a06e-f1b8fd6e201c", "quantity": 1, "unitMass": 36 }
+      ],
+      "consumptions": [
+        { "amount": 5, "processId": "856c13fc-372b-4c21-a171-8b79e6225e8a" }
+      ],
+      "product": "7109cf4a-a81c-4b7b-a6fb-1e0ffdc20af1",
+      "recyclable": true
+    },
+    "scope": "veli"
+  },
+  {
+    "category": "Veli",
     "id": "1fd65352-4574-4800-853c-5623dd9eb430",
     "name": "Veli, 90km/h max, 5kWh/100km - France",
     "query": {
@@ -582,6 +696,32 @@
           ],
           "name": "Siège 1 place",
           "quantity": 2,
+          "unitMass": 3
+        },
+        {
+          "elements": [
+            {
+              "amount": 0.1,
+              "material": { "country": "REO", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+              "transforms": [
+                { "country": "REO", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+              ]
+            },
+            {
+              "amount": 0.4,
+              "material": { "country": "REO", "id": "ac028973-5dfa-47bc-868c-e49be116f53e" },
+              "transforms": [
+                { "country": "REO", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+                { "country": "REO", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
+            },
+            {
+              "amount": 0.5,
+              "material": { "country": "REO", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
+            }
+          ],
+          "name": "Selle vélo (dont tige, 60°)",
+          "quantity": 4,
           "unitMass": 3
         },
         {
