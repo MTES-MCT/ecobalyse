@@ -25,24 +25,22 @@ import TestUtils
     exposing
         ( componentConfig
         , createServerRequest
+        , db
         , suiteFromResult
-        , suiteWithDb
         , tShirtCotonFrance
         )
 
 
 suite : Test
 suite =
-    suiteWithDb "Route"
-        (\db ->
-            [ foodEndpoints db
-                |> describe "Food"
-            , genericEndpoints db
-                |> describe "Generic"
-            , textileEndpoints db
-                |> describe "Textile"
-            ]
-        )
+    describe "Route"
+        [ foodEndpoints db
+            |> describe "Food"
+        , genericEndpoints db
+            |> describe "Generic"
+        , textileEndpoints db
+            |> describe "Textile"
+        ]
 
 
 foodEndpoints : Db -> List Test
