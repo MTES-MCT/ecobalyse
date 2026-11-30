@@ -651,53 +651,53 @@
     "elements": [
       {
         "amount": 164,
-        "material": { "country": "FR", "id": "6a1d18fa-f0fd-483a-ac7f-546b15476627" },
+        "material": { "country": "CN", "id": "6a1d18fa-f0fd-483a-ac7f-546b15476627" },
         "transforms": [
-          { "country": "FR", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
+          { "country": "CN", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
         ]
       },
       {
         "amount": 34,
-        "material": { "country": "FR", "id": "58030a01-e69f-43df-a8da-f950b29d7388" },
+        "material": { "country": "CN", "id": "58030a01-e69f-43df-a8da-f950b29d7388" },
         "transforms": [
-          { "country": "FR", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
+          { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
         ]
       },
       {
         "amount": 3.8,
-        "material": { "country": "FR", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+        "material": { "country": "CN", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
         "transforms": [
-          { "country": "FR", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+          { "country": "CN", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
         ]
       },
       {
         "amount": 54,
-        "material": { "country": "FR", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
+        "material": { "country": "CN", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
         "transforms": [
-          { "country": "FR", "id": "ea284007-49a8-4be1-95fc-452ea180285a" }
+          { "country": "CN", "id": "ea284007-49a8-4be1-95fc-452ea180285a" }
         ]
       },
       {
         "amount": 20,
-        "material": { "country": "FR", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+        "material": { "country": "CN", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
         "transforms": [
-          { "country": "FR", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
+          { "country": "CN", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
         ]
       },
       {
         "amount": 18,
-        "material": { "country": "FR", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+        "material": { "country": "CN", "id": "c5295f47-0307-48a6-8552-3705063af767" },
         "transforms": [
-          { "country": "FR", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+          { "country": "CN", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
         ]
       },
       {
         "amount": 4.7,
-        "material": { "country": "FR", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
+        "material": { "country": "CN", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
       }
     ],
     "id": "a1cb65d8-d17e-4381-b42f-b82a23feef6a",
-    "name": "Batterie Li-ion 52kWh, NMC622, France",
+    "name": "Batterie Li-ion 52kWh, NMC622, Chine",
     "scopes": ["veli"]
   },
   {
