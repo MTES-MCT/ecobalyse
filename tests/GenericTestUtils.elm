@@ -5,6 +5,7 @@ module GenericTestUtils exposing
     , findProcessByUuidString
     , findProductCategoryByLabel
     , getEcsImpact
+    , nonExistentProcessId
     , nonExistentUuid
     , updateRequirementsProcess
     )
@@ -67,6 +68,12 @@ getEcsImpact =
 nonExistentUuid : String
 nonExistentUuid =
     "5fad4e70-5736-552d-a686-97e4fb627c37"
+
+
+nonExistentProcessId : () -> Process.Id
+nonExistentProcessId () =
+    Process.idFromString nonExistentUuid
+        |> TestUtils.orCrash "nonExistentProcessId"
 
 
 updateRequirementsProcess : Process -> (Process -> Process) -> Requirements db -> Requirements db

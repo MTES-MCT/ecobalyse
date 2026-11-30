@@ -15,16 +15,7 @@ import GenericFixtures
 import GenericTestUtils as GTU
 import Json.Encode as Encode
 import Test exposing (..)
-import TestUtils
-    exposing
-        ( db
-        , decodeJson
-        , decodeJsonThen
-        , expectResultErrorContains
-        , expectStringContains
-        , suiteFromResult
-        , suiteFromResult4
-        )
+import TestUtils exposing (db, decodeJson, decodeJsonThen, expectResultErrorContains, expectStringContains, suiteFromResult, suiteFromResult3)
 
 
 suite : Test
@@ -167,9 +158,7 @@ suite =
                             |> .country
                             |> Expect.equal Nothing
                 ]
-            , suiteFromResult4 "validate"
-                -- Non-existing process
-                (Process.idFromString GTU.nonExistentUuid)
+            , suiteFromResult3 "validate"
                 -- Steel process
                 fixtures.steel
                 -- Sawing process
@@ -177,7 +166,12 @@ suite =
                 -- Dry distribution process
                 fixtures.dryDistribution
                 -- Tests
-                (\nonExistingProcessId steelProcess sawingProcess dryDistributionProcess ->
+                (\steelProcess sawingProcess dryDistributionProcess ->
+                    let
+                        -- Non-existing process
+                        nonExistingProcessId =
+                            GTU.nonExistentProcessId ()
+                    in
                     [ describe "amount validation"
                         [ test "should reject a non-positive amount" <|
                             \() ->
