@@ -765,7 +765,7 @@
   {
     "category": "Voiture",
     "id": "4582eb3a-e6fd-40e2-9c0c-fd65ac222e00",
-    "name": "Voiture électrique CatB, batterie NMC, 15kWh/100km - Europe de l'Ouest",
+    "name": "Voiture électrique CatB, batterie NMC FR, 15kWh/100km - Europe de l'Ouest",
     "query": {
       "assembly": { "country": "REO", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
       "components": [
@@ -924,7 +924,7 @@
   {
     "category": "Voiture",
     "id": "4582eb3a-e6fd-40e2-9c0c-fd65ac222e01",
-    "name": "Voiture électrique CatB, Batterie LFP, 15kWh/100km - Europe de l'Ouest",
+    "name": "Voiture électrique CatB, batterie LFP CN, 15kWh/100km - Europe de l'Ouest",
     "query": {
       "assembly": { "country": "REO", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
       "components": [
