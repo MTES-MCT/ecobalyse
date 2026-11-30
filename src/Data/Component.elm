@@ -2278,6 +2278,9 @@ extractUnitMass (Results { mass, quantity }) =
 
 
 {-| Final element amount once the item unit mass is applied.
+
+Take an element amount and apply the item unit mass ratio to it.
+
 -}
 finalElementAmount : DataContainer db -> Component -> Item -> Amount -> Result String Amount
 finalElementAmount db component item amount =
@@ -3334,7 +3337,7 @@ updateElement ( ( component, itemIndex ), elementIndex ) update =
 
 
 {-| Update the amount of a target element in an Item. If the component's unit mass is known, apply
-the ratio to all elements except the one being edited, so that those elements keep the effective mass
+the ratio to all elements except the one being edited, so that those elements keep the final mass
 they had under that unit mass once it is cleared.
 -}
 updateElementAmount : DataContainer db -> TargetElement -> Amount -> List Item -> Result String (List Item)
