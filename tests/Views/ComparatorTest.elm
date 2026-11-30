@@ -17,7 +17,7 @@ import TestUtils
         , expectFloatDifferent
         , expectFloatMostlyEqual
         , expectResultMostlyEqual
-        , suiteFromResult2
+        , suiteFromResult
         )
 import Time
 import Views.Comparator as Comparator
@@ -26,11 +26,13 @@ import Views.Comparator as Comparator
 suite : Test
 suite =
     describe "Views.Comparator" <|
-        [ suiteFromResult2 "complements"
-            (componentConfig db)
+        [ suiteFromResult "complements"
             (cookedHamBookmark db)
-            (\config bookmark ->
+            (\bookmark ->
                 let
+                    config =
+                        componentConfig db
+
                     reqs =
                         { componentConfig = config, db = db }
 

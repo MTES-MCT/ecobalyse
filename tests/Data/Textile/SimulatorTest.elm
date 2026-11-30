@@ -20,16 +20,12 @@ import TestUtils exposing (componentConfig, db, suiteFromResult, tShirtCotonFran
 
 getImpact : Db -> Definition.Trigram -> Query -> Result String Float
 getImpact db trigram query =
-    componentConfig db
-        |> Result.andThen
-            (\config ->
-                query
-                    |> Simulator.compute db config
-                    |> Result.map
-                        (.impacts
-                            >> ImpactSet.getImpact trigram
-                            >> Impact.toFloat
-                        )
+    query
+        |> Simulator.compute db (componentConfig db)
+        |> Result.map
+            (.impacts
+                >> ImpactSet.getImpact trigram
+                >> Impact.toFloat
             )
 
 
@@ -51,8 +47,7 @@ ecs =
 
 computeWithDefaultComponentConfig : Db -> Query -> Result String Simulator
 computeWithDefaultComponentConfig db query =
-    componentConfig db
-        |> Result.andThen (\config -> query |> Simulator.compute db config)
+    query |> Simulator.compute db (componentConfig db)
 
 
 suite : Test
@@ -225,11 +220,8 @@ suite =
                 (\query ->
                     [ test "compute total impacts without complements" <|
                         \() ->
-                            componentConfig db
-                                |> Result.andThen
-                                    (\config ->
-                                        query |> Simulator.compute db config
-                                    )
+                            query
+                                |> Simulator.compute db (componentConfig db)
                                 |> Result.map
                                     (Simulator.getTotalImpactsWithoutComplements
                                         >> ImpactSet.getImpact Definition.Ecs
