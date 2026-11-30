@@ -15,7 +15,7 @@ import Expect
 import Length
 import Mass
 import Test exposing (..)
-import TestUtils exposing (db, itFromResult)
+import TestUtils exposing (db)
 
 
 expectImpactEqual : Impact -> Maybe Impact -> Expect.Expectation
@@ -212,14 +212,18 @@ suite =
                                                 |> Expect.within (Expect.Absolute 0.01) 3504703.8195
                                     ]
                             )
-                         , itFromResult "should compute a total scoring value consistent with the per-kg ecs impact"
-                            (royalPizzaResults |> Result.map Tuple.second)
-                            (\{ perKg, scoring } ->
-                                perKg
-                                    |> ImpactSet.getImpact Definition.Ecs
-                                    |> Impact.toFloat
-                                    |> Expect.within (Expect.Absolute 0.01) (Impact.toFloat scoring.all)
-                            )
+                         , test "should compute a total scoring value consistent with the per-kg ecs impact" <|
+                            \() ->
+                                royalPizzaResults
+                                    |> Result.map Tuple.second
+                                    |> Result.map
+                                        (\{ perKg, scoring } ->
+                                            perKg
+                                                |> ImpactSet.getImpact Definition.Ecs
+                                                |> Impact.toFloat
+                                                |> Expect.within (Expect.Absolute 0.01) (Impact.toFloat scoring.all)
+                                        )
+                                    |> TestUtils.resultToExpectation
                          ]
                         )
                     , describe "raw-to-cooked checks"
