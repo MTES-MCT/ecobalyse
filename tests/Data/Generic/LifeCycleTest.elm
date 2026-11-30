@@ -39,7 +39,6 @@ import TestUtils
         , expectFloatMostlyEqual
         , expectOk
         , expectResultErrorContains
-        , itFromResult
         , itFromResult2
         , suiteFromResult
         , suiteFromResult2
@@ -1017,21 +1016,27 @@ suite =
                                         |> LE.getAt 1
                                         |> Result.fromMaybe "No second operation mass"
                             in
-                            [ itFromResult "should halve mass after the first 50% waste operation"
-                                firstMass
-                                (expectFloatMostlyEqual
-                                    (productionMass * qtyVariationRatioFloat)
-                                )
+                            [ test "should halve mass after the first 50% waste operation" <|
+                                \() ->
+                                    firstMass
+                                        |> Result.map
+                                            (expectFloatMostlyEqual
+                                                (productionMass * qtyVariationRatioFloat)
+                                            )
+                                        |> TestUtils.resultToExpectation
                             , test "should reduce end product mass to a quarter after two 50% waste operations" <|
                                 \() ->
                                     expectFloatMostlyEqual
                                         (productionMass * qtyVariationRatioFloat * qtyVariationRatioFloat)
                                         (Mass.inKilograms lifeCycle.productMass)
-                            , itFromResult "should apply the second 50% waste ratio on the remaining mass"
-                                secondMass
-                                (expectFloatMostlyEqual
-                                    (productionMass * qtyVariationRatioFloat * qtyVariationRatioFloat)
-                                )
+                            , test "should apply the second 50% waste ratio on the remaining mass" <|
+                                \() ->
+                                    secondMass
+                                        |> Result.map
+                                            (expectFloatMostlyEqual
+                                                (productionMass * qtyVariationRatioFloat * qtyVariationRatioFloat)
+                                            )
+                                        |> TestUtils.resultToExpectation
                             ]
                         )
                     , itFromResult2 "should localize energy mixes to the assembly country when it is set"
@@ -1586,23 +1591,26 @@ suite =
                                 withAirTransport
                                     |> Expect.greaterThan noAirTransport
                             )
-                        , itFromResult "should cool pre-assembly transports for a `transported_cooled` material, even when cooling is disabled"
-                            -- note: using wood as an example, which is not tagged as transported_cooled
-                            fixtures.wood
-                            (\woodProcess ->
-                                let
-                                    testSpecificReqs =
-                                        requirements
-                                            |> GTU.updateRequirementsProcess woodProcess
-                                                -- tag the process as transported_cooled
-                                                (\process -> { process | categories = Category.TransportedCooled :: process.categories })
-                                in
-                                """{"components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]}"""
-                                    |> decodeJsonThen (Query.decode db.processes) (LifeCycle.compute testSpecificReqs)
-                                    |> Result.map (.transports >> .toAssembly >> .roadCooled >> Length.inKilometers)
-                                    |> Result.withDefault 0
-                                    |> Expect.greaterThan 0
-                            )
+                        , test "should cool pre-assembly transports for a `transported_cooled` material, even when cooling is disabled" <|
+                            \() ->
+                                -- note: using wood as an example, which is not tagged as transported_cooled
+                                fixtures.wood
+                                    |> Result.map
+                                        (\woodProcess ->
+                                            let
+                                                testSpecificReqs =
+                                                    requirements
+                                                        |> GTU.updateRequirementsProcess woodProcess
+                                                            -- tag the process as transported_cooled
+                                                            (\process -> { process | categories = Category.TransportedCooled :: process.categories })
+                                            in
+                                            """{"components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]}"""
+                                                |> decodeJsonThen (Query.decode db.processes) (LifeCycle.compute testSpecificReqs)
+                                                |> Result.map (.transports >> .toAssembly >> .roadCooled >> Length.inKilometers)
+                                                |> Result.withDefault 0
+                                                |> Expect.greaterThan 0
+                                        )
+                                    |> TestUtils.resultToExpectation
                         , itFromResult "should not cool pre-assembly transport through the cooling option for a non-tagged material"
                             ("""{
                                       "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }],
