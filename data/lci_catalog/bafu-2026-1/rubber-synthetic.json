@@ -1,7 +1,7 @@
 {
   "activityName": "Synthetic rubber, at plant {RER} U",
   "activityNameEI": "synthetic rubber//[RER] synthetic rubber production",
-  "categories": ["material", "material_type:rubber"],
+  "categories": ["material", "material_type:rubber", "use"],
   "comment": "",
   "displayName": "Caoutchouc synthétique",
   "elecKwh": 0.0,
@@ -9,8 +9,16 @@
   "id": "5cae8f4a-125c-57a7-853b-b5648902badc",
   "metadata": [
     {
+      "categories": ["material", "material_type:rubber"],
+      "displayName": "Caoutchouc synthétique",
       "id": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a",
       "scopes": ["furniture", "object", "veli"]
+    },
+    {
+      "categories": ["use"],
+      "displayName": "Chambres à air",
+      "id": "1a9a2489-53a0-4ec3-a1b2-7a23687318a7",
+      "scopes": ["veli"]
     }
   ],
   "qtyVariationRatio": 1,
