@@ -506,10 +506,9 @@ suite =
                                             |> Maybe.andThen (.elements >> LE.getAt 0)
                                             -- and its material process id
                                             |> Maybe.map (.material >> .id)
+                                            -- it should be equal to the one we swapped in
+                                            |> Expect.equal (Just validTestProcess.id)
                                     )
-                                |> Result.map
-                                    -- it should be equal to the one we swapped in
-                                    (Expect.equal (Just validTestProcess.id))
                                 |> TestUtils.resultToExpectation
                     , test "should reject an invalid element material" <|
                         \() ->
