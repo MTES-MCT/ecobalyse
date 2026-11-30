@@ -43,9 +43,10 @@ import Static.TestJson as TestJson
 import Test exposing (..)
 
 
-componentConfig : Db -> Result String Config
+componentConfig : Db -> Config
 componentConfig db_ =
     Config.parse db_ TestJson.componentConfigJson
+        |> orCrash "test requirements"
 
 
 decodeJson : Decoder a -> String -> Result String a
@@ -250,3 +251,13 @@ tShirtCotonFrance =
                     , countrySpinning = Just CountryCode.france
                 }
             )
+
+
+orCrash : String -> Result String a -> a
+orCrash name result =
+    case result of
+        Ok a ->
+            a
+
+        Err error ->
+            Debug.todo ("Failed to set up '" ++ name ++ "':\n\n" ++ error)

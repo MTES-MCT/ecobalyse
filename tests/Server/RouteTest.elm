@@ -430,13 +430,8 @@ testEndpoint :
     -> Encode.Value
     -> Maybe Route.Route
 testEndpoint dbs method url body =
-    case componentConfig dbs of
-        Ok config ->
-            createServerRequest dbs method url body
-                |> Route.endpoint dbs config
-
-        Err _ ->
-            Nothing
+    createServerRequest dbs method url body
+        |> Route.endpoint dbs (componentConfig db)
 
 
 testFoodEndpoint : Db -> Encode.Value -> Maybe Route.Route

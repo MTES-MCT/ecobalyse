@@ -85,19 +85,20 @@ suite =
                             |> Expect.equal (Ok ( 500, 0, 2500 ))
                 ]
             ]
-        , TestUtils.suiteFromResult "computeImpacts"
-            (componentConfig db)
-            (\{ transports } ->
-                [ test "should compute transport impacts" <|
-                    \() ->
-                        chinaToFrance
-                            |> Transport.computeImpacts transports.modeProcesses Mass.kilogram
-                            |> .impacts
-                            |> ImpactSet.getImpact Definition.Ecs
-                            |> Impact.toFloat
-                            |> Expect.greaterThan 0
-                ]
-            )
+        , describe "computeImpacts"
+            [ test "should compute transport impacts" <|
+                \() ->
+                    let
+                        { transports } =
+                            componentConfig db
+                    in
+                    chinaToFrance
+                        |> Transport.computeImpacts transports.modeProcesses Mass.kilogram
+                        |> .impacts
+                        |> ImpactSet.getImpact Definition.Ecs
+                        |> Impact.toFloat
+                        |> Expect.greaterThan 0
+            ]
         , describe "getTransportBetween"
             [ test "should retrieve distance between two countries" <|
                 \() ->
