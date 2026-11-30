@@ -86,15 +86,15 @@ expressionVisitor (Node _ node) context =
                         Expression.ParenthesizedExpression (Node insideParensRange _) ->
                             [ Fix.replaceRangeBy itFromResultRange "test"
                             , Fix.insertAt titleRange.end " <| \\() -> "
-                            , Fix.replaceRangeBy { start = { row = resultRange.end.row, column = resultRange.end.column - 1 }, end = resultRange.end } "|> Result.map ("
-                            , Fix.insertAt fnRange.end ") |> TestUtils.resultToExpectation"
+                            , Fix.replaceRangeBy { start = insideParensRange.end, end = resultRange.end } "|> Result.map ("
+                            , Fix.insertAt fnRange.end ") |> TestUtils.resultToExpectation)"
                             ]
 
                         _ ->
                             [ Fix.replaceRangeBy itFromResultRange "test"
                             , Fix.insertAt titleRange.end " <| \\() -> "
                             , Fix.insertAt fnRange.start "|> Result.map ("
-                            , Fix.insertAt fnRange.end ") |> TestUtils.resultToExpectation"
+                            , Fix.insertAt fnRange.end " |> TestUtils.resultToExpectation"
                             ]
                     )
               ]
