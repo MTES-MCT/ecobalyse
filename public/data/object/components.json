@@ -899,19 +899,6 @@
     "scopes": ["veli", "furniture", "object"]
   },
   {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 1.26,
-        "material": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b",
-        "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
-      }
-    ],
-    "id": "10e199b6-7e5f-47d9-bc85-9959c4e9ee62",
-    "name": "Boite plastique PP 45L (55 * 45 * 39)",
-    "scopes": ["furniture", "object"]
-  },
-  {
     "comment": "pile alcaline AAA de 11g, hors emballage",
     "elements": [
       {
@@ -966,15 +953,6 @@
     "scopes": ["veli"]
   },
   {
-    "comment": null,
-    "elements": [
-      { "amount": 1.0, "material": "e1631a47-95b0-46e8-bde3-0f77850fa1d1" }
-    ],
-    "id": "3955d88b-4c39-4e1e-9af1-0a0908ea7d5f",
-    "name": "Emballage carton (1 kg)",
-    "scopes": ["furniture", "object"]
-  },
-  {
     "comment": "",
     "elements": [
       {
@@ -991,24 +969,6 @@
     "id": "82f868be-ac18-4d96-b6bb-6bed7a65e737",
     "name": "Fibre de carbone (plastique renforcé fibre de carbone)",
     "scopes": ["furniture", "object", "veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      { "amount": 1.0, "material": "c5e8e39e-276f-4a31-8289-1265af9c9a9e" }
-    ],
-    "id": "a5d0097f-1121-407b-acb1-35065d4f9fda",
-    "name": "Emballage plastique (1 kg)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      { "amount": 15.0, "material": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
-    ],
-    "id": "330c2ce9-f91b-42f3-bcdd-335da7f1d141",
-    "name": "Mousse polyurethane (canapé 3p)",
-    "scopes": ["furniture", "object"]
   },
   {
     "comment": null,
@@ -1475,33 +1435,6 @@
     "scopes": ["furniture", "object", "veli"]
   },
   {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.138,
-        "material": "dc58fc13-b036-46ed-ab5f-fd0a112e8b78",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      }
-    ],
-    "id": "05e11d8d-39be-4593-b8fa-fd5bd3de82c1",
-    "name": "Plateau chêne (250 * 110 * 5)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.138,
-        "material": "dc58fc13-b036-46ed-ab5f-fd0a112e8b78",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      },
-      { "amount": 0.4, "material": "76fa04fe-e6ab-46a7-91c9-28589035d4f2" }
-    ],
-    "id": "260bdfe2-1bef-4fd6-bf68-6e6174686d0d",
-    "name": "Plateau chêne verni (250 * 110 * 5)",
-    "scopes": ["furniture", "object"]
-  },
-  {
     "comment": "50% caoutchouc (40% synthétique, 10% naturel), 30% noir de carbone, 12% PET, 7% acier inoxydable, 1% laiton",
     "elements": [
       { "amount": 0.4, "material": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a" },
@@ -1518,23 +1451,6 @@
     "id": "a3a49642-1083-41af-85cb-f47e6770352a",
     "name": "Pneu",
     "scopes": ["veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 29.0,
-        "material": "7cd80a58-6d07-4abc-ab41-624c0d1487c7",
-        "transforms": [
-          "ea284007-49a8-4be1-95fc-452ea180285a",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
-        ]
-      }
-    ],
-    "id": "b09809e2-9616-49d0-a039-f26d4806d141",
-    "name": "Structure acier (canapé 3p)",
-    "scopes": ["furniture", "object"]
   },
   {
     "comment": null,
