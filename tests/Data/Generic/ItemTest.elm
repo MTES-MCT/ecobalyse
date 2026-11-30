@@ -58,7 +58,7 @@ suite =
                         \() ->
                             chair
                                 |> Result.andThen (Item.addElement ( testComponent, 1 ) validMaterial)
-                                |> Result.map
+                                |> TestUtils.expectOk
                                     (\items ->
                                         items
                                             -- get second component item
@@ -72,14 +72,12 @@ suite =
                                             -- it should be equal to the one we swapped in
                                             |> Expect.equal (Just validMaterial.id)
                                     )
-                                |> TestUtils.resultToExpectation
                     , test "should not overwrite the item name when adding an element" <|
                         \() ->
                             chair
                                 |> Result.andThen (Item.addElement ( testComponent, 1 ) validMaterial)
                                 |> Result.map (LE.getAt 1 >> Maybe.andThen .custom >> Maybe.andThen .name)
-                                |> Result.map (Expect.equal Nothing)
-                                |> TestUtils.resultToExpectation
+                                |> TestUtils.expectOk (Expect.equal Nothing)
                     , test "should preserve an existing custom name when adding an element" <|
                         \() ->
                             [ Item.createItem Nothing ]
@@ -87,15 +85,13 @@ suite =
                                 |> Result.map (Item.updateItemCustomName ( Component.empty, 0 ) "custom label")
                                 |> Result.andThen (Item.addElement ( Component.empty, 0 ) validMaterial)
                                 |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
-                                |> Result.map (Expect.equal (Just "custom label"))
-                                |> TestUtils.resultToExpectation
+                                |> TestUtils.expectOk (Expect.equal (Just "custom label"))
                     , test "should use raw material name when adding the first element to an item" <|
                         \() ->
                             [ Item.createItem Nothing ]
                                 |> Item.addElement ( Component.empty, 0 ) validMaterial
                                 |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
-                                |> Result.map (Expect.equal validMaterial.displayName)
-                                |> TestUtils.resultToExpectation
+                                |> TestUtils.expectOk (Expect.equal validMaterial.displayName)
                     , test "should reject an invalid element material" <|
                         \() ->
                             chair
@@ -126,8 +122,7 @@ suite =
                                             -- and its material process id
                                             |> Maybe.map .transforms
                                     )
-                                |> Result.map (Expect.equal (Just [ Component.nonLocalizedProcess validTransformProcess.id ]))
-                                |> TestUtils.resultToExpectation
+                                |> TestUtils.expectOk (Expect.equal (Just [ Component.nonLocalizedProcess validTransformProcess.id ]))
                     , test "should reject an invalid transformation process" <|
                         \() ->
                             chair
@@ -163,15 +158,13 @@ suite =
                             itemsWithMaterialCountry
                                 |> Result.andThen (Item.addOrSetProcess requirements.db Category.Transform targetItem (Just 0) firstTransform)
                                 |> Result.map (elementTransformCountryAt 0 0 0)
-                                |> Result.map (Expect.equal (Just CountryCode.france))
-                                |> TestUtils.resultToExpectation
+                                |> TestUtils.expectOk (Expect.equal (Just CountryCode.france))
                     , test "should default a new transform country to the last transform country" <|
                         \() ->
                             itemsWithExistingTransform
                                 |> Result.andThen (Item.addOrSetProcess requirements.db Category.Transform targetItem (Just 0) secondTransform)
                                 |> Result.map (elementTransformCountryAt 0 0 1)
-                                |> Result.map (Expect.equal (Just (CountryCode.fromString "DE")))
-                                |> TestUtils.resultToExpectation
+                                |> TestUtils.expectOk (Expect.equal (Just (CountryCode.fromString "DE")))
                     ]
                 )
             , suiteFromResult "addItem"
@@ -222,8 +215,7 @@ suite =
                                     >> Maybe.map (.material >> .country)
                                     >> Result.fromMaybe "Missing custom element material country"
                                 )
-                            |> Result.map (Expect.equal (Just CountryCode.china))
-                            |> TestUtils.resultToExpectation
+                            |> TestUtils.expectOk (Expect.equal (Just CountryCode.china))
                 , test "should decode an item with a custom transform country override" <|
                     \() ->
                         """{
@@ -250,8 +242,7 @@ suite =
                                     >> Maybe.map .country
                                     >> Result.fromMaybe "Missing custom element transform country"
                                 )
-                            |> Result.map (Expect.equal (Just CountryCode.china))
-                            |> TestUtils.resultToExpectation
+                            |> TestUtils.expectOk (Expect.equal (Just CountryCode.china))
                 , test "should decode an item with name and elements at the root" <|
                     \() ->
                         """{
@@ -269,8 +260,7 @@ suite =
                                     >> Maybe.andThen .name
                                     >> Result.fromMaybe "Missing custom name"
                                 )
-                            |> Result.map (Expect.equal "Tomate FR")
-                            |> TestUtils.resultToExpectation
+                            |> TestUtils.expectOk (Expect.equal "Tomate FR")
                 , test "should reject an item with an invalid nested custom object" <|
                     \() ->
                         """{"quantity":1,"custom":{"name":"X"}}"""
@@ -307,8 +297,7 @@ suite =
                                     >> Maybe.andThen .name
                                     >> Result.fromMaybe "Missing custom name"
                                 )
-                            |> Result.map (Expect.equal "Nested name")
-                            |> TestUtils.resultToExpectation
+                            |> TestUtils.expectOk (Expect.equal "Nested name")
                 , test "should encode custom fields at the item root" <|
                     \() ->
                         """{
@@ -325,14 +314,13 @@ suite =
                                 }"""
                             |> decodeJsonThen Item.decode
                                 (Item.encode >> Encode.encode 0 >> Ok)
-                            |> Result.map
+                            |> TestUtils.expectOk
                                 (Expect.all
                                     [ String.contains "\"custom\"" >> Expect.equal False
                                     , String.contains "\"elements\"" >> Expect.equal True
                                     , String.contains "\"name\":\"Test\"" >> Expect.equal True
                                     ]
                                 )
-                            |> TestUtils.resultToExpectation
                 ]
             , suiteFromResult "toComponent"
                 ("""{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
@@ -386,9 +374,8 @@ suite =
                                }
                             }"""
                         |> decodeJsonThen Item.decode (Item.toString db)
-                        |> Result.map
+                        |> TestUtils.expectOk
                             (Expect.equal "1 Pied 70 cm (plein bois) [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
-                        |> TestUtils.resultToExpectation
             , test "toString with an existing component and a custom name" <|
                 \() ->
                     -- setup
@@ -409,9 +396,8 @@ suite =
                                }
                             }"""
                         |> decodeJsonThen Item.decode (Item.toString db)
-                        |> Result.map
+                        |> TestUtils.expectOk
                             (Expect.equal "1 Customized existing component [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
-                        |> TestUtils.resultToExpectation
             , test "toString with a new component" <|
                 \() ->
                     """ { "quantity": 1,
@@ -430,9 +416,8 @@ suite =
                                }
                             }"""
                         |> decodeJsonThen Item.decode (Item.toString db)
-                        |> Result.map
+                        |> TestUtils.expectOk
                             (Expect.equal "1 Custom new component [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
-                        |> TestUtils.resultToExpectation
             , suiteFromResult2 "removeElement"
                 -- setup
                 fixtures.sofaFabric
@@ -456,8 +441,7 @@ suite =
                                             -- get custom elements length
                                             |> Maybe.map (.elements >> List.length)
                                     )
-                                |> Result.map (Expect.equal (Just 2))
-                                |> TestUtils.resultToExpectation
+                                |> TestUtils.expectOk (Expect.equal (Just 2))
                     ]
                 )
             , suiteFromResult2 "removeElementTransform"
@@ -471,7 +455,7 @@ suite =
                                 |> Result.andThen (Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing testProcess)
                                 |> Result.map (Item.removeElementTransform ( ( testComponent, 1 ), 0 ) 0)
                                 |> Result.map (LE.getAt 1)
-                                |> Result.map
+                                |> TestUtils.expectOk
                                     (Expect.equal
                                         (Just
                                             { custom = Nothing
@@ -481,7 +465,6 @@ suite =
                                             }
                                         )
                                     )
-                                |> TestUtils.resultToExpectation
                     ]
                 )
             , suiteFromResult3 "setElementMaterial"
@@ -495,7 +478,7 @@ suite =
                         \() ->
                             chair
                                 |> Result.andThen (Item.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) validTestProcess)
-                                |> Result.map
+                                |> TestUtils.expectOk
                                     (\items ->
                                         items
                                             -- get second component item
@@ -509,7 +492,6 @@ suite =
                                             -- it should be equal to the one we swapped in
                                             |> Expect.equal (Just validTestProcess.id)
                                     )
-                                |> TestUtils.resultToExpectation
                     , test "should reject an invalid element material" <|
                         \() ->
                             chair
@@ -534,8 +516,7 @@ suite =
                                             |> Maybe.andThen .custom
                                             |> Maybe.andThen .name
                                     )
-                                |> Result.map (Expect.equal (Just "My custom component"))
-                                |> TestUtils.resultToExpectation
+                                |> TestUtils.expectOk (Expect.equal (Just "My custom component"))
                     , test "should trim a custom item name when serializing it" <|
                         \() ->
                             """ [ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
@@ -550,8 +531,7 @@ suite =
                                             |> Maybe.andThen .custom
                                             |> Maybe.andThen .name
                                     )
-                                |> Result.map (Expect.equal (Just "My custom component"))
-                                |> TestUtils.resultToExpectation
+                                |> TestUtils.expectOk (Expect.equal (Just "My custom component"))
                     ]
                 )
             , describe "validate"
@@ -664,61 +644,61 @@ unitMassTestSuite requirements fixtures =
     in
     [ test "should scale element masses to unitMass without rewriting stored amounts" <|
         \() ->
-            Result.map2
-                (\unscaled scaled ->
-                    let
-                        elementMasses results =
-                            Results.extractItems results
-                                |> List.map (Results.extractMass >> Mass.inKilograms)
-
-                        shares results =
-                            Results.extractItems results
-                                |> List.map
-                                    (\elementResults ->
-                                        Results.extractUnitMass results
-                                            |> Component.elementMassShare (Results.extractMass elementResults)
-                                    )
-                    in
-                    expectAllSucceed
-                        [ Results.extractUnitMass scaled
-                            |> Mass.inKilograms
-                            |> expectFloatMostlyEqual 0.5
-                        , case elementMasses scaled of
-                            [ first, second ] ->
-                                expectAllSucceed
-                                    [ first |> expectFloatMostlyEqual 0.25
-                                    , second |> expectFloatMostlyEqual 0.25
-                                    ]
-
-                            _ ->
-                                Expect.fail "two element masses were expected"
-                        , shares scaled
-                            |> Expect.equal [ Split.half, Split.half ]
-                        , Results.extractMass scaled
-                            |> Mass.inKilograms
-                            |> expectFloatMostlyEqual (Results.extractUnitMass scaled |> Mass.inKilograms)
-                        , GTU.extractEcsImpact scaled
-                            |> expectFloatMostlyEqual (GTU.extractEcsImpact unscaled * 0.25)
-                        , twoKilogramElements (Just 0.5) 1
-                            |> decodeJson Item.decode
-                            |> Result.map
-                                (\item ->
-                                    ( item.unitMass |> Maybe.map Mass.inKilograms
-                                    , item.custom
-                                        |> Maybe.map (.elements >> List.map (.amount >> Amount.toFloat))
-                                    )
-                                )
-                            |> Expect.equal (Ok ( Just 0.5, Just [ 1, 1 ] ))
-                        ]
-                )
+            Result.map2 Tuple.pair
                 (twoKilogramElements Nothing 1 |> toComputedResults)
                 (twoKilogramElements (Just 0.5) 1 |> toComputedResults)
-                |> TestUtils.resultToExpectation
+                |> TestUtils.expectOk
+                    (\( unscaled, scaled ) ->
+                        let
+                            elementMasses results =
+                                Results.extractItems results
+                                    |> List.map (Results.extractMass >> Mass.inKilograms)
+
+                            shares results =
+                                Results.extractItems results
+                                    |> List.map
+                                        (\elementResults ->
+                                            Results.extractUnitMass results
+                                                |> Component.elementMassShare (Results.extractMass elementResults)
+                                        )
+                        in
+                        expectAllSucceed
+                            [ Results.extractUnitMass scaled
+                                |> Mass.inKilograms
+                                |> expectFloatMostlyEqual 0.5
+                            , case elementMasses scaled of
+                                [ first, second ] ->
+                                    expectAllSucceed
+                                        [ first |> expectFloatMostlyEqual 0.25
+                                        , second |> expectFloatMostlyEqual 0.25
+                                        ]
+
+                                _ ->
+                                    Expect.fail "two element masses were expected"
+                            , shares scaled
+                                |> Expect.equal [ Split.half, Split.half ]
+                            , Results.extractMass scaled
+                                |> Mass.inKilograms
+                                |> expectFloatMostlyEqual (Results.extractUnitMass scaled |> Mass.inKilograms)
+                            , GTU.extractEcsImpact scaled
+                                |> expectFloatMostlyEqual (GTU.extractEcsImpact unscaled * 0.25)
+                            , twoKilogramElements (Just 0.5) 1
+                                |> decodeJson Item.decode
+                                |> Result.map
+                                    (\item ->
+                                        ( item.unitMass |> Maybe.map Mass.inKilograms
+                                        , item.custom
+                                            |> Maybe.map (.elements >> List.map (.amount >> Amount.toFloat))
+                                        )
+                                    )
+                                |> Expect.equal (Ok ( Just 0.5, Just [ 1, 1 ] ))
+                            ]
+                    )
     , test "should multiply total mass by quantity while keeping unitMass" <|
         \() ->
             twoKilogramElements (Just 0.5) 2
                 |> toComputedResults
-                |> Result.map
+                |> TestUtils.expectOk
                     (\results ->
                         expectAllSucceed
                             [ Results.extractUnitMass results
@@ -729,7 +709,6 @@ unitMassTestSuite requirements fixtures =
                                 |> expectFloatMostlyEqual 1
                             ]
                     )
-                |> TestUtils.resultToExpectation
     , test "should keep unit mass equal to the requested value when a transform wastes half the amount" <|
         \() ->
             """{ "quantity": 1,
@@ -763,7 +742,7 @@ unitMassTestSuite requirements fixtures =
                                             )
                                 )
                     )
-                |> Result.map
+                |> TestUtils.expectOk
                     (\( unscaledKg, halvedKg, maybeAmount ) ->
                         expectAllSucceed
                             [ halvedKg |> expectFloatMostlyEqual (unscaledKg / 2)
@@ -775,7 +754,6 @@ unitMassTestSuite requirements fixtures =
                                     Expect.fail "missing element final amount"
                             ]
                     )
-                |> TestUtils.resultToExpectation
     , test "should reject a zero unitMass" <|
         \() ->
             """{"quantity": 1, "unitMass": 0}"""
@@ -815,9 +793,8 @@ unitMassTestSuite requirements fixtures =
         \() ->
             steelWithCustomUnitMass
                 |> Result.andThen (finalElementAmountFromFloat 1)
-                |> Result.map
+                |> TestUtils.expectOk
                     (expectFloatMostlyEqual 0.247)
-                |> TestUtils.resultToExpectation
     , test "should keep the stored amount when unitMass is absent" <|
         \() ->
             twoKilogramElements Nothing 1
@@ -826,9 +803,8 @@ unitMassTestSuite requirements fixtures =
                         Amount.fromFloat 1
                             |> Item.finalElementAmount requirements.db Component.empty item
                     )
-                |> Result.map
+                |> TestUtils.expectOk
                     (Amount.toFloat >> expectFloatMostlyEqual 1)
-                |> TestUtils.resultToExpectation
     , test "should expose the final element amount rather than the incoming material amount" <|
         \() ->
             sawedWood
@@ -850,7 +826,7 @@ unitMassTestSuite requirements fixtures =
                             (finalElementAmountFromFloat 1 halved)
                             (computeItem halved |> Result.andThen incomingAmount)
                     )
-                |> Result.map
+                |> TestUtils.expectOk
                     (\( amount, incoming ) ->
                         -- sawing wastes 50%, so the incoming amount is twice the final one
                         expectAllSucceed
@@ -858,7 +834,6 @@ unitMassTestSuite requirements fixtures =
                             , incoming |> expectFloatMostlyEqual 1
                             ]
                     )
-                |> TestUtils.resultToExpectation
     , test "should restore a 1kg element amount, unit mass and incoming material when the final amount is edited back to 1" <|
         \() ->
             steelWithCustomUnitMass
@@ -868,7 +843,7 @@ unitMassTestSuite requirements fixtures =
                         computeItem updated
                             |> Result.map (\results -> ( updated, results ))
                     )
-                |> Result.map
+                |> TestUtils.expectOk
                     (\( updated, results ) ->
                         expectAllSucceed
                             [ updated.unitMass |> Expect.equal Nothing
@@ -879,7 +854,6 @@ unitMassTestSuite requirements fixtures =
                             , incomingAmount results |> expectOk (expectFloatMostlyEqual 1)
                             ]
                     )
-                |> TestUtils.resultToExpectation
     , test "should update final amounts and clear unitMass when an element amount changes" <|
         \() ->
             twoKilogramElements (Just 0.5) 1
@@ -893,7 +867,7 @@ unitMassTestSuite requirements fixtures =
                                         |> Result.map (\results -> ( updated, results ))
                                 )
                     )
-                |> Result.map
+                |> TestUtils.expectOk
                     (\( updated, results ) ->
                         -- Unscaled mass is 1 + 1 = 2 kg, so the 0.5 kg override applies a ratio of 0.5 / 2 = 0.25;
                         -- Edited amount replaces the first element (0.4 kg);
@@ -915,7 +889,6 @@ unitMassTestSuite requirements fixtures =
                                 |> expectFloatMostlyEqual 0.65
                             ]
                     )
-                |> TestUtils.resultToExpectation
     , test "should keep unitMass and the summed mass when an element is added" <|
         \() ->
             Process.idFromString "59b42284-3e45-5343-8a20-1d7d66137461"
@@ -939,7 +912,7 @@ unitMassTestSuite requirements fixtures =
                                             )
                                 )
                     )
-                |> Result.map
+                |> TestUtils.expectOk
                     (\( withExtra, results ) ->
                         expectAllSucceed
                             [ withExtra.unitMass
@@ -954,7 +927,6 @@ unitMassTestSuite requirements fixtures =
                                 |> expectFloatMostlyEqual 1
                             ]
                     )
-                |> TestUtils.resultToExpectation
     , test "should omit unitMass when absent" <|
         \() ->
             """{"quantity": 1}"""
@@ -965,22 +937,20 @@ unitMassTestSuite requirements fixtures =
                             , Item.encode item |> Encode.encode 0
                             )
                     )
-                |> Result.map
+                |> TestUtils.expectOk
                     (\( unitMass, encoded ) ->
                         expectAllSucceed
                             [ unitMass |> Expect.equal Nothing
                             , encoded |> String.contains "unitMass" |> Expect.equal False
                             ]
                     )
-                |> TestUtils.resultToExpectation
     , test "should encode unitMass in kilograms when set" <|
         \() ->
             """{"quantity": 1, "unitMass": 0.5}"""
                 |> decodeJsonThen Item.decode
                     (Item.encode >> Encode.encode 0 >> Ok)
-                |> Result.map
+                |> TestUtils.expectOk
                     (String.contains "\"unitMass\":0.5" >> Expect.equal True)
-                |> TestUtils.resultToExpectation
     ]
 
 

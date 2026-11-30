@@ -54,20 +54,15 @@ suite =
                     , test "should expose that origin once the component is expanded" <|
                         \() ->
                             Component.expandElements requirements.db mashedTomato.elements
-                                |> Result.map
+                                |> TestUtils.expectOk
                                     (List.head
                                         >> Maybe.andThen (.material >> .country)
                                         >> Maybe.map (\country -> ( country.code, country.name ))
                                         >> Expect.equal (Just ( CountryCode.france, "France" ))
                                     )
-                                |> TestUtils.resultToExpectation
                     , test "should include that origin in the component score" <|
                         \() ->
-                            Result.map2
-                                (\withDefaultOrigin withoutOrigin ->
-                                    withoutOrigin
-                                        |> Expect.greaterThan withDefaultOrigin
-                                )
+                            Result.map2 Tuple.pair
                                 (mashedTomato
                                     |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
                                     |> Result.map GTU.extractEcsImpact
@@ -88,7 +83,11 @@ suite =
                                     |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
                                     |> Result.map GTU.extractEcsImpact
                                 )
-                                |> TestUtils.resultToExpectation
+                                |> TestUtils.expectOk
+                                    (\( withDefaultOrigin, withoutOrigin ) ->
+                                        withoutOrigin
+                                            |> Expect.greaterThan withDefaultOrigin
+                                    )
                     ]
                 , suiteFromResult "explicit countries and missing defaults"
                     (Ok

@@ -216,14 +216,13 @@ suite =
                             \() ->
                                 royalPizzaResults
                                     |> Result.map Tuple.second
-                                    |> Result.map
+                                    |> TestUtils.expectOk
                                         (\{ perKg, scoring } ->
                                             perKg
                                                 |> ImpactSet.getImpact Definition.Ecs
                                                 |> Impact.toFloat
                                                 |> Expect.within (Expect.Absolute 0.01) (Impact.toFloat scoring.all)
                                         )
-                                    |> TestUtils.resultToExpectation
                          ]
                         )
                     , describe "raw-to-cooked checks"
