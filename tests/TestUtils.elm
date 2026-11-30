@@ -15,6 +15,7 @@ module TestUtils exposing
     , itFromResult
     , itFromResult2
     , jupeCotonAsie
+    , resultToExpectation
     , suiteFromResult
     , suiteFromResult2
     , suiteFromResult3
@@ -86,6 +87,16 @@ expectStringContains expected actual =
 
     else
         Expect.fail <| "Expected string to contain " ++ expected ++ ", but got " ++ actual
+
+
+resultToExpectation : Result String Expectation -> Expectation
+resultToExpectation result =
+    case result of
+        Ok expectation ->
+            expectation
+
+        Err error ->
+            Expect.fail ("Test ended up with an Err:\n\n" ++ error)
 
 
 itFromResult : String -> Result String a -> (a -> Expectation) -> Test
