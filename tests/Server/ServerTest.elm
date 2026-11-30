@@ -14,7 +14,6 @@ import TestUtils
     exposing
         ( createServerRequest
         , db
-        , itFromResult
         )
 
 
@@ -67,41 +66,45 @@ suite =
                         |> handleRequest
                         |> Tuple.first
                         |> Expect.equal 400
-            , itFromResult "should accept a valid POST query"
-                (List.head db.food.ingredients
-                    |> Maybe.map .id
-                    |> Result.fromMaybe "No ingredients"
-                )
-                (\id ->
-                    FoodQuery.encode
-                        { distribution = Nothing
-                        , ingredients =
-                            [ { country = Nothing
-                              , id = id
-                              , mass = Mass.kilogram
-                              , planeTransport = Ingredient.NoPlane
-                              }
-                            ]
-                        , packaging = []
-                        , preparation = []
-                        , transform = Nothing
-                        }
-                        |> createServerRequest db "POST" "/food"
-                        |> handleRequest
-                        |> Tuple.first
-                        |> Expect.equal 200
-                )
-            , itFromResult "should accept a valid generic POST query"
-                (db.generic.examples
-                    |> Example.findByName "Boîte en plastique (1,2 kg)"
-                )
-                (\{ query } ->
-                    Query.encode query
-                        |> createServerRequest db "POST" "/object/simulator"
-                        |> handleRequest
-                        |> Tuple.first
-                        |> Expect.equal 200
-                )
+            , test "should accept a valid POST query" <|
+                \() ->
+                    List.head db.food.ingredients
+                        |> Maybe.map .id
+                        |> Result.fromMaybe "No ingredients"
+                        |> Result.map
+                            (\id ->
+                                FoodQuery.encode
+                                    { distribution = Nothing
+                                    , ingredients =
+                                        [ { country = Nothing
+                                          , id = id
+                                          , mass = Mass.kilogram
+                                          , planeTransport = Ingredient.NoPlane
+                                          }
+                                        ]
+                                    , packaging = []
+                                    , preparation = []
+                                    , transform = Nothing
+                                    }
+                                    |> createServerRequest db "POST" "/food"
+                                    |> handleRequest
+                                    |> Tuple.first
+                                    |> Expect.equal 200
+                            )
+                        |> TestUtils.resultToExpectation
+            , test "should accept a valid generic POST query" <|
+                \() ->
+                    db.generic.examples
+                        |> Example.findByName "Boîte en plastique (1,2 kg)"
+                        |> Result.map
+                            (\{ query } ->
+                                Query.encode query
+                                    |> createServerRequest db "POST" "/object/simulator"
+                                    |> handleRequest
+                                    |> Tuple.first
+                                    |> Expect.equal 200
+                            )
+                        |> TestUtils.resultToExpectation
             ]
          ]
         )
