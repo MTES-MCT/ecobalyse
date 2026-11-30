@@ -376,9 +376,12 @@ suite =
             , describe "assembledMass"
                 [ test "should keep the displayed component mass as post-assembly mass" <|
                     \() ->
-                        Result.map2
-                            (\confection missingId ->
+                        Result.map
+                            (\confection ->
                                 let
+                                    missingId =
+                                        GTU.nonExistentProcessId ()
+
                                     preAssemblyMass =
                                         Mass.kilograms 1.25
 
@@ -404,7 +407,6 @@ suite =
                                     ]
                             )
                             fixtures.confection
-                            (Process.idFromString GTU.nonExistentUuid)
                             |> TestUtils.resultToExpectation
                 ]
             , describe "compute"
@@ -533,16 +535,15 @@ suite =
                             )
                         , test "should propagate the error for an unknown explicit distribution process" <|
                             \() ->
-                                -- Non-existing distribution process id
-                                Process.idFromString GTU.nonExistentUuid
-                                    |> Result.map
-                                        (\missingDistributionId ->
-                                            empty
-                                                |> Query.setItems chairItems
-                                                |> Query.updateDistribution (Just missingDistributionId)
-                                                |> LifeCycle.compute requirements
-                                        )
-                                    |> Result.withDefault (Err "Invalid process id fixture")
+                                let
+                                    -- Non-existing distribution process id
+                                    missingDistributionId =
+                                        GTU.nonExistentProcessId ()
+                                in
+                                empty
+                                    |> Query.setItems chairItems
+                                    |> Query.updateDistribution (Just missingDistributionId)
+                                    |> LifeCycle.compute requirements
                                     |> expectResultErrorContains "Procédé introuvable par id"
                         ]
                     )
@@ -954,12 +955,12 @@ suite =
                             |> TestUtils.resultToExpectation
                 , test "should propagate the error for an unknown packaging process" <|
                     \() ->
-                        -- unknown process id
-                        Process.idFromString GTU.nonExistentUuid
-                            |> Result.andThen
-                                (\missingPackagingId ->
-                                    computePackagingEcsImpacts [ Query.packaging (Amount.fromFloat 1) missingPackagingId ]
-                                )
+                        let
+                            -- unknown process id
+                            missingPackagingId =
+                                GTU.nonExistentProcessId ()
+                        in
+                        computePackagingEcsImpacts [ Query.packaging (Amount.fromFloat 1) missingPackagingId ]
                             |> expectResultErrorContains "Procédé introuvable par id"
                 ]
             , describe "computeAssemblyImpacts"
