@@ -21,7 +21,6 @@ import TestUtils
         , decodeJsonThen
         , expectResultErrorContains
         , expectStringContains
-        , it
         , itFromResult
         , itFromResult2
         , suiteFromResult
@@ -41,10 +40,10 @@ suite =
             [ suiteFromResult "setupRequirements"
                 (GTU.createTestRequirements db)
                 (\requirements ->
-                    [ it "toString with an empty query"
-                        (Query.toString db empty
-                            |> Expect.equal (Ok "")
-                        )
+                    [ test "toString with an empty query" <|
+                        \() ->
+                            Query.toString db empty
+                                |> Expect.equal (Ok "")
                     , itFromResult "toString with a product category"
                         (List.head db.products
                             |> Result.fromMaybe "No product categories in db"
@@ -89,26 +88,26 @@ suite =
                             |> decodeJsonThen (Query.decode db.processes) (Query.toString db)
                         )
                         (\description ->
-                            [ it "should have the expected items description"
-                                (description
-                                    |> expectStringContains "1 Pied 70 cm (plein bois) [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]"
-                                )
-                            , it "should have the expected assembly description"
-                                (description
-                                    |> expectStringContains "Assemblage (France)\u{00A0}: Fake assembly process"
-                                )
-                            , it "should have the expected packaging description"
-                                (description
-                                    |> expectStringContains "Emballage\u{00A0}: 2Item(s) Sachet en plastique (PP) pour chips - 150g - Proxy"
-                                )
-                            , it "should have the expected distribution description"
-                                (description
-                                    |> expectStringContains "Distribution\u{00A0}: Vente au détail\u{202F}: produit sec"
-                                )
-                            , it "should have the expected consumption description"
-                                (description
-                                    |> expectStringContains "Consommation\u{00A0}: 1kWh Electricité basse tension, France"
-                                )
+                            [ test "should have the expected items description" <|
+                                \() ->
+                                    description
+                                        |> expectStringContains "1 Pied 70 cm (plein bois) [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]"
+                            , test "should have the expected assembly description" <|
+                                \() ->
+                                    description
+                                        |> expectStringContains "Assemblage (France)\u{00A0}: Fake assembly process"
+                            , test "should have the expected packaging description" <|
+                                \() ->
+                                    description
+                                        |> expectStringContains "Emballage\u{00A0}: 2Item(s) Sachet en plastique (PP) pour chips - 150g - Proxy"
+                            , test "should have the expected distribution description" <|
+                                \() ->
+                                    description
+                                        |> expectStringContains "Distribution\u{00A0}: Vente au détail\u{202F}: produit sec"
+                            , test "should have the expected consumption description" <|
+                                \() ->
+                                    description
+                                        |> expectStringContains "Consommation\u{00A0}: 1kWh Electricité basse tension, France"
                             ]
                         )
                     , let
@@ -121,20 +120,20 @@ suite =
                             }
                       in
                       describe "mapItems"
-                        [ it "should reset the assembly country when mapItems empties the list"
-                            (query
-                                |> Query.mapItems (always [])
-                                |> .assembly
-                                |> .country
-                                |> Expect.equal Nothing
-                            )
-                        , it "should preserve the assembly country when mapItems keeps the list"
-                            (query
-                                |> Query.mapItems (always [ Item.createItem Nothing ])
-                                |> .assembly
-                                |> .country
-                                |> Expect.equal (Just CountryCode.france)
-                            )
+                        [ test "should reset the assembly country when mapItems empties the list" <|
+                            \() ->
+                                query
+                                    |> Query.mapItems (always [])
+                                    |> .assembly
+                                    |> .country
+                                    |> Expect.equal Nothing
+                        , test "should preserve the assembly country when mapItems keeps the list" <|
+                            \() ->
+                                query
+                                    |> Query.mapItems (always [ Item.createItem Nothing ])
+                                    |> .assembly
+                                    |> .country
+                                    |> Expect.equal (Just CountryCode.france)
                         ]
                     , let
                         query =
@@ -146,27 +145,27 @@ suite =
                             }
                       in
                       describe "setItems"
-                        [ it "should preserve the assembly country for a single item"
-                            (query
-                                |> Query.setItems [ Item.createItem Nothing ]
-                                |> .assembly
-                                |> .country
-                                |> Expect.equal (Just CountryCode.france)
-                            )
-                        , it "should preserve the assembly country for multiple items"
-                            (query
-                                |> Query.setItems [ Item.createItem Nothing, Item.createItem Nothing ]
-                                |> .assembly
-                                |> .country
-                                |> Expect.equal (Just CountryCode.france)
-                            )
-                        , it "should reset the assembly country when the list becomes empty"
-                            (query
-                                |> Query.setItems []
-                                |> .assembly
-                                |> .country
-                                |> Expect.equal Nothing
-                            )
+                        [ test "should preserve the assembly country for a single item" <|
+                            \() ->
+                                query
+                                    |> Query.setItems [ Item.createItem Nothing ]
+                                    |> .assembly
+                                    |> .country
+                                    |> Expect.equal (Just CountryCode.france)
+                        , test "should preserve the assembly country for multiple items" <|
+                            \() ->
+                                query
+                                    |> Query.setItems [ Item.createItem Nothing, Item.createItem Nothing ]
+                                    |> .assembly
+                                    |> .country
+                                    |> Expect.equal (Just CountryCode.france)
+                        , test "should reset the assembly country when the list becomes empty" <|
+                            \() ->
+                                query
+                                    |> Query.setItems []
+                                    |> .assembly
+                                    |> .country
+                                    |> Expect.equal Nothing
                         ]
                     , suiteFromResult4 "validate"
                         -- Non-existing process
@@ -180,59 +179,59 @@ suite =
                         -- Tests
                         (\nonExistingProcessId steelProcess sawingProcess dryDistributionProcess ->
                             [ describe "amount validation"
-                                [ it "should reject a non-positive amount" <|
-                                    ({ empty
-                                        | consumptions =
-                                            Just [ Consumption.consumption (Just (Amount.fromFloat -1)) steelProcess.id ]
-                                     }
-                                        |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
-                                        |> expectResultErrorContains "Une quantité doit être supérieure ou égale à zéro"
-                                    )
+                                [ test "should reject a non-positive amount" <|
+                                    \() ->
+                                        { empty
+                                            | consumptions =
+                                                Just [ Consumption.consumption (Just (Amount.fromFloat -1)) steelProcess.id ]
+                                        }
+                                            |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
+                                            |> expectResultErrorContains "Une quantité doit être supérieure ou égale à zéro"
                                 ]
                             , describe "distribution validation"
-                                [ it "should accept a distribution process" <|
-                                    (empty
-                                        |> Query.updateDistribution (Just dryDistributionProcess.id)
-                                        |> Query.validate requirements
-                                        |> Expect.ok
-                                    )
-                                , it "should reject a distribution referencing a missing process" <|
-                                    (empty
-                                        |> Query.updateDistribution (Just nonExistingProcessId)
-                                        |> Query.validate requirements
-                                        |> expectResultErrorContains "Procédé introuvable par id"
-                                    )
-                                , it "should reject a distribution referencing a process that is not a distribution" <|
-                                    (empty
-                                        |> Query.updateDistribution (Just sawingProcess.id)
-                                        |> Query.validate requirements
-                                        |> expectResultErrorContains "Le procédé n'est pas une distribution"
-                                    )
-                                , it "should reject a distribution referencing a process that does not accept a volume" <|
-                                    (empty
-                                        |> Query.updateDistribution (Just dryDistributionProcess.id)
-                                        |> Query.validate
-                                            (requirements
-                                                |> GTU.updateRequirementsProcess dryDistributionProcess
-                                                    (\p -> { p | unit = Process.SquareMeter })
-                                            )
-                                        |> expectResultErrorContains "Le procédé de distribution doit accepter un volume"
-                                    )
-                                , it "should reject a distribution referencing a process with the wrong sector" <|
-                                    (empty
-                                        |> Query.updateDistribution (Just dryDistributionProcess.id)
-                                        |> Query.validate
-                                            (requirements
-                                                |> GTU.updateRequirementsProcess dryDistributionProcess
-                                                    (\p -> { p | sectors = [] })
-                                            )
-                                        |> expectResultErrorContains
-                                            ("Le procédé "
-                                                ++ Process.idToString dryDistributionProcess.id
-                                                ++ " n'est pas disponible pour le périmètre "
-                                                ++ Sector.toLabel (Sector.Generic Sector.Object)
-                                            )
-                                    )
+                                [ test "should accept a distribution process" <|
+                                    \() ->
+                                        empty
+                                            |> Query.updateDistribution (Just dryDistributionProcess.id)
+                                            |> Query.validate requirements
+                                            |> Expect.ok
+                                , test "should reject a distribution referencing a missing process" <|
+                                    \() ->
+                                        empty
+                                            |> Query.updateDistribution (Just nonExistingProcessId)
+                                            |> Query.validate requirements
+                                            |> expectResultErrorContains "Procédé introuvable par id"
+                                , test "should reject a distribution referencing a process that is not a distribution" <|
+                                    \() ->
+                                        empty
+                                            |> Query.updateDistribution (Just sawingProcess.id)
+                                            |> Query.validate requirements
+                                            |> expectResultErrorContains "Le procédé n'est pas une distribution"
+                                , test "should reject a distribution referencing a process that does not accept a volume" <|
+                                    \() ->
+                                        empty
+                                            |> Query.updateDistribution (Just dryDistributionProcess.id)
+                                            |> Query.validate
+                                                (requirements
+                                                    |> GTU.updateRequirementsProcess dryDistributionProcess
+                                                        (\p -> { p | unit = Process.SquareMeter })
+                                                )
+                                            |> expectResultErrorContains "Le procédé de distribution doit accepter un volume"
+                                , test "should reject a distribution referencing a process with the wrong sector" <|
+                                    \() ->
+                                        empty
+                                            |> Query.updateDistribution (Just dryDistributionProcess.id)
+                                            |> Query.validate
+                                                (requirements
+                                                    |> GTU.updateRequirementsProcess dryDistributionProcess
+                                                        (\p -> { p | sectors = [] })
+                                                )
+                                            |> expectResultErrorContains
+                                                ("Le procédé "
+                                                    ++ Process.idToString dryDistributionProcess.id
+                                                    ++ " n'est pas disponible pour le périmètre "
+                                                    ++ Sector.toLabel (Sector.Generic Sector.Object)
+                                                )
                                 ]
                             , describe "durability validation"
                                 (let
@@ -241,93 +240,93 @@ suite =
                                             |> Query.updateDurability (Unit.ratio durability)
                                             |> Query.validate { requirements | sector = Sector.Generic sector }
                                  in
-                                 [ it "should accept a durability param enabled by config"
-                                    (validateDurability Sector.Object 1.42
-                                        |> Expect.ok
-                                    )
-                                 , it "should reject a durability param disabled by config"
-                                    (validateDurability Sector.Food2 1.42
-                                        |> expectResultErrorContains
-                                            ("La durabilité n'est pas activée pour le périmètre "
-                                                ++ Sector.toLabel (Sector.Generic Sector.Food2)
-                                            )
-                                    )
-                                 , it "should accept durability at the default bounds for object"
-                                    (validateDurability Sector.Object 0.5
-                                        |> Expect.ok
-                                    )
-                                 , it "should accept durability at the default upper bound for object"
-                                    (validateDurability Sector.Object 1.5
-                                        |> Expect.ok
-                                    )
-                                 , it "should reject durability below the default bounds for object"
-                                    (validateDurability Sector.Object 0.49
-                                        |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
-                                    )
-                                 , it "should reject durability above the default bounds for object"
-                                    (validateDurability Sector.Object 1.51
-                                        |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
-                                    )
-                                 , it "should accept durability at the default bounds for veli"
-                                    (validateDurability Sector.Veli 0.5
-                                        |> Expect.ok
-                                    )
-                                 , it "should accept durability at the default upper bound for veli"
-                                    (validateDurability Sector.Veli 1.5
-                                        |> Expect.ok
-                                    )
-                                 , it "should reject durability below the default bounds for veli"
-                                    (validateDurability Sector.Veli 0.49
-                                        |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
-                                    )
-                                 , it "should reject durability above the default bounds for veli"
-                                    (validateDurability Sector.Veli 1.51
-                                        |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
-                                    )
-                                 , it "should accept durability at the apparel bounds"
-                                    (validateDurability Sector.Apparel 0.67
-                                        |> Expect.ok
-                                    )
-                                 , it "should accept durability at the apparel upper bound"
-                                    (validateDurability Sector.Apparel 1.45
-                                        |> Expect.ok
-                                    )
-                                 , it "should reject durability below the apparel bounds"
-                                    (validateDurability Sector.Apparel 0.66
-                                        |> expectResultErrorContains "compris(e) entre 0.67 et 1.45"
-                                    )
-                                 , it "should reject durability above the apparel bounds"
-                                    (validateDurability Sector.Apparel 1.46
-                                        |> expectResultErrorContains "compris(e) entre 0.67 et 1.45"
-                                    )
-                                 , it "should accept durability at the furniture upper bound"
-                                    (validateDurability Sector.Furniture 2.5
-                                        |> Expect.ok
-                                    )
-                                 , it "should reject durability above the furniture bounds"
-                                    (validateDurability Sector.Furniture 2.51
-                                        |> expectResultErrorContains "compris(e) entre 0.5 et 2.5"
-                                    )
+                                 [ test "should accept a durability param enabled by config" <|
+                                    \() ->
+                                        validateDurability Sector.Object 1.42
+                                            |> Expect.ok
+                                 , test "should reject a durability param disabled by config" <|
+                                    \() ->
+                                        validateDurability Sector.Food2 1.42
+                                            |> expectResultErrorContains
+                                                ("La durabilité n'est pas activée pour le périmètre "
+                                                    ++ Sector.toLabel (Sector.Generic Sector.Food2)
+                                                )
+                                 , test "should accept durability at the default bounds for object" <|
+                                    \() ->
+                                        validateDurability Sector.Object 0.5
+                                            |> Expect.ok
+                                 , test "should accept durability at the default upper bound for object" <|
+                                    \() ->
+                                        validateDurability Sector.Object 1.5
+                                            |> Expect.ok
+                                 , test "should reject durability below the default bounds for object" <|
+                                    \() ->
+                                        validateDurability Sector.Object 0.49
+                                            |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
+                                 , test "should reject durability above the default bounds for object" <|
+                                    \() ->
+                                        validateDurability Sector.Object 1.51
+                                            |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
+                                 , test "should accept durability at the default bounds for veli" <|
+                                    \() ->
+                                        validateDurability Sector.Veli 0.5
+                                            |> Expect.ok
+                                 , test "should accept durability at the default upper bound for veli" <|
+                                    \() ->
+                                        validateDurability Sector.Veli 1.5
+                                            |> Expect.ok
+                                 , test "should reject durability below the default bounds for veli" <|
+                                    \() ->
+                                        validateDurability Sector.Veli 0.49
+                                            |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
+                                 , test "should reject durability above the default bounds for veli" <|
+                                    \() ->
+                                        validateDurability Sector.Veli 1.51
+                                            |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
+                                 , test "should accept durability at the apparel bounds" <|
+                                    \() ->
+                                        validateDurability Sector.Apparel 0.67
+                                            |> Expect.ok
+                                 , test "should accept durability at the apparel upper bound" <|
+                                    \() ->
+                                        validateDurability Sector.Apparel 1.45
+                                            |> Expect.ok
+                                 , test "should reject durability below the apparel bounds" <|
+                                    \() ->
+                                        validateDurability Sector.Apparel 0.66
+                                            |> expectResultErrorContains "compris(e) entre 0.67 et 1.45"
+                                 , test "should reject durability above the apparel bounds" <|
+                                    \() ->
+                                        validateDurability Sector.Apparel 1.46
+                                            |> expectResultErrorContains "compris(e) entre 0.67 et 1.45"
+                                 , test "should accept durability at the furniture upper bound" <|
+                                    \() ->
+                                        validateDurability Sector.Furniture 2.5
+                                            |> Expect.ok
+                                 , test "should reject durability above the furniture bounds" <|
+                                    \() ->
+                                        validateDurability Sector.Furniture 2.51
+                                            |> expectResultErrorContains "compris(e) entre 0.5 et 2.5"
                                  ]
                                 )
                             , describe "process validation"
-                                [ it "should reject a consumption referencing a missing process" <|
-                                    ({ empty
-                                        | consumptions =
-                                            Just [ Consumption.consumption (Just (Amount.fromFloat 1)) nonExistingProcessId ]
-                                     }
-                                        |> Query.validate requirements
-                                        |> expectResultErrorContains ("Aucun procédé scopé Objets avec cet id: " ++ Process.idToString nonExistingProcessId)
-                                    )
-                                , it "should reject a consumption referencing a process with the wrong sector" <|
-                                    ({ empty
-                                        | consumptions =
-                                            -- Note: the sawing process isn't sectored for Food2
-                                            Just [ Consumption.consumption (Just (Amount.fromFloat 1)) sawingProcess.id ]
-                                     }
-                                        |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
-                                        |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString sawingProcess.id)
-                                    )
+                                [ test "should reject a consumption referencing a missing process" <|
+                                    \() ->
+                                        { empty
+                                            | consumptions =
+                                                Just [ Consumption.consumption (Just (Amount.fromFloat 1)) nonExistingProcessId ]
+                                        }
+                                            |> Query.validate requirements
+                                            |> expectResultErrorContains ("Aucun procédé scopé Objets avec cet id: " ++ Process.idToString nonExistingProcessId)
+                                , test "should reject a consumption referencing a process with the wrong sector" <|
+                                    \() ->
+                                        { empty
+                                            | consumptions =
+                                                -- Note: the sawing process isn't sectored for Food2
+                                                Just [ Consumption.consumption (Just (Amount.fromFloat 1)) sawingProcess.id ]
+                                        }
+                                            |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
+                                            |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString sawingProcess.id)
                                 , itFromResult "should reject a productmassdependent consumption with an amount"
                                     (GTU.findProcessByLabel requirements "Cuisson au four")
                                     (\oven ->
@@ -348,54 +347,54 @@ suite =
                                             |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
                                             |> expectResultErrorContains "le champ amount est requis"
                                     )
-                                , it "should reject a packaging referencing a missing process" <|
-                                    ({ empty
-                                        | packagings =
-                                            [ Query.packaging (Amount.fromFloat 1) nonExistingProcessId
-                                            ]
-                                     }
-                                        |> Query.validate requirements
-                                        |> expectResultErrorContains ("Aucun procédé scopé Objets avec cet id: " ++ Process.idToString nonExistingProcessId)
-                                    )
-                                , it "should reject a packaging referencing a process with the wrong sector" <|
-                                    ({ empty
-                                        | packagings =
-                                            -- Note: the sawing process isn't sectored for Food2
-                                            [ Query.packaging (Amount.fromFloat 1) sawingProcess.id
-                                            ]
-                                     }
-                                        |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
-                                        |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString sawingProcess.id)
-                                    )
+                                , test "should reject a packaging referencing a missing process" <|
+                                    \() ->
+                                        { empty
+                                            | packagings =
+                                                [ Query.packaging (Amount.fromFloat 1) nonExistingProcessId
+                                                ]
+                                        }
+                                            |> Query.validate requirements
+                                            |> expectResultErrorContains ("Aucun procédé scopé Objets avec cet id: " ++ Process.idToString nonExistingProcessId)
+                                , test "should reject a packaging referencing a process with the wrong sector" <|
+                                    \() ->
+                                        { empty
+                                            | packagings =
+                                                -- Note: the sawing process isn't sectored for Food2
+                                                [ Query.packaging (Amount.fromFloat 1) sawingProcess.id
+                                                ]
+                                        }
+                                            |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
+                                            |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString sawingProcess.id)
                                 ]
                             ]
                         )
                     , describe "optional product category"
                         [ describe "decoding"
-                            [ it "should decode a query with no product field defined" <|
-                                ("""{"components":[]}"""
-                                    |> decodeJson (Query.decode db.processes)
-                                    |> Result.map .product
-                                    |> Expect.equal (Ok Nothing)
-                                )
-                            , it "should decode omitted consumptions, cooling, and assembly operations as unspecified" <|
-                                ("""{"components":[]}"""
-                                    |> decodeJson (Query.decode db.processes)
-                                    |> Result.map
-                                        (\query ->
-                                            ( query.consumptions
-                                            , query.transportOptions.cooling
-                                            , query.assembly.operations
+                            [ test "should decode a query with no product field defined" <|
+                                \() ->
+                                    """{"components":[]}"""
+                                        |> decodeJson (Query.decode db.processes)
+                                        |> Result.map .product
+                                        |> Expect.equal (Ok Nothing)
+                            , test "should decode omitted consumptions, cooling, and assembly operations as unspecified" <|
+                                \() ->
+                                    """{"components":[]}"""
+                                        |> decodeJson (Query.decode db.processes)
+                                        |> Result.map
+                                            (\query ->
+                                                ( query.consumptions
+                                                , query.transportOptions.cooling
+                                                , query.assembly.operations
+                                                )
                                             )
-                                        )
-                                    |> Expect.equal (Ok ( Nothing, Nothing, Nothing ))
-                                )
-                            , it "should decode an explicit empty consumptions list" <|
-                                ("""{"components":[],"consumptions":[]}"""
-                                    |> decodeJson (Query.decode db.processes)
-                                    |> Result.map .consumptions
-                                    |> Expect.equal (Ok (Just []))
-                                )
+                                        |> Expect.equal (Ok ( Nothing, Nothing, Nothing ))
+                            , test "should decode an explicit empty consumptions list" <|
+                                \() ->
+                                    """{"components":[],"consumptions":[]}"""
+                                        |> decodeJson (Query.decode db.processes)
+                                        |> Result.map .consumptions
+                                        |> Expect.equal (Ok (Just []))
                             , itFromResult "should decode a productmassdependent consumption as a uuid"
                                 (GTU.findProcessByLabel requirements "Cuisson au four")
                                 (\oven ->
@@ -448,74 +447,74 @@ suite =
                                         |> Result.map .consumptions
                                         |> Expect.equal (Ok (Just [ Consumption.consumption (Just (Amount.fromFloat 2)) packaging.id ]))
                                 )
-                            , it "should decode an explicit empty assembly operations list" <|
-                                ("""{"components":[],"assembly":{"operations":[]}}"""
-                                    |> decodeJson (Query.decode db.processes)
-                                    |> Result.map (.assembly >> .operations)
-                                    |> Expect.equal (Ok (Just []))
-                                )
-                            , it "should decode explicitly disabled cooling" <|
-                                ("""{"components":[],"transportOptions":{"cooling":false}}"""
-                                    |> decodeJson (Query.decode db.processes)
-                                    |> Result.map (.transportOptions >> .cooling)
-                                    |> Expect.equal (Ok (Just False))
-                                )
+                            , test "should decode an explicit empty assembly operations list" <|
+                                \() ->
+                                    """{"components":[],"assembly":{"operations":[]}}"""
+                                        |> decodeJson (Query.decode db.processes)
+                                        |> Result.map (.assembly >> .operations)
+                                        |> Expect.equal (Ok (Just []))
+                            , test "should decode explicitly disabled cooling" <|
+                                \() ->
+                                    """{"components":[],"transportOptions":{"cooling":false}}"""
+                                        |> decodeJson (Query.decode db.processes)
+                                        |> Result.map (.transportOptions >> .cooling)
+                                        |> Expect.equal (Ok (Just False))
                             ]
                         , describe "encoding"
-                            [ it "should omit unspecified consumptions, cooling, and assembly operations when encoding" <|
-                                (empty
-                                    |> Query.encode
-                                    |> Encode.encode 0
-                                    |> Expect.all
-                                        [ String.contains "\"consumptions\"" >> Expect.equal False
-                                        , String.contains "\"cooling\"" >> Expect.equal False
-                                        , String.contains "\"operations\"" >> Expect.equal False
-                                        ]
-                                )
-                            , it "should encode an explicit empty consumptions list" <|
-                                ({ empty | consumptions = Just [] }
-                                    |> Query.encode
-                                    |> Encode.encode 0
-                                    |> String.contains "\"consumptions\":[]"
-                                    |> Expect.equal True
-                                )
-                            , it "should encode an explicit empty assembly operations list" <|
-                                ({ empty | assembly = { emptyAssembly | operations = Just [] } }
-                                    |> Query.encode
-                                    |> Encode.encode 0
-                                    |> String.contains "\"operations\":[]"
-                                    |> Expect.equal True
-                                )
-                            , it "should encode explicit cooling false" <|
-                                ({ empty | transportOptions = { defaultTransportOptions | cooling = Just False } }
-                                    |> Query.encode
-                                    |> Encode.encode 0
-                                    |> String.contains "\"cooling\":false"
-                                    |> Expect.equal True
-                                )
+                            [ test "should omit unspecified consumptions, cooling, and assembly operations when encoding" <|
+                                \() ->
+                                    empty
+                                        |> Query.encode
+                                        |> Encode.encode 0
+                                        |> Expect.all
+                                            [ String.contains "\"consumptions\"" >> Expect.equal False
+                                            , String.contains "\"cooling\"" >> Expect.equal False
+                                            , String.contains "\"operations\"" >> Expect.equal False
+                                            ]
+                            , test "should encode an explicit empty consumptions list" <|
+                                \() ->
+                                    { empty | consumptions = Just [] }
+                                        |> Query.encode
+                                        |> Encode.encode 0
+                                        |> String.contains "\"consumptions\":[]"
+                                        |> Expect.equal True
+                            , test "should encode an explicit empty assembly operations list" <|
+                                \() ->
+                                    { empty | assembly = { emptyAssembly | operations = Just [] } }
+                                        |> Query.encode
+                                        |> Encode.encode 0
+                                        |> String.contains "\"operations\":[]"
+                                        |> Expect.equal True
+                            , test "should encode explicit cooling false" <|
+                                \() ->
+                                    { empty | transportOptions = { defaultTransportOptions | cooling = Just False } }
+                                        |> Query.encode
+                                        |> Encode.encode 0
+                                        |> String.contains "\"cooling\":false"
+                                        |> Expect.equal True
                             ]
-                        , it "should default product category assembly to an empty list when omitted" <|
-                            ("""[{
+                        , test "should default product category assembly to an empty list when omitted" <|
+                            \() ->
+                                """[{
                                   "cooling": false,
                                   "id": "5fad4e70-5736-552d-a686-97e4fb627c37",
                                   "label": "Test",
                                   "scope": "food2"
                                 }]"""
-                                |> Product.decodeListFromJsonString
-                                |> Result.map (List.head >> Maybe.map .assembly)
-                                |> Expect.equal (Ok (Just []))
-                            )
-                        , it "should default product category consumptions to an empty list when omitted" <|
-                            ("""[{
+                                    |> Product.decodeListFromJsonString
+                                    |> Result.map (List.head >> Maybe.map .assembly)
+                                    |> Expect.equal (Ok (Just []))
+                        , test "should default product category consumptions to an empty list when omitted" <|
+                            \() ->
+                                """[{
                                   "cooling": false,
                                   "id": "5fad4e70-5736-552d-a686-97e4fb627c37",
                                   "label": "Test",
                                   "scope": "food2"
                                 }]"""
-                                |> Product.decodeListFromJsonString
-                                |> Result.map (List.head >> Maybe.map .consumptions)
-                                |> Expect.equal (Ok (Just []))
-                            )
+                                    |> Product.decodeListFromJsonString
+                                    |> Result.map (List.head >> Maybe.map .consumptions)
+                                    |> Expect.equal (Ok (Just []))
                         , itFromResult2 "should decode product category consumptions with optional amounts"
                             (GTU.findProcessByLabel requirements "Réfrigération")
                             (GTU.findProcessByLabel requirements "Cuisson à la poêle")
@@ -593,29 +592,29 @@ suite =
                                     |> Result.map (List.head >> Maybe.map .assembly)
                                     |> Expect.equal (Ok (Just [ assemblage.id ]))
                             )
-                        , it "should default a missing deadstocks key to zero" <|
-                            ("""[{
+                        , test "should default a missing deadstocks key to zero" <|
+                            \() ->
+                                """[{
                                   "cooling": false,
                                   "id": "5fad4e70-5736-552d-a686-97e4fb627c37",
                                   "label": "Test category",
                                   "scope": "object"
                                 }]"""
-                                |> Product.decodeListFromJsonString
-                                |> Result.map (List.head >> Maybe.map .deadstocks)
-                                |> Expect.equal (Ok (Just Split.zero))
-                            )
-                        , it "should decode a deadstocks percent" <|
-                            ("""[{
+                                    |> Product.decodeListFromJsonString
+                                    |> Result.map (List.head >> Maybe.map .deadstocks)
+                                    |> Expect.equal (Ok (Just Split.zero))
+                        , test "should decode a deadstocks percent" <|
+                            \() ->
+                                """[{
                                   "cooling": false,
                                   "deadstocks": 15,
                                   "id": "5fad4e70-5736-552d-a686-97e4fb627c37",
                                   "label": "Test category",
                                   "scope": "object"
                                 }]"""
-                                |> Product.decodeListFromJsonString
-                                |> Result.map (List.head >> Maybe.map .deadstocks)
-                                |> Expect.equal (Ok (Just Split.fifteen))
-                            )
+                                    |> Product.decodeListFromJsonString
+                                    |> Result.map (List.head >> Maybe.map .deadstocks)
+                                    |> Expect.equal (Ok (Just Split.fifteen))
                         , itFromResult "should clear product, distribution, consumptions, assembly operations, and category cooling when unset"
                             (requirements.db.products |> List.head |> Result.fromMaybe "no product categories in test db")
                             (\categoryProduct ->
@@ -696,11 +695,11 @@ suite =
                                     |> Query.getConsumptions requirements
                                     |> Expect.equal []
                             )
-                        , it "should resolve no consumptions when product and query are unspecified" <|
-                            (empty
-                                |> Query.getConsumptions requirements
-                                |> Expect.equal []
-                            )
+                        , test "should resolve no consumptions when product and query are unspecified" <|
+                            \() ->
+                                empty
+                                    |> Query.getConsumptions requirements
+                                    |> Expect.equal []
                         , itFromResult "should preserve explicit consumptions so deleting them all does not leverage category defaults"
                             (GTU.findProductCategoryByLabel requirements "Charcuterie")
                             (\charcuterie ->
@@ -798,11 +797,11 @@ suite =
                                     |> Query.getAssemblyOperations requirements
                                     |> Expect.equal []
                             )
-                        , it "should resolve no assembly operations when product and query are unspecified" <|
-                            (empty
-                                |> Query.getAssemblyOperations requirements
-                                |> Expect.equal []
-                            )
+                        , test "should resolve no assembly operations when product and query are unspecified" <|
+                            \() ->
+                                empty
+                                    |> Query.getAssemblyOperations requirements
+                                    |> Expect.equal []
                         , itFromResult "should preserve explicit assembly operations so deleting them all does not leverage category defaults"
                             (GTU.findProductCategoryByLabel requirements "VAEs de moins de 100kg")
                             (\bikes ->
@@ -867,34 +866,34 @@ suite =
                                     |> Query.getDistributionProcessId { requirements | sector = Sector.Generic Sector.Food2 }
                                     |> Expect.equal frozen.distribution
                             )
-                        , it "should reject a query carrying an unknown product id" <|
-                            (Product.idFromString GTU.nonExistentUuid
-                                |> Result.andThen
-                                    (\id ->
-                                        { empty | product = Just id }
-                                            |> Query.validate requirements
-                                    )
-                                |> expectResultErrorContains "Catégorie de produit introuvable"
-                            )
-                        , it "should reject a query with an invalid product uuid" <|
-                            ("""{"components":[],"product":"not-a-uuid"}"""
-                                |> decodeJson (Query.decode db.processes)
-                                |> Expect.err
-                            )
-                        , it "should fall back to the sectored default distribution process when product is unset" <|
-                            (empty
-                                |> Query.getDistributionProcessId { requirements | sector = Sector.Generic Sector.Food2 }
-                                |> Expect.equal
-                                    (requirements.config.distribution.defaultProcess
-                                        |> Sector.dictGetMaybe (Sector.Generic Sector.Food2)
-                                        |> Maybe.map .id
-                                    )
-                            )
-                        , it "should not fall back to a sectored default distribution process from another sector" <|
-                            (empty
-                                |> Query.getDistributionProcessId requirements
-                                |> Expect.equal Nothing
-                            )
+                        , test "should reject a query carrying an unknown product id" <|
+                            \() ->
+                                Product.idFromString GTU.nonExistentUuid
+                                    |> Result.andThen
+                                        (\id ->
+                                            { empty | product = Just id }
+                                                |> Query.validate requirements
+                                        )
+                                    |> expectResultErrorContains "Catégorie de produit introuvable"
+                        , test "should reject a query with an invalid product uuid" <|
+                            \() ->
+                                """{"components":[],"product":"not-a-uuid"}"""
+                                    |> decodeJson (Query.decode db.processes)
+                                    |> Expect.err
+                        , test "should fall back to the sectored default distribution process when product is unset" <|
+                            \() ->
+                                empty
+                                    |> Query.getDistributionProcessId { requirements | sector = Sector.Generic Sector.Food2 }
+                                    |> Expect.equal
+                                        (requirements.config.distribution.defaultProcess
+                                            |> Sector.dictGetMaybe (Sector.Generic Sector.Food2)
+                                            |> Maybe.map .id
+                                        )
+                        , test "should not fall back to a sectored default distribution process from another sector" <|
+                            \() ->
+                                empty
+                                    |> Query.getDistributionProcessId requirements
+                                    |> Expect.equal Nothing
                         ]
                     ]
                 )

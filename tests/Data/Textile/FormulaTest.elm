@@ -12,7 +12,7 @@ import Expect
 import Mass exposing (Mass)
 import Quantity
 import Test exposing (..)
-import TestUtils exposing (it, suiteWithDb)
+import TestUtils exposing (suiteWithDb)
 
 
 kg : Float -> Mass
@@ -34,16 +34,18 @@ suite =
                         |> ImpactSet.update db.definitions Definition.Fwe Quantity.zero
             in
             [ describe "Formula.genericWaste"
-                [ kg 1
-                    |> Formula.genericWaste (Unit.qtyVariationRatio 0.5)
-                    |> Expect.equal { mass = kg 2, waste = kg 1 }
-                    |> it "should compute generic waste using input waste ratio"
+                [ test "should compute generic waste using input waste ratio" <|
+                    \() ->
+                        kg 1
+                            |> Formula.genericWaste (Unit.qtyVariationRatio 0.5)
+                            |> Expect.equal { mass = kg 2, waste = kg 1 }
                 ]
             , describe "Formula.makingDeadStock"
-                [ kg 1
-                    |> Formula.makingDeadStock Split.half
-                    |> Expect.equal { mass = kg 2, deadstock = kg 1 }
-                    |> it "should compute deadstock from deadstock data"
+                [ test "should compute deadstock from deadstock data" <|
+                    \() ->
+                        kg 1
+                            |> Formula.makingDeadStock Split.half
+                            |> Expect.equal { mass = kg 2, deadstock = kg 1 }
                 ]
             , describe "Formula.makingImpact"
                 (let
@@ -69,20 +71,23 @@ suite =
                                     }
                                 }
                  in
-                 [ res.impacts
-                    |> ImpactSet.getImpact Definition.Cch
-                    |> Impact.toFloat
-                    |> Expect.within (Expect.Absolute 0.01) 0.435
-                    |> it "should compute Making stage cch from process and country data"
-                 , res.impacts
-                    |> ImpactSet.getImpact Definition.Fwe
-                    |> Impact.toFloat
-                    |> Expect.within (Expect.Absolute 0.01) 1.305
-                    |> it "should compute Making stage fwe from process and country data"
-                 , res.kwh
-                    |> Energy.inKilowattHours
-                    |> Expect.within (Expect.Absolute 0.01) 0.87
-                    |> it "should compute Making stage kwh from process and country data"
+                 [ test "should compute Making stage cch from process and country data" <|
+                    \() ->
+                        res.impacts
+                            |> ImpactSet.getImpact Definition.Cch
+                            |> Impact.toFloat
+                            |> Expect.within (Expect.Absolute 0.01) 0.435
+                 , test "should compute Making stage fwe from process and country data" <|
+                    \() ->
+                        res.impacts
+                            |> ImpactSet.getImpact Definition.Fwe
+                            |> Impact.toFloat
+                            |> Expect.within (Expect.Absolute 0.01) 1.305
+                 , test "should compute Making stage kwh from process and country data" <|
+                    \() ->
+                        res.kwh
+                            |> Energy.inKilowattHours
+                            |> Expect.within (Expect.Absolute 0.01) 0.87
                  ]
                 )
             , describe "Formula.weavingImpact"
@@ -103,9 +108,10 @@ suite =
                             , yarnSize = Unit.yarnSizeKilometersPerKg 45
                             }
                  in
-                 [ res.picking
-                    |> Expect.equal (Just (Unit.pickPerMeter 9958))
-                    |> it "should compute Fabric stage picking"
+                 [ test "should compute Fabric stage picking" <|
+                    \() ->
+                        res.picking
+                            |> Expect.equal (Just (Unit.pickPerMeter 9958))
 
                  --  , res.impacts
                  --     |> Impact.getImpact (Definition.Cch)
@@ -139,20 +145,23 @@ suite =
                                     }
                                 }
                  in
-                 [ res.impacts
-                    |> ImpactSet.getImpact Definition.Cch
-                    |> Impact.toFloat
-                    |> Expect.within (Expect.Absolute 0.01) 1
-                    |> it "should compute KnittingWeaving stage cch from process and product data"
-                 , res.impacts
-                    |> ImpactSet.getImpact Definition.Fwe
-                    |> Impact.toFloat
-                    |> Expect.within (Expect.Absolute 0.01) 2.5
-                    |> it "should compute KnittingWeaving stage fwe from process and product data"
-                 , res.kwh
-                    |> Energy.inKilowattHours
-                    |> Expect.within (Expect.Absolute 0.01) 5
-                    |> it "should compute KnittingWeaving stage kwh from process and product data"
+                 [ test "should compute KnittingWeaving stage cch from process and product data" <|
+                    \() ->
+                        res.impacts
+                            |> ImpactSet.getImpact Definition.Cch
+                            |> Impact.toFloat
+                            |> Expect.within (Expect.Absolute 0.01) 1
+                 , test "should compute KnittingWeaving stage fwe from process and product data" <|
+                    \() ->
+                        res.impacts
+                            |> ImpactSet.getImpact Definition.Fwe
+                            |> Impact.toFloat
+                            |> Expect.within (Expect.Absolute 0.01) 2.5
+                 , test "should compute KnittingWeaving stage kwh from process and product data" <|
+                    \() ->
+                        res.kwh
+                            |> Energy.inKilowattHours
+                            |> Expect.within (Expect.Absolute 0.01) 5
                  ]
                 )
             ]

@@ -9,7 +9,7 @@ import Data.Textile.Query exposing (default)
 import Expect
 import List.Extra as LE
 import Test exposing (..)
-import TestUtils exposing (it, suiteFromResult, suiteWithDb, tShirtCotonFrance)
+import TestUtils exposing (suiteFromResult, suiteWithDb, tShirtCotonFrance)
 
 
 suite : Test
@@ -20,26 +20,28 @@ suite =
                 [ suiteFromResult "should replace the first country with the material's default country"
                     tShirtCotonFrance
                     (\query ->
-                        [ { query
-                            | countryFabric = Just CountryCode.china
-                            , countryDyeing = Just CountryCode.china
-                            , countryMaking = Just CountryCode.china
-                          }
-                            |> Inputs.fromQuery db
-                            |> Result.map Inputs.countryList
-                            |> Result.andThen (LE.getAt 0 >> Maybe.map .code >> Result.fromMaybe "")
-                            |> Expect.equal (Ok CountryCode.china)
-                            |> it "replace the first country with the material's default country"
+                        [ test "replace the first country with the material's default country" <|
+                            \() ->
+                                { query
+                                    | countryFabric = Just CountryCode.china
+                                    , countryDyeing = Just CountryCode.china
+                                    , countryMaking = Just CountryCode.china
+                                }
+                                    |> Inputs.fromQuery db
+                                    |> Result.map Inputs.countryList
+                                    |> Result.andThen (LE.getAt 0 >> Maybe.map .code >> Result.fromMaybe "")
+                                    |> Expect.equal (Ok CountryCode.china)
                         ]
                     )
-                , { default
-                    | countryFabric = Just (CountryCode.fromString "XX")
-                    , countryDyeing = Just CountryCode.china
-                    , countryMaking = Just CountryCode.china
-                  }
-                    |> Inputs.fromQuery db
-                    |> Expect.equal (Err "Code pays invalide: XX.")
-                    |> it "validate country codes"
+                , test "validate country codes" <|
+                    \() ->
+                        { default
+                            | countryFabric = Just (CountryCode.fromString "XX")
+                            , countryDyeing = Just CountryCode.china
+                            , countryMaking = Just CountryCode.china
+                        }
+                            |> Inputs.fromQuery db
+                            |> Expect.equal (Err "Code pays invalide: XX.")
                 ]
             , let
                 testComplementEqual x =
@@ -53,8 +55,7 @@ suite =
                     "should compute OutOfEuropeEOL complement impact for a fully natural garment"
                     tShirtCotonFrance
                     (\tshirtCotonFrance_ ->
-                        [ testComplementEqual 41.65 tshirtCotonFrance_
-                            |> it "compute OutOfEuropeEOL complement impact for a fully natural garment"
+                        [ test "compute OutOfEuropeEOL complement impact for a fully natural garment" <| \() -> testComplementEqual 41.65 tshirtCotonFrance_
                         ]
                     )
                 , TestUtils.suiteFromResult3
@@ -63,22 +64,23 @@ suite =
                     (Material.idFromString "73ef624d-250e-4a9a-af5d-43505b21b527")
                     tShirtCotonFrance
                     (\cottonId syntheticId tshirtCotonFrance_ ->
-                        [ { tshirtCotonFrance_
-                            | materials =
-                                [ { id = cottonId
-                                  , share = Split.half
-                                  , spinning = Nothing
-                                  , country = Nothing
-                                  }
-                                , { id = syntheticId
-                                  , share = Split.half
-                                  , spinning = Nothing
-                                  , country = Nothing
-                                  }
-                                ]
-                          }
-                            |> testComplementEqual 102.85
-                            |> it "compute OutOfEuropeEOL complement impact for a half-natural, half-synthetic garment"
+                        [ test "compute OutOfEuropeEOL complement impact for a half-natural, half-synthetic garment" <|
+                            \() ->
+                                { tshirtCotonFrance_
+                                    | materials =
+                                        [ { id = cottonId
+                                          , share = Split.half
+                                          , spinning = Nothing
+                                          , country = Nothing
+                                          }
+                                        , { id = syntheticId
+                                          , share = Split.half
+                                          , spinning = Nothing
+                                          , country = Nothing
+                                          }
+                                        ]
+                                }
+                                    |> testComplementEqual 102.85
                         ]
                     )
                 ]
@@ -94,8 +96,7 @@ suite =
                     "should compute Microfibers complement impact for a fully natural garment"
                     tShirtCotonFrance
                     (\tShirtCotonFrance_ ->
-                        [ testComplementEqual 42.5 tShirtCotonFrance_
-                            |> it "compute Microfibers complement impact for a fully natural garment"
+                        [ test "compute Microfibers complement impact for a fully natural garment" <| \() -> testComplementEqual 42.5 tShirtCotonFrance_
                         ]
                     )
                 , TestUtils.suiteFromResult3
@@ -104,22 +105,23 @@ suite =
                     (Material.idFromString "73ef624d-250e-4a9a-af5d-43505b21b527")
                     tShirtCotonFrance
                     (\cottonId syntheticId tShirtCotonFrance_ ->
-                        [ { tShirtCotonFrance_
-                            | materials =
-                                [ { id = cottonId
-                                  , share = Split.half
-                                  , spinning = Nothing
-                                  , country = Nothing
-                                  }
-                                , { id = syntheticId
-                                  , share = Split.half
-                                  , spinning = Nothing
-                                  , country = Nothing
-                                  }
-                                ]
-                          }
-                            |> testComplementEqual 90.95
-                            |> it "compute Microfibers complement impact for a half-natural, half-synthetic garment"
+                        [ test "compute Microfibers complement impact for a half-natural, half-synthetic garment" <|
+                            \() ->
+                                { tShirtCotonFrance_
+                                    | materials =
+                                        [ { id = cottonId
+                                          , share = Split.half
+                                          , spinning = Nothing
+                                          , country = Nothing
+                                          }
+                                        , { id = syntheticId
+                                          , share = Split.half
+                                          , spinning = Nothing
+                                          , country = Nothing
+                                          }
+                                        ]
+                                }
+                                    |> testComplementEqual 90.95
                         ]
                     )
                 ]

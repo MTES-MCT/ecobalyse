@@ -13,7 +13,6 @@ import Test exposing (..)
 import TestUtils
     exposing
         ( createServerRequest
-        , it
         , itFromResult
         , suiteWithDb
         )
@@ -29,40 +28,46 @@ suite =
             in
             [ describe "ports"
                 -- Note: these prevent false elm-review reports
-                [ Worker.input (always Sub.none)
-                    |> Expect.notEqual Sub.none
-                    |> it "should apply input subscription"
-                , Worker.output Encode.null
-                    |> Expect.notEqual Cmd.none
-                    |> it "should apply output command"
+                [ test "should apply input subscription" <|
+                    \() ->
+                        Worker.input (always Sub.none)
+                            |> Expect.notEqual Sub.none
+                , test "should apply output command" <|
+                    \() ->
+                        Worker.output Encode.null
+                            |> Expect.notEqual Cmd.none
                 ]
             , describe "handleRequest"
-                [ Encode.null
-                    |> createServerRequest dbs "GET" "/invalid"
-                    |> handleRequest
-                    |> Tuple.first
-                    |> Expect.equal 404
-                    |> it "should catch invalid endpoints"
-                , Encode.null
-                    |> createServerRequest dbs "GET" "/object/processes/transform/invalid-material-type"
-                    |> handleRequest
-                    |> Tuple.first
-                    |> Expect.equal 400
-                    |> it "should reject an invalid materialType"
-                , Encode.null
-                    |> createServerRequest dbs "GET" "/object/processes/transform/pp"
-                    |> handleRequest
-                    |> Tuple.first
-                    |> Expect.equal 200
-                    |> it "should accept a valid materialType"
+                [ test "should catch invalid endpoints" <|
+                    \() ->
+                        Encode.null
+                            |> createServerRequest dbs "GET" "/invalid"
+                            |> handleRequest
+                            |> Tuple.first
+                            |> Expect.equal 404
+                , test "should reject an invalid materialType" <|
+                    \() ->
+                        Encode.null
+                            |> createServerRequest dbs "GET" "/object/processes/transform/invalid-material-type"
+                            |> handleRequest
+                            |> Tuple.first
+                            |> Expect.equal 400
+                , test "should accept a valid materialType" <|
+                    \() ->
+                        Encode.null
+                            |> createServerRequest dbs "GET" "/object/processes/transform/pp"
+                            |> handleRequest
+                            |> Tuple.first
+                            |> Expect.equal 200
 
                 -- POST queries
-                , Encode.null
-                    |> createServerRequest dbs "POST" "/food"
-                    |> handleRequest
-                    |> Tuple.first
-                    |> Expect.equal 400
-                    |> it "should reject an invalid POST query"
+                , test "should reject an invalid POST query" <|
+                    \() ->
+                        Encode.null
+                            |> createServerRequest dbs "POST" "/food"
+                            |> handleRequest
+                            |> Tuple.first
+                            |> Expect.equal 400
                 , itFromResult "should accept a valid POST query"
                     (List.head dbs.food.ingredients
                         |> Maybe.map .id
