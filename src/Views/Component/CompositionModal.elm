@@ -207,8 +207,24 @@ elementAmountInput config (( ( _, itemIndex ), elementIndex ) as targetElement) 
 {-| Renders a single item element's composition rows (header, summary, raw material, transforms, transport, assembly losses)
 -}
 elementCompositionRows : Config db msg -> TargetElement -> ExpandedElement -> Results -> Results -> List (Html msg)
-elementCompositionRows config targetElement ({ amount, material, transforms } as expandedElement) itemResults elementResults =
+elementCompositionRows config targetElement expandedElement itemResults elementResults =
     let
+        ( ( component, itemIndex ), _ ) =
+            targetElement
+
+        { amount, material, transforms } =
+            expandedElement
+
+        finalAmount =
+            case config.query.items |> LE.getAt itemIndex of
+                Just item ->
+                    amount
+                        |> Component.finalElementAmount config.requirements.db component item
+                        |> Result.withDefault amount
+
+                Nothing ->
+                    amount
+
         elementCooling =
             Process.isTransportedCooled material.process
 
@@ -248,7 +264,7 @@ elementCompositionRows config targetElement ({ amount, material, transforms } as
             ProcessRow.view [ class "fs-7" ]
                 { emptyProcessRow
                     | amount =
-                        amount
+                        finalAmount
                             |> elementAmountInput config targetElement material.process
                     , impact =
                         if transportImpacts == Impact.empty then
