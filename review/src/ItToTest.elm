@@ -76,23 +76,20 @@ initialContext =
 expressionVisitor : Node Expression -> Context -> ( List (Rule.Error {}), Context )
 expressionVisitor (Node _ node) context =
     case node of
-        Expression.OperatorApplication "|>" _ (Node leftRange _) (Node rightRange right) ->
-            case right of
-                Expression.Application [ Node itRange (Expression.FunctionOrValue [] "it"), Node titleRange _ ] ->
-                    ( [ Rule.errorWithFix
-                            { message = "Use test instead"
-                            , details = [ "" ]
-                            }
-                            itRange
-                            [ Fix.insertAt leftRange.start ("test " ++ context.extractSourceCode titleRange ++ " <| \\() -> ")
-                            , Fix.removeRange { start = leftRange.end, end = rightRange.end }
-                            ]
-                      ]
-                    , context
-                    )
-
-                _ ->
-                    ( [], context )
+        Expression.Application [ Node itFromResultRange (Expression.FunctionOrValue [] "itFromResult"), Node titleRange _, Node resultRange _, Node fnRange _ ] ->
+            ( [ Rule.errorWithFix
+                    { message = "Use test instead"
+                    , details = [ "" ]
+                    }
+                    itFromResultRange
+                    [ Fix.replaceRangeBy itFromResultRange "test"
+                    , Fix.insertAt titleRange.end " <| \\() -> "
+                    , Fix.insertAt fnRange.start "|> Result.map ("
+                    , Fix.insertAt fnRange.end ") |> TestUtils.resultToExpectation"
+                    ]
+              ]
+            , context
+            )
 
         _ ->
             ( [], context )
