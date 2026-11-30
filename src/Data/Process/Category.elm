@@ -19,7 +19,8 @@ import Url.Parser as Parser exposing (Parser)
 
 
 type Category
-    = Assembly
+    = AquaticPollutionDependent
+    | Assembly
     | Distribution
     | EndOfLife
     | Energy
@@ -111,6 +112,9 @@ encode =
 fromString : String -> Result String Category
 fromString string =
     case string of
+        "aquaticPollutionDependent" ->
+            Ok AquaticPollutionDependent
+
         "assembly" ->
             Ok Assembly
 
@@ -586,6 +590,9 @@ parseMaterialType =
 toString : Category -> String
 toString category =
     case category of
+        AquaticPollutionDependent ->
+            "aquaticPollutionDependent"
+
         Assembly ->
             "assembly"
 
@@ -638,6 +645,9 @@ toString category =
 toLabel : Category -> String
 toLabel category =
     case category of
+        AquaticPollutionDependent ->
+            "Pollution aquatique"
+
         Assembly ->
             "Assemblage"
 
