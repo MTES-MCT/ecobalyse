@@ -45,8 +45,8 @@ import Test exposing (..)
 
 
 componentConfig : Db -> Result String Config
-componentConfig db =
-    Config.parse db TestJson.componentConfigJson
+componentConfig db_ =
+    Config.parse db_ TestJson.componentConfigJson
 
 
 decodeJson : Decoder a -> String -> Result String a
@@ -137,17 +137,19 @@ suiteFromResult4 testName res1 res2 res3 res4 fn =
     suiteFromResult testName (Result.map4 fn res1 res2 res3 res4) identity
 
 
-suiteWithDb : String -> (Db -> List Test) -> Test
-suiteWithDb name suite =
+db : Db
+db =
     case TestDb.dbFromJsonStrings TestJson.processesJson of
-        Ok db ->
-            describe name (suite db)
+        Ok db_ ->
+            db_
 
         Err error ->
-            describe name
-                [ test "should load static database" <|
-                    \_ -> Expect.fail <| "Couldn't parse static database: " ++ error
-                ]
+            Debug.todo ("Couldn't parse static database: " ++ error)
+
+
+suiteWithDb : String -> (Db -> List Test) -> Test
+suiteWithDb name suite =
+    describe name (suite db)
 
 
 expectImpactsEqual : Trigrams (Float -> Expectation) -> Impacts -> Expectation
