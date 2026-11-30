@@ -7,10 +7,7 @@
   "heatMJ": 0,
   "id": "f4a49dc2-5019-49dc-95a6-4d8a0fe5e8a0",
   "metadata": [
-    {
-      "id": "1dd8e393-d6ef-4ba3-9bba-0e424018444a",
-      "scopes": ["object"]
-    }
+    { "id": "1dd8e393-d6ef-4ba3-9bba-0e424018444a", "scopes": ["object"] }
   ],
   "qtyVariationRatio": 1,
   "scopes": ["object"],
