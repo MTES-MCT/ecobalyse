@@ -68,6 +68,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["apparel", "textile", "furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "Ecobalyse_manual_LCIA",
   "unit": "kg"
 }
