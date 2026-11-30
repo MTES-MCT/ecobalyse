@@ -36,22 +36,6 @@ suite =
                 [ suiteFromResult "process default origin handling"
                     (findComponentByName requirements "Purée de tomate FR")
                     (\mashedTomato ->
-                        let
-                            withoutMaterialCountry =
-                                { mashedTomato
-                                    | elements =
-                                        mashedTomato.elements
-                                            |> List.map
-                                                (\element ->
-                                                    { element
-                                                        | material =
-                                                            { country = Nothing
-                                                            , id = element.material.id
-                                                            }
-                                                    }
-                                                )
-                                }
-                        in
                         [ test "should pick the material process default origin" <|
                             \() ->
                                 mashedTomato.elements
@@ -86,7 +70,19 @@ suite =
                                         |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
                                         |> Result.map GTU.extractEcsImpact
                                     )
-                                    (withoutMaterialCountry
+                                    ({ mashedTomato
+                                        | elements =
+                                            mashedTomato.elements
+                                                |> List.map
+                                                    (\element ->
+                                                        { element
+                                                            | material =
+                                                                { country = Nothing
+                                                                , id = element.material.id
+                                                                }
+                                                        }
+                                                    )
+                                     }
                                         |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
                                         |> Result.map GTU.extractEcsImpact
                                     )
