@@ -11,7 +11,6 @@ module TestUtils exposing
     , expectResultErrorContains
     , expectResultMostlyEqual
     , expectStringContains
-    , it
     , itFromResult
     , itFromResult2
     , jupeCotonAsie
@@ -89,11 +88,6 @@ expectStringContains expected actual =
         Expect.fail <| "Expected string to contain " ++ expected ++ ", but got " ++ actual
 
 
-it : String -> Expectation -> Test
-it label =
-    always >> test label
-
-
 itFromResult : String -> Result String a -> (a -> Expectation) -> Test
 itFromResult label result fn =
     case result of
@@ -122,9 +116,10 @@ suiteFromResult testName res fn =
                 fn val
 
             Err err ->
-                Expect.fail err
-                    |> it (testName ++ " setup result failure")
-                    |> List.singleton
+                [ test (testName ++ " setup result failure") <|
+                    \() ->
+                        Expect.fail err
+                ]
 
 
 suiteFromResult2 : String -> Result String a -> Result String b -> (a -> b -> List Test) -> Test

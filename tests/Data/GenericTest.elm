@@ -19,7 +19,6 @@ import Test exposing (..)
 import TestUtils
     exposing
         ( decodeJson
-        , it
         , itFromResult
         , itFromResult2
         , suiteFromResult
@@ -54,19 +53,19 @@ suite =
                                                         )
                                         }
                                 in
-                                [ it "should pick the material process default origin"
-                                    (mashedTomato.elements
-                                        |> List.head
-                                        |> Maybe.map (.material >> .country)
-                                        |> Expect.equal (Just (Just CountryCode.france))
-                                    )
-                                , it "should leave a transform without a default origin unset"
-                                    (mashedTomato.elements
-                                        |> List.head
-                                        |> Maybe.andThen (.transforms >> List.head)
-                                        |> Maybe.map .country
-                                        |> Expect.equal (Just Nothing)
-                                    )
+                                [ test "should pick the material process default origin" <|
+                                    \() ->
+                                        mashedTomato.elements
+                                            |> List.head
+                                            |> Maybe.map (.material >> .country)
+                                            |> Expect.equal (Just (Just CountryCode.france))
+                                , test "should leave a transform without a default origin unset" <|
+                                    \() ->
+                                        mashedTomato.elements
+                                            |> List.head
+                                            |> Maybe.andThen (.transforms >> List.head)
+                                            |> Maybe.map .country
+                                            |> Expect.equal (Just Nothing)
                                 , itFromResult "should expose that origin once the component is expanded"
                                     (Component.expandElements requirements.db mashedTomato.elements)
                                     (List.head
@@ -124,63 +123,63 @@ suite =
                                             |> LE.getAt elementIndex
                                             |> Maybe.andThen selector
                                 in
-                                [ it "should copy a default origin onto an unset material"
-                                    (countryAt 0 (.material >> .country)
-                                        |> Expect.equal (Just CountryCode.france)
-                                    )
-                                , it "should keep an explicit material country"
-                                    (countryAt 1 (.material >> .country)
-                                        |> Expect.equal (Just (CountryCode.fromString "CN"))
-                                    )
-                                , it "should keep an explicit transform country"
-                                    (countryAt 1 (.transforms >> List.head >> Maybe.andThen .country)
-                                        |> Expect.equal (Just (CountryCode.fromString "DE"))
-                                    )
-                                , it "should leave a process with no default origin unset"
-                                    (countryAt 0 (.transforms >> List.head >> Maybe.map .country)
-                                        |> Expect.equal (Just Nothing)
-                                    )
-                                , it "should leave an unknown process id unset"
-                                    (countryAt 2 (.transforms >> List.head >> Maybe.map .country)
-                                        |> Expect.equal (Just Nothing)
-                                    )
+                                [ test "should copy a default origin onto an unset material" <|
+                                    \() ->
+                                        countryAt 0 (.material >> .country)
+                                            |> Expect.equal (Just CountryCode.france)
+                                , test "should keep an explicit material country" <|
+                                    \() ->
+                                        countryAt 1 (.material >> .country)
+                                            |> Expect.equal (Just (CountryCode.fromString "CN"))
+                                , test "should keep an explicit transform country" <|
+                                    \() ->
+                                        countryAt 1 (.transforms >> List.head >> Maybe.andThen .country)
+                                            |> Expect.equal (Just (CountryCode.fromString "DE"))
+                                , test "should leave a process with no default origin unset" <|
+                                    \() ->
+                                        countryAt 0 (.transforms >> List.head >> Maybe.map .country)
+                                            |> Expect.equal (Just Nothing)
+                                , test "should leave an unknown process id unset" <|
+                                    \() ->
+                                        countryAt 2 (.transforms >> List.head >> Maybe.map .country)
+                                            |> Expect.equal (Just Nothing)
                                 ]
                             )
                         ]
                     , describe "elementMassShare"
-                        [ it "should be 50% when element mass is half of unit mass"
-                            (Component.elementMassShare (Mass.kilograms 1) (Mass.kilograms 2)
-                                |> Expect.equal Split.half
-                            )
-                        , it "should be 0 when unit mass is 0"
-                            (Component.elementMassShare (Mass.kilograms 1) Quantity.zero
-                                |> Expect.equal Split.zero
-                            )
-                        , it "should be 0 when element mass is 0"
-                            (Component.elementMassShare Quantity.zero (Mass.kilograms 2)
-                                |> Expect.equal Split.zero
-                            )
-                        , it "should be 100% when element mass equals unit mass"
-                            (Component.elementMassShare (Mass.kilograms 2) (Mass.kilograms 2)
-                                |> Expect.equal Split.full
-                            )
+                        [ test "should be 50% when element mass is half of unit mass" <|
+                            \() ->
+                                Component.elementMassShare (Mass.kilograms 1) (Mass.kilograms 2)
+                                    |> Expect.equal Split.half
+                        , test "should be 0 when unit mass is 0" <|
+                            \() ->
+                                Component.elementMassShare (Mass.kilograms 1) Quantity.zero
+                                    |> Expect.equal Split.zero
+                        , test "should be 0 when element mass is 0" <|
+                            \() ->
+                                Component.elementMassShare Quantity.zero (Mass.kilograms 2)
+                                    |> Expect.equal Split.zero
+                        , test "should be 100% when element mass equals unit mass" <|
+                            \() ->
+                                Component.elementMassShare (Mass.kilograms 2) (Mass.kilograms 2)
+                                    |> Expect.equal Split.full
                         ]
                     , describe "getDocLink"
-                        [ it "should retrieve a sectored documentation link"
-                            ("assembly"
-                                |> Config.getDocLink requirements.config (Sector.Generic Sector.Veli)
-                                |> Expect.equal (Just "https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/assemblage")
-                            )
-                        , it "should fallback to a default documentation link when no sectored link exists"
-                            ("assembly"
-                                |> Config.getDocLink requirements.config (Sector.Generic Sector.Object)
-                                |> Expect.equal (Just "https://fabrique-numerique.gitbook.io/ecobalyse/methodes-transverses/assemblage")
-                            )
-                        , it "should retrieve Nothing when no doc link exists"
-                            ("invalid"
-                                |> Config.getDocLink requirements.config (Sector.Generic Sector.Object)
-                                |> Expect.equal Nothing
-                            )
+                        [ test "should retrieve a sectored documentation link" <|
+                            \() ->
+                                "assembly"
+                                    |> Config.getDocLink requirements.config (Sector.Generic Sector.Veli)
+                                    |> Expect.equal (Just "https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/assemblage")
+                        , test "should fallback to a default documentation link when no sectored link exists" <|
+                            \() ->
+                                "assembly"
+                                    |> Config.getDocLink requirements.config (Sector.Generic Sector.Object)
+                                    |> Expect.equal (Just "https://fabrique-numerique.gitbook.io/ecobalyse/methodes-transverses/assemblage")
+                        , test "should retrieve Nothing when no doc link exists" <|
+                            \() ->
+                                "invalid"
+                                    |> Config.getDocLink requirements.config (Sector.Generic Sector.Object)
+                                    |> Expect.equal Nothing
                         ]
                     ]
                 )

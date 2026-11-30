@@ -38,7 +38,6 @@ import TestUtils
         , expectFloatMostlyEqual
         , expectOk
         , expectResultErrorContains
-        , it
         , itFromResult
         , itFromResult2
         , suiteFromResult
@@ -88,22 +87,22 @@ suite =
                             >> expectFloatMostlyEqual expected
                 in
                 [ -- ((100 + 40) - 40) / 2 + 40 = 90
-                  it "should divide every impact except use"
-                    (lifeCycleEcs { production = 100, use = 40 }
-                        |> expectWithDurability (Just 2) 90
-                    )
+                  test "should divide every impact except use" <|
+                    \() ->
+                        lifeCycleEcs { production = 100, use = 40 }
+                            |> expectWithDurability (Just 2) 90
 
                 -- no custom durability (so == 1), so the sum is kept: 100 + 40 = 140
-                , it "should keep the plain sum when durability is omitted"
-                    (lifeCycleEcs { production = 100, use = 40 }
-                        |> expectWithDurability Nothing 140
-                    )
+                , test "should keep the plain sum when durability is omitted" <|
+                    \() ->
+                        lifeCycleEcs { production = 100, use = 40 }
+                            |> expectWithDurability Nothing 140
 
                 -- ((0 + 40) - 40) / 2 + 40 = 40
-                , it "should leave a use-only score unchanged"
-                    (lifeCycleEcs { production = 0, use = 40 }
-                        |> expectWithDurability (Just 2) 40
-                    )
+                , test "should leave a use-only score unchanged" <|
+                    \() ->
+                        lifeCycleEcs { production = 0, use = 40 }
+                            |> expectWithDurability (Just 2) 40
                 ]
             , suiteFromResult "setupRequirements"
                 (GTU.createTestRequirements db)
@@ -122,25 +121,25 @@ suite =
                                     |> Mass.inKilograms
                           in
                           describe "qtyVariationRatio"
-                            [ it "should not apply any quantity variation ratio when no transforms are passed"
-                                (getTestMass []
-                                    |> expectFloatMostlyEqual 1
-                                )
-                            , it "should apply quantity variation ratio when one transform is passed"
-                                (getTestMass [ { weaving | qtyVariationRatio = Unit.qtyVariationRatio 0.2 } ]
-                                    |> expectFloatMostlyEqual 0.2
-                                )
-                            , it "should apply quantity variation superior to 1"
-                                (getTestMass [ { weaving | qtyVariationRatio = Unit.qtyVariationRatio 2 } ]
-                                    |> expectFloatMostlyEqual 2
-                                )
-                            , it "should apply quantity variation ratio sequentially when multiple transforms are passed"
-                                (getTestMass
-                                    [ { weaving | qtyVariationRatio = Unit.qtyVariationRatio 0.5 }
-                                    , { weaving | qtyVariationRatio = Unit.qtyVariationRatio 0.5 }
-                                    ]
-                                    |> expectFloatMostlyEqual 0.25
-                                )
+                            [ test "should not apply any quantity variation ratio when no transforms are passed" <|
+                                \() ->
+                                    getTestMass []
+                                        |> expectFloatMostlyEqual 1
+                            , test "should apply quantity variation ratio when one transform is passed" <|
+                                \() ->
+                                    getTestMass [ { weaving | qtyVariationRatio = Unit.qtyVariationRatio 0.2 } ]
+                                        |> expectFloatMostlyEqual 0.2
+                            , test "should apply quantity variation superior to 1" <|
+                                \() ->
+                                    getTestMass [ { weaving | qtyVariationRatio = Unit.qtyVariationRatio 2 } ]
+                                        |> expectFloatMostlyEqual 2
+                            , test "should apply quantity variation ratio sequentially when multiple transforms are passed" <|
+                                \() ->
+                                    getTestMass
+                                        [ { weaving | qtyVariationRatio = Unit.qtyVariationRatio 0.5 }
+                                        , { weaving | qtyVariationRatio = Unit.qtyVariationRatio 0.5 }
+                                        ]
+                                        |> expectFloatMostlyEqual 0.25
                             ]
                         , let
                             getTestEcsImpact transforms =
@@ -154,28 +153,28 @@ suite =
                                     |> GTU.extractEcsImpact
                           in
                           describe "impacts"
-                            [ it "should not add impacts when no transforms are passed"
-                                (getTestEcsImpact []
-                                    |> expectFloatMostlyEqual 0
-                                )
-                            , it "should add impacts when one transform is passed (no elec, no heat)"
-                                (getTestEcsImpact
-                                    [ fading
-                                        |> resetProcessElecAndHeat
-                                        |> setProcessEcsImpact (Impact.fromFloat 10)
-                                    ]
-                                    |> Expect.within (Expect.Absolute 1) 95
-                                )
-                            , it "should add impacts when one transform is passed (including elec and heat)"
-                                (getTestEcsImpact
-                                    [ { fading
-                                        | impacts =
-                                            fading.impacts
-                                                |> ImpactSet.insertWithoutAggregateComputation Definition.Ecs (Impact.fromFloat 10)
-                                      }
-                                    ]
-                                    |> Expect.within (Expect.Absolute 1) 505
-                                )
+                            [ test "should not add impacts when no transforms are passed" <|
+                                \() ->
+                                    getTestEcsImpact []
+                                        |> expectFloatMostlyEqual 0
+                            , test "should add impacts when one transform is passed (no elec, no heat)" <|
+                                \() ->
+                                    getTestEcsImpact
+                                        [ fading
+                                            |> resetProcessElecAndHeat
+                                            |> setProcessEcsImpact (Impact.fromFloat 10)
+                                        ]
+                                        |> Expect.within (Expect.Absolute 1) 95
+                            , test "should add impacts when one transform is passed (including elec and heat)" <|
+                                \() ->
+                                    getTestEcsImpact
+                                        [ { fading
+                                            | impacts =
+                                                fading.impacts
+                                                    |> ImpactSet.insertWithoutAggregateComputation Definition.Ecs (Impact.fromFloat 10)
+                                          }
+                                        ]
+                                        |> Expect.within (Expect.Absolute 1) 505
                             , itFromResult "should compute apply custom mix impacts when a transform step country is set"
                                 -- fetch first country with mixes different from defaults
                                 (requirements.db.countries
@@ -207,33 +206,33 @@ suite =
                                     in
                                     expectFloatDifferent defaultImpact localizedImpact
                                 )
-                            , it "should add impacts when multiple transforms are passed (no elec, no heat)"
-                                (getTestEcsImpact
-                                    [ fading |> resetProcessElecAndHeat |> setProcessEcsImpact (Impact.fromFloat 10)
-                                    , fading |> resetProcessElecAndHeat |> setProcessEcsImpact (Impact.fromFloat 20)
-                                    ]
-                                    |> Expect.within (Expect.Absolute 1) 200
-                                )
-                            , it "should add impacts when multiple transforms are passed (including elec and heat)"
-                                (getTestEcsImpact
-                                    [ fading |> setProcessEcsImpact (Impact.fromFloat 10)
-                                    , fading |> setProcessEcsImpact (Impact.fromFloat 20)
-                                    ]
-                                    |> Expect.within (Expect.Absolute 1) 1021
-                                )
+                            , test "should add impacts when multiple transforms are passed (no elec, no heat)" <|
+                                \() ->
+                                    getTestEcsImpact
+                                        [ fading |> resetProcessElecAndHeat |> setProcessEcsImpact (Impact.fromFloat 10)
+                                        , fading |> resetProcessElecAndHeat |> setProcessEcsImpact (Impact.fromFloat 20)
+                                        ]
+                                        |> Expect.within (Expect.Absolute 1) 200
+                            , test "should add impacts when multiple transforms are passed (including elec and heat)" <|
+                                \() ->
+                                    getTestEcsImpact
+                                        [ fading |> setProcessEcsImpact (Impact.fromFloat 10)
+                                        , fading |> setProcessEcsImpact (Impact.fromFloat 20)
+                                        ]
+                                        |> Expect.within (Expect.Absolute 1) 1021
                             ]
                         , suiteFromResult "unit mismatch"
                             fixtures.injectionMoulding
                             (\transformInKg ->
-                                [ it "should reject when the unit of the material and the transforms do not match"
-                                    (oneKilogramResults
-                                        |> LifeCycle.applyTransforms requirements
-                                            defaultTransportOptions
-                                            Nothing
-                                            Process.CubicMeter
-                                            [ Component.nonLocalizedExpandedProcess transformInKg ]
-                                        |> Expect.equal (Err "Les procédés de transformation ne partagent pas la même unité que la matière source (m3)\u{00A0}: Moulage par injection (kg)")
-                                    )
+                                [ test "should reject when the unit of the material and the transforms do not match" <|
+                                    \() ->
+                                        oneKilogramResults
+                                            |> LifeCycle.applyTransforms requirements
+                                                defaultTransportOptions
+                                                Nothing
+                                                Process.CubicMeter
+                                                [ Component.nonLocalizedExpandedProcess transformInKg ]
+                                            |> Expect.equal (Err "Les procédés de transformation ne partagent pas la même unité que la matière source (m3)\u{00A0}: Moulage par injection (kg)")
                                 ]
                             )
                         , let
@@ -269,19 +268,19 @@ suite =
                               describe "excluding elec and heat"
                                 [ -- Note: impacts are always computed from input mass
                                   -- 100 + (1kg * 10) + (0.5kg * 20) = 120
-                                  it "should handle impacts+qtyVariationRatio when applying transforms: impacts"
-                                    (noElecAndNoHeat
-                                        |> GTU.extractEcsImpact
-                                        |> Expect.within (Expect.Absolute 1) 248
-                                    )
+                                  test "should handle impacts+qtyVariationRatio when applying transforms: impacts" <|
+                                    \() ->
+                                        noElecAndNoHeat
+                                            |> GTU.extractEcsImpact
+                                            |> Expect.within (Expect.Absolute 1) 248
 
                                 -- (1kg * 0.5) * 0.5 == 0.25
-                                , it "should handle impacts+qtyVariationRatio when applying transforms: mass"
-                                    (noElecAndNoHeat
-                                        |> Results.extractMass
-                                        |> Mass.inKilograms
-                                        |> Expect.within (Expect.Absolute 0.01) 0.25
-                                    )
+                                , test "should handle impacts+qtyVariationRatio when applying transforms: mass" <|
+                                    \() ->
+                                        noElecAndNoHeat
+                                            |> Results.extractMass
+                                            |> Mass.inKilograms
+                                            |> Expect.within (Expect.Absolute 0.01) 0.25
                                 ]
                             , let
                                 withElecAndHeat =
@@ -295,17 +294,17 @@ suite =
                                         ]
                               in
                               describe "including elec and heat"
-                                [ it "should handle impacts+qtyVariationRatio when applying transforms: impacts"
-                                    (withElecAndHeat
-                                        |> GTU.extractEcsImpact
-                                        |> Expect.within (Expect.Absolute 1) 863
-                                    )
-                                , it "should handle impacts+qtyVariationRatio when applying transforms: mass"
-                                    (withElecAndHeat
-                                        |> Results.extractMass
-                                        |> Mass.inKilograms
-                                        |> Expect.within (Expect.Absolute 0.01) 0.25
-                                    )
+                                [ test "should handle impacts+qtyVariationRatio when applying transforms: impacts" <|
+                                    \() ->
+                                        withElecAndHeat
+                                            |> GTU.extractEcsImpact
+                                            |> Expect.within (Expect.Absolute 1) 863
+                                , test "should handle impacts+qtyVariationRatio when applying transforms: mass" <|
+                                    \() ->
+                                        withElecAndHeat
+                                            |> Results.extractMass
+                                            |> Mass.inKilograms
+                                            |> Expect.within (Expect.Absolute 0.01) 0.25
                                 ]
                             ]
                         , describe "transports" <|
@@ -330,32 +329,32 @@ suite =
                                             localizedTransforms
                                         |> Result.withDefault Results.empty
                             in
-                            [ it "should add one transport stage per transform step"
-                                (getResults defaultTransportOptions
-                                    [ Component.nonLocalizedExpandedProcess fading
-                                    , Component.nonLocalizedExpandedProcess fading
-                                    ]
-                                    |> extractTransportStagesCount Results.TransportStage
-                                    |> Expect.equal 2
-                                )
-                            , it "should add no transport stage when no transform is applied"
-                                (getResults defaultTransportOptions []
-                                    |> extractTransportStagesCount Results.TransportStage
-                                    |> Expect.equal 0
-                                )
-                            , it "should insert transport before each transform stage"
-                                (getResults defaultTransportOptions
-                                    [ Component.nonLocalizedExpandedProcess fading
-                                    , Component.nonLocalizedExpandedProcess fading
-                                    ]
-                                    |> extractStages
-                                    |> Expect.equal
-                                        [ Results.TransportStage
-                                        , Results.TransformStage
-                                        , Results.TransportStage
-                                        , Results.TransformStage
+                            [ test "should add one transport stage per transform step" <|
+                                \() ->
+                                    getResults defaultTransportOptions
+                                        [ Component.nonLocalizedExpandedProcess fading
+                                        , Component.nonLocalizedExpandedProcess fading
                                         ]
-                                )
+                                        |> extractTransportStagesCount Results.TransportStage
+                                        |> Expect.equal 2
+                            , test "should add no transport stage when no transform is applied" <|
+                                \() ->
+                                    getResults defaultTransportOptions []
+                                        |> extractTransportStagesCount Results.TransportStage
+                                        |> Expect.equal 0
+                            , test "should insert transport before each transform stage" <|
+                                \() ->
+                                    getResults defaultTransportOptions
+                                        [ Component.nonLocalizedExpandedProcess fading
+                                        , Component.nonLocalizedExpandedProcess fading
+                                        ]
+                                        |> extractStages
+                                        |> Expect.equal
+                                            [ Results.TransportStage
+                                            , Results.TransformStage
+                                            , Results.TransportStage
+                                            , Results.TransformStage
+                                            ]
                             , itFromResult "should never feature air transport for intermediary transport, even when byAir is set"
                                 (db.countries |> Country.findByCode CountryCode.france)
                                 (\france ->
@@ -406,14 +405,15 @@ suite =
                             )
                         ]
                     , describe "compute"
-                        [ it "should compute results from decoded component items"
-                            (chair
-                                |> Result.andThen (computeItemsWithRequirements requirements)
-                                |> Result.map (.production >> GTU.extractEcsImpact)
-                                |> TestUtils.expectResultMostlyEqual 276.8147824
-                            )
-                        , it "should compute results from decoded component items with custom component elements"
-                            ("""[
+                        [ test "should compute results from decoded component items" <|
+                            \() ->
+                                chair
+                                    |> Result.andThen (computeItemsWithRequirements requirements)
+                                    |> Result.map (.production >> GTU.extractEcsImpact)
+                                    |> TestUtils.expectResultMostlyEqual 276.8147824
+                        , test "should compute results from decoded component items with custom component elements" <|
+                            \() ->
+                                """[
                                     {
                                         "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
                                         "quantity": 4,
@@ -430,10 +430,9 @@ suite =
                                     , { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 }
                                     , { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
                                 ]"""
-                                |> decodeJsonThen (Decode.list Item.decode) (computeItemsWithRequirements requirements)
-                                |> Result.map (.production >> GTU.extractEcsImpact)
-                                |> TestUtils.expectResultMostlyEqual 282.4819824
-                            )
+                                    |> decodeJsonThen (Decode.list Item.decode) (computeItemsWithRequirements requirements)
+                                    |> Result.map (.production >> GTU.extractEcsImpact)
+                                    |> TestUtils.expectResultMostlyEqual 282.4819824
                         , suiteFromResult "distribution impacts"
                             -- setup
                             chair
@@ -459,19 +458,19 @@ suite =
                                     )
                                     -- tests
                                     (\lifeCycle ->
-                                        [ it "should compute volume"
-                                            (lifeCycle.distribution.volume
-                                                |> Volume.inCubicMeters
-                                                |> Expect.greaterThan 0
-                                            )
-                                        , it "should expose no process"
-                                            (lifeCycle.distribution.process
-                                                |> Expect.equal Nothing
-                                            )
-                                        , it "should compute empty impacts"
-                                            (lifeCycle.distribution.impacts
-                                                |> Expect.equal ImpactSet.empty
-                                            )
+                                        [ test "should compute volume" <|
+                                            \() ->
+                                                lifeCycle.distribution.volume
+                                                    |> Volume.inCubicMeters
+                                                    |> Expect.greaterThan 0
+                                        , test "should expose no process" <|
+                                            \() ->
+                                                lifeCycle.distribution.process
+                                                    |> Expect.equal Nothing
+                                        , test "should compute empty impacts" <|
+                                            \() ->
+                                                lifeCycle.distribution.impacts
+                                                    |> Expect.equal ImpactSet.empty
                                         ]
                                     )
                                 , suiteFromResult "when an explicit distribution process is specified"
@@ -510,38 +509,38 @@ suite =
                                                 |> Result.map .distribution
                                             )
                                             (\distribution ->
-                                                [ it "should compute volume"
-                                                    (distribution.volume
-                                                        |> Volume.inCubicMeters
-                                                        |> Expect.greaterThan 0
-                                                    )
-                                                , it "should expose the process"
-                                                    (distribution.process
-                                                        |> Expect.equal (Just testDistributionProcess)
-                                                    )
-                                                , it "should compute non-empty impacts"
-                                                    (distribution.impacts
-                                                        |> ImpactSet.getImpact Definition.Ecs
-                                                        |> Impact.toFloat
-                                                        |> Expect.greaterThan 0
-                                                    )
+                                                [ test "should compute volume" <|
+                                                    \() ->
+                                                        distribution.volume
+                                                            |> Volume.inCubicMeters
+                                                            |> Expect.greaterThan 0
+                                                , test "should expose the process" <|
+                                                    \() ->
+                                                        distribution.process
+                                                            |> Expect.equal (Just testDistributionProcess)
+                                                , test "should compute non-empty impacts" <|
+                                                    \() ->
+                                                        distribution.impacts
+                                                            |> ImpactSet.getImpact Definition.Ecs
+                                                            |> Impact.toFloat
+                                                            |> Expect.greaterThan 0
                                                 ]
                                             )
                                         ]
                                     )
-                                , it "should propagate the error for an unknown explicit distribution process"
-                                    -- Non-existing distribution process id
-                                    (Process.idFromString GTU.nonExistentUuid
-                                        |> Result.map
-                                            (\missingDistributionId ->
-                                                empty
-                                                    |> Query.setItems chairItems
-                                                    |> Query.updateDistribution (Just missingDistributionId)
-                                                    |> LifeCycle.compute requirements
-                                            )
-                                        |> Result.withDefault (Err "Invalid process id fixture")
-                                        |> expectResultErrorContains "Procédé introuvable par id"
-                                    )
+                                , test "should propagate the error for an unknown explicit distribution process" <|
+                                    \() ->
+                                        -- Non-existing distribution process id
+                                        Process.idFromString GTU.nonExistentUuid
+                                            |> Result.map
+                                                (\missingDistributionId ->
+                                                    empty
+                                                        |> Query.setItems chairItems
+                                                        |> Query.updateDistribution (Just missingDistributionId)
+                                                        |> LifeCycle.compute requirements
+                                                )
+                                            |> Result.withDefault (Err "Invalid process id fixture")
+                                            |> expectResultErrorContains "Procédé introuvable par id"
                                 ]
                             )
                         , suiteFromResult3 "should apply dead stock after assembly losses"
@@ -573,16 +572,16 @@ suite =
                                             soldMass =
                                                 productMass |> Mass.inKilograms
                                         in
-                                        [ it "should \"sell\" outgoing assembly mass, minus deadstocks"
-                                            (soldMass
-                                                |> expectFloatMostlyEqual (assemblyMass * deadstockRatio)
-                                            )
-                                        , it "should produce enough to cover both assembly losses and deadstocks"
-                                            (production
-                                                |> Results.extractMass
-                                                |> Mass.inKilograms
-                                                |> expectFloatMostlyEqual (soldMass / assemblyRatio / assemblyRatio / deadstockRatio)
-                                            )
+                                        [ test "should \"sell\" outgoing assembly mass, minus deadstocks" <|
+                                            \() ->
+                                                soldMass
+                                                    |> expectFloatMostlyEqual (assemblyMass * deadstockRatio)
+                                        , test "should produce enough to cover both assembly losses and deadstocks" <|
+                                            \() ->
+                                                production
+                                                    |> Results.extractMass
+                                                    |> Mass.inKilograms
+                                                    |> expectFloatMostlyEqual (soldMass / assemblyRatio / assemblyRatio / deadstockRatio)
                                         ]
                                     )
                                 ]
@@ -609,17 +608,17 @@ suite =
                             )
                             -- tests
                             (\elementResults ->
-                                [ it "should compute element impacts"
-                                    (elementResults
-                                        |> GTU.extractEcsImpact
-                                        |> Expect.within (Expect.Absolute 1) 2391
-                                    )
-                                , it "should compute element mass"
-                                    (elementResults
-                                        |> Results.extractMass
-                                        |> Mass.inKilograms
-                                        |> Expect.within (Expect.Absolute 0.000001) 1
-                                    )
+                                [ test "should compute element impacts" <|
+                                    \() ->
+                                        elementResults
+                                            |> GTU.extractEcsImpact
+                                            |> Expect.within (Expect.Absolute 1) 2391
+                                , test "should compute element mass" <|
+                                    \() ->
+                                        elementResults
+                                            |> Results.extractMass
+                                            |> Mass.inKilograms
+                                            |> Expect.within (Expect.Absolute 0.000001) 1
                                 ]
                             )
                         , suiteFromResult2 "unit preservation"
@@ -634,18 +633,18 @@ suite =
                                         }
                                             |> LifeCycle.computeElementResults requirements defaultTransportOptions
                                 in
-                                [ it "should compute impacts according on material unit"
-                                    (results
-                                        |> Result.map GTU.extractEcsImpact
-                                        |> Result.withDefault 0
-                                        |> Expect.within (Expect.Absolute 1) 125656.36
-                                    )
-                                , it "should compute mass according on material unit"
-                                    (results
-                                        |> Result.map (Results.extractMass >> Mass.inKilograms)
-                                        |> Result.withDefault 0
-                                        |> Expect.within (Expect.Absolute 1) 660
-                                    )
+                                [ test "should compute impacts according on material unit" <|
+                                    \() ->
+                                        results
+                                            |> Result.map GTU.extractEcsImpact
+                                            |> Result.withDefault 0
+                                            |> Expect.within (Expect.Absolute 1) 125656.36
+                                , test "should compute mass according on material unit" <|
+                                    \() ->
+                                        results
+                                            |> Result.map (Results.extractMass >> Mass.inKilograms)
+                                            |> Result.withDefault 0
+                                            |> Expect.within (Expect.Absolute 1) 660
                                 ]
                             )
                         , suiteFromResult "missing massPerUnit defaults to 0"
@@ -662,12 +661,12 @@ suite =
                                     )
                             )
                             (\results ->
-                                [ it "should compute mass as 0 when a non-kg process features an unknown massPerUnit"
-                                    (results
-                                        |> Results.extractMass
-                                        |> Mass.inKilograms
-                                        |> Expect.equal 0
-                                    )
+                                [ test "should compute mass as 0 when a non-kg process features an unknown massPerUnit" <|
+                                    \() ->
+                                        results
+                                            |> Results.extractMass
+                                            |> Mass.inKilograms
+                                            |> Expect.equal 0
                                 ]
                             )
                         , suiteFromResult2 "compute metadata complements"
@@ -682,12 +681,12 @@ suite =
                                         }
                                             |> LifeCycle.computeElementResults requirements defaultTransportOptions
                                 in
-                                [ it "should compute complements impacts according on material unit"
-                                    (results
-                                        |> Result.map extractComplementEcsImpact
-                                        |> Result.withDefault 0
-                                        |> expectFloatMostlyEqual 1.4146
-                                    )
+                                [ test "should compute complements impacts according on material unit" <|
+                                    \() ->
+                                        results
+                                            |> Result.map extractComplementEcsImpact
+                                            |> Result.withDefault 0
+                                            |> expectFloatMostlyEqual 1.4146
                                 ]
                             )
                         , suiteFromResult "microfibers complement is apparel-only"
@@ -705,38 +704,38 @@ suite =
                                                 defaultTransportOptions
                                             |> Result.map extractComplementEcsImpact
                                 in
-                                [ it "should include microfibers for apparel"
-                                    (cottonComplementEcsFor Sector.Apparel
-                                        |> expectOk (expectFloatMostlyEqual 42)
-                                    )
-                                , it "should exclude microfibers for furniture"
-                                    (cottonComplementEcsFor Sector.Furniture
-                                        |> expectOk (expectFloatMostlyEqual 0)
-                                    )
-                                , it "should exclude microfibers for object"
-                                    (cottonComplementEcsFor Sector.Object
-                                        |> expectOk (expectFloatMostlyEqual 0)
-                                    )
+                                [ test "should include microfibers for apparel" <|
+                                    \() ->
+                                        cottonComplementEcsFor Sector.Apparel
+                                            |> expectOk (expectFloatMostlyEqual 42)
+                                , test "should exclude microfibers for furniture" <|
+                                    \() ->
+                                        cottonComplementEcsFor Sector.Furniture
+                                            |> expectOk (expectFloatMostlyEqual 0)
+                                , test "should exclude microfibers for object" <|
+                                    \() ->
+                                        cottonComplementEcsFor Sector.Object
+                                            |> expectOk (expectFloatMostlyEqual 0)
                                 ]
                             )
                         ]
                     , describe "computeInitialAmount"
-                        [ it "should sequentially apply splits"
-                            (Amount.fromFloat 100
-                                |> LifeCycle.computeInitialAmount [ Unit.qtyVariationRatio 0.8, Unit.qtyVariationRatio 0.5 ]
-                                -- 100 / 0.8 / 0.5 = 250
-                                |> Expect.equal (Ok <| Amount.fromFloat 250)
-                            )
-                        , it "should succeed with initial amount when no transforms is applied"
-                            (Amount.fromFloat 100
-                                |> LifeCycle.computeInitialAmount []
-                                |> Expect.equal (Ok <| Amount.fromFloat 100)
-                            )
-                        , it "should error when a quantity variation ratio is 0"
-                            (Amount.fromFloat 100
-                                |> LifeCycle.computeInitialAmount [ Unit.qtyVariationRatio 0 ]
-                                |> expectResultErrorContains "Un ratio de variation de quantité ne peut pas être de 0"
-                            )
+                        [ test "should sequentially apply splits" <|
+                            \() ->
+                                Amount.fromFloat 100
+                                    |> LifeCycle.computeInitialAmount [ Unit.qtyVariationRatio 0.8, Unit.qtyVariationRatio 0.5 ]
+                                    -- 100 / 0.8 / 0.5 = 250
+                                    |> Expect.equal (Ok <| Amount.fromFloat 250)
+                        , test "should succeed with initial amount when no transforms is applied" <|
+                            \() ->
+                                Amount.fromFloat 100
+                                    |> LifeCycle.computeInitialAmount []
+                                    |> Expect.equal (Ok <| Amount.fromFloat 100)
+                        , test "should error when a quantity variation ratio is 0" <|
+                            \() ->
+                                Amount.fromFloat 100
+                                    |> LifeCycle.computeInitialAmount [ Unit.qtyVariationRatio 0 ]
+                                    |> expectResultErrorContains "Un ratio de variation de quantité ne peut pas être de 0"
                         ]
                     , describe "computeItemResults"
                         (let
@@ -748,32 +747,33 @@ suite =
                                 -- RE.combineMapBoth with fn applied to the two tuple members
                                 RE.combineMapBoth fn fn
                          in
-                         [ it "should compute item results from a valid input"
-                            ("""{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1}"""
-                                |> toComputedResults
-                                |> Expect.ok
-                            )
-                         , it "should reject an invalid component id"
-                            ("""{"id": "invalid", "quantity": 1}"""
-                                |> toComputedResults
-                                |> expectResultErrorContains "Not a valid UUID"
-                            )
-                         , it "should reject an invalid quantity"
-                            ("""{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": -1}"""
-                                |> toComputedResults
-                                |> expectResultErrorContains "La quantité doit être un nombre entier positif"
-                            )
-                         , it "should reject an non-existent component id"
-                            ("""{"id": "b28ff7a0-017c-44b1-b84a-3c7dc1f4fe66", "quantity": 1}"""
-                                -- Note: b28ff7a0-017c-44b1-b84a-3c7dc1f4fe66 doesn't exist
-                                |> toComputedResults
-                                |> expectResultErrorContains "Aucun composant avec id=b28ff7a0-017c-44b1-b84a-3c7dc1f4fe66"
-                            )
-                         , it "should compute expected custom result impacts"
-                            (( -- Original amount (0.00022)
-                               """{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1}"""
-                               -- Doubling amount (0.00044)
-                             , """{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
+                         [ test "should compute item results from a valid input" <|
+                            \() ->
+                                """{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1}"""
+                                    |> toComputedResults
+                                    |> Expect.ok
+                         , test "should reject an invalid component id" <|
+                            \() ->
+                                """{"id": "invalid", "quantity": 1}"""
+                                    |> toComputedResults
+                                    |> expectResultErrorContains "Not a valid UUID"
+                         , test "should reject an invalid quantity" <|
+                            \() ->
+                                """{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": -1}"""
+                                    |> toComputedResults
+                                    |> expectResultErrorContains "La quantité doit être un nombre entier positif"
+                         , test "should reject an non-existent component id" <|
+                            \() ->
+                                """{"id": "b28ff7a0-017c-44b1-b84a-3c7dc1f4fe66", "quantity": 1}"""
+                                    -- Note: b28ff7a0-017c-44b1-b84a-3c7dc1f4fe66 doesn't exist
+                                    |> toComputedResults
+                                    |> expectResultErrorContains "Aucun composant avec id=b28ff7a0-017c-44b1-b84a-3c7dc1f4fe66"
+                         , test "should compute expected custom result impacts" <|
+                            \() ->
+                                ( -- Original amount (0.00022)
+                                  """{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1}"""
+                                  -- Doubling amount (0.00044)
+                                , """{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
                                     "quantity": 1,
                                     "custom": {
                                       "elements": [
@@ -784,17 +784,16 @@ suite =
                                       ]
                                     }
                                   }"""
-                             )
-                                |> combineMapBoth_ (toComputedResults >> Result.map GTU.extractEcsImpact)
-                                |> (\result ->
-                                        case result of
-                                            Ok ( a, b ) ->
-                                                expectFloatMostlyEqual b (a * 2)
+                                )
+                                    |> combineMapBoth_ (toComputedResults >> Result.map GTU.extractEcsImpact)
+                                    |> (\result ->
+                                            case result of
+                                                Ok ( a, b ) ->
+                                                    expectFloatMostlyEqual b (a * 2)
 
-                                            Err err ->
-                                                Expect.fail err
-                                   )
-                            )
+                                                Err err ->
+                                                    Expect.fail err
+                                       )
                          , itFromResult "should equal extractMass when quantity is 1"
                             ("""{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1}"""
                                 |> toComputedResults
@@ -934,15 +933,15 @@ suite =
                                 -- As we added 2 bags, check that the packaging impacts is strictly twice one bag ecs impact
                                 Expect.within (Expect.Absolute 0.0001) (2 * chipsBagEcsImpactFloat) packagingImpacts
                             )
-                         , it "should propagate the error for an unknown packaging process"
-                            -- unknown process id
-                            (Process.idFromString GTU.nonExistentUuid
-                                |> Result.andThen
-                                    (\missingPackagingId ->
-                                        computePackagingEcsImpacts [ Query.packaging (Amount.fromFloat 1) missingPackagingId ]
-                                    )
-                                |> expectResultErrorContains "Procédé introuvable par id"
-                            )
+                         , test "should propagate the error for an unknown packaging process" <|
+                            \() ->
+                                -- unknown process id
+                                Process.idFromString GTU.nonExistentUuid
+                                    |> Result.andThen
+                                        (\missingPackagingId ->
+                                            computePackagingEcsImpacts [ Query.packaging (Amount.fromFloat 1) missingPackagingId ]
+                                        )
+                                    |> expectResultErrorContains "Procédé introuvable par id"
                          ]
                         )
                     , describe "computeAssemblyImpacts"
@@ -959,10 +958,12 @@ suite =
                                     )
                             )
                             (\( productionMass, productMass, assemblyImpact ) ->
-                                [ it "should keep product mass unchanged" <|
-                                    expectFloatMostlyEqual productionMass productMass
-                                , it "should keep assembly impacts unchanged" <|
-                                    expectFloatMostlyEqual assemblyImpact 0
+                                [ test "should keep product mass unchanged" <|
+                                    \() ->
+                                        expectFloatMostlyEqual productionMass productMass
+                                , test "should keep assembly impacts unchanged" <|
+                                    \() ->
+                                        expectFloatMostlyEqual assemblyImpact 0
                                 ]
                             )
                         , itFromResult "should apply category default assembly operations when computing results"
@@ -1026,10 +1027,11 @@ suite =
                                     (expectFloatMostlyEqual
                                         (productionMass * qtyVariationRatioFloat)
                                     )
-                                , it "should reduce end product mass to a quarter after two 50% waste operations" <|
-                                    expectFloatMostlyEqual
-                                        (productionMass * qtyVariationRatioFloat * qtyVariationRatioFloat)
-                                        (Mass.inKilograms lifeCycle.productMass)
+                                , test "should reduce end product mass to a quarter after two 50% waste operations" <|
+                                    \() ->
+                                        expectFloatMostlyEqual
+                                            (productionMass * qtyVariationRatioFloat * qtyVariationRatioFloat)
+                                            (Mass.inKilograms lifeCycle.productMass)
                                 , itFromResult "should apply the second 50% waste ratio on the remaining mass"
                                     secondMass
                                     (expectFloatMostlyEqual
@@ -1179,50 +1181,50 @@ suite =
                                     baseToDistributionImpact =
                                         GTU.getEcsImpact lifeCycle.transports.toDistribution.impacts
                                 in
-                                [ it "should keep the post-assembly product mass equal to the case without assembly waste"
-                                    (withAssemblyWaste.productMass
-                                        |> Mass.inKilograms
-                                        |> expectFloatMostlyEqual (Mass.inKilograms lifeCycle.productMass)
-                                    )
-                                , it "should grow production mass by the inverse combined assembly ratio"
-                                    (withAssemblyWaste.production
-                                        |> Results.extractMass
-                                        |> Mass.inKilograms
-                                        |> expectFloatMostlyEqual (baseProductionMass * incomingMassRatio)
-                                    )
-                                , it "should keep EoL stage material masses equal to the case without assembly waste"
-                                    (withAssemblyWaste
-                                        |> LifeCycle.getEndOfLifeTotalMass requirements
-                                        |> expectFloatMostlyEqual baseEndOfLifeMass
-                                    )
-                                , it "should keep EoL stage impacts equal to the case without assembly waste"
-                                    (withAssemblyWaste.endOfLife
-                                        |> GTU.getEcsImpact
-                                        |> expectFloatMostlyEqual baseEndOfLifeImpact
-                                    )
-                                , it "should keep distribution stage volume equal to the case without assembly waste"
-                                    (withAssemblyWaste.distribution.volume
-                                        |> Volume.inCubicMeters
-                                        |> expectFloatMostlyEqual baseDistributionVolume
-                                    )
-                                , it "should keep transport to distribution impacts equal to the case without assembly waste"
-                                    (withAssemblyWaste.transports.toDistribution.impacts
-                                        |> GTU.getEcsImpact
-                                        |> expectFloatMostlyEqual baseToDistributionImpact
-                                    )
-                                , it "should grow transport to assembly impacts by the inverse combined assembly ratio"
-                                    (expectAllSucceed
-                                        [ baseToAssemblyImpact |> Expect.greaterThan 0
-                                        , withAssemblyWaste.transports.toAssembly.impacts
+                                [ test "should keep the post-assembly product mass equal to the case without assembly waste" <|
+                                    \() ->
+                                        withAssemblyWaste.productMass
+                                            |> Mass.inKilograms
+                                            |> expectFloatMostlyEqual (Mass.inKilograms lifeCycle.productMass)
+                                , test "should grow production mass by the inverse combined assembly ratio" <|
+                                    \() ->
+                                        withAssemblyWaste.production
+                                            |> Results.extractMass
+                                            |> Mass.inKilograms
+                                            |> expectFloatMostlyEqual (baseProductionMass * incomingMassRatio)
+                                , test "should keep EoL stage material masses equal to the case without assembly waste" <|
+                                    \() ->
+                                        withAssemblyWaste
+                                            |> LifeCycle.getEndOfLifeTotalMass requirements
+                                            |> expectFloatMostlyEqual baseEndOfLifeMass
+                                , test "should keep EoL stage impacts equal to the case without assembly waste" <|
+                                    \() ->
+                                        withAssemblyWaste.endOfLife
                                             |> GTU.getEcsImpact
-                                            |> expectFloatMostlyEqual (baseToAssemblyImpact * incomingMassRatio)
-                                        ]
-                                    )
-                                , it "should keep EoL stage masses consistent with product mass"
-                                    (withAssemblyWaste
-                                        |> LifeCycle.getEndOfLifeTotalMass requirements
-                                        |> expectFloatMostlyEqual (Mass.inKilograms withAssemblyWaste.productMass)
-                                    )
+                                            |> expectFloatMostlyEqual baseEndOfLifeImpact
+                                , test "should keep distribution stage volume equal to the case without assembly waste" <|
+                                    \() ->
+                                        withAssemblyWaste.distribution.volume
+                                            |> Volume.inCubicMeters
+                                            |> expectFloatMostlyEqual baseDistributionVolume
+                                , test "should keep transport to distribution impacts equal to the case without assembly waste" <|
+                                    \() ->
+                                        withAssemblyWaste.transports.toDistribution.impacts
+                                            |> GTU.getEcsImpact
+                                            |> expectFloatMostlyEqual baseToDistributionImpact
+                                , test "should grow transport to assembly impacts by the inverse combined assembly ratio" <|
+                                    \() ->
+                                        expectAllSucceed
+                                            [ baseToAssemblyImpact |> Expect.greaterThan 0
+                                            , withAssemblyWaste.transports.toAssembly.impacts
+                                                |> GTU.getEcsImpact
+                                                |> expectFloatMostlyEqual (baseToAssemblyImpact * incomingMassRatio)
+                                            ]
+                                , test "should keep EoL stage masses consistent with product mass" <|
+                                    \() ->
+                                        withAssemblyWaste
+                                            |> LifeCycle.getEndOfLifeTotalMass requirements
+                                            |> expectFloatMostlyEqual (Mass.inKilograms withAssemblyWaste.productMass)
                                 ]
                             )
                         ]
@@ -1239,24 +1241,24 @@ suite =
                             )
                             -- tests
                             (\singleItem multipleItems ->
-                                [ it "should add transports to assembly when a single item is shipped"
-                                    (singleItem
-                                        |> .transports
-                                        |> .toAssembly
-                                        |> .impacts
-                                        |> ImpactSet.getImpact Definition.Ecs
-                                        |> Impact.toFloat
-                                        |> Expect.greaterThan 0
-                                    )
-                                , it "should add transports to assembly when multiple items are shipped"
-                                    (multipleItems
-                                        |> .transports
-                                        |> .toAssembly
-                                        |> .impacts
-                                        |> ImpactSet.getImpact Definition.Ecs
-                                        |> Impact.toFloat
-                                        |> Expect.greaterThan 0
-                                    )
+                                [ test "should add transports to assembly when a single item is shipped" <|
+                                    \() ->
+                                        singleItem
+                                            |> .transports
+                                            |> .toAssembly
+                                            |> .impacts
+                                            |> ImpactSet.getImpact Definition.Ecs
+                                            |> Impact.toFloat
+                                            |> Expect.greaterThan 0
+                                , test "should add transports to assembly when multiple items are shipped" <|
+                                    \() ->
+                                        multipleItems
+                                            |> .transports
+                                            |> .toAssembly
+                                            |> .impacts
+                                            |> ImpactSet.getImpact Definition.Ecs
+                                            |> Impact.toFloat
+                                            |> Expect.greaterThan 0
                                 ]
                             )
                         , suiteFromResult "assembly country handling"
@@ -1272,27 +1274,27 @@ suite =
                             )
                             -- tests
                             (\productAssembledInFrance ->
-                                [ it "should add both assembly and distribution transport impacts when assembly country is specified"
-                                    (let
-                                        ( assemblyImpact, distributionImpact ) =
-                                            ( productAssembledInFrance
-                                                |> .transports
-                                                |> .toAssembly
-                                                |> .impacts
-                                                |> GTU.getEcsImpact
-                                            , productAssembledInFrance
-                                                |> .transports
-                                                |> .toDistribution
-                                                |> .impacts
-                                                |> GTU.getEcsImpact
-                                            )
-                                     in
-                                     ( assemblyImpact, distributionImpact )
-                                        |> Expect.all
-                                            [ Tuple.first >> Expect.greaterThan 0
-                                            , Tuple.second >> Expect.greaterThan 0
-                                            ]
-                                    )
+                                [ test "should add both assembly and distribution transport impacts when assembly country is specified" <|
+                                    \() ->
+                                        let
+                                            ( assemblyImpact, distributionImpact ) =
+                                                ( productAssembledInFrance
+                                                    |> .transports
+                                                    |> .toAssembly
+                                                    |> .impacts
+                                                    |> GTU.getEcsImpact
+                                                , productAssembledInFrance
+                                                    |> .transports
+                                                    |> .toDistribution
+                                                    |> .impacts
+                                                    |> GTU.getEcsImpact
+                                                )
+                                        in
+                                        ( assemblyImpact, distributionImpact )
+                                            |> Expect.all
+                                                [ Tuple.first >> Expect.greaterThan 0
+                                                , Tuple.second >> Expect.greaterThan 0
+                                                ]
                                 ]
                             )
                         , suiteFromResult "single item distribution transport"
@@ -1302,22 +1304,22 @@ suite =
                             )
                             -- tests
                             (\singleItemProduct ->
-                                [ it "should add transport to assembly when shipping a single item"
-                                    (singleItemProduct
-                                        |> .transports
-                                        |> .toAssembly
-                                        |> .impacts
-                                        |> GTU.getEcsImpact
-                                        |> Expect.greaterThan 0
-                                    )
-                                , it "should add transport impacts to distribution when shipping a single item"
-                                    (singleItemProduct
-                                        |> .transports
-                                        |> .toDistribution
-                                        |> .impacts
-                                        |> GTU.getEcsImpact
-                                        |> Expect.greaterThan 0
-                                    )
+                                [ test "should add transport to assembly when shipping a single item" <|
+                                    \() ->
+                                        singleItemProduct
+                                            |> .transports
+                                            |> .toAssembly
+                                            |> .impacts
+                                            |> GTU.getEcsImpact
+                                            |> Expect.greaterThan 0
+                                , test "should add transport impacts to distribution when shipping a single item" <|
+                                    \() ->
+                                        singleItemProduct
+                                            |> .transports
+                                            |> .toDistribution
+                                            |> .impacts
+                                            |> GTU.getEcsImpact
+                                            |> Expect.greaterThan 0
                                 ]
                             )
                         , suiteFromResult2 "single item quantity scaling"
@@ -1353,35 +1355,35 @@ suite =
                                 |> decodeAndComputeQueryThen requirements
                             )
                             doubledQuantitiesExpectations
-                        , it "should reject an empty component list with an assembly country"
-                            ("""{
+                        , test "should reject an empty component list with an assembly country" <|
+                            \() ->
+                                """{
                                   "assembly": { "country": "FR" },
                                   "components": []
                                 }"""
-                                |> decodeAndComputeQueryThen requirements
-                                |> expectResultErrorContains "Une liste de composants vide ne peut être assemblée"
-                            )
+                                    |> decodeAndComputeQueryThen requirements
+                                    |> expectResultErrorContains "Une liste de composants vide ne peut être assemblée"
                         , suiteFromResult "empty component list without assembly country"
                             ("""{ "components": [] }"""
                                 |> decodeAndComputeQueryThen requirements
                             )
                             (\emptyProduct ->
-                                [ it "should not add transport to assembly"
-                                    (emptyProduct
-                                        |> .transports
-                                        |> .toAssembly
-                                        |> .impacts
-                                        |> GTU.getEcsImpact
-                                        |> Expect.equal 0
-                                    )
-                                , it "should not add transport to distribution"
-                                    (emptyProduct
-                                        |> .transports
-                                        |> .toDistribution
-                                        |> .impacts
-                                        |> GTU.getEcsImpact
-                                        |> Expect.equal 0
-                                    )
+                                [ test "should not add transport to assembly" <|
+                                    \() ->
+                                        emptyProduct
+                                            |> .transports
+                                            |> .toAssembly
+                                            |> .impacts
+                                            |> GTU.getEcsImpact
+                                            |> Expect.equal 0
+                                , test "should not add transport to distribution" <|
+                                    \() ->
+                                        emptyProduct
+                                            |> .transports
+                                            |> .toDistribution
+                                            |> .impacts
+                                            |> GTU.getEcsImpact
+                                            |> Expect.equal 0
                                 ]
                             )
                         , suiteFromResult "single item air transport to distribution"
@@ -1394,22 +1396,22 @@ suite =
                             )
                             -- tests
                             (\singleItemProduct ->
-                                [ it "should never add air transport to assembly"
-                                    (singleItemProduct
-                                        |> .transports
-                                        |> .toAssembly
-                                        |> .air
-                                        |> Length.inKilometers
-                                        |> Expect.equal 0
-                                    )
-                                , it "should add air transport to distribution"
-                                    (singleItemProduct
-                                        |> .transports
-                                        |> .toDistribution
-                                        |> .air
-                                        |> Length.inKilometers
-                                        |> Expect.greaterThan 0
-                                    )
+                                [ test "should never add air transport to assembly" <|
+                                    \() ->
+                                        singleItemProduct
+                                            |> .transports
+                                            |> .toAssembly
+                                            |> .air
+                                            |> Length.inKilometers
+                                            |> Expect.equal 0
+                                , test "should add air transport to distribution" <|
+                                    \() ->
+                                        singleItemProduct
+                                            |> .transports
+                                            |> .toDistribution
+                                            |> .air
+                                            |> Length.inKilometers
+                                            |> Expect.greaterThan 0
                                 ]
                             )
                         , suiteFromResult "multiple items air transport to assembly"
@@ -1426,22 +1428,22 @@ suite =
                             )
                             -- tests
                             (\multipleItemsProducs ->
-                                [ it "should never add air transport to assembly"
-                                    (multipleItemsProducs
-                                        |> .transports
-                                        |> .toAssembly
-                                        |> .air
-                                        |> Length.inKilometers
-                                        |> Expect.equal 0
-                                    )
-                                , it "should add air transport to distribution"
-                                    (multipleItemsProducs
-                                        |> .transports
-                                        |> .toDistribution
-                                        |> .air
-                                        |> Length.inKilometers
-                                        |> Expect.greaterThan 0
-                                    )
+                                [ test "should never add air transport to assembly" <|
+                                    \() ->
+                                        multipleItemsProducs
+                                            |> .transports
+                                            |> .toAssembly
+                                            |> .air
+                                            |> Length.inKilometers
+                                            |> Expect.equal 0
+                                , test "should add air transport to distribution" <|
+                                    \() ->
+                                        multipleItemsProducs
+                                            |> .transports
+                                            |> .toDistribution
+                                            |> .air
+                                            |> Length.inKilometers
+                                            |> Expect.greaterThan 0
                                 ]
                             )
                         , suiteFromResult2 "multiple items without assembly country"
@@ -1464,65 +1466,65 @@ suite =
                             )
                             -- tests
                             (\productAssembledInUnknownCountry heavierProductAssembledInUnknownCountry ->
-                                [ it "should add both assembly and distribution transports when multiple items have no assembly country"
-                                    (let
-                                        ( assemblyImpact, distributionImpact ) =
-                                            ( productAssembledInUnknownCountry
-                                                |> .transports
-                                                |> .toAssembly
-                                                |> .impacts
-                                                |> GTU.getEcsImpact
-                                            , productAssembledInUnknownCountry
-                                                |> .transports
-                                                |> .toDistribution
-                                                |> .impacts
-                                                |> GTU.getEcsImpact
-                                            )
-                                     in
-                                     ( assemblyImpact, distributionImpact )
-                                        |> Expect.all
-                                            [ Tuple.first >> Expect.greaterThan 0
-                                            , Tuple.second >> Expect.greaterThan 0
-                                            ]
-                                    )
-                                , it "should increase distribution transport impacts when total transported mass increases"
-                                    (let
-                                        productAssembledInUnknownCountryImpacts =
-                                            productAssembledInUnknownCountry
-                                                |> .transports
-                                                |> .toDistribution
-                                                |> .impacts
-                                                |> GTU.getEcsImpact
+                                [ test "should add both assembly and distribution transports when multiple items have no assembly country" <|
+                                    \() ->
+                                        let
+                                            ( assemblyImpact, distributionImpact ) =
+                                                ( productAssembledInUnknownCountry
+                                                    |> .transports
+                                                    |> .toAssembly
+                                                    |> .impacts
+                                                    |> GTU.getEcsImpact
+                                                , productAssembledInUnknownCountry
+                                                    |> .transports
+                                                    |> .toDistribution
+                                                    |> .impacts
+                                                    |> GTU.getEcsImpact
+                                                )
+                                        in
+                                        ( assemblyImpact, distributionImpact )
+                                            |> Expect.all
+                                                [ Tuple.first >> Expect.greaterThan 0
+                                                , Tuple.second >> Expect.greaterThan 0
+                                                ]
+                                , test "should increase distribution transport impacts when total transported mass increases" <|
+                                    \() ->
+                                        let
+                                            productAssembledInUnknownCountryImpacts =
+                                                productAssembledInUnknownCountry
+                                                    |> .transports
+                                                    |> .toDistribution
+                                                    |> .impacts
+                                                    |> GTU.getEcsImpact
 
-                                        heavierProductAssembledInUnknownCountryImpacts =
-                                            heavierProductAssembledInUnknownCountry
-                                                |> .transports
-                                                |> .toDistribution
-                                                |> .impacts
-                                                |> GTU.getEcsImpact
-                                     in
-                                     heavierProductAssembledInUnknownCountryImpacts
-                                        |> Expect.greaterThan productAssembledInUnknownCountryImpacts
-                                    )
-                                , it "should increase assembly transport impacts when total transported mass increases"
-                                    (let
-                                        productAssembledInUnknownCountryImpacts =
-                                            productAssembledInUnknownCountry
-                                                |> .transports
-                                                |> .toAssembly
-                                                |> .impacts
-                                                |> GTU.getEcsImpact
+                                            heavierProductAssembledInUnknownCountryImpacts =
+                                                heavierProductAssembledInUnknownCountry
+                                                    |> .transports
+                                                    |> .toDistribution
+                                                    |> .impacts
+                                                    |> GTU.getEcsImpact
+                                        in
+                                        heavierProductAssembledInUnknownCountryImpacts
+                                            |> Expect.greaterThan productAssembledInUnknownCountryImpacts
+                                , test "should increase assembly transport impacts when total transported mass increases" <|
+                                    \() ->
+                                        let
+                                            productAssembledInUnknownCountryImpacts =
+                                                productAssembledInUnknownCountry
+                                                    |> .transports
+                                                    |> .toAssembly
+                                                    |> .impacts
+                                                    |> GTU.getEcsImpact
 
-                                        heavierProductAssembledInUnknownCountryImpacts =
-                                            heavierProductAssembledInUnknownCountry
-                                                |> .transports
-                                                |> .toAssembly
-                                                |> .impacts
-                                                |> GTU.getEcsImpact
-                                     in
-                                     heavierProductAssembledInUnknownCountryImpacts
-                                        |> Expect.greaterThan productAssembledInUnknownCountryImpacts
-                                    )
+                                            heavierProductAssembledInUnknownCountryImpacts =
+                                                heavierProductAssembledInUnknownCountry
+                                                    |> .transports
+                                                    |> .toAssembly
+                                                    |> .impacts
+                                                    |> GTU.getEcsImpact
+                                        in
+                                        heavierProductAssembledInUnknownCountryImpacts
+                                            |> Expect.greaterThan productAssembledInUnknownCountryImpacts
                                 ]
                             )
                         , itFromResult2 "should include transport stage impacts when applying transforms"
@@ -1636,33 +1638,33 @@ suite =
                         (db.countries |> Country.findByCode (CountryCode.fromString "PT"))
                         (db.countries |> Country.findByCode CountryCode.france)
                         (\france portugal ->
-                            [ it "should compute distance between two countries"
-                                (LifeCycle.computeTransportDistance requirements Split.zero (Just portugal) (Just france)
-                                    |> Result.map (Maybe.withDefault Transport.noTransport)
-                                    |> Result.map
-                                        (\{ air, road, sea } ->
-                                            ( Length.inKilometers air > 0
-                                            , Length.inKilometers road > 0
-                                            , Length.inKilometers sea > 0
+                            [ test "should compute distance between two countries" <|
+                                \() ->
+                                    LifeCycle.computeTransportDistance requirements Split.zero (Just portugal) (Just france)
+                                        |> Result.map (Maybe.withDefault Transport.noTransport)
+                                        |> Result.map
+                                            (\{ air, road, sea } ->
+                                                ( Length.inKilometers air > 0
+                                                , Length.inKilometers road > 0
+                                                , Length.inKilometers sea > 0
+                                                )
                                             )
-                                        )
-                                    |> Expect.equal (Ok ( False, True, False ))
-                                )
-                            , it "should compute distance between two countries accounting transport to hubs"
-                                (LifeCycle.computeTransportDistance requirements
-                                    Split.zero
-                                    -- Note: exagerating distances to hub, to make this test resilient to future data updates
-                                    (Just { portugal | distanceToHub = Length.kilometers 20000 })
-                                    (Just { france | distanceToHub = Length.kilometers 10000 })
-                                    |> Result.map (Maybe.withDefault Transport.noTransport)
-                                    |> Result.map (.road >> Length.inKilometers)
-                                    |> Result.withDefault 0
-                                    |> Expect.greaterThan 30000
-                                )
-                            , it "should handle both countries unknown"
-                                (LifeCycle.computeTransportDistance requirements Split.zero Nothing Nothing
-                                    |> Expect.equal (Ok Nothing)
-                                )
+                                        |> Expect.equal (Ok ( False, True, False ))
+                            , test "should compute distance between two countries accounting transport to hubs" <|
+                                \() ->
+                                    LifeCycle.computeTransportDistance requirements
+                                        Split.zero
+                                        -- Note: exagerating distances to hub, to make this test resilient to future data updates
+                                        (Just { portugal | distanceToHub = Length.kilometers 20000 })
+                                        (Just { france | distanceToHub = Length.kilometers 10000 })
+                                        |> Result.map (Maybe.withDefault Transport.noTransport)
+                                        |> Result.map (.road >> Length.inKilometers)
+                                        |> Result.withDefault 0
+                                        |> Expect.greaterThan 30000
+                            , test "should handle both countries unknown" <|
+                                \() ->
+                                    LifeCycle.computeTransportDistance requirements Split.zero Nothing Nothing
+                                        |> Expect.equal (Ok Nothing)
                             , let
                                 getRoad from to =
                                     LifeCycle.computeTransportDistance requirements Split.zero from to
@@ -1670,22 +1672,22 @@ suite =
                                         |> Result.withDefault -99
                               in
                               describe "single unknown country"
-                                [ it "should handle unknown country of departure"
-                                    (getRoad Nothing (Just france)
-                                        |> Expect.within (Expect.Absolute 1)
-                                            ([ france.distanceToHub, requirements.config.transports.defaultDistance.road ]
-                                                |> Quantity.sum
-                                                |> Length.inKilometers
-                                            )
-                                    )
-                                , it "should handle unknown country of destination"
-                                    (getRoad (Just portugal) Nothing
-                                        |> Expect.within (Expect.Absolute 1)
-                                            ([ portugal.distanceToHub, requirements.config.transports.defaultDistance.road ]
-                                                |> Quantity.sum
-                                                |> Length.inKilometers
-                                            )
-                                    )
+                                [ test "should handle unknown country of departure" <|
+                                    \() ->
+                                        getRoad Nothing (Just france)
+                                            |> Expect.within (Expect.Absolute 1)
+                                                ([ france.distanceToHub, requirements.config.transports.defaultDistance.road ]
+                                                    |> Quantity.sum
+                                                    |> Length.inKilometers
+                                                )
+                                , test "should handle unknown country of destination" <|
+                                    \() ->
+                                        getRoad (Just portugal) Nothing
+                                            |> Expect.within (Expect.Absolute 1)
+                                                ([ portugal.distanceToHub, requirements.config.transports.defaultDistance.road ]
+                                                    |> Quantity.sum
+                                                    |> Length.inKilometers
+                                                )
                                 ]
                             ]
                         )
@@ -1693,54 +1695,54 @@ suite =
                         (db.countries |> Country.findByCode (CountryCode.fromString "PT"))
                         (db.countries |> Country.findByCode CountryCode.france)
                         (\portugal france ->
-                            [ it "should compute transported mass impacts"
-                                (Mass.kilogram
-                                    |> LifeCycle.computeTransportedMassImpacts requirements
-                                        defaultTransportOptions
-                                        (Just portugal)
-                                        (Just france)
-                                    |> Result.map (.impacts >> GTU.getEcsImpact)
-                                    |> Result.withDefault 0
-                                    |> Expect.greaterThan 0
-                                )
-                            , it "should never include air transport with default transport options"
-                                (Mass.kilogram
-                                    |> LifeCycle.computeTransportedMassImpacts requirements
-                                        defaultTransportOptions
-                                        (Just portugal)
-                                        (Just france)
-                                    |> Result.map (.air >> Length.inKilometers)
-                                    |> Result.withDefault 1
-                                    |> Expect.equal 0
-                                )
-                            , it "should include air transport when the option is set"
-                                (Mass.kilogram
-                                    |> LifeCycle.computeTransportedMassImpacts requirements
-                                        { defaultTransportOptions | byAir = Split.full }
-                                        (Just portugal)
-                                        (Just france)
-                                    |> Result.map (.air >> Length.inKilometers)
-                                    |> Result.withDefault -99
-                                    |> Expect.greaterThan 0
-                                )
-                            , it "should include cooled transport when the option is set"
-                                (Mass.kilogram
-                                    |> LifeCycle.computeTransportedMassImpacts requirements
-                                        { defaultTransportOptions | cooling = Just True }
-                                        (Just portugal)
-                                        (Just france)
-                                    |> Result.map (.roadCooled >> Length.inKilometers)
-                                    |> Result.withDefault -99
-                                    |> Expect.greaterThan 0
-                                )
+                            [ test "should compute transported mass impacts" <|
+                                \() ->
+                                    Mass.kilogram
+                                        |> LifeCycle.computeTransportedMassImpacts requirements
+                                            defaultTransportOptions
+                                            (Just portugal)
+                                            (Just france)
+                                        |> Result.map (.impacts >> GTU.getEcsImpact)
+                                        |> Result.withDefault 0
+                                        |> Expect.greaterThan 0
+                            , test "should never include air transport with default transport options" <|
+                                \() ->
+                                    Mass.kilogram
+                                        |> LifeCycle.computeTransportedMassImpacts requirements
+                                            defaultTransportOptions
+                                            (Just portugal)
+                                            (Just france)
+                                        |> Result.map (.air >> Length.inKilometers)
+                                        |> Result.withDefault 1
+                                        |> Expect.equal 0
+                            , test "should include air transport when the option is set" <|
+                                \() ->
+                                    Mass.kilogram
+                                        |> LifeCycle.computeTransportedMassImpacts requirements
+                                            { defaultTransportOptions | byAir = Split.full }
+                                            (Just portugal)
+                                            (Just france)
+                                        |> Result.map (.air >> Length.inKilometers)
+                                        |> Result.withDefault -99
+                                        |> Expect.greaterThan 0
+                            , test "should include cooled transport when the option is set" <|
+                                \() ->
+                                    Mass.kilogram
+                                        |> LifeCycle.computeTransportedMassImpacts requirements
+                                            { defaultTransportOptions | cooling = Just True }
+                                            (Just portugal)
+                                            (Just france)
+                                        |> Result.map (.roadCooled >> Length.inKilometers)
+                                        |> Result.withDefault -99
+                                        |> Expect.greaterThan 0
                             ]
                         )
                     , describe "computeVolumeFromMass"
-                        [ it "should compute a volume from a mass"
-                            -- Remember, this is a temporary situation until we obtain volume per unit data in processes db
-                            (LifeCycle.computeVolumeFromMass (Mass.kilograms 1000)
-                                |> Expect.equal (Volume.cubicMeters 1)
-                            )
+                        [ test "should compute a volume from a mass" <|
+                            \() ->
+                                -- Remember, this is a temporary situation until we obtain volume per unit data in processes db
+                                LifeCycle.computeVolumeFromMass (Mass.kilograms 1000)
+                                    |> Expect.equal (Volume.cubicMeters 1)
                         ]
                     , suiteFromResult "getEndOfLifeDetailedImpacts"
                         -- setup
@@ -1754,53 +1756,53 @@ suite =
                         )
                         -- tests
                         (\chairMaterialGroups ->
-                            [ it "should group materials"
-                                (chairMaterialGroups
-                                    |> AnyDict.keys
-                                    |> Expect.equal [ Category.RigidPlastics, Category.Wood ]
-                                )
-                            , it "should group materials collected masses"
-                                (chairMaterialGroups
-                                    |> AnyDict.values
-                                    |> List.map (.collected >> Tuple.first >> Mass.inKilograms)
-                                    |> List.all (\x -> x > 0)
-                                    |> Expect.equal True
-                                )
-                            , it "should group materials non-collected masses"
-                                (chairMaterialGroups
-                                    |> AnyDict.values
-                                    |> List.map (.nonCollected >> Tuple.first >> Mass.inKilograms)
-                                    |> List.all (\x -> x > 0)
-                                    |> Expect.equal True
-                                )
-                            , it "should group materials collected impacts"
-                                (chairMaterialGroups
-                                    |> AnyDict.values
-                                    |> List.map
-                                        (.collected
-                                            >> Tuple.second
-                                            >> .incinerating
-                                            >> .impacts
-                                            >> ImpactSet.getImpact Definition.Ecs
-                                            >> Impact.toFloat
-                                        )
-                                    |> List.all (\x -> x > 0)
-                                    |> Expect.equal True
-                                )
-                            , it "should group materials non-collected impacts"
-                                (chairMaterialGroups
-                                    |> AnyDict.values
-                                    |> List.map
-                                        (.nonCollected
-                                            >> Tuple.second
-                                            >> .incinerating
-                                            >> .impacts
-                                            >> ImpactSet.getImpact Definition.Ecs
-                                            >> Impact.toFloat
-                                        )
-                                    |> List.all (\x -> x > 0)
-                                    |> Expect.equal True
-                                )
+                            [ test "should group materials" <|
+                                \() ->
+                                    chairMaterialGroups
+                                        |> AnyDict.keys
+                                        |> Expect.equal [ Category.RigidPlastics, Category.Wood ]
+                            , test "should group materials collected masses" <|
+                                \() ->
+                                    chairMaterialGroups
+                                        |> AnyDict.values
+                                        |> List.map (.collected >> Tuple.first >> Mass.inKilograms)
+                                        |> List.all (\x -> x > 0)
+                                        |> Expect.equal True
+                            , test "should group materials non-collected masses" <|
+                                \() ->
+                                    chairMaterialGroups
+                                        |> AnyDict.values
+                                        |> List.map (.nonCollected >> Tuple.first >> Mass.inKilograms)
+                                        |> List.all (\x -> x > 0)
+                                        |> Expect.equal True
+                            , test "should group materials collected impacts" <|
+                                \() ->
+                                    chairMaterialGroups
+                                        |> AnyDict.values
+                                        |> List.map
+                                            (.collected
+                                                >> Tuple.second
+                                                >> .incinerating
+                                                >> .impacts
+                                                >> ImpactSet.getImpact Definition.Ecs
+                                                >> Impact.toFloat
+                                            )
+                                        |> List.all (\x -> x > 0)
+                                        |> Expect.equal True
+                            , test "should group materials non-collected impacts" <|
+                                \() ->
+                                    chairMaterialGroups
+                                        |> AnyDict.values
+                                        |> List.map
+                                            (.nonCollected
+                                                >> Tuple.second
+                                                >> .incinerating
+                                                >> .impacts
+                                                >> ImpactSet.getImpact Definition.Ecs
+                                                >> Impact.toFloat
+                                            )
+                                        |> List.all (\x -> x > 0)
+                                        |> Expect.equal True
                             ]
                         )
                     , suiteFromResult "stagesImpacts"
@@ -1820,50 +1822,50 @@ suite =
                             |> Result.map (\results -> ( results, LifeCycle.stagesImpacts results ))
                         )
                         (\( lifeCycle, stagesImpacts ) ->
-                            [ it "should compute material stage impacts"
-                                (stagesImpacts.materials
-                                    |> Maybe.map GTU.getEcsImpact
-                                    |> Maybe.withDefault 0
-                                    |> Expect.greaterThan 0
-                                )
-                            , it "should compute transformation stage impacts"
-                                (stagesImpacts.transform
-                                    |> Maybe.map GTU.getEcsImpact
-                                    |> Maybe.withDefault 0
-                                    |> Expect.greaterThan 0
-                                )
-                            , it "should compute packaging impacts"
-                                (stagesImpacts.endOfLife
-                                    |> Maybe.map GTU.getEcsImpact
-                                    |> Maybe.withDefault 0
-                                    |> Expect.greaterThan 0
-                                )
-                            , it "should compute end of life stage impacts"
-                                (stagesImpacts.endOfLife
-                                    |> Maybe.map GTU.getEcsImpact
-                                    |> Maybe.withDefault 0
-                                    |> Expect.greaterThan 0
-                                )
-                            , it "should compute use stage consumption impacts"
-                                (stagesImpacts.usage
-                                    |> Maybe.map GTU.getEcsImpact
-                                    |> Maybe.withDefault 0
-                                    |> Expect.greaterThan 0
-                                )
-                            , it "should have total stages impacts equal total impacts"
-                                ([ stagesImpacts.materials, stagesImpacts.transform, stagesImpacts.transports ]
-                                    |> List.filterMap identity
-                                    |> ImpactSet.sumImpacts
-                                    |> GTU.getEcsImpact
-                                    |> expectFloatMostlyEqual
-                                        ([ Results.extractImpacts lifeCycle.production
-                                         , lifeCycle.transports.toAssembly.impacts
-                                         , lifeCycle.transports.toDistribution.impacts
-                                         ]
-                                            |> ImpactSet.sumImpacts
-                                            |> GTU.getEcsImpact
-                                        )
-                                )
+                            [ test "should compute material stage impacts" <|
+                                \() ->
+                                    stagesImpacts.materials
+                                        |> Maybe.map GTU.getEcsImpact
+                                        |> Maybe.withDefault 0
+                                        |> Expect.greaterThan 0
+                            , test "should compute transformation stage impacts" <|
+                                \() ->
+                                    stagesImpacts.transform
+                                        |> Maybe.map GTU.getEcsImpact
+                                        |> Maybe.withDefault 0
+                                        |> Expect.greaterThan 0
+                            , test "should compute packaging impacts" <|
+                                \() ->
+                                    stagesImpacts.endOfLife
+                                        |> Maybe.map GTU.getEcsImpact
+                                        |> Maybe.withDefault 0
+                                        |> Expect.greaterThan 0
+                            , test "should compute end of life stage impacts" <|
+                                \() ->
+                                    stagesImpacts.endOfLife
+                                        |> Maybe.map GTU.getEcsImpact
+                                        |> Maybe.withDefault 0
+                                        |> Expect.greaterThan 0
+                            , test "should compute use stage consumption impacts" <|
+                                \() ->
+                                    stagesImpacts.usage
+                                        |> Maybe.map GTU.getEcsImpact
+                                        |> Maybe.withDefault 0
+                                        |> Expect.greaterThan 0
+                            , test "should have total stages impacts equal total impacts" <|
+                                \() ->
+                                    [ stagesImpacts.materials, stagesImpacts.transform, stagesImpacts.transports ]
+                                        |> List.filterMap identity
+                                        |> ImpactSet.sumImpacts
+                                        |> GTU.getEcsImpact
+                                        |> expectFloatMostlyEqual
+                                            ([ Results.extractImpacts lifeCycle.production
+                                             , lifeCycle.transports.toAssembly.impacts
+                                             , lifeCycle.transports.toDistribution.impacts
+                                             ]
+                                                |> ImpactSet.sumImpacts
+                                                |> GTU.getEcsImpact
+                                            )
                             ]
                         )
                     , suiteFromResult "nonRecyclableImpacts"
@@ -1877,12 +1879,12 @@ suite =
                             |> Result.map LifeCycle.stagesImpacts
                         )
                         (\stagesImpacts ->
-                            [ it "should also compute end of life stage impacts when not recyclable"
-                                (stagesImpacts.endOfLife
-                                    |> Maybe.map GTU.getEcsImpact
-                                    |> Maybe.withDefault 0
-                                    |> Expect.greaterThan 0
-                                )
+                            [ test "should also compute end of life stage impacts when not recyclable" <|
+                                \() ->
+                                    stagesImpacts.endOfLife
+                                        |> Maybe.map GTU.getEcsImpact
+                                        |> Maybe.withDefault 0
+                                        |> Expect.greaterThan 0
                             ]
                         )
                     , suiteFromResult2 "useProcessAmount"
@@ -1899,16 +1901,16 @@ suite =
                                         , unit = Process.Kilogram
                                     }
                             in
-                            [ it "should ignore provided amount and use product mass when using a mass-dependent process"
-                                (LifeCycle.useProcessAmount lifeCycle massDependentProcess (Amount.fromFloat 999)
-                                    |> Amount.toFloat
-                                    |> expectFloatMostlyEqual productMassInKg
-                                )
-                            , it "should return the given amount for a regular, non-mass-dependent process"
-                                (LifeCycle.useProcessAmount lifeCycle lowVoltageElecProcess (Amount.fromFloat 3)
-                                    |> Amount.toFloat
-                                    |> expectFloatMostlyEqual 3
-                                )
+                            [ test "should ignore provided amount and use product mass when using a mass-dependent process" <|
+                                \() ->
+                                    LifeCycle.useProcessAmount lifeCycle massDependentProcess (Amount.fromFloat 999)
+                                        |> Amount.toFloat
+                                        |> expectFloatMostlyEqual productMassInKg
+                            , test "should return the given amount for a regular, non-mass-dependent process" <|
+                                \() ->
+                                    LifeCycle.useProcessAmount lifeCycle lowVoltageElecProcess (Amount.fromFloat 3)
+                                        |> Amount.toFloat
+                                        |> expectFloatMostlyEqual 3
                             ]
                         )
                     ]
@@ -1932,22 +1934,22 @@ doubledQuantitiesExpectations base doubled =
                 , .seaCooled >> Expect.equal expected.seaCooled
                 ]
     in
-    [ it "should double transport to assembly impacts when quantity doubles"
-        (doubled.transports.toAssembly.impacts
-            |> expectDoubledImpacts base.transports.toAssembly.impacts
-        )
-    , it "should keep distances to assembly unchanged when quantity doubles"
-        (doubled.transports.toAssembly
-            |> expectDistancesUntouched base.transports.toAssembly
-        )
-    , it "should double transport to distribution impacts when quantity doubles"
-        (doubled.transports.toDistribution.impacts
-            |> expectDoubledImpacts base.transports.toDistribution.impacts
-        )
-    , it "should keep distances to distribution unchanged when quantity doubles"
-        (doubled.transports.toDistribution
-            |> expectDistancesUntouched base.transports.toDistribution
-        )
+    [ test "should double transport to assembly impacts when quantity doubles" <|
+        \() ->
+            doubled.transports.toAssembly.impacts
+                |> expectDoubledImpacts base.transports.toAssembly.impacts
+    , test "should keep distances to assembly unchanged when quantity doubles" <|
+        \() ->
+            doubled.transports.toAssembly
+                |> expectDistancesUntouched base.transports.toAssembly
+    , test "should double transport to distribution impacts when quantity doubles" <|
+        \() ->
+            doubled.transports.toDistribution.impacts
+                |> expectDoubledImpacts base.transports.toDistribution.impacts
+    , test "should keep distances to distribution unchanged when quantity doubles" <|
+        \() ->
+            doubled.transports.toDistribution
+                |> expectDistancesUntouched base.transports.toDistribution
     ]
 
 

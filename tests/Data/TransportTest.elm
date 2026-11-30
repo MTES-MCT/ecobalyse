@@ -13,7 +13,7 @@ import List.Extra as LE
 import Mass
 import Quantity
 import Test exposing (..)
-import TestUtils exposing (componentConfig, it, suiteWithDb)
+import TestUtils exposing (componentConfig, suiteWithDb)
 
 
 km : Float -> Length.Length
@@ -39,88 +39,93 @@ suite =
             [ db.countries
                 |> List.map
                     (\{ code } ->
-                        AnyDict.keys db.distances
-                            |> List.member code
-                            |> Expect.equal True
-                            |> it ("Country " ++ CountryCode.toString code ++ " should have transports data available")
+                        test ("Country " ++ CountryCode.toString code ++ " should have transports data available") <|
+                            \() ->
+                                AnyDict.keys db.distances
+                                    |> List.member code
+                                    |> Expect.equal True
                     )
                 |> describe "transports data availability checks"
             , describe "applyTransportRatios"
                 [ describe "without air transport"
-                    [ it "should handle ratio with empty distances"
-                        ({ road = 0, sea = 0, air = 0 }
-                            |> testTransportRatio Split.zero
-                            |> Expect.equal ( 0, 0, 0 )
-                        )
-                    , it "should take 100% road distance below the 3000km threshold"
-                        ({ road = 2800, sea = 4000, air = 0 }
-                            |> testTransportRatio Split.zero
-                            |> Expect.equal ( 2800, 0, 0 )
-                        )
-                    , it "should take 100% sea distance at or above the 3000km threshold"
-                        ({ road = 5000, sea = 10000, air = 0 }
-                            |> testTransportRatio Split.zero
-                            |> Expect.equal ( 0, 10000, 0 )
-                        )
-                    , it "should take 100% sea distance when no road distance"
-                        ({ road = 0, sea = 11310, air = 7300 }
-                            |> testTransportRatio Split.zero
-                            |> Expect.equal ( 0, 11310, 0 )
-                        )
-                    , it "should fall back to road past the threshold and no sea transport"
-                        ({ road = 5000, sea = 0, air = 0 }
-                            |> testTransportRatio Split.zero
-                            |> Expect.equal ( 5000, 0, 0 )
-                        )
+                    [ test "should handle ratio with empty distances" <|
+                        \() ->
+                            { road = 0, sea = 0, air = 0 }
+                                |> testTransportRatio Split.zero
+                                |> Expect.equal ( 0, 0, 0 )
+                    , test "should take 100% road distance below the 3000km threshold" <|
+                        \() ->
+                            { road = 2800, sea = 4000, air = 0 }
+                                |> testTransportRatio Split.zero
+                                |> Expect.equal ( 2800, 0, 0 )
+                    , test "should take 100% sea distance at or above the 3000km threshold" <|
+                        \() ->
+                            { road = 5000, sea = 10000, air = 0 }
+                                |> testTransportRatio Split.zero
+                                |> Expect.equal ( 0, 10000, 0 )
+                    , test "should take 100% sea distance when no road distance" <|
+                        \() ->
+                            { road = 0, sea = 11310, air = 7300 }
+                                |> testTransportRatio Split.zero
+                                |> Expect.equal ( 0, 11310, 0 )
+                    , test "should fall back to road past the threshold and no sea transport" <|
+                        \() ->
+                            { road = 5000, sea = 0, air = 0 }
+                                |> testTransportRatio Split.zero
+                                |> Expect.equal ( 5000, 0, 0 )
                     ]
                 , describe "with air transport"
                     [ let
                         transport =
                             { road = 1000, sea = 5000, air = 5000 }
                       in
-                      Split.fromFloat 0.5
-                        |> Result.map (\split -> testTransportRatio split transport)
-                        |> Expect.equal (Ok ( 500, 0, 2500 ))
-                        |> it "should handle air transport ratio"
+                      test "should handle air transport ratio" <|
+                        \() ->
+                            Split.fromFloat 0.5
+                                |> Result.map (\split -> testTransportRatio split transport)
+                                |> Expect.equal (Ok ( 500, 0, 2500 ))
                     ]
                 ]
             , TestUtils.suiteFromResult "computeImpacts"
                 (componentConfig db)
                 (\{ transports } ->
-                    [ it "should compute transport impacts"
-                        (chinaToFrance
-                            |> Transport.computeImpacts transports.modeProcesses Mass.kilogram
-                            |> .impacts
-                            |> ImpactSet.getImpact Definition.Ecs
-                            |> Impact.toFloat
-                            |> Expect.greaterThan 0
-                        )
+                    [ test "should compute transport impacts" <|
+                        \() ->
+                            chinaToFrance
+                                |> Transport.computeImpacts transports.modeProcesses Mass.kilogram
+                                |> .impacts
+                                |> ImpactSet.getImpact Definition.Ecs
+                                |> Impact.toFloat
+                                |> Expect.greaterThan 0
                     ]
                 )
             , describe "getTransportBetween"
-                [ db.distances
-                    |> Transport.getTransportBetweenLegacy ImpactSet.empty CountryCode.france CountryCode.china
-                    |> Expect.equal chinaToFrance
-                    |> it "should retrieve distance between two countries"
-                , db.distances
-                    |> Transport.getTransportBetweenLegacy ImpactSet.empty CountryCode.china CountryCode.france
-                    |> Expect.equal chinaToFrance
-                    |> it "should retrieve distance between two swapped countries"
-                , db.countries
-                    |> List.map .code
-                    |> LE.uniquePairs
-                    |> List.map
-                        (\( cA, cB ) ->
-                            db.distances
-                                |> getTransportBetweenLegacy ImpactSet.empty cA cB
-                        )
-                    |> List.filter
-                        (\{ road, sea, air } ->
-                            Quantity.sum [ road, sea, air ] == Quantity.zero
-                        )
-                    |> List.length
-                    |> Expect.equal 0
-                    |> it "should always give a distance greater than 0 between two countries"
+                [ test "should retrieve distance between two countries" <|
+                    \() ->
+                        db.distances
+                            |> Transport.getTransportBetweenLegacy ImpactSet.empty CountryCode.france CountryCode.china
+                            |> Expect.equal chinaToFrance
+                , test "should retrieve distance between two swapped countries" <|
+                    \() ->
+                        db.distances
+                            |> Transport.getTransportBetweenLegacy ImpactSet.empty CountryCode.china CountryCode.france
+                            |> Expect.equal chinaToFrance
+                , test "should always give a distance greater than 0 between two countries" <|
+                    \() ->
+                        db.countries
+                            |> List.map .code
+                            |> LE.uniquePairs
+                            |> List.map
+                                (\( cA, cB ) ->
+                                    db.distances
+                                        |> getTransportBetweenLegacy ImpactSet.empty cA cB
+                                )
+                            |> List.filter
+                                (\{ road, sea, air } ->
+                                    Quantity.sum [ road, sea, air ] == Quantity.zero
+                                )
+                            |> List.length
+                            |> Expect.equal 0
                 ]
             ]
         )

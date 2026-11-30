@@ -29,7 +29,6 @@ import TestUtils
         , expectFloatMostlyEqual
         , expectOk
         , expectResultErrorContains
-        , it
         , itFromResult
         , itFromResult2
         , suiteFromResult
@@ -95,11 +94,11 @@ suite =
                                     |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
                                 )
                                 (Expect.equal validMaterial.displayName)
-                            , it "should reject an invalid element material"
-                                (chair
-                                    |> Result.andThen (Item.addElement ( testComponent, 1 ) invalidMaterial)
-                                    |> expectResultErrorContains "L'ajout d'un élément ne peut se faire qu'à partir d'un procédé matière"
-                                )
+                            , test "should reject an invalid element material" <|
+                                \() ->
+                                    chair
+                                        |> Result.andThen (Item.addElement ( testComponent, 1 ) invalidMaterial)
+                                        |> expectResultErrorContains "L'ajout d'un élément ne peut se faire qu'à partir d'un procédé matière"
                             ]
                         )
                     , suiteFromResult3 "addElementTransform"
@@ -126,11 +125,11 @@ suite =
                                         )
                                 )
                                 (Expect.equal (Just [ Component.nonLocalizedProcess validTransformProcess.id ]))
-                            , it "should reject an invalid transformation process"
-                                (chair
-                                    |> Result.andThen (Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing invalidTransformProcess)
-                                    |> expectResultErrorContains "Seuls les procédés de catégorie `transformation` sont mobilisables comme procédés de transformation"
-                                )
+                            , test "should reject an invalid transformation process" <|
+                                \() ->
+                                    chair
+                                        |> Result.andThen (Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing invalidTransformProcess)
+                                        |> expectResultErrorContains "Seuls les procédés de catégorie `transformation` sont mobilisables comme procédés de transformation"
                             ]
                         )
                     , suiteFromResult3 "addOrSetProcess transform default country"
@@ -173,29 +172,29 @@ suite =
                     , suiteFromResult "addItem"
                         fixtures.chairBack
                         (\testComponent ->
-                            [ it "should allow adding the same component twice"
-                                ([]
-                                    |> Item.addItem testComponent.id
-                                    |> Item.addItem testComponent.id
-                                    |> List.length
-                                    |> Expect.equal 2
-                                )
+                            [ test "should allow adding the same component twice" <|
+                                \() ->
+                                    []
+                                        |> Item.addItem testComponent.id
+                                        |> Item.addItem testComponent.id
+                                        |> List.length
+                                        |> Expect.equal 2
                             ]
                         )
                     , describe "Unit mass handling" <|
                         unitMassTestSuite requirements fixtures
                     , describe "decode"
-                        [ it "should decode an item"
-                            ("""{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }"""
-                                |> decodeJson Item.decode
-                                |> Expect.ok
-                            )
-                        , it "should decode a catalogue item without a custom payload"
-                            ("""{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }"""
-                                |> decodeJson Item.decode
-                                |> Result.map .custom
-                                |> Expect.equal (Ok Nothing)
-                            )
+                        [ test "should decode an item" <|
+                            \() ->
+                                """{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }"""
+                                    |> decodeJson Item.decode
+                                    |> Expect.ok
+                        , test "should decode a catalogue item without a custom payload" <|
+                            \() ->
+                                """{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }"""
+                                    |> decodeJson Item.decode
+                                    |> Result.map .custom
+                                    |> Expect.equal (Ok Nothing)
                         , itFromResult "should decode an item with a custom material country override"
                             ("""{
                                   "quantity": 1,
@@ -264,16 +263,16 @@ suite =
                                     )
                             )
                             (Expect.equal "Tomate FR")
-                        , it "should reject an item with an invalid nested custom object"
-                            ("""{"quantity":1,"custom":{"name":"X"}}"""
-                                |> decodeJson Item.decode
-                                |> expectResultErrorContains "elements"
-                            )
-                        , it "should reject an item with invalid elements at the root"
-                            ("""{"quantity":1,"name":"X","elements":[{"amount":1}]}"""
-                                |> decodeJson Item.decode
-                                |> expectResultErrorContains "material"
-                            )
+                        , test "should reject an item with an invalid nested custom object" <|
+                            \() ->
+                                """{"quantity":1,"custom":{"name":"X"}}"""
+                                    |> decodeJson Item.decode
+                                    |> expectResultErrorContains "elements"
+                        , test "should reject an item with invalid elements at the root" <|
+                            \() ->
+                                """{"quantity":1,"name":"X","elements":[{"amount":1}]}"""
+                                    |> decodeJson Item.decode
+                                    |> expectResultErrorContains "material"
                         , itFromResult "should prefer a nested custom object over root elements"
                             ("""{
                                   "quantity": 1,
@@ -346,15 +345,16 @@ suite =
                                 )
                         )
                         (\( maybeCustom, component ) ->
-                            [ it "should merge custom item elements into a final component"
-                                (Expect.equal component.elements
-                                    (maybeCustom
-                                        |> Maybe.map .elements
-                                        |> Maybe.withDefault []
-                                    )
-                                )
-                            , it "should merge custom item name into a final component"
-                                (Expect.equal component.name "custom name")
+                            [ test "should merge custom item elements into a final component" <|
+                                \() ->
+                                    Expect.equal component.elements
+                                        (maybeCustom
+                                            |> Maybe.map .elements
+                                            |> Maybe.withDefault []
+                                        )
+                            , test "should merge custom item name into a final component" <|
+                                \() ->
+                                    Expect.equal component.name "custom name"
                             ]
                         )
                     , itFromResult "toString with an existing component"
@@ -489,11 +489,11 @@ suite =
                                 )
                                 -- it should be equal to the one we swapped in
                                 (Expect.equal (Just validTestProcess.id))
-                            , it "should reject an invalid element material"
-                                (chair
-                                    |> Result.andThen (Item.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) invalidTestProcess)
-                                    |> expectResultErrorContains "Seuls les procédés de catégorie `material` sont mobilisables comme matière"
-                                )
+                            , test "should reject an invalid element material" <|
+                                \() ->
+                                    chair
+                                        |> Result.andThen (Item.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) invalidTestProcess)
+                                        |> expectResultErrorContains "Seuls les procédés de catégorie `material` sont mobilisables comme matière"
                             ]
                         )
                     , suiteFromResult "updateItemCustomName"
@@ -532,18 +532,18 @@ suite =
                             ]
                         )
                     , describe "validate"
-                        [ it "should reject a non-positive quantity" <|
-                            (Item.createItem Nothing
-                                |> (\item -> { item | quantity = Item.quantityFromInt 0 })
-                                |> Item.validate db.components
-                                |> expectResultErrorContains "La quantité doit être un nombre entier positif"
-                            )
-                        , it "should reject an item referencing a missing component" <|
-                            (Component.idFromString "64fa65b3-c2df-4fd0-958b-83965bd6aa09"
-                                |> Result.map (\badId -> Item.createItem (Just badId))
-                                |> Result.andThen (Item.validate db.components)
-                                |> expectResultErrorContains "Aucun composant avec id="
-                            )
+                        [ test "should reject a non-positive quantity" <|
+                            \() ->
+                                Item.createItem Nothing
+                                    |> (\item -> { item | quantity = Item.quantityFromInt 0 })
+                                    |> Item.validate db.components
+                                    |> expectResultErrorContains "La quantité doit être un nombre entier positif"
+                        , test "should reject an item referencing a missing component" <|
+                            \() ->
+                                Component.idFromString "64fa65b3-c2df-4fd0-958b-83965bd6aa09"
+                                    |> Result.map (\badId -> Item.createItem (Just badId))
+                                    |> Result.andThen (Item.validate db.components)
+                                    |> expectResultErrorContains "Aucun composant avec id="
                         ]
                     ]
                 )
@@ -745,41 +745,41 @@ unitMassTestSuite requirements fixtures =
                         Expect.fail "missing element final amount"
                 ]
         )
-    , it "should reject a zero unitMass"
-        ("""{"quantity": 1, "unitMass": 0}"""
-            |> decodeJson Item.decode
-            |> expectResultErrorContains "strictement positive"
-        )
-    , it "should reject a negative unitMass"
-        ("""{"quantity": 1, "unitMass": -1}"""
-            |> decodeJson Item.decode
-            |> expectResultErrorContains "strictement positive"
-        )
-    , it "should fail to apply unitMass when element mass is zero"
-        ("""{ "quantity": 1,
+    , test "should reject a zero unitMass" <|
+        \() ->
+            """{"quantity": 1, "unitMass": 0}"""
+                |> decodeJson Item.decode
+                |> expectResultErrorContains "strictement positive"
+    , test "should reject a negative unitMass" <|
+        \() ->
+            """{"quantity": 1, "unitMass": -1}"""
+                |> decodeJson Item.decode
+                |> expectResultErrorContains "strictement positive"
+    , test "should fail to apply unitMass when element mass is zero" <|
+        \() ->
+            """{ "quantity": 1,
                   "unitMass": 1,
                   "elements": [
                     { "amount": 1, "material": "17431e06-2973-516e-b043-be9ad405e4fb" }
                   ]
                 }"""
-            |> decodeJsonThen Item.decode
-                (\item ->
-                    case fixtures.wood of
-                        Ok woodProcess ->
-                            item
-                                |> LifeCycle.computeItemResults
-                                    (requirements
-                                        |> GTU.updateRequirementsProcess woodProcess
-                                            (\process -> { process | massPerUnit = Nothing })
-                                    )
-                                    defaultTransportOptions
-                                    []
+                |> decodeJsonThen Item.decode
+                    (\item ->
+                        case fixtures.wood of
+                            Ok woodProcess ->
+                                item
+                                    |> LifeCycle.computeItemResults
+                                        (requirements
+                                            |> GTU.updateRequirementsProcess woodProcess
+                                                (\process -> { process | massPerUnit = Nothing })
+                                        )
+                                        defaultTransportOptions
+                                        []
 
-                        Err error ->
-                            Err error
-                )
-            |> expectResultErrorContains "Impossible de spécifier la masse unitaire"
-        )
+                            Err error ->
+                                Err error
+                    )
+                |> expectResultErrorContains "Impossible de spécifier la masse unitaire"
     , itFromResult "should expose the final element amount scaled to unitMass"
         (steelWithCustomUnitMass |> Result.andThen (finalElementAmountFromFloat 1))
         (expectFloatMostlyEqual 0.247)

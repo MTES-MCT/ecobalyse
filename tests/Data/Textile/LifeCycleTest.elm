@@ -12,8 +12,7 @@ import Length
 import Test exposing (..)
 import TestUtils
     exposing
-        ( it
-        , suiteFromResult
+        ( suiteFromResult
         , suiteWithDb
         , tShirtCotonFrance
         )
@@ -47,17 +46,18 @@ suite =
     suiteWithDb "Data.LifeCycle"
         (\db ->
             [ describe "computeTransportSummary"
-                [ tShirtCotonFrance
-                    |> Result.andThen
-                        (\query ->
-                            query
-                                |> LifeCycle.fromQuery db
-                                |> Result.andThen (lifeCycleToTransports db query)
-                                |> Result.map LifeCycle.computeTotalTransportImpacts
-                                |> Result.map (\{ road, sea } -> ( Length.inKilometers road, Length.inKilometers sea ))
-                        )
-                    |> Expect.equal (Ok ( 2500, 19930 ))
-                    |> it "should compute default distances"
+                [ test "should compute default distances" <|
+                    \() ->
+                        tShirtCotonFrance
+                            |> Result.andThen
+                                (\query ->
+                                    query
+                                        |> LifeCycle.fromQuery db
+                                        |> Result.andThen (lifeCycleToTransports db query)
+                                        |> Result.map LifeCycle.computeTotalTransportImpacts
+                                        |> Result.map (\{ road, sea } -> ( Length.inKilometers road, Length.inKilometers sea ))
+                                )
+                            |> Expect.equal (Ok ( 2500, 19930 ))
                 , let
                     tShirtCotonEnnoblementIndia =
                         tShirtCotonFrance
@@ -70,67 +70,72 @@ suite =
                                     }
                                 )
                   in
-                  tShirtCotonEnnoblementIndia
-                    |> Result.andThen
-                        (\query ->
-                            query
-                                |> LifeCycle.fromQuery db
-                                |> Result.andThen (lifeCycleToTransports db query)
-                                |> Result.map LifeCycle.computeTotalTransportImpacts
-                                |> Result.map (\{ road, sea } -> ( Length.inKilometers road, Length.inKilometers sea ))
-                        )
-                    |> Expect.equal (Ok ( 1500, 42138 ))
-                    |> it "should compute custom distances"
+                  test "should compute custom distances" <|
+                    \() ->
+                        tShirtCotonEnnoblementIndia
+                            |> Result.andThen
+                                (\query ->
+                                    query
+                                        |> LifeCycle.fromQuery db
+                                        |> Result.andThen (lifeCycleToTransports db query)
+                                        |> Result.map LifeCycle.computeTotalTransportImpacts
+                                        |> Result.map (\{ road, sea } -> ( Length.inKilometers road, Length.inKilometers sea ))
+                                )
+                            |> Expect.equal (Ok ( 1500, 42138 ))
                 ]
             , describe "encode"
                 [ suiteFromResult "should include all stages by default"
                     tShirtCotonFrance
                     (\query ->
-                        [ encodedStageLabels db query
-                            |> Expect.equal (Ok (List.map Label.toString stageLabelsInOrder))
-                            |> it "include all stages by default"
+                        [ test "include all stages by default" <|
+                            \() ->
+                                encodedStageLabels db query
+                                    |> Expect.equal (Ok (List.map Label.toString stageLabelsInOrder))
                         ]
                     )
                 , suiteFromResult "should hide disabled stages"
                     tShirtCotonFrance
                     (\query ->
-                        [ encodedStageLabels db { query | disabledStages = [ Label.Ennobling ] }
-                            |> Expect.equal
-                                (Ok
-                                    (stageLabelsInOrder
-                                        |> List.filter ((/=) Label.Ennobling)
-                                        |> List.map Label.toString
-                                    )
-                                )
-                            |> it "hide disabled stages"
+                        [ test "hide disabled stages" <|
+                            \() ->
+                                encodedStageLabels db { query | disabledStages = [ Label.Ennobling ] }
+                                    |> Expect.equal
+                                        (Ok
+                                            (stageLabelsInOrder
+                                                |> List.filter ((/=) Label.Ennobling)
+                                                |> List.map Label.toString
+                                            )
+                                        )
                         ]
                     )
                 , suiteFromResult "should hide upcyclable stages when upcycled"
                     tShirtCotonFrance
                     (\query ->
-                        [ encodedStageLabels db { query | upcycled = True }
-                            |> Expect.equal
-                                (Ok
-                                    (stageLabelsInOrder
-                                        |> List.filter (\label -> not (List.member label Label.upcyclables))
-                                        |> List.map Label.toString
-                                    )
-                                )
-                            |> it "hide upcyclable stages when upcycled"
+                        [ test "hide upcyclable stages when upcycled" <|
+                            \() ->
+                                encodedStageLabels db { query | upcycled = True }
+                                    |> Expect.equal
+                                        (Ok
+                                            (stageLabelsInOrder
+                                                |> List.filter (\label -> not (List.member label Label.upcyclables))
+                                                |> List.map Label.toString
+                                            )
+                                        )
                         ]
                     )
                 , suiteFromResult "should hide extra disabled stages when upcycled"
                     tShirtCotonFrance
                     (\query ->
-                        [ encodedStageLabels db { query | disabledStages = [ Label.Use ], upcycled = True }
-                            |> Expect.equal
-                                (Ok
-                                    (stageLabelsInOrder
-                                        |> List.filter (\label -> not (List.member label (Label.Use :: Label.upcyclables)))
-                                        |> List.map Label.toString
-                                    )
-                                )
-                            |> it "hide extra disabled stages when upcycled"
+                        [ test "hide extra disabled stages when upcycled" <|
+                            \() ->
+                                encodedStageLabels db { query | disabledStages = [ Label.Use ], upcycled = True }
+                                    |> Expect.equal
+                                        (Ok
+                                            (stageLabelsInOrder
+                                                |> List.filter (\label -> not (List.member label (Label.Use :: Label.upcyclables)))
+                                                |> List.map Label.toString
+                                            )
+                                        )
                         ]
                     )
                 ]
