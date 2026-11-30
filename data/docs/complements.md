@@ -188,7 +188,7 @@ flowchart LR
 
 `compute_microfibers_complement` in [`complements.py`](../ecobalyse_data/export/complements.py), for every variant with an `origin` in its metadata (the same field the textile scope uses: `NaturalFromVegetal`, `NaturalFromAnimal`, `ArtificialFromOrganic`, `Synthetic`). The process must be in kg.
 
-The value is in Pts per kg of fbier. Coefficients are the ones of the textile simulator (`toMicrofibersComplement` in `src/Data/Textile/Material/Origin.elm`), see the [methodology](https://fabrique-numerique.gitbook.io/ecobalyse/textile/complements-hors-acv/microfibres). Positive value -> malus.
+The value is in Pts per kg of fiber. Coefficients are the ones of the textile simulator (`toMicrofibersComplement` in `src/Data/Textile/Material/Origin.elm`), see the [methodology](https://fabrique-numerique.gitbook.io/ecobalyse/textile/complements-hors-acv/microfibres). Positive value -> malus.
 
 The textile simulator applies the complement to the mass of the **final product**, whereas the generic engine multiplies it by the quantity of **raw material**, which is higher because of losses along the way (spinning, weaving/knitting, making). Since we lose about 30% of mass between the raw material and the final product, `MICROFIBERS_RAW_MATERIAL_RATIO` reduces the complement by 30% (`0.7`), see https://github.com/MTES-MCT/ecobalyse/issues/2236. This gives, per kg of raw material: 574 Pts (synthetic), 273 Pts (animal), 231 Pts (artificial), 175 Pts (vegetal).
 
