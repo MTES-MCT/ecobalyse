@@ -67,7 +67,10 @@
                 { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
               ]
             },
-            { "amount": 0.2, "material": { "country": "FR", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" } }
+            {
+              "amount": 0.2,
+              "material": { "country": "FR", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
+            }
           ],
           "name": "Siège 1 place",
           "quantity": 2,
@@ -204,7 +207,10 @@
                 { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
               ]
             },
-            { "amount": 0.2, "material": { "country": "FR", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" } }
+            {
+              "amount": 0.2,
+              "material": { "country": "FR", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
+            }
           ],
           "name": "Siège 1 place",
           "quantity": 2,
@@ -324,7 +330,10 @@
                 { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
               ]
             },
-            { "amount": 0.2, "material": { "country": "FR", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" } }
+            {
+              "amount": 0.2,
+              "material": { "country": "FR", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
+            }
           ],
           "name": "Siège 1 place",
           "quantity": 2,
@@ -435,7 +444,10 @@
                 { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
               ]
             },
-            { "amount": 0.2, "material": { "country": "FR", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" } }
+            {
+              "amount": 0.2,
+              "material": { "country": "FR", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
+            }
           ],
           "name": "Siège 1 place",
           "quantity": 2,
@@ -563,7 +575,10 @@
                 { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
               ]
             },
-            { "amount": 0.2, "material": { "country": "FR", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" } }
+            {
+              "amount": 0.2,
+              "material": { "country": "FR", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
+            }
           ],
           "name": "Siège 1 place",
           "quantity": 2,
