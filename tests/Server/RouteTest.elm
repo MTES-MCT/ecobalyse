@@ -208,84 +208,72 @@ genericEndpoints db =
 textileEndpoints : Db -> List Test
 textileEndpoints db =
     [ describe "POST endpoints"
-        [ suiteFromResult "should map the POST /textile/simulator endpoint with the body parsed as a valid query"
-            tShirtCotonFrance
-            (\query ->
-                [ test "map the POST /textile/simulator endpoint with the body parsed as a valid query" <|
-                    \() ->
-                        TextileQuery.encode query
-                            |> testTextileEndpoint db
-                            |> Expect.equal (Just (Route.TextilePostSimulator (Ok query)))
-                ]
-            )
+        [ describe "should map the POST /textile/simulator endpoint with the body parsed as a valid query"
+            [ test "map the POST /textile/simulator endpoint with the body parsed as a valid query" <|
+                \() ->
+                    let
+                        query =
+                            tShirtCotonFrance
+                    in
+                    TextileQuery.encode query
+                        |> testTextileEndpoint db
+                        |> Expect.equal (Just (Route.TextilePostSimulator (Ok query)))
+            ]
         , test "map the POST /textile/simulator endpoint with an error when json body is invalid" <|
             \() ->
                 Encode.null
                     |> testTextileEndpoint db
                     |> expectTextileValidationError "decoding" "Expecting an OBJECT with a field named `product`"
-        , suiteFromResult "should reject invalid product"
-            tShirtCotonFrance
-            (\query ->
-                [ test "reject invalid product" <|
-                    \() ->
-                        TextileQuery.encode
-                            { query
-                                | product = Product.idFromString "invalid"
-                            }
-                            |> testTextileEndpoint db
-                            |> expectTextileValidationError "product" "Produit non trouvé id=invalid."
-                ]
-            )
-        , suiteFromResult "should reject invalid surfaceMass"
-            tShirtCotonFrance
-            (\query ->
-                [ test "reject invalid surfaceMass" <|
-                    \() ->
-                        TextileQuery.encode
-                            { query
-                                | surfaceMass =
-                                    Just <| Unit.gramsPerSquareMeter 999
-                            }
-                            |> testTextileEndpoint db
-                            |> expectTextileValidationError "surfaceMass" "La masse surfacique doit être compris(e) entre 80 et 500."
-                ]
-            )
-        , suiteFromResult "should reject invalid physicalDurability"
-            tShirtCotonFrance
-            (\query ->
-                [ test "reject invalid physicalDurability" <|
-                    \() ->
-                        TextileQuery.encode
-                            { query
-                                | physicalDurability =
-                                    Just <| Unit.physicalDurability 9900000
-                            }
-                            |> testTextileEndpoint db
-                            |> expectTextileValidationError "physicalDurability" "Le coefficient de durabilité physique doit être compris(e) entre 0.67 et 1.45."
-                ]
-            )
-        , suiteFromResult "should reject invalid spinning country"
-            tShirtCotonFrance
-            (\query ->
-                [ test "reject invalid spinning country" <|
-                    \() ->
-                        TextileQuery.encode
-                            { query
-                                | countrySpinning = Just (CountryCode.fromString "invalid")
-                            }
-                            |> testTextileEndpoint db
-                            |> expectTextileValidationError "countrySpinning" "Code pays invalide: invalid."
-                ]
-            )
-        , TestUtils.suiteFromResult2
+        , describe "should reject invalid product"
+            [ test "reject invalid product" <|
+                \() ->
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | product = Product.idFromString "invalid"
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "product" "Produit non trouvé id=invalid."
+            ]
+        , describe "should reject invalid surfaceMass"
+            [ test "reject invalid surfaceMass" <|
+                \() ->
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | surfaceMass =
+                                Just <| Unit.gramsPerSquareMeter 999
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "surfaceMass" "La masse surfacique doit être compris(e) entre 80 et 500."
+            ]
+        , describe "should reject invalid physicalDurability"
+            [ test "reject invalid physicalDurability" <|
+                \() ->
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | physicalDurability =
+                                Just <| Unit.physicalDurability 9900000
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "physicalDurability" "Le coefficient de durabilité physique doit être compris(e) entre 0.67 et 1.45."
+            ]
+        , describe "should reject invalid spinning country"
+            [ test "reject invalid spinning country" <|
+                \() ->
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | countrySpinning = Just (CountryCode.fromString "invalid")
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "countrySpinning" "Code pays invalide: invalid."
+            ]
+        , TestUtils.suiteFromResult
             "should reject invalid materials country"
-            tShirtCotonFrance
             (Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
-            (\query decodedId ->
+            (\decodedId ->
                 [ test "reject invalid materials country" <|
                     \() ->
                         TextileQuery.encode
-                            { query
+                            { tShirtCotonFrance
                                 | materials =
                                     [ { id = decodedId
                                       , share = Split.full
@@ -300,28 +288,24 @@ textileEndpoints db =
             )
         ]
     , describe "materials param checks"
-        [ suiteFromResult "should validate empty material list"
-            tShirtCotonFrance
-            (\query ->
-                [ test "validate empty material list" <|
-                    \() ->
-                        TextileQuery.encode
-                            { query
-                                | materials = []
-                            }
-                            |> testTextileEndpoint db
-                            |> expectTextileValidationError "materials" "La liste 'materials' doit contenir 1 élément(s) minimum."
-                ]
-            )
-        , TestUtils.suiteFromResult2
+        [ describe "should validate empty material list"
+            [ test "validate empty material list" <|
+                \() ->
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | materials = []
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "materials" "La liste 'materials' doit contenir 1 élément(s) minimum."
+            ]
+        , TestUtils.suiteFromResult
             "should validate invalid material format"
-            tShirtCotonFrance
             (Material.idFromString "1c686e00-6db8-469e-8d7f-3864bd3238bd")
-            (\query decodedId ->
+            (\decodedId ->
                 [ test "validate invalid material format" <|
                     \() ->
                         TextileQuery.encode
-                            { query
+                            { tShirtCotonFrance
                                 | materials =
                                     [ { id = decodedId
                                       , share = Split.full
@@ -334,15 +318,14 @@ textileEndpoints db =
                             |> expectTextileValidationError "materials" "Matière non trouvée id=1c686e00-6db8-469e-8d7f-3864bd3238bd."
                 ]
             )
-        , TestUtils.suiteFromResult2
+        , TestUtils.suiteFromResult
             "should validate a material country code"
-            tShirtCotonFrance
             (Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
-            (\query decodedId ->
+            (\decodedId ->
                 [ test "validate a material country code" <|
                     \() ->
                         TextileQuery.encode
-                            { query
+                            { tShirtCotonFrance
                                 | materials =
                                     [ { id = decodedId
                                       , share = Split.full
@@ -355,70 +338,61 @@ textileEndpoints db =
                             |> expectTextileValidationError "materials" "Code pays invalide: NotACountryCode."
                 ]
             )
-        , suiteFromResult "should validate that an ingredient country sector is valid"
-            tShirtCotonFrance
-            (\query ->
-                [ test "validate that an ingredient country sector is valid" <|
-                    \() ->
-                        TextileQuery.encode
-                            { query
-                                | countryDyeing = Just <| CountryCode.fromString "US"
-                            }
-                            |> testTextileEndpoint db
-                            |> expectTextileValidationError "countryDyeing" "Le code pays US n’est pas utilisable dans un contexte Textile."
-                ]
-            )
-        , suiteFromResult "should validate that a trim item id is valid"
-            tShirtCotonFrance
-            (\query ->
-                [ test "validate that a trim item id is valid" <|
-                    \() ->
-                        -- Note: this component UUID doesn't exist
-                        case Component.idFromString "ed3db03c-f56e-48a8-879c-df522c74d410" of
-                            Ok nonExistentId ->
-                                TextileQuery.encode
-                                    { query
-                                        | trims =
-                                            Just
-                                                [ { custom = Nothing
-                                                  , id = Just nonExistentId
-                                                  , quantity = Item.quantityFromInt 1
-                                                  , unitMass = Nothing
-                                                  }
-                                                ]
-                                    }
-                                    |> testTextileEndpoint db
-                                    |> expectTextileValidationError "trims" "Aucun composant avec id=ed3db03c-f56e-48a8-879c-df522c74d410"
+        , describe "should validate that an ingredient country sector is valid"
+            [ test "validate that an ingredient country sector is valid" <|
+                \() ->
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | countryDyeing = Just <| CountryCode.fromString "US"
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "countryDyeing" "Le code pays US n’est pas utilisable dans un contexte Textile."
+            ]
+        , describe "should validate that a trim item id is valid"
+            [ test "validate that a trim item id is valid" <|
+                \() ->
+                    -- Note: this component UUID doesn't exist
+                    case Component.idFromString "ed3db03c-f56e-48a8-879c-df522c74d410" of
+                        Ok nonExistentId ->
+                            TextileQuery.encode
+                                { tShirtCotonFrance
+                                    | trims =
+                                        Just
+                                            [ { custom = Nothing
+                                              , id = Just nonExistentId
+                                              , quantity = Item.quantityFromInt 1
+                                              , unitMass = Nothing
+                                              }
+                                            ]
+                                }
+                                |> testTextileEndpoint db
+                                |> expectTextileValidationError "trims" "Aucun composant avec id=ed3db03c-f56e-48a8-879c-df522c74d410"
 
-                            Err err ->
-                                Expect.fail err
-                ]
-            )
-        , suiteFromResult "should validate that a trim item quantity is a positive integer"
-            tShirtCotonFrance
-            (\query ->
-                [ test "validate that a trim item quantity is a positive integer" <|
-                    \() ->
-                        case Component.idFromString "0e8ea799-9b06-490c-a925-37564746c454" of
-                            Ok id ->
-                                TextileQuery.encode
-                                    { query
-                                        | trims =
-                                            Just
-                                                [ { custom = Nothing
-                                                  , id = Just id
-                                                  , quantity = Item.quantityFromInt -1
-                                                  , unitMass = Nothing
-                                                  }
-                                                ]
-                                    }
-                                    |> testTextileEndpoint db
-                                    |> expectTextileValidationError "decoding" "La quantité doit être un nombre entier positif"
+                        Err err ->
+                            Expect.fail err
+            ]
+        , describe "should validate that a trim item quantity is a positive integer"
+            [ test "validate that a trim item quantity is a positive integer" <|
+                \() ->
+                    case Component.idFromString "0e8ea799-9b06-490c-a925-37564746c454" of
+                        Ok id ->
+                            TextileQuery.encode
+                                { tShirtCotonFrance
+                                    | trims =
+                                        Just
+                                            [ { custom = Nothing
+                                              , id = Just id
+                                              , quantity = Item.quantityFromInt -1
+                                              , unitMass = Nothing
+                                              }
+                                            ]
+                                }
+                                |> testTextileEndpoint db
+                                |> expectTextileValidationError "decoding" "La quantité doit être un nombre entier positif"
 
-                            Err err ->
-                                Expect.fail err
-                ]
-            )
+                        Err err ->
+                            Expect.fail err
+            ]
         ]
     ]
 

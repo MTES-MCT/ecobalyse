@@ -239,7 +239,7 @@ jupeCotonAsie =
             )
 
 
-tShirtCotonFrance : Result String TextileQuery.Query
+tShirtCotonFrance : TextileQuery.Query
 tShirtCotonFrance =
     textileQueryFromMaterialId "62a4d6fb-3276-4ba5-93a3-889ecd3bff84"
         |> Result.map
@@ -251,6 +251,7 @@ tShirtCotonFrance =
                     , countrySpinning = Just CountryCode.france
                 }
             )
+        |> orCrash "tShirtCotonFrance"
 
 
 orCrash : String -> Result String a -> a
