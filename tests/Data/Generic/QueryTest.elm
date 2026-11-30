@@ -22,7 +22,6 @@ import TestUtils
         , decodeJsonThen
         , expectResultErrorContains
         , expectStringContains
-        , itFromResult
         , itFromResult2
         , suiteFromResult
         , suiteFromResult4
