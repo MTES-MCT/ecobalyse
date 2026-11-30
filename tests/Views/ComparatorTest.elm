@@ -17,7 +17,6 @@ import TestUtils
         , expectFloatDifferent
         , expectFloatMostlyEqual
         , expectResultMostlyEqual
-        , itFromResult
         , suiteFromResult2
         )
 import Time
@@ -49,29 +48,31 @@ suite =
                             (bookmark |> Comparator.chartSeries reqs Comparator.Stages)
                             (bookmark |> Comparator.chartSeries reqs Comparator.Total)
                 in
-                [ itFromResult "should show food2 complements on the comparator charts"
-                    (charts
-                        |> Result.map2 Tuple.pair (cookedHamComplements db)
-                    )
-                    (\( expected, series ) ->
-                        Expect.all
-                            [ \_ ->
-                                expected
-                                    |> expectFloatDifferent 0
-                            , \_ ->
-                                series.individual
-                                    |> chartEntryValue "Services écosystémiques"
-                                    |> expectResultMostlyEqual expected
-                            , \_ ->
-                                series.subscores
-                                    |> chartEntryValue "Compléments"
-                                    |> expectResultMostlyEqual expected
-                            , \_ ->
-                                series
-                                    |> expectComplementsCountedOnce
-                            ]
-                            ()
-                    )
+                [ test "should show food2 complements on the comparator charts" <|
+                    \() ->
+                        charts
+                            |> Result.map2 Tuple.pair (cookedHamComplements db)
+                            |> Result.map
+                                (\( expected, series ) ->
+                                    Expect.all
+                                        [ \_ ->
+                                            expected
+                                                |> expectFloatDifferent 0
+                                        , \_ ->
+                                            series.individual
+                                                |> chartEntryValue "Services écosystémiques"
+                                                |> expectResultMostlyEqual expected
+                                        , \_ ->
+                                            series.subscores
+                                                |> chartEntryValue "Compléments"
+                                                |> expectResultMostlyEqual expected
+                                        , \_ ->
+                                            series
+                                                |> expectComplementsCountedOnce
+                                        ]
+                                        ()
+                                )
+                            |> TestUtils.resultToExpectation
                 ]
             )
         ]
