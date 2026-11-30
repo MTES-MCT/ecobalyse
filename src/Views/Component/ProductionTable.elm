@@ -122,13 +122,13 @@ elementSummaryRow config itemResults { material, transforms } elementResults =
                 , "(" ++ (country |> Maybe.map .name |> Maybe.withDefault "Inconnu") ++ ")"
                 ]
 
-        effectiveAmount =
+        outputAmount =
             Component.extractAmount elementResults
 
         amountInfo =
             span [ class "d-flex text-muted fs-8" ]
                 [ if material.process.unit /= Process.Kilogram then
-                    span [] [ text "(", RichFormat.amount material.process effectiveAmount, text ")\u{00A0}" ]
+                    span [] [ text "(", RichFormat.amount material.process outputAmount, text ")\u{00A0}" ]
 
                   else
                     text ""

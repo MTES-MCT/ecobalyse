@@ -6,6 +6,7 @@ module TestUtils exposing
     , expectFloatDifferent
     , expectFloatMostlyEqual
     , expectImpactsEqual
+    , expectOk
     , expectResultErrorContains
     , expectResultMostlyEqual
     , expectStringContains
@@ -155,6 +156,16 @@ expectImpactsEqual impacts subject =
         |> (\expectations ->
                 Expect.all expectations subject
            )
+
+
+expectOk : (a -> Expectation) -> Result String a -> Expectation
+expectOk expected result =
+    case result of
+        Ok value ->
+            expected value
+
+        Err error ->
+            Expect.fail error
 
 
 expectResultErrorContains : String -> Result String a -> Expectation
