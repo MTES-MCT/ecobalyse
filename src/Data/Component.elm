@@ -488,7 +488,7 @@ addConsumption requirements process query =
 
 applyDeadstockQtyVariation : Requirements db -> Query -> Mass -> Mass
 applyDeadstockQtyVariation requirements query mass =
-    mass |> Unit.applyQtyVariationRatioToMass (deadstockQtyVariation requirements query)
+    mass |> Unit.applyQtyVariationRatio (deadstockQtyVariation requirements query)
 
 
 applyDeadstockToProductMass : Requirements db -> Query -> LifeCycle -> LifeCycle
@@ -722,7 +722,7 @@ applyProcessStep stage process { elec, heat } (Results { amount, label, impacts,
             amount |> Amount.multiplyBy (Unit.qtyVariationRatioToFloat process.qtyVariationRatio)
 
         outputMass =
-            mass |> Unit.applyQtyVariationRatioToMass process.qtyVariationRatio
+            mass |> Unit.applyQtyVariationRatio process.qtyVariationRatio
     in
     Results
         { amount = outputAmount
@@ -816,7 +816,7 @@ assembledMass requirements query mass =
     query
         |> getAssemblyOperations requirements
         |> expandAssembly requirements.db.processes
-        |> Result.map (List.foldl (.qtyVariationRatio >> Unit.applyQtyVariationRatioToMass) mass)
+        |> Result.map (List.foldl (.qtyVariationRatio >> Unit.applyQtyVariationRatio) mass)
         |> Result.withDefault mass
         |> applyDeadstockQtyVariation requirements query
 

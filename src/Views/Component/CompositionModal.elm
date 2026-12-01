@@ -124,7 +124,7 @@ assemblyLossProcessRows enteringMass operations =
                     , waste = RichFormat.qtyVariationRatioAsWastePercent operation.qtyVariationRatio
                 }
                 :: assemblyLossProcessRows
-                    (enteringMass |> Unit.applyQtyVariationRatioToMass operation.qtyVariationRatio)
+                    (enteringMass |> Unit.applyQtyVariationRatio operation.qtyVariationRatio)
                     nextOperations
 
 
@@ -150,7 +150,7 @@ assemblyLossRows config elementMass =
                     operations
                         |> List.foldl
                             (\operation mass ->
-                                mass |> Unit.applyQtyVariationRatioToMass operation.qtyVariationRatio
+                                mass |> Unit.applyQtyVariationRatio operation.qtyVariationRatio
                             )
                             elementMass
 
