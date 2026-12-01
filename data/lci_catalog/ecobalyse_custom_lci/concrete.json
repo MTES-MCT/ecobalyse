@@ -1,5 +1,5 @@
 {
-  "activityName": "Concrete, normal, at plant {CH} U",
+  "activityName": "Concrete, 1kg, adapted from BAFU",
   "categories": ["material", "material_type:other"],
   "comment": "Adapted from BAFU 'Concrete, normal, at plant', 2380 kg/m3",
   "displayName": "Béton",
