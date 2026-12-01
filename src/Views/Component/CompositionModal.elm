@@ -141,12 +141,42 @@ assemblyLossRows config elementMass =
             ]
 
         Ok operations ->
-            if List.isEmpty operations then
+            let
+                deadstocks =
+                    config.query
+                        |> Component.getDeadstocks config.requirements
+
+                postAssemblyMass =
+                    operations
+                        |> List.foldl
+                            (\operation mass ->
+                                mass |> Unit.applyQtyVariationRatioToMass operation.qtyVariationRatio
+                            )
+                            elementMass
+
+                deadstockRows =
+                    if deadstocks == Split.zero then
+                        []
+
+                    else
+                        [ ProcessRow.view [ class "fs-7" ]
+                            { emptyProcessRow
+                                | amount = RichFormat.kilograms postAssemblyMass
+                                , label = text "Stocks dormants"
+                                , waste =
+                                    deadstocks
+                                        |> Unit.wasteToQtyVariation
+                                        |> RichFormat.qtyVariationRatioAsWastePercent
+                            }
+                        ]
+            in
+            if List.isEmpty operations && deadstocks == Split.zero then
                 []
 
             else
                 compositionSectionHeading "Autres pertes" Nothing
                     :: assemblyLossProcessRows elementMass operations
+                    ++ deadstockRows
 
 
 createElementMaterialAutocomplete : Component.DataContainer db -> Sector -> Autocomplete Process
