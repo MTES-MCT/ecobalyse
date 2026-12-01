@@ -9727,5 +9727,15 @@
       { "amount": 0.1582, "name": "Stretch blow moulding {RER} U" }
     ],
     "newName": "EV other materials, RoW"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "concerte",
+    "comment": "Adapted from BAFU 'Concrete, normal, at plant', 2380 kg/m3",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 0.00042, "name": "Concrete, normal, at plant {CH} U" }
+    ],
+    "newName": "Concrete, 1kg, adapted from BAFU"
   }
 ]
