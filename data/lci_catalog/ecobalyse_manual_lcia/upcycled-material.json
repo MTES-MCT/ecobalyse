@@ -1,5 +1,5 @@
 {
-  "categories": ["material", "textile_material", "material_type:synthetic_fibers"],
+  "categories": ["material", "material_type:synthetic_fibers"],
   "comment": "Upcycled material. Manufacturing impact is null. See usage modalities at this link : https://fabrique-numerique.gitbook.io/ecobalyse/methodes-tous-secteurs/surcyclage-upcycling",
   "displayName": "Matériau remanufacturé",
   "elecKwh": 0.0,
@@ -28,26 +28,16 @@
   },
   "metadata": [
     {
-      "alias": "synthetique-remanufacture",
-      "categories": ["material", "textile_material", "material_type:synthetic_fibers"],
-      "defaultCountry": "FR",
+      "categories": ["material", "material_type:synthetic_fibers"],
       "displayName": "Fibre synthétique remanufacturée",
       "id": "8abb79e4-28ab-4017-91fb-2f2d147456ab",
-      "name": "Fibre synthétique remanufacturée",
-      "origin": "Synthetic",
-      "primary": true,
-      "scopes": ["apparel", "furniture", "object", "textile"]
+      "scopes": ["apparel", "furniture", "object"]
     },
     {
-      "alias": "naturelle-remanufacture",
-      "categories": ["material", "textile_material", "material_type:organic_fibers"],
-      "defaultCountry": "FR",
+      "categories": ["material", "material_type:organic_fibers"],
       "displayName": "Fibre naturelle remanufacturée",
       "id": "be047cb8-c3fa-4bab-9083-85979db4b130",
-      "name": "Fibre naturelle remanufacturée",
-      "origin": "NaturalFromVegetal",
-      "primary": true,
-      "scopes": ["apparel", "furniture", "object", "textile"]
+      "scopes": ["apparel", "furniture", "object"]
     },
     {
       "categories": ["material", "material_type:steel"],
