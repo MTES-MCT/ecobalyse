@@ -9735,7 +9735,10 @@
     "database": "BAFU 2025v2",
     "exchanges": [
       { "amount": 1, "name": "Tap water, at user {RER} U" },
-      { "amount": 0.001, "name": "Treatment, sewage, to wastewater treatment, class 3 {CH} U" }
+      {
+        "amount": 0.001,
+        "name": "Treatment, sewage, to wastewater treatment, class 3 {CH} U"
+      }
     ],
     "newName": "Water use, RER"
   }
