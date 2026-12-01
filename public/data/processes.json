@@ -48152,7 +48152,7 @@
   {
     "activityName": "This process is not linked to a Brightway activity",
     "alias": null,
-    "categories": ["material", "material_type:steel"],
+    "categories": ["material", "material_type:ferrous_metals"],
     "comment": "Upcycled material. Manufacturing impact is null. See usage modalities at this link : https://fabrique-numerique.gitbook.io/ecobalyse/methodes-tous-secteurs/surcyclage-upcycling",
     "displayName": "Acier remanufacturé",
     "elecKwh": 0,
