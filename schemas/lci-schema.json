@@ -1,40 +1,44 @@
 {
   "$id": "lci-schema.json",
   "$schema": "https://json-schema.org/draft/2019-09/schema#",
-  "metadata": {
-    "items": {
-      "properties": {
-        "alias": { "type": "string" },
-        "categories": { "items": { "type": "string" }, "type": "array" },
-        "displayName": { "type": "string" },
-        "forestManagement": {
-          "enum": [
-            "intensivePlantation",
-            "sustainableManagement",
-            "certifiedSustainableManagement",
-            "diversifiedForest",
-            "certifiedDiversifiedForest"
-          ],
-          "type": "string"
-        },
-        "id": { "format": "uuid", "type": "string" },
-        "scopes": {
-          "items": {
-            "enum": ["apparel", "food", "food2", "furniture", "textile", "object", "veli"],
-            "type": "string"
-          },
-          "type": "array"
-        }
-      },
-      "required": ["scopes", "id"],
-      "type": "object"
-    },
-    "type": ["array", "null"]
-  },
   "properties": {
     "categories": { "items": { "type": "string" }, "type": "array" },
     "displayName": { "type": ["string", "null"] },
     "id": { "format": "uuid", "type": "string" },
+    "metadata": {
+      "items": {
+        "properties": {
+          "alias": { "type": "string" },
+          "categories": { "items": { "type": "string" }, "type": "array" },
+          "displayName": { "type": "string" },
+          "forestManagement": {
+            "enum": [
+              "intensivePlantation",
+              "sustainableManagement",
+              "certifiedSustainableManagement",
+              "diversifiedForest",
+              "certifiedDiversifiedForest"
+            ],
+            "type": "string"
+          },
+          "id": { "format": "uuid", "type": "string" },
+          "origin": {
+            "enum": ["ArtificialFromOrganic", "NaturalFromAnimal", "NaturalFromVegetal", "Synthetic"],
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "enum": ["apparel", "food", "food2", "furniture", "textile", "object", "veli"],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": ["scopes", "id"],
+        "type": "object"
+      },
+      "type": ["array", "null"]
+    },
     "scopes": {
       "items": {
         "enum": ["apparel", "food", "food2", "furniture", "textile", "object", "veli"],

@@ -9737,5 +9737,19 @@
       { "amount": 0.00042, "name": "Concrete, normal, at plant {CH} U" }
     ],
     "newName": "Concrete, 1kg, adapted from BAFU"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "water-use",
+    "comment": "Water use, including consumption and treatment, for 1 liter",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 1, "name": "Tap water, at user {RER} U" },
+      {
+        "amount": 0.001,
+        "name": "Treatment, sewage, to wastewater treatment, class 3 {CH} U"
+      }
+    ],
+    "newName": "Water use, RER"
   }
 ]
