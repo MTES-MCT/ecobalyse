@@ -29,13 +29,13 @@
   "metadata": [
     {
       "categories": ["material", "material_type:synthetic_fibers"],
-      "displayName": "Fibre synthétique remanufacturée",
+      "displayName": "Tissu synthétique remanufacturée",
       "id": "8abb79e4-28ab-4017-91fb-2f2d147456ab",
       "scopes": ["apparel", "furniture", "object"]
     },
     {
       "categories": ["material", "material_type:organic_fibers"],
-      "displayName": "Fibre naturelle remanufacturée",
+      "displayName": "Tissu naturel remanufacturée",
       "id": "be047cb8-c3fa-4bab-9083-85979db4b130",
       "scopes": ["apparel", "furniture", "object"]
     },
