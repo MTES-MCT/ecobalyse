@@ -28,6 +28,7 @@
   },
   "metadata": [
     {
+      "alias" : "synthetique-remanufacture",
       "categories": ["material", "textile_material", "material_type:synthetic_fibers"],
       "defaultCountry": "FR",
       "displayName": "Fibre synthétique remanufacturée",
@@ -38,6 +39,7 @@
       "scopes": ["apparel", "furniture", "object", "textile"]
     },
     {
+      "alias" : "naturelle-remanufacture",
       "categories": ["material", "textile_material", "material_type:organic_fibers"],
       "defaultCountry": "FR",
       "displayName": "Fibre naturelle remanufacturée",
