@@ -13,7 +13,7 @@ import List.Extra as LE
 import Mass
 import Quantity
 import Test exposing (..)
-import TestUtils exposing (asTest, componentConfig, it, suiteWithDb)
+import TestUtils exposing (componentConfig, it, suiteWithDb)
 
 
 km : Float -> Length.Length
@@ -42,7 +42,7 @@ suite =
                         AnyDict.keys db.distances
                             |> List.member code
                             |> Expect.equal True
-                            |> asTest ("Country " ++ CountryCode.toString code ++ " should have transports data available")
+                            |> it ("Country " ++ CountryCode.toString code ++ " should have transports data available")
                     )
                 |> describe "transports data availability checks"
             , describe "applyTransportRatios"
@@ -81,7 +81,7 @@ suite =
                       Split.fromFloat 0.5
                         |> Result.map (\split -> testTransportRatio split transport)
                         |> Expect.equal (Ok ( 500, 0, 2500 ))
-                        |> asTest "should handle air transport ratio"
+                        |> it "should handle air transport ratio"
                     ]
                 ]
             , TestUtils.suiteFromResult "computeImpacts"
@@ -101,11 +101,11 @@ suite =
                 [ db.distances
                     |> Transport.getTransportBetweenLegacy ImpactSet.empty CountryCode.france CountryCode.china
                     |> Expect.equal chinaToFrance
-                    |> asTest "should retrieve distance between two countries"
+                    |> it "should retrieve distance between two countries"
                 , db.distances
                     |> Transport.getTransportBetweenLegacy ImpactSet.empty CountryCode.china CountryCode.france
                     |> Expect.equal chinaToFrance
-                    |> asTest "should retrieve distance between two swapped countries"
+                    |> it "should retrieve distance between two swapped countries"
                 , db.countries
                     |> List.map .code
                     |> LE.uniquePairs
@@ -120,7 +120,7 @@ suite =
                         )
                     |> List.length
                     |> Expect.equal 0
-                    |> asTest "should always give a distance greater than 0 between two countries"
+                    |> it "should always give a distance greater than 0 between two countries"
                 ]
             ]
         )

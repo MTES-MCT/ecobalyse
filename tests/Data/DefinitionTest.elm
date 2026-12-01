@@ -4,7 +4,7 @@ import Data.Impact.Definition as Definition
 import Expect
 import Set
 import Test exposing (..)
-import TestUtils exposing (asTest, suiteWithDb)
+import TestUtils exposing (it, suiteWithDb)
 
 
 sumDefinitions : Definition.Trigrams Int -> Int
@@ -19,50 +19,50 @@ suite =
             [ Definition.trigrams
                 |> List.length
                 |> Expect.equal 20
-                |> asTest "There are 20 impact trigrams"
+                |> it "There are 20 impact trigrams"
             , Definition.trigrams
                 |> List.map ((\trigram -> Definition.get trigram db.definitions) >> .trigram >> Definition.toString)
                 |> Set.fromList
                 |> Set.size
                 |> Expect.equal (List.length Definition.trigrams)
-                |> asTest "There are 20 unique impact definitions and trigrams"
+                |> it "There are 20 unique impact definitions and trigrams"
             , Definition.trigrams
                 |> List.map Definition.toString
                 |> List.filterMap (Definition.toTrigram >> Result.toMaybe)
                 |> List.length
                 |> Expect.equal (List.length Definition.trigrams)
-                |> asTest "There's a string for each trigram and a trigram for each string"
+                |> it "There's a string for each trigram and a trigram for each string"
             , Definition.init 0
                 |> sumDefinitions
                 |> Expect.equal 0
-                |> asTest "init will set all the fields to the same value"
+                |> it "init will set all the fields to the same value"
             , Definition.init 0
                 |> Definition.map (\_ a -> a + 1)
                 |> Expect.equal (Definition.init 1)
-                |> asTest "map will apply a function to all the fields"
+                |> it "map will apply a function to all the fields"
             , Definition.init 0
                 |> Definition.update Definition.Acd ((+) 1)
                 |> sumDefinitions
                 |> Expect.equal 1
-                |> asTest "update will change only one field"
+                |> it "update will change only one field"
             , Definition.init 0
                 |> Definition.update Definition.Acd ((+) 1)
                 |> (\definitions -> (\trigram -> Definition.get trigram definitions) Definition.Acd)
                 |> Expect.equal 1
-                |> asTest "get will retrive the value of a field"
+                |> it "get will retrive the value of a field"
             , Definition.init 1
                 |> Definition.filter ((==) Definition.Acd) (always 0)
                 |> sumDefinitions
                 |> Expect.equal 1
-                |> asTest "filter will zero all the values for fields filtered out"
+                |> it "filter will zero all the values for fields filtered out"
             , Definition.toList db.definitions
                 |> List.length
                 |> Expect.equal 20
-                |> asTest "there are 20 impacts in total"
+                |> it "there are 20 impacts in total"
             , Definition.init 1
                 |> Definition.filter Definition.isAggregate (always 0)
                 |> sumDefinitions
                 |> Expect.equal 1
-                |> asTest "There are exactly one aggregated scores"
+                |> it "There are exactly one aggregated scores"
             ]
         )

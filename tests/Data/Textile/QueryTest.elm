@@ -9,7 +9,7 @@ import Data.Textile.Query as Query exposing (Query)
 import Data.Textile.Stage.Label as Label
 import Expect
 import Test exposing (..)
-import TestUtils exposing (asTest, jupeCotonAsie, suiteFromResult, suiteFromResult2, suiteFromResult3, suiteWithDb)
+import TestUtils exposing (it, jupeCotonAsie, suiteFromResult, suiteFromResult2, suiteFromResult3, suiteWithDb)
 
 
 sampleQuery : Result String Query
@@ -42,7 +42,7 @@ suite =
                             |> Inputs.fromQuery db
                             |> Result.map Inputs.toQuery
                             |> Expect.equal (Ok query)
-                            |> asTest "encode and decode a query"
+                            |> it "encode and decode a query"
                         ]
                     )
                 , suiteFromResult "Base64 encoding and decoding queries"
@@ -52,7 +52,7 @@ suite =
                             |> Query.b64encode
                             |> Query.b64decode
                             |> Expect.equal (Ok query)
-                            |> asTest "base64 encode and decode a query"
+                            |> it "base64 encode and decode a query"
                         ]
                     )
                 ]
@@ -64,7 +64,7 @@ suite =
                             |> Query.handleUpcycling
                             |> .disabledStages
                             |> Expect.equal []
-                            |> asTest "not touch disabled stages when not upcycled"
+                            |> it "not touch disabled stages when not upcycled"
                         ]
                     )
                 , suiteFromResult "should not touch making complexity when not upcycled"
@@ -74,7 +74,7 @@ suite =
                             |> Query.handleUpcycling
                             |> .makingComplexity
                             |> Expect.equal query.makingComplexity
-                            |> asTest "not touch making complexity when not upcycled"
+                            |> it "not touch making complexity when not upcycled"
                         ]
                     )
                 , suiteFromResult
@@ -85,7 +85,7 @@ suite =
                             |> Query.handleUpcycling
                             |> .disabledStages
                             |> Expect.equal Label.upcyclables
-                            |> asTest "disable specific stages when upcycled"
+                            |> it "disable specific stages when upcycled"
                         ]
                     )
                 , suiteFromResult
@@ -96,7 +96,7 @@ suite =
                             |> Query.handleUpcycling
                             |> .makingComplexity
                             |> Expect.equal (Just MakingComplexity.High)
-                            |> asTest "update making complexity to High when upcycled"
+                            |> it "update making complexity to High when upcycled"
                         ]
                     )
                 ]
@@ -104,7 +104,7 @@ suite =
                 [ []
                     |> Query.validateMaterials
                     |> Expect.ok
-                    |> asTest "validate the sum of an empty list of materials"
+                    |> it "validate the sum of an empty list of materials"
                 , suiteFromResult "should validate the sum of an incomplete list of materials"
                     (Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
                     (\id ->
@@ -116,7 +116,7 @@ suite =
                           ]
                             |> Query.validateMaterials
                             |> Expect.err
-                            |> asTest "validates sum of an incomplete list of materials"
+                            |> it "validates sum of an incomplete list of materials"
                         ]
                     )
                 , suiteFromResult2 "should validate a complete sum of materials"
@@ -136,7 +136,7 @@ suite =
                           ]
                             |> Query.validateMaterials
                             |> Expect.ok
-                            |> asTest "validates complete sum of materials"
+                            |> it "validates complete sum of materials"
                         ]
                     )
                 , -- Testing for float number rounding precision errors https://en.wikipedia.org/wiki/Round-off_error
@@ -163,7 +163,7 @@ suite =
                           ]
                             |> Query.validateMaterials
                             |> Expect.ok
-                            |> asTest "validates complete sum of materials with rounding error"
+                            |> it "validates complete sum of materials with rounding error"
                         ]
                     )
                 ]
