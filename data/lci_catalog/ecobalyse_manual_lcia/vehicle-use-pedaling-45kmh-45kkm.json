@@ -4,7 +4,7 @@
   "displayName": "Pédalage, Réduction de consommation, WMTC Class1-45km/h - kilométrage de 45 000 km",
   "elecKwh": -99,
   "heatMJ": 0,
-  "id": "f9ba783e-3922-40ee-acbb-24a0aac30f19",
+  "id": "a3b116aa-ec44-4479-ab1d-6ade5b99dcd7",
   "impacts": {
     "acd": 0,
     "cch": 0,
@@ -27,7 +27,7 @@
     "wtu": 0
   },
   "metadata": [
-    { "id": "9f8db218-f778-426f-87dc-5184a03ebdfe", "scopes": ["veli"] }
+    { "id": "f137fab7-6d81-477a-9d66-f532682a3c6a", "scopes": ["veli"] }
   ],
   "scopes": ["veli"],
   "source": "Ecobalyse_manual_lcia",
