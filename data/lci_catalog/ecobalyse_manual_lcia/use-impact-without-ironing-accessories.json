@@ -1,0 +1,36 @@
+{
+  "categories": ["use"],
+  "comment": "https://github.com/MTES-MCT/ecobalyse/issues/3054",
+  "displayName": "Utilisation : Impact hors repassage (Tout accessoires textile)",
+  "elecKwh": 0.225,
+  "heatMJ": 0,
+  "id": "d306280e-27e5-475c-ae4d-6462c43ff684",
+  "impacts": {
+    "acd": 0,
+    "cch": 0,
+    "etf": 0,
+    "etf-c": 0,
+    "fru": 0,
+    "fwe": 0,
+    "htc": 0,
+    "htc-c": 0,
+    "htn": 0,
+    "htn-c": 0,
+    "ior": 0,
+    "ldu": 0,
+    "mru": 0,
+    "ozd": 0,
+    "pco": 0,
+    "pma": 0,
+    "swe": 0,
+    "tre": 0,
+    "wtu": 0
+  },
+  "metadata": [
+    { "id": "20023125-3445-475d-812f-d1c3f606671c", "scopes": ["apparel", "textile"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["apparel", "textile"],
+  "source": "Ecobalyse_manual_lcia",
+  "unit": "kg"
+}
