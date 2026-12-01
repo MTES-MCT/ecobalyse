@@ -47265,6 +47265,26 @@
     "visible": true
   },
   {
+    "activityName": "Water use, RER",
+    "alias": null,
+    "categories": ["use"],
+    "comment": "Water use, including consumption and treatment, for 1 liter",
+    "displayName": "Eau (consommation et traitement)",
+    "elecKwh": 0,
+    "heatMJ": 0,
+    "id": "1dd8e393-d6ef-4ba3-9bba-0e424018444a",
+    "impacts": { "ecs": 0.2869 },
+    "landOccupation": null,
+    "location": null,
+    "massPerUnit": null,
+    "metadata": { "defaultOrigin": null },
+    "qtyVariationRatio": 1.0,
+    "scopes": ["object"],
+    "source": "Ecobalyse_custom_lci",
+    "unit": "L",
+    "visible": true
+  },
+  {
     "activityName": "Wheat flour, organic at industrial mill {FR} U {{flour-organic-2025}}",
     "categories": ["ingredient", "material"],
     "comment": "AGRIBALYSE v3.2 dataset, 2024. See the complete description of AGRIBALYSE database.",
