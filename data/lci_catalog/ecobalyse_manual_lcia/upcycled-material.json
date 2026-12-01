@@ -40,7 +40,7 @@
       "scopes": ["apparel", "furniture", "object"]
     },
     {
-      "categories": ["material", "material_type:steel"],
+      "categories": ["material", "material_type:ferrous_metals"],
       "displayName": "Acier remanufacturé",
       "id": "64fff9c6-685e-435f-91e6-1ab10bd4faca",
       "scopes": ["furniture", "object", "veli"]
