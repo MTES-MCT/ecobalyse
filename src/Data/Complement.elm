@@ -182,7 +182,7 @@ encodeComplementsResultsAs trigram =
 formatComplement : Definition -> Maybe Impacts -> String -> Maybe String
 formatComplement definition maybeComplement label =
     maybeComplement
-        |> Maybe.map (Impacts.formatImpacts definition >> (++) (label ++ "\u{00A0}: "))
+        |> Maybe.map (Impacts.format definition >> (++) (label ++ "\u{00A0}: "))
 
 
 formatComplementsResultsImpacts : Definition -> ComplementsResultsImpacts -> String

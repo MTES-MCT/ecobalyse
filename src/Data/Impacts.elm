@@ -9,7 +9,7 @@ module Data.Impacts exposing
     , encode
     , encodeExcept
     , encodeSingleImpact
-    , formatImpacts
+    , format
     , getAggregatedScoreData
     , getImpact
     , insertWithoutAggregateComputation
@@ -202,8 +202,8 @@ getImpact trigram (Impacts impacts) =
     Definition.get trigram impacts
 
 
-formatImpacts : Definition -> Impacts -> String
-formatImpacts { decimals, trigram } =
+format : Definition -> Impacts -> String
+format { decimals, trigram } =
     getImpact trigram
         >> Impact.toFloat
         >> DataFormat.float decimals
