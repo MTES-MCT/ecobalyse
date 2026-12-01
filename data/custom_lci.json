@@ -9751,5 +9751,15 @@
       }
     ],
     "newName": "Water use, RER"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "pv-cell",
+    "comment": "This inventory aims to model PV systems in domestic or mobility devices. Glass or frame must be modelled separately if relevant. It is assumed that other components of the PV system can be neglected. Cell power is 250Wc/m². A 100% efficiency improvement is assumed compare to BAFU data (2004).",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 0.45, "name": "Photovoltaic cell, single-Si, at plant {CN} U" }
+    ],
+    "newName": "Photovoltaic cell, 1kg"
   }
 ]

@@ -952,7 +952,16 @@
       }
     ],
     "id": "10779a79-f0fc-4f05-9f4d-6a7f2b8d9cc5",
-    "name": "Câble électrique domestique, 2phases+terre, 1.5mm², 1 kg",
+    "name": "Câble électrique, 1 kg",
+    "scopes": ["object", "veli"]
+  },
+  {
+    "comment": "Cellule photovoltaïque pour équipement domestique ou véhicule. Le système de fixation doit être comptabilisé séparément.",
+    "elements": [
+      { "amount": 0.018, "material": { "id": "a80dba1a-404d-4f21-bdde-d3c61c3fcfc4" } }
+    ],
+    "id": "c33f0309-95b1-4da8-9b1e-bc6845fcf88b",
+    "name": "Cellule photovoltaïque, 10 Wc",
     "scopes": ["object", "veli"]
   },
   {
@@ -989,7 +998,7 @@
       }
     ],
     "id": "82f868be-ac18-4d96-b6bb-6bed7a65e737",
-    "name": "Fibre de carbone (plastique renforcé fibre de carbone)",
+    "name": "Plastique renforcé fibre de carbone",
     "scopes": ["furniture", "object", "veli"]
   },
   {
