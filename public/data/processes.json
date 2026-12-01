@@ -36443,26 +36443,6 @@
     "visible": true
   },
   {
-    "activityName": "Packaging film, LDPE, at plant {RER} U",
-    "alias": null,
-    "categories": ["material", "material_type:ldpe"],
-    "comment": "Translated name: Verpackungsfolie, LDPE, ab Werk\nIncluded processes: This process contains the plastic amount and the transport of the plastic from the production site to the converting site as well as the dataset \"extrusion, plastic film\nRemark: Example process for the utilization of the different converting modules in the database.;\nUUID: 4729b77e-908b-3258-a3fd-55f38497291b This inventory is part of the BAFU:2025 database. Its use is permitted under the database s terms and conditions.; Geography: based on average European extrusion process\nTechnology: present technologies\nTime period: time to which data refer\nVersion: 2023\nEnergy values: Undefined\nProduction volume: na\nLocal category: plastics\nLocal subcategory: thermoplasts\nSource file: process_4729b77e-908b-3258-a3fd-55f38497291b.xml",
-    "displayName": "Film plastique",
-    "elecKwh": 0,
-    "heatMJ": 0,
-    "id": "c5e8e39e-276f-4a31-8289-1265af9c9a9e",
-    "impacts": { "ecs": 241.9 },
-    "landOccupation": null,
-    "location": null,
-    "massPerUnit": null,
-    "metadata": { "defaultOrigin": null },
-    "qtyVariationRatio": 1.0,
-    "scopes": ["furniture", "object"],
-    "source": "BAFU 2025v2",
-    "unit": "kg",
-    "visible": true
-  },
-  {
     "activityName": "Packaging, corrugated board, mixed fibre, single wall, at plant {RER} U",
     "alias": null,
     "categories": ["material", "material_type:containerboard"],
