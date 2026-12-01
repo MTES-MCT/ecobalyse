@@ -50,7 +50,7 @@ decode =
         |> DU.strictOptionalWithDefault "assembly" (Decode.list Process.decodeId) []
         |> DU.strictOptionalWithDefault "consumptions" (Decode.list Consumption.decode) []
         |> Pipe.required "cooling" Decode.bool
-        |> DU.strictOptionalWithDefault "deadstocks" Split.decodePercent Split.zero
+        |> DU.strictOptionalWithDefault "deadstocks" Split.decodePercent defaultDeadstocks
         |> DU.strictOptional "distribution" Process.decodeId
         |> Pipe.required "id" decodeId
         |> Pipe.required "label" Decode.string
@@ -73,6 +73,11 @@ decodeListFromJsonString =
         >> Result.mapError Decode.errorToString
 
 
+defaultDeadstocks : Split
+defaultDeadstocks =
+    Split.zero
+
+
 encode : ProductCategory -> Encode.Value
 encode product =
     EU.optionalPropertiesObject
@@ -93,7 +98,13 @@ encode product =
                 Encode.list Consumption.encode product.consumptions |> Just
           )
         , ( "cooling", Encode.bool product.cooling |> Just )
-        , ( "deadstocks", Split.encodePercent product.deadstocks |> Just )
+        , ( "deadstocks"
+          , if product.deadstocks == defaultDeadstocks then
+                Nothing
+
+            else
+                Split.encodePercent product.deadstocks |> Just
+          )
         , ( "distribution", product.distribution |> Maybe.map Process.encodeId )
         ]
 
