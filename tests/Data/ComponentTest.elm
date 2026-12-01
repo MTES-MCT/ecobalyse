@@ -40,6 +40,7 @@ import TestUtils
         ( expectAllSucceed
         , expectFloatDifferent
         , expectFloatMostlyEqual
+        , expectOk
         , expectResultErrorContains
         , expectStringContains
         , it
@@ -1108,279 +1109,7 @@ suite =
                          ]
                         )
                     , describe "Unit mass handling" <|
-                        let
-                            toComputedResults =
-                                decodeJsonThen Component.decodeItem
-                                    (Component.computeItemResults requirements defaultTransportOptions [])
-
-                            twoKilogramElements maybeUnitMass quantity =
-                                let
-                                    kilogramElement materialId =
-                                        Encode.object
-                                            [ ( "amount", Encode.float 1 )
-                                            , ( "material", Encode.string materialId )
-                                            ]
-                                in
-                                EU.optionalPropertiesObject
-                                    [ ( "elements"
-                                      , Encode.list kilogramElement
-                                            [ -- Acier
-                                              "6527710e-2434-5347-9bef-2205e0aa4f66"
-
-                                            -- Plastique
-                                            , "59b42284-3e45-5343-8a20-1d7d66137461"
-                                            ]
-                                            |> Just
-                                      )
-                                    , ( "quantity", Encode.int quantity |> Just )
-                                    , ( "unitMass", maybeUnitMass |> Maybe.map Encode.float )
-                                    ]
-                                    |> Encode.encode 0
-                        in
-                        [ itFromResult2 "should scale element masses to unitMass without rewriting stored amounts"
-                            (twoKilogramElements Nothing 1 |> toComputedResults)
-                            (twoKilogramElements (Just 0.5) 1 |> toComputedResults)
-                            (\unscaled scaled ->
-                                let
-                                    elementMasses results =
-                                        Component.extractItems results
-                                            |> List.map (Component.extractMass >> Mass.inKilograms)
-
-                                    shares results =
-                                        Component.extractItems results
-                                            |> List.map
-                                                (\elementResults ->
-                                                    Component.extractUnitMass results
-                                                        |> Component.elementMassShare (Component.extractMass elementResults)
-                                                )
-                                in
-                                expectAllSucceed
-                                    [ Component.extractUnitMass scaled
-                                        |> Mass.inKilograms
-                                        |> expectFloatMostlyEqual 0.5
-                                    , case elementMasses scaled of
-                                        [ first, second ] ->
-                                            expectAllSucceed
-                                                [ first |> expectFloatMostlyEqual 0.25
-                                                , second |> expectFloatMostlyEqual 0.25
-                                                ]
-
-                                        _ ->
-                                            Expect.fail "two element masses were expected"
-                                    , shares scaled
-                                        |> Expect.equal [ Split.half, Split.half ]
-                                    , Component.extractMass scaled
-                                        |> Mass.inKilograms
-                                        |> expectFloatMostlyEqual (Component.extractUnitMass scaled |> Mass.inKilograms)
-                                    , extractEcsImpact scaled
-                                        |> expectFloatMostlyEqual (extractEcsImpact unscaled * 0.25)
-                                    , twoKilogramElements (Just 0.5) 1
-                                        |> decodeJson Component.decodeItem
-                                        |> Result.map
-                                            (\item ->
-                                                ( item.unitMass |> Maybe.map Mass.inKilograms
-                                                , item.custom
-                                                    |> Maybe.map (.elements >> List.map (.amount >> Amount.toFloat))
-                                                )
-                                            )
-                                        |> Expect.equal (Ok ( Just 0.5, Just [ 1, 1 ] ))
-                                    ]
-                            )
-                        , itFromResult "should multiply total mass by quantity while keeping unitMass"
-                            (twoKilogramElements (Just 0.5) 2 |> toComputedResults)
-                            (\results ->
-                                expectAllSucceed
-                                    [ Component.extractUnitMass results
-                                        |> Mass.inKilograms
-                                        |> expectFloatMostlyEqual 0.5
-                                    , Component.extractMass results
-                                        |> Mass.inKilograms
-                                        |> expectFloatMostlyEqual 1
-                                    ]
-                            )
-                        , itFromResult "should keep unit mass equal to the requested value when a transform wastes half the amount"
-                            ("""{ "quantity": 1,
-                                  "elements": [
-                                     { "amount": 1,
-                                       "material": "17431e06-2973-516e-b043-be9ad405e4fb",
-                                       "transforms": ["c172d131-b5d1-5d9b-822b-5762afb91c66"]
-                                     }
-                                  ]
-                                }"""
-                                |> decodeJsonThen Component.decodeItem
-                                    (\item ->
-                                        item
-                                            |> Component.computeItemResults requirements defaultTransportOptions []
-                                            |> Result.andThen
-                                                (\unscaled ->
-                                                    let
-                                                        half =
-                                                            Mass.inKilograms (Component.extractMass unscaled) / 2
-                                                    in
-                                                    { item | unitMass = Just (Mass.kilograms half) }
-                                                        |> Component.computeItemResults requirements defaultTransportOptions []
-                                                        |> Result.map
-                                                            (\halved ->
-                                                                ( Mass.inKilograms (Component.extractMass unscaled)
-                                                                , Mass.inKilograms (Component.extractUnitMass halved)
-                                                                , Component.extractItems halved
-                                                                    |> List.head
-                                                                    |> Maybe.map (Component.extractAmount >> Amount.toFloat)
-                                                                )
-                                                            )
-                                                )
-                                    )
-                            )
-                            (\( unscaledKg, halvedKg, maybeAmount ) ->
-                                expectAllSucceed
-                                    [ halvedKg |> expectFloatMostlyEqual (unscaledKg / 2)
-                                    , case maybeAmount of
-                                        Just amount ->
-                                            amount |> expectFloatMostlyEqual (halvedKg / unscaledKg)
-
-                                        Nothing ->
-                                            Expect.fail "missing element effective amount"
-                                    ]
-                            )
-                        , it "should reject a zero unitMass"
-                            ("""{"quantity": 1, "unitMass": 0}"""
-                                |> decodeJson Component.decodeItem
-                                |> expectResultErrorContains "strictement positive"
-                            )
-                        , it "should reject a negative unitMass"
-                            ("""{"quantity": 1, "unitMass": -1}"""
-                                |> decodeJson Component.decodeItem
-                                |> expectResultErrorContains "strictement positive"
-                            )
-                        , it "should fail to apply unitMass when element mass is zero"
-                            ("""{ "quantity": 1,
-                                  "unitMass": 1,
-                                  "elements": [
-                                    { "amount": 1, "material": "17431e06-2973-516e-b043-be9ad405e4fb" }
-                                  ]
-                                }"""
-                                |> decodeJsonThen Component.decodeItem
-                                    (\item ->
-                                        case fixtures.wood of
-                                            Ok woodProcess ->
-                                                item
-                                                    |> Component.computeItemResults
-                                                        (requirements
-                                                            |> updateRequirementsProcess woodProcess
-                                                                (\process -> { process | massPerUnit = Nothing })
-                                                        )
-                                                        defaultTransportOptions
-                                                        []
-
-                                            Err error ->
-                                                Err error
-                                    )
-                                |> expectResultErrorContains "Impossible de spécifier la masse unitaire"
-                            )
-                        , itFromResult "should update effective amounts and clear unitMass when an element amount changes"
-                            (twoKilogramElements (Just 0.5) 1
-                                |> decodeJsonThen Component.decodeItem
-                                    (\item ->
-                                        [ item ]
-                                            |> Component.updateElementAmount requirements.db
-                                                ( ( Component.emptyComponent, 0 ), 0 )
-                                                (Amount.fromFloat 0.4)
-                                            |> Result.andThen
-                                                (\items ->
-                                                    LE.getAt 0 items
-                                                        |> Result.fromMaybe "Élément introuvable"
-                                                        |> Result.andThen
-                                                            (\updated ->
-                                                                updated
-                                                                    |> Component.computeItemResults requirements defaultTransportOptions []
-                                                                    |> Result.map (\results -> ( updated, results ))
-                                                            )
-                                                )
-                                    )
-                            )
-                            (\( updated, results ) ->
-                                -- Unscaled mass is 1 + 1 = 2 kg, so the 0.5 kg override applies a ratio of 0.5 / 2 = 0.25;
-                                -- Edited amount replaces the first element (0.4 kg);
-                                -- The other element is rebased: 1 × 0.25 = 0.25 kg;
-                                -- With the override cleared, unit mass is 0.4 + 0.25 = 0.65 kg.
-                                expectAllSucceed
-                                    [ updated.unitMass |> Expect.equal Nothing
-                                    , case updated.custom |> Maybe.map (.elements >> List.map (.amount >> Amount.toFloat)) of
-                                        Just [ first, second ] ->
-                                            expectAllSucceed
-                                                [ first |> expectFloatMostlyEqual 0.4
-                                                , second |> expectFloatMostlyEqual 0.25
-                                                ]
-
-                                        _ ->
-                                            Expect.fail "two updated amounts were expected"
-                                    , Component.extractUnitMass results
-                                        |> Mass.inKilograms
-                                        |> expectFloatMostlyEqual 0.65
-                                    ]
-                            )
-                        , itFromResult "should keep unitMass and the summed mass when an element is added"
-                            (Process.idFromString "59b42284-3e45-5343-8a20-1d7d66137461"
-                                |> Result.andThen (\id -> Process.findById id requirements.db.processes)
-                                |> Result.andThen
-                                    (\addedMaterial ->
-                                        """{ "quantity": 1,
-                                             "unitMass": 1,
-                                             "elements": [
-                                               { "amount": 1, "material": "6527710e-2434-5347-9bef-2205e0aa4f66" }
-                                             ]
-                                           }"""
-                                            |> decodeJsonThen Component.decodeItem
-                                                (\item ->
-                                                    [ item ]
-                                                        |> Component.addElement ( Component.emptyComponent, 0 ) addedMaterial
-                                                        |> Result.andThen (LE.getAt 0 >> Result.fromMaybe "Élément introuvable")
-                                                        |> Result.andThen
-                                                            (\withExtra ->
-                                                                withExtra
-                                                                    |> Component.computeItemResults requirements defaultTransportOptions []
-                                                                    |> Result.map (\results -> ( withExtra, results ))
-                                                            )
-                                                )
-                                    )
-                            )
-                            (\( withExtra, results ) ->
-                                expectAllSucceed
-                                    [ withExtra.unitMass
-                                        |> Maybe.map Mass.inKilograms
-                                        |> Expect.equal (Just 1)
-                                    , Component.extractUnitMass results
-                                        |> Mass.inKilograms
-                                        |> expectFloatMostlyEqual 1
-                                    , Component.extractItems results
-                                        |> List.map (Component.extractMass >> Mass.inKilograms)
-                                        |> List.sum
-                                        |> expectFloatMostlyEqual 1
-                                    ]
-                            )
-                        , itFromResult "should omit unitMass when absent"
-                            ("""{"quantity": 1}"""
-                                |> decodeJsonThen Component.decodeItem
-                                    (\item ->
-                                        Ok
-                                            ( item.unitMass
-                                            , Component.encodeItem item |> Encode.encode 0
-                                            )
-                                    )
-                            )
-                            (\( unitMass, encoded ) ->
-                                expectAllSucceed
-                                    [ unitMass |> Expect.equal Nothing
-                                    , encoded |> String.contains "unitMass" |> Expect.equal False
-                                    ]
-                            )
-                        , itFromResult "should encode unitMass in kilograms when set"
-                            ("""{"quantity": 1, "unitMass": 0.5}"""
-                                |> decodeJsonThen Component.decodeItem
-                                    (Component.encodeItem >> Encode.encode 0 >> Ok)
-                            )
-                            (String.contains "\"unitMass\":0.5" >> Expect.equal True)
-                        ]
+                        unitMassTestSuite requirements fixtures
                     , describe "elementMassShare"
                         [ it "should be 50% when element mass is half of unit mass"
                             (Component.elementMassShare (Mass.kilograms 1) (Mass.kilograms 2)
@@ -2975,19 +2704,81 @@ suite =
                                     )
                                 ]
                             , describe "durability validation"
-                                [ it "should accept a durability param when it's enabled by config" <|
-                                    (emptyQuery
-                                        |> Component.updateDurability (Unit.ratio 1.42)
-                                        |> Component.validateQuery { requirements | sector = Sector.Generic Sector.Object }
+                                (let
+                                    validateDurability sector durability =
+                                        emptyQuery
+                                            |> Component.updateDurability (Unit.ratio durability)
+                                            |> Component.validateQuery { requirements | sector = Sector.Generic sector }
+                                 in
+                                 [ it "should accept a durability param enabled by config"
+                                    (validateDurability Sector.Object 1.42
                                         |> Expect.ok
                                     )
-                                , it "should reject a durability param when it's disabled by config" <|
-                                    (emptyQuery
-                                        |> Component.updateDurability (Unit.ratio 1.42)
-                                        |> Component.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
-                                        |> expectResultErrorContains ("La durabilité n'est pas activée pour le périmètre " ++ Sector.toLabel (Sector.Generic Sector.Food2))
+                                 , it "should reject a durability param disabled by config"
+                                    (validateDurability Sector.Food2 1.42
+                                        |> expectResultErrorContains
+                                            ("La durabilité n'est pas activée pour le périmètre "
+                                                ++ Sector.toLabel (Sector.Generic Sector.Food2)
+                                            )
                                     )
-                                ]
+                                 , it "should accept durability at the default bounds for object"
+                                    (validateDurability Sector.Object 0.5
+                                        |> Expect.ok
+                                    )
+                                 , it "should accept durability at the default upper bound for object"
+                                    (validateDurability Sector.Object 1.5
+                                        |> Expect.ok
+                                    )
+                                 , it "should reject durability below the default bounds for object"
+                                    (validateDurability Sector.Object 0.49
+                                        |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
+                                    )
+                                 , it "should reject durability above the default bounds for object"
+                                    (validateDurability Sector.Object 1.51
+                                        |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
+                                    )
+                                 , it "should accept durability at the default bounds for veli"
+                                    (validateDurability Sector.Veli 0.5
+                                        |> Expect.ok
+                                    )
+                                 , it "should accept durability at the default upper bound for veli"
+                                    (validateDurability Sector.Veli 1.5
+                                        |> Expect.ok
+                                    )
+                                 , it "should reject durability below the default bounds for veli"
+                                    (validateDurability Sector.Veli 0.49
+                                        |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
+                                    )
+                                 , it "should reject durability above the default bounds for veli"
+                                    (validateDurability Sector.Veli 1.51
+                                        |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
+                                    )
+                                 , it "should accept durability at the apparel bounds"
+                                    (validateDurability Sector.Apparel 0.67
+                                        |> Expect.ok
+                                    )
+                                 , it "should accept durability at the apparel upper bound"
+                                    (validateDurability Sector.Apparel 1.45
+                                        |> Expect.ok
+                                    )
+                                 , it "should reject durability below the apparel bounds"
+                                    (validateDurability Sector.Apparel 0.66
+                                        |> expectResultErrorContains "compris(e) entre 0.67 et 1.45"
+                                    )
+                                 , it "should reject durability above the apparel bounds"
+                                    (validateDurability Sector.Apparel 1.46
+                                        |> expectResultErrorContains "compris(e) entre 0.67 et 1.45"
+                                    )
+                                 , it "should accept durability at the furniture upper bound"
+                                    (validateDurability Sector.Furniture 2.5
+                                        |> Expect.ok
+                                    )
+                                 , it "should reject durability above the furniture bounds"
+                                    (validateDurability Sector.Furniture 2.51
+                                        |> expectResultErrorContains "compris(e) entre 0.5 et 2.5"
+                                    )
+                                 ]
+                                )
                             , describe "process validation"
                                 [ it "should reject a consumption referencing a missing process" <|
                                     ({ emptyQuery
@@ -3554,6 +3345,391 @@ suite =
                     ]
                 )
             ]
+
+
+unitMassTestSuite : Requirements db -> { a | wood : Result String Process } -> List Test
+unitMassTestSuite requirements fixtures =
+    let
+        -- Fixtures
+        -- 1kg of wood, sawed with 50% waste
+        sawedWood =
+            """{ "quantity": 1,
+                     "elements": [
+                       { "amount": 1,
+                         "material": "17431e06-2973-516e-b043-be9ad405e4fb",
+                         "transforms": ["c172d131-b5d1-5d9b-822b-5762afb91c66"]
+                       }
+                     ]
+                   }"""
+                |> decodeJson Component.decodeItem
+
+        -- 1kg of steel with its unit mass overridden to 0.247kg
+        steelWithCustomUnitMass =
+            """{ "quantity": 1,
+                     "unitMass": 0.247,
+                     "elements": [
+                       { "amount": 1, "material": "6527710e-2434-5347-9bef-2205e0aa4f66" }
+                     ]
+                   }"""
+                |> decodeJson Component.decodeItem
+
+        -- Helpers
+        applyToItem update item =
+            update [ item ]
+                |> Result.andThen (LE.getAt 0 >> Result.fromMaybe "element not found")
+
+        updateFirstElementAmount amount =
+            Amount.fromFloat amount
+                |> Component.updateElementAmount requirements.db ( ( Component.emptyComponent, 0 ), 0 )
+                |> applyToItem
+
+        finalElementAmountFromFloat float item =
+            Amount.fromFloat float
+                |> Component.finalElementAmount requirements.db Component.emptyComponent item
+                |> Result.map Amount.toFloat
+
+        incomingAmount results =
+            results
+                |> Component.extractItems
+                |> List.head
+                |> Maybe.andThen
+                    (Component.extractItems
+                        >> LE.find (Component.extractStage >> (==) (Just Component.MaterialStage))
+                    )
+                |> Maybe.map (Component.extractAmount >> Amount.toFloat)
+                |> Result.fromMaybe "missing incoming material amount"
+
+        storedAmount item =
+            case item.custom |> Maybe.map (.elements >> List.map (.amount >> Amount.toFloat)) of
+                Just [ amount ] ->
+                    Ok amount
+
+                _ ->
+                    Err "one stored amount was expected"
+
+        computeItem =
+            Component.computeItemResults requirements defaultTransportOptions []
+
+        toComputedResults =
+            decodeJsonThen Component.decodeItem computeItem
+
+        twoKilogramElements maybeUnitMass quantity =
+            let
+                kilogramElement materialId =
+                    Encode.object
+                        [ ( "amount", Encode.float 1 )
+                        , ( "material", Encode.string materialId )
+                        ]
+            in
+            EU.optionalPropertiesObject
+                [ ( "elements"
+                  , Encode.list kilogramElement
+                        [ -- Steel
+                          "6527710e-2434-5347-9bef-2205e0aa4f66"
+
+                        -- Plastic
+                        , "59b42284-3e45-5343-8a20-1d7d66137461"
+                        ]
+                        |> Just
+                  )
+                , ( "quantity", Encode.int quantity |> Just )
+                , ( "unitMass", maybeUnitMass |> Maybe.map Encode.float )
+                ]
+                |> Encode.encode 0
+    in
+    [ itFromResult2 "should scale element masses to unitMass without rewriting stored amounts"
+        (twoKilogramElements Nothing 1 |> toComputedResults)
+        (twoKilogramElements (Just 0.5) 1 |> toComputedResults)
+        (\unscaled scaled ->
+            let
+                elementMasses results =
+                    Component.extractItems results
+                        |> List.map (Component.extractMass >> Mass.inKilograms)
+
+                shares results =
+                    Component.extractItems results
+                        |> List.map
+                            (\elementResults ->
+                                Component.extractUnitMass results
+                                    |> Component.elementMassShare (Component.extractMass elementResults)
+                            )
+            in
+            expectAllSucceed
+                [ Component.extractUnitMass scaled
+                    |> Mass.inKilograms
+                    |> expectFloatMostlyEqual 0.5
+                , case elementMasses scaled of
+                    [ first, second ] ->
+                        expectAllSucceed
+                            [ first |> expectFloatMostlyEqual 0.25
+                            , second |> expectFloatMostlyEqual 0.25
+                            ]
+
+                    _ ->
+                        Expect.fail "two element masses were expected"
+                , shares scaled
+                    |> Expect.equal [ Split.half, Split.half ]
+                , Component.extractMass scaled
+                    |> Mass.inKilograms
+                    |> expectFloatMostlyEqual (Component.extractUnitMass scaled |> Mass.inKilograms)
+                , extractEcsImpact scaled
+                    |> expectFloatMostlyEqual (extractEcsImpact unscaled * 0.25)
+                , twoKilogramElements (Just 0.5) 1
+                    |> decodeJson Component.decodeItem
+                    |> Result.map
+                        (\item ->
+                            ( item.unitMass |> Maybe.map Mass.inKilograms
+                            , item.custom
+                                |> Maybe.map (.elements >> List.map (.amount >> Amount.toFloat))
+                            )
+                        )
+                    |> Expect.equal (Ok ( Just 0.5, Just [ 1, 1 ] ))
+                ]
+        )
+    , itFromResult "should multiply total mass by quantity while keeping unitMass"
+        (twoKilogramElements (Just 0.5) 2 |> toComputedResults)
+        (\results ->
+            expectAllSucceed
+                [ Component.extractUnitMass results
+                    |> Mass.inKilograms
+                    |> expectFloatMostlyEqual 0.5
+                , Component.extractMass results
+                    |> Mass.inKilograms
+                    |> expectFloatMostlyEqual 1
+                ]
+        )
+    , itFromResult "should keep unit mass equal to the requested value when a transform wastes half the amount"
+        ("""{ "quantity": 1,
+                  "elements": [
+                     { "amount": 1,
+                       "material": "17431e06-2973-516e-b043-be9ad405e4fb",
+                       "transforms": ["c172d131-b5d1-5d9b-822b-5762afb91c66"]
+                     }
+                  ]
+                }"""
+            |> decodeJsonThen Component.decodeItem
+                (\item ->
+                    item
+                        |> Component.computeItemResults requirements defaultTransportOptions []
+                        |> Result.andThen
+                            (\unscaled ->
+                                let
+                                    half =
+                                        Mass.inKilograms (Component.extractMass unscaled) / 2
+                                in
+                                { item | unitMass = Just (Mass.kilograms half) }
+                                    |> Component.computeItemResults requirements defaultTransportOptions []
+                                    |> Result.map
+                                        (\halved ->
+                                            ( Mass.inKilograms (Component.extractMass unscaled)
+                                            , Mass.inKilograms (Component.extractUnitMass halved)
+                                            , Component.extractItems halved
+                                                |> List.head
+                                                |> Maybe.map (Component.extractAmount >> Amount.toFloat)
+                                            )
+                                        )
+                            )
+                )
+        )
+        (\( unscaledKg, halvedKg, maybeAmount ) ->
+            expectAllSucceed
+                [ halvedKg |> expectFloatMostlyEqual (unscaledKg / 2)
+                , case maybeAmount of
+                    Just amount ->
+                        amount |> expectFloatMostlyEqual (halvedKg / unscaledKg)
+
+                    Nothing ->
+                        Expect.fail "missing element final amount"
+                ]
+        )
+    , it "should reject a zero unitMass"
+        ("""{"quantity": 1, "unitMass": 0}"""
+            |> decodeJson Component.decodeItem
+            |> expectResultErrorContains "strictement positive"
+        )
+    , it "should reject a negative unitMass"
+        ("""{"quantity": 1, "unitMass": -1}"""
+            |> decodeJson Component.decodeItem
+            |> expectResultErrorContains "strictement positive"
+        )
+    , it "should fail to apply unitMass when element mass is zero"
+        ("""{ "quantity": 1,
+                  "unitMass": 1,
+                  "elements": [
+                    { "amount": 1, "material": "17431e06-2973-516e-b043-be9ad405e4fb" }
+                  ]
+                }"""
+            |> decodeJsonThen Component.decodeItem
+                (\item ->
+                    case fixtures.wood of
+                        Ok woodProcess ->
+                            item
+                                |> Component.computeItemResults
+                                    (requirements
+                                        |> updateRequirementsProcess woodProcess
+                                            (\process -> { process | massPerUnit = Nothing })
+                                    )
+                                    defaultTransportOptions
+                                    []
+
+                        Err error ->
+                            Err error
+                )
+            |> expectResultErrorContains "Impossible de spécifier la masse unitaire"
+        )
+    , itFromResult "should expose the final element amount scaled to unitMass"
+        (steelWithCustomUnitMass |> Result.andThen (finalElementAmountFromFloat 1))
+        (expectFloatMostlyEqual 0.247)
+    , itFromResult "should keep the stored amount when unitMass is absent"
+        (twoKilogramElements Nothing 1
+            |> decodeJsonThen Component.decodeItem
+                (\item ->
+                    Amount.fromFloat 1
+                        |> Component.finalElementAmount requirements.db Component.emptyComponent item
+                )
+        )
+        (Amount.toFloat >> expectFloatMostlyEqual 1)
+    , itFromResult "should expose the final element amount rather than the incoming material amount"
+        (sawedWood
+            |> Result.andThen
+                (\item ->
+                    -- half the unitMass
+                    computeItem item
+                        |> Result.map
+                            (\results ->
+                                { item
+                                    | unitMass =
+                                        Just <| Quantity.multiplyBy 0.5 (Component.extractUnitMass results)
+                                }
+                            )
+                )
+            |> Result.andThen
+                (\halved ->
+                    Result.map2 Tuple.pair
+                        (finalElementAmountFromFloat 1 halved)
+                        (computeItem halved |> Result.andThen incomingAmount)
+                )
+        )
+        (\( amount, incoming ) ->
+            -- sawing wastes 50%, so the incoming amount is twice the final one
+            expectAllSucceed
+                [ amount |> expectFloatMostlyEqual 0.5
+                , incoming |> expectFloatMostlyEqual 1
+                ]
+        )
+    , itFromResult "should restore a 1kg element amount, unit mass and incoming material when the final amount is edited back to 1"
+        (steelWithCustomUnitMass
+            |> Result.andThen (updateFirstElementAmount 1)
+            |> Result.andThen
+                (\updated ->
+                    computeItem updated
+                        |> Result.map (\results -> ( updated, results ))
+                )
+        )
+        (\( updated, results ) ->
+            expectAllSucceed
+                [ updated.unitMass |> Expect.equal Nothing
+                , storedAmount updated |> expectOk (expectFloatMostlyEqual 1)
+                , Component.extractUnitMass results
+                    |> Mass.inKilograms
+                    |> expectFloatMostlyEqual 1
+                , incomingAmount results |> expectOk (expectFloatMostlyEqual 1)
+                ]
+        )
+    , itFromResult "should update final amounts and clear unitMass when an element amount changes"
+        (twoKilogramElements (Just 0.5) 1
+            |> decodeJsonThen Component.decodeItem
+                (\item ->
+                    item
+                        |> updateFirstElementAmount 0.4
+                        |> Result.andThen
+                            (\updated ->
+                                computeItem updated
+                                    |> Result.map (\results -> ( updated, results ))
+                            )
+                )
+        )
+        (\( updated, results ) ->
+            -- Unscaled mass is 1 + 1 = 2 kg, so the 0.5 kg override applies a ratio of 0.5 / 2 = 0.25;
+            -- Edited amount replaces the first element (0.4 kg);
+            -- The other element is rebased: 1 × 0.25 = 0.25 kg;
+            -- With the override cleared, unit mass is 0.4 + 0.25 = 0.65 kg.
+            expectAllSucceed
+                [ updated.unitMass |> Expect.equal Nothing
+                , case updated.custom |> Maybe.map (.elements >> List.map (.amount >> Amount.toFloat)) of
+                    Just [ first, second ] ->
+                        expectAllSucceed
+                            [ first |> expectFloatMostlyEqual 0.4
+                            , second |> expectFloatMostlyEqual 0.25
+                            ]
+
+                    _ ->
+                        Expect.fail "two updated amounts were expected"
+                , Component.extractUnitMass results
+                    |> Mass.inKilograms
+                    |> expectFloatMostlyEqual 0.65
+                ]
+        )
+    , itFromResult "should keep unitMass and the summed mass when an element is added"
+        (Process.idFromString "59b42284-3e45-5343-8a20-1d7d66137461"
+            |> Result.andThen (\id -> Process.findById id requirements.db.processes)
+            |> Result.andThen
+                (\addedMaterial ->
+                    """{ "quantity": 1,
+                             "unitMass": 1,
+                             "elements": [
+                               { "amount": 1, "material": "6527710e-2434-5347-9bef-2205e0aa4f66" }
+                             ]
+                           }"""
+                        |> decodeJsonThen Component.decodeItem
+                            (\item ->
+                                item
+                                    |> applyToItem (Component.addElement ( Component.emptyComponent, 0 ) addedMaterial)
+                                    |> Result.andThen
+                                        (\withExtra ->
+                                            computeItem withExtra
+                                                |> Result.map (\results -> ( withExtra, results ))
+                                        )
+                            )
+                )
+        )
+        (\( withExtra, results ) ->
+            expectAllSucceed
+                [ withExtra.unitMass
+                    |> Maybe.map Mass.inKilograms
+                    |> Expect.equal (Just 1)
+                , Component.extractUnitMass results
+                    |> Mass.inKilograms
+                    |> expectFloatMostlyEqual 1
+                , Component.extractItems results
+                    |> List.map (Component.extractMass >> Mass.inKilograms)
+                    |> List.sum
+                    |> expectFloatMostlyEqual 1
+                ]
+        )
+    , itFromResult "should omit unitMass when absent"
+        ("""{"quantity": 1}"""
+            |> decodeJsonThen Component.decodeItem
+                (\item ->
+                    Ok
+                        ( item.unitMass
+                        , Component.encodeItem item |> Encode.encode 0
+                        )
+                )
+        )
+        (\( unitMass, encoded ) ->
+            expectAllSucceed
+                [ unitMass |> Expect.equal Nothing
+                , encoded |> String.contains "unitMass" |> Expect.equal False
+                ]
+        )
+    , itFromResult "should encode unitMass in kilograms when set"
+        ("""{"quantity": 1, "unitMass": 0.5}"""
+            |> decodeJsonThen Component.decodeItem
+                (Component.encodeItem >> Encode.encode 0 >> Ok)
+        )
+        (String.contains "\"unitMass\":0.5" >> Expect.equal True)
+    ]
 
 
 doubledQuantitiesExpectations : LifeCycle -> LifeCycle -> List Test

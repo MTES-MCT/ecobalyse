@@ -78,6 +78,7 @@ module Data.Component exposing
     , extractMass
     , extractStage
     , extractUnitMass
+    , finalElementAmount
     , findById
     , getAssemblyOperations
     , getAvailableDistributionProcesses
@@ -2276,6 +2277,18 @@ extractUnitMass (Results { mass, quantity }) =
         mass |> Quantity.divideBy (toFloat quantity)
 
 
+{-| Final element amount once the item unit mass is applied.
+
+Take an element amount and apply the item unit mass ratio to it.
+
+-}
+finalElementAmount : DataContainer db -> Component -> Item -> Amount -> Result String Amount
+finalElementAmount db component item amount =
+    item.unitMass
+        |> unitMassRatio db (item.custom |> customElements component)
+        |> Result.map (\ratio -> amount |> Amount.applyRatio ratio)
+
+
 {-| Lookup a Component from a provided Id
 -}
 findById : Id -> List Component -> Result String Component
@@ -3324,7 +3337,7 @@ updateElement ( ( component, itemIndex ), elementIndex ) update =
 
 
 {-| Update the amount of a target element in an Item. If the component's unit mass is known, apply
-the ratio to all elements except the one being edited, so that those elements keep the effective mass
+the ratio to all elements except the one being edited, so that those elements keep the final mass
 they had under that unit mass once it is cleared.
 -}
 updateElementAmount : DataContainer db -> TargetElement -> Amount -> List Item -> Result String (List Item)
@@ -3538,13 +3551,19 @@ validateDistribution { db, sector } maybeProcessId =
 
 
 validateDurability : Requirements db -> Maybe Unit.Ratio -> Result String (Maybe Unit.Ratio)
-validateDurability { config, sector } durability =
-    case ( config.durability |> Config.sectorEnabled sector, durability ) of
-        ( False, Just _ ) ->
-            Err <| "La durabilité n'est pas activée pour le périmètre " ++ Sector.toLabel sector
+validateDurability { config, sector } maybeDurability =
+    case maybeDurability of
+        Just durability ->
+            if config.durability |> Config.sectorEnabled sector then
+                durability
+                    |> Config.validateDurability (Config.durabilityBounds sector config.durability)
+                    |> Result.map Just
 
-        _ ->
-            Ok durability
+            else
+                Err <| "La durabilité n'est pas activée pour le périmètre " ++ Sector.toLabel sector
+
+        Nothing ->
+            Ok Nothing
 
 
 validateItem : List Component -> Item -> Result String Item
