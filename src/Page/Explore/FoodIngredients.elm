@@ -9,6 +9,7 @@ import Data.Food.Ingredient.Scenario as Scenario
 import Data.Food.Origin as Origin
 import Data.Format as DataFormat
 import Data.Gitbook as Gitbook
+import Data.Impact as Impact
 import Data.Process as Process
 import Data.Sector exposing (Sector)
 import Data.Split as Split
@@ -136,7 +137,7 @@ table { detailed, sector } =
                                 (\( label, impact ) ->
                                     span []
                                         [ text <| label ++ ": "
-                                        , Unit.impactToFloat impact
+                                        , Impact.toFloat impact
                                             |> RichFormat.impactAsFloat { unit = "Pts/kg", decimals = 2 }
                                         ]
                                 )
