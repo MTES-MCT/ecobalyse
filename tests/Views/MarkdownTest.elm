@@ -3,7 +3,7 @@ module Views.MarkdownTest exposing (..)
 import Expect
 import Html exposing (..)
 import Test exposing (..)
-import TestUtils exposing (asTest)
+import TestUtils exposing (it)
 import Views.Markdown as Markdown
 
 
@@ -17,6 +17,6 @@ suite =
             [ "plop"
                 |> Markdown.parse
                 |> Expect.equal (Ok [ p [] [ text "plop" ] ])
-                |> asTest "should parse the simplest Markdown string"
+                |> it "should parse the simplest Markdown string"
             ]
         ]

@@ -5,7 +5,7 @@ import Http exposing (Error(..))
 import RemoteData exposing (RemoteData(..))
 import Request.Version as Version exposing (Version(..))
 import Test exposing (..)
-import TestUtils exposing (asTest)
+import TestUtils exposing (it)
 
 
 suite : Test
@@ -16,51 +16,51 @@ suite =
                 [ Failure (BadBody "bad body")
                     |> Version.update Unknown
                     |> Expect.equal Unknown
-                    |> asTest "should leave the current version unchanged (Unknown) if the poll failed"
+                    |> it "should leave the current version unchanged (Unknown) if the poll failed"
                 , Failure (BadBody "bad body")
                     |> Version.update (Version { hash = "hash", tag = Nothing })
                     |> Expect.equal (Version { hash = "hash", tag = Nothing })
-                    |> asTest "should leave the current version unchanged (Version ...) if the poll failed"
+                    |> it "should leave the current version unchanged (Version ...) if the poll failed"
                 , Failure (BadBody "bad body")
                     |> Version.update (NewerVersion { hash = "hash", tag = Just "tag" } { hash = "hash", tag = Just "tag" })
                     |> Expect.equal (NewerVersion { hash = "hash", tag = Just "tag" } { hash = "hash", tag = Just "tag" })
-                    |> asTest "should leave the current version unchanged (NewerVersion) if the poll failed"
+                    |> it "should leave the current version unchanged (NewerVersion) if the poll failed"
                 ]
             , describe "Successful poll"
                 [ Success { hash = "hash", tag = Nothing }
                     |> Version.update Unknown
                     |> Expect.equal (Version { hash = "hash", tag = Nothing })
-                    |> asTest "should go from Unknown to Version ..."
+                    |> it "should go from Unknown to Version ..."
                 , Success { hash = "hash", tag = Just "tag" }
                     |> Version.update (Version { hash = "hash", tag = Just "tag" })
                     |> Expect.equal (Version { hash = "hash", tag = Just "tag" })
-                    |> asTest "should leave the version unchanged if it didn't change"
+                    |> it "should leave the version unchanged if it didn't change"
                 , Success { hash = "hash2", tag = Nothing }
                     |> Version.update (Version { hash = "hash1", tag = Nothing })
                     |> Expect.equal (NewerVersion { hash = "hash1", tag = Nothing } { hash = "hash2", tag = Nothing })
-                    |> asTest "should change to NewerVersion if the hash changed"
+                    |> it "should change to NewerVersion if the hash changed"
                 , Success { hash = "hash1", tag = Just "tag" }
                     |> Version.update (Version { hash = "hash1", tag = Nothing })
                     |> Expect.equal (NewerVersion { hash = "hash1", tag = Nothing } { hash = "hash1", tag = Just "tag" })
-                    |> asTest "should change to NewerVersion if the tag changed"
+                    |> it "should change to NewerVersion if the tag changed"
                 , Success { hash = "hash", tag = Nothing }
                     |> Version.update (NewerVersion { hash = "hash", tag = Just "tag" } { hash = "hash", tag = Just "tag" })
                     |> Expect.equal (NewerVersion { hash = "hash", tag = Just "tag" } { hash = "hash", tag = Just "tag" })
-                    |> asTest "should leave the current version unchanged (NewerVersion)"
+                    |> it "should leave the current version unchanged (NewerVersion)"
                 ]
             ]
         , describe "toMaybe"
             [ Version { hash = "hash", tag = Nothing }
                 |> Version.toMaybe
                 |> Expect.equal (Just { hash = "hash", tag = Nothing })
-                |> asTest "should map to Just a version"
+                |> it "should map to Just a version"
             , NewerVersion { hash = "oldHash", tag = Just "oldTag" } { hash = "newHash", tag = Just "newTag" }
                 |> Version.toMaybe
                 |> Expect.equal (Just { hash = "oldHash", tag = Just "oldTag" })
-                |> asTest "should map to Just the current version even when a new one is available"
+                |> it "should map to Just the current version even when a new one is available"
             , Unknown
                 |> Version.toMaybe
                 |> Expect.equal Nothing
-                |> asTest "should map to Nothing when the version is unknown"
+                |> it "should map to Nothing when the version is unknown"
             ]
         ]

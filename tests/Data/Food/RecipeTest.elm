@@ -15,7 +15,7 @@ import Expect
 import Length
 import Mass
 import Test exposing (..)
-import TestUtils exposing (asTest, itFromResult, suiteWithDb)
+import TestUtils exposing (it, itFromResult, suiteWithDb)
 
 
 expectImpactEqual : Impact -> Maybe Impact -> Expect.Expectation
@@ -58,10 +58,10 @@ suite =
                              in
                              [ complementsImpacts.hedges
                                 |> expectImpactEqual Impact.none
-                                |> asTest "should compute a zero hedges ingredient complement"
+                                |> it "should compute a zero hedges ingredient complement"
                              , Just (Complement.getTotalComplementsImpacts complementsImpacts)
                                 |> expectImpactEqual Impact.none
-                                |> asTest "should compute a zero total complement"
+                                |> it "should compute a zero total complement"
                              ]
                             )
                         , describe "with non-zero complements applied"
@@ -76,10 +76,10 @@ suite =
                              in
                              [ complementsImpacts.hedges
                                 |> expectImpactEqual (Impact.fromFloat 2)
-                                |> asTest "should compute a non-zero hedges ingredient complement"
+                                |> it "should compute a non-zero hedges ingredient complement"
                              , Just (Complement.getTotalComplementsImpacts complementsImpacts)
                                 |> expectImpactEqual (Impact.fromFloat 8)
-                                |> asTest "should compute a non-zero total complement"
+                                |> it "should compute a non-zero total complement"
                              ]
                             )
                         ]
@@ -91,7 +91,7 @@ suite =
                       describe "fromQuery"
                         [ recipe
                             |> Expect.ok
-                            |> asTest "should return an Ok for a valid query"
+                            |> it "should return an Ok for a valid query"
                         , { royalPizza
                             | ingredients =
                                 royalPizza.ingredients
@@ -99,7 +99,7 @@ suite =
                           }
                             |> Recipe.fromQuery db
                             |> Expect.err
-                            |> asTest "should return an Err for an invalid 'planeTransport' value for an ingredient without a default origin by plane"
+                            |> it "should return an Err for an invalid 'planeTransport' value for an ingredient without a default origin by plane"
                         ]
                     , describe "compute"
                         [ describe "standard royal pizza"
@@ -133,13 +133,13 @@ suite =
                                     , tre = Expect.greaterThan 0
                                     , wtu = Expect.greaterThan 0
                                     }
-                                |> asTest "should return computed impacts where none equals zero"
+                                |> it "should return computed impacts where none equals zero"
                              , royalPizzaResults
                                 |> Result.map (Tuple.second >> .recipe >> .edibleMass >> Mass.inKilograms)
                                 |> Result.withDefault -99
                                 |> Expect.within (Expect.Absolute 0.01) 0.3425
-                                |> asTest "should compute ingredients total edible mass"
-                             , asTest "should have the total ecs impact with the complement taken into account"
+                                |> it "should compute ingredients total edible mass"
+                             , it "should have the total ecs impact with the complement taken into account"
                                 (case royalPizzaResults |> Result.map (Tuple.second >> .recipe >> .total >> ImpactSet.getImpact Definition.Ecs) of
                                     Err err ->
                                         Expect.fail err
@@ -148,7 +148,7 @@ suite =
                                         Impact.toFloat result
                                             |> Expect.within (Expect.Absolute 0.1) 136.48
                                 )
-                             , asTest "should have the ingredients' total ecs impact with the complement taken into account"
+                             , it "should have the ingredients' total ecs impact with the complement taken into account"
                                 (case royalPizzaResults |> Result.map (Tuple.second >> .recipe >> .ingredientsTotal >> ImpactSet.getImpact Definition.Ecs) of
                                     Err err ->
                                         Expect.fail err
@@ -161,22 +161,22 @@ suite =
                                 (case royalPizzaResults |> Result.map (Tuple.second >> .scoring) of
                                     Err err ->
                                         [ Expect.fail err
-                                            |> asTest "should not fail"
+                                            |> it "should not fail"
                                         ]
 
                                     Ok scoring ->
                                         [ Impact.toFloat scoring.all
                                             |> Expect.within (Expect.Absolute 0.01) 455.48
-                                            |> asTest "should properly score total impact"
+                                            |> it "should properly score total impact"
                                         , Impact.toFloat scoring.allWithoutComplements
                                             |> Expect.within (Expect.Absolute 0.01) 456.62
-                                            |> asTest "should properly score total impact without complements"
+                                            |> it "should properly score total impact without complements"
                                         , Impact.toFloat scoring.complements
                                             |> Expect.within (Expect.Absolute 0.01) -1.136
-                                            |> asTest "should properly score complement impact"
+                                            |> it "should properly score complement impact"
                                         , (Impact.toFloat scoring.allWithoutComplements + Impact.toFloat scoring.complements)
                                             |> Expect.within (Expect.Absolute 0.0001) (Impact.toFloat scoring.all)
-                                            |> asTest "should expose coherent scoring"
+                                            |> it "should expose coherent scoring"
 
                                         -- Protection-area scores are recomputed from individual trigrams.
                                         -- EcoInvent processes in the test fixtures store 0.42 for each of
@@ -186,16 +186,16 @@ suite =
                                         -- production value.
                                         , Impact.toFloat scoring.biodiversity
                                             |> Expect.within (Expect.Absolute 0.01) 60114.2248
-                                            |> asTest "should properly score impact on biodiversity protected area"
+                                            |> it "should properly score impact on biodiversity protected area"
                                         , Impact.toFloat scoring.climate
                                             |> Expect.within (Expect.Absolute 0.01) 188.3162
-                                            |> asTest "should properly score impact on climate protected area"
+                                            |> it "should properly score impact on climate protected area"
                                         , Impact.toFloat scoring.health
                                             |> Expect.within (Expect.Absolute 0.01) 448132406.0268
-                                            |> asTest "should properly score impact on health protected area"
+                                            |> it "should properly score impact on health protected area"
                                         , Impact.toFloat scoring.resources
                                             |> Expect.within (Expect.Absolute 0.01) 3504703.8195
-                                            |> asTest "should properly score impact on resources protected area"
+                                            |> it "should properly score impact on resources protected area"
                                         ]
                                 )
                              , itFromResult "should compute a total scoring value consistent with the per-kg ecs impact"
@@ -220,7 +220,7 @@ suite =
                               in
                               withPreps [ Preparation.Id "oven" ]
                                 |> Expect.within (Expect.Absolute 0.0001) (withPreps [])
-                                |> asTest "should apply raw-to-cooked ratio once"
+                                |> it "should apply raw-to-cooked ratio once"
                             ]
                         ]
                     , describe "getMassAtPackaging"
@@ -244,12 +244,12 @@ suite =
                             |> Recipe.compute db
                             |> Result.map (Tuple.first >> Recipe.getMassAtPackaging db.food.wellKnown)
                             |> Expect.equal (Ok (Mass.kilograms 0.23600000000000002))
-                            |> asTest "should compute recipe ingredients mass with no cooking involved"
+                            |> it "should compute recipe ingredients mass with no cooking involved"
                         , royalPizza
                             |> Recipe.compute db
                             |> Result.map (Tuple.first >> Recipe.getMassAtPackaging db.food.wellKnown)
                             |> Expect.equal (Ok (Mass.kilograms 0.3503724000000001))
-                            |> asTest "should compute recipe ingredients mass applying raw to cooked ratio"
+                            |> it "should compute recipe ingredients mass applying raw to cooked ratio"
                         ]
                     , let
                         royalPizzaWithPackaging =
@@ -265,10 +265,10 @@ suite =
                       describe "getTransformedIngredientsMass"
                         [ royalPizzaWithPackaging
                             |> Expect.equal (Ok (Mass.kilograms 0.3398824000000001))
-                            |> asTest "should compute recipe treansformed ingredients mass excluding packaging one"
+                            |> it "should compute recipe treansformed ingredients mass excluding packaging one"
                         , royalPizzaWithPackaging
                             |> Expect.equal royalPizzaWithNoPackaging
-                            |> asTest "should give the same mass including packaging or not"
+                            |> it "should give the same mass including packaging or not"
                         ]
                     , let
                         mango =
@@ -302,7 +302,7 @@ suite =
                             |> Recipe.compute db
                             |> Result.map (firstIngredientDistance .air)
                             |> Expect.equal (Ok (Just 0))
-                            |> asTest "should have no air transport for standard ingredients"
+                            |> it "should have no air transport for standard ingredients"
                         , { ingredients =
                                 [ { id = eggId
                                   , mass = Mass.grams 120
@@ -319,7 +319,7 @@ suite =
                             |> Result.map (firstIngredientDistance .road)
                             |> Expect.equal (Ok (Just 660))
                             -- https://fabrique-numerique.gitbook.io/ecobalyse/alimentaire/transport#circuits-consideres)
-                            |> asTest "should have 160 + 500 road transport to transformation for standard ingredients"
+                            |> it "should have 160 + 500 road transport to transformation for standard ingredients"
                         , { ingredients =
                                 [ { id = tomatoId
                                   , mass = Mass.grams 120
@@ -338,7 +338,7 @@ suite =
                             -- This corresponds to the stage "1. RECETTE" in the
                             -- [transport documentation](https://fabrique-numerique.gitbook.io/ecobalyse/alimentaire/transport#circuits-consideres)
                             -- https://github.com/MTES-MCT/ecobalyse/issues/1975
-                            |> asTest "should have 160 of non cooled road transport to transformation for standard ingredients from FR"
+                            |> it "should have 160 of non cooled road transport to transformation for standard ingredients from FR"
                         , { ingredients =
                                 [ { id = tomatoId
                                   , mass = Mass.grams 120
@@ -357,7 +357,7 @@ suite =
                             -- This corresponds to the stage "3. RECETTE" in the
                             -- [transport documentation](https://fabrique-numerique.gitbook.io/ecobalyse/alimentaire/transport#circuits-consideres)
                             -- https://github.com/MTES-MCT/ecobalyse/issues/1975
-                            |> asTest "should have 500 of cooled road transport to transformation for standard ingredients having `once_transformed` cooling from FR"
+                            |> it "should have 500 of cooled road transport to transformation for standard ingredients having `once_transformed` cooling from FR"
                         , { ingredients =
                                 [ { id = eggId
                                   , mass = Mass.grams 120
@@ -374,7 +374,7 @@ suite =
                             |> Result.map (firstIngredientDistance .road)
                             |> Expect.equal (Ok (Just <| FoodTransport.defaultKilometersRoadDistance + 660))
                             -- https://fabrique-numerique.gitbook.io/ecobalyse/alimentaire/transport#circuits-consideres)
-                            |> asTest "should have 160 road transport + 500 not from FR + 2000 km for ingredients coming from far away ('RAF', 'RAS', 'RLA', 'RME', 'RNA', 'ROC')"
+                            |> it "should have 160 road transport + 500 not from FR + 2000 km for ingredients coming from far away ('RAF', 'RAS', 'RLA', 'RME', 'RNA', 'ROC')"
                         , { ingredients =
                                 [ { id = eggId
                                   , mass = Mass.grams 120
@@ -390,7 +390,7 @@ suite =
                             |> Recipe.compute db
                             |> Result.map (firstIngredientDistance .road)
                             |> Expect.equal (Ok (Just <| 160))
-                            |> asTest "should have 160 road transport for overseas France ('ROF')"
+                            |> it "should have 160 road transport for overseas France ('ROF')"
                         , { ingredients =
                                 [ { id = eggId
                                   , mass = Mass.grams 120
@@ -406,7 +406,7 @@ suite =
                             |> Recipe.compute db
                             |> Result.map (firstIngredientDistance .sea)
                             |> Expect.equal (Ok (Just <| 6970))
-                            |> asTest "should have 6970 boat transport for overseas France ('ROF')"
+                            |> it "should have 6970 boat transport for overseas France ('ROF')"
                         , { ingredients =
                                 [ { id = eggId
                                   , mass = Mass.grams 120
@@ -423,7 +423,7 @@ suite =
                             |> Result.map (firstIngredientDistance .road)
                             |> Expect.equal (Ok (Just <| FoodTransport.defaultKilometersRoadDistance + 660))
                             -- See https://github.com/MTES-MCT/ecobalyse/issues/1986
-                            |> asTest "should have 160 road transport + 500 not from FR + 2000 km for ingredients coming from unknown country"
+                            |> it "should have 160 road transport + 500 not from FR + 2000 km for ingredients coming from unknown country"
                         , { ingredients = [ { mango | country = Just (CountryCode.fromString "RAS"), planeTransport = Ingredient.ByPlane } ]
                           , transform = Nothing
                           , packaging = []
@@ -434,7 +434,7 @@ suite =
                             |> Result.map (firstIngredientDistance .roadCooled)
                             |> Expect.equal (Ok (Just <| FoodTransport.defaultKilometersRoadDistance + 660))
                             -- https://fabrique-numerique.gitbook.io/ecobalyse/alimentaire/transport#circuits-consideres)
-                            |> asTest "should have 160 road transport + 500 not from FR + 2000 km for ingredients coming from far away ('RAF', 'RAS', 'RLA', 'RME', 'RNA', 'ROC'), cooled version"
+                            |> it "should have 160 road transport + 500 not from FR + 2000 km for ingredients coming from far away ('RAF', 'RAS', 'RLA', 'RME', 'RNA', 'ROC'), cooled version"
                         , { ingredients = [ mango ]
                           , transform = Nothing
                           , packaging = []
@@ -444,7 +444,7 @@ suite =
                             |> Recipe.compute db
                             |> Result.map (firstIngredientDistance .air)
                             |> Expect.equal (Ok (Just 18000))
-                            |> asTest "should have air transport for mango from its default origin"
+                            |> it "should have air transport for mango from its default origin"
                         , { ingredients = [ { mango | country = Just CountryCode.china, planeTransport = Ingredient.ByPlane } ]
                           , transform = Nothing
                           , packaging = []
@@ -454,7 +454,7 @@ suite =
                             |> Recipe.compute db
                             |> Result.map (firstIngredientDistance .air)
                             |> Expect.equal (Ok (Just 8598))
-                            |> asTest "should always have air transport for mango even from other countries if 'planeTransport' is 'byPlane'"
+                            |> it "should always have air transport for mango even from other countries if 'planeTransport' is 'byPlane'"
                         , { ingredients = [ { mango | country = Just CountryCode.china, planeTransport = Ingredient.NoPlane } ]
                           , transform = Nothing
                           , packaging = []
@@ -464,7 +464,7 @@ suite =
                             |> Recipe.compute db
                             |> Result.map (firstIngredientDistance .air)
                             |> Expect.equal (Ok (Just 0))
-                            |> asTest "should not have air transport for mango from other countries if 'planeTransport' is 'noPlane'"
+                            |> it "should not have air transport for mango from other countries if 'planeTransport' is 'noPlane'"
                         , { ingredients = [ { mango | country = Just (CountryCode.fromString "REM"), planeTransport = Ingredient.NoPlane } ]
                           , transform = Nothing
                           , packaging = []
@@ -474,12 +474,12 @@ suite =
                             |> Recipe.compute db
                             |> Result.map (firstIngredientDistance .roadCooled)
                             |> Expect.equal (Ok (Just 1980))
-                            |> asTest "should have the computed road transport for Europe and Maghreb ('REM')"
+                            |> it "should have the computed road transport for Europe and Maghreb ('REM')"
                         ]
                     ]
 
                 _ ->
                     [ Expect.fail "error getting examples"
-                        |> asTest "should retrieve Royal Pizza example and ingredients UUIDs"
+                        |> it "should retrieve Royal Pizza example and ingredients UUIDs"
                     ]
         )

@@ -9,7 +9,7 @@ import Data.Process as Process
 import Energy
 import Expect
 import Test exposing (..)
-import TestUtils exposing (it, suiteWithDb)
+import TestUtils exposing (suiteWithDb)
 
 
 suite : Test
@@ -22,17 +22,17 @@ suite =
                 (Country.findByCode CountryCode.france db.countries)
                 -- test
                 (\process france ->
-                    [ it "should compute impacts per unit"
-                        ({ process
-                            | elec = Energy.kilowattHours 1
-                            , heat = Energy.megajoules 1
-                            , impacts = ImpactSet.empty |> ImpactSet.update db.definitions Definition.Ecs (Impact.fromFloat 1)
-                         }
-                            |> Process.impactsPerUnit france
-                            |> ImpactSet.getImpact Definition.Ecs
-                            |> Impact.toFloat
-                            |> Expect.greaterThan 0
-                        )
+                    [ test "should compute impacts per unit" <|
+                        \() ->
+                            { process
+                                | elec = Energy.kilowattHours 1
+                                , heat = Energy.megajoules 1
+                                , impacts = ImpactSet.empty |> ImpactSet.update db.definitions Definition.Ecs (Impact.fromFloat 1)
+                            }
+                                |> Process.impactsPerUnit france
+                                |> ImpactSet.getImpact Definition.Ecs
+                                |> Impact.toFloat
+                                |> Expect.greaterThan 0
                     ]
                 )
             ]

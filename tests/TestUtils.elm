@@ -1,6 +1,5 @@
 module TestUtils exposing
-    ( asTest
-    , componentConfig
+    ( componentConfig
     , createServerRequest
     , decodeJson
     , decodeJsonThen
@@ -44,11 +43,6 @@ import Server.Request exposing (Request)
 import Static.TestDb as TestDb
 import Static.TestJson as TestJson
 import Test exposing (..)
-
-
-asTest : String -> Expectation -> Test
-asTest =
-    it
 
 
 componentConfig : Db -> Result String Config

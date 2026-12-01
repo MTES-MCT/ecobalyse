@@ -9,7 +9,7 @@ import Data.Textile.Query exposing (default)
 import Expect
 import List.Extra as LE
 import Test exposing (..)
-import TestUtils exposing (asTest, suiteFromResult, suiteWithDb, tShirtCotonFrance)
+import TestUtils exposing (it, suiteFromResult, suiteWithDb, tShirtCotonFrance)
 
 
 suite : Test
@@ -29,7 +29,7 @@ suite =
                             |> Result.map Inputs.countryList
                             |> Result.andThen (LE.getAt 0 >> Maybe.map .code >> Result.fromMaybe "")
                             |> Expect.equal (Ok CountryCode.china)
-                            |> asTest "replace the first country with the material's default country"
+                            |> it "replace the first country with the material's default country"
                         ]
                     )
                 , { default
@@ -39,7 +39,7 @@ suite =
                   }
                     |> Inputs.fromQuery db
                     |> Expect.equal (Err "Code pays invalide: XX.")
-                    |> asTest "validate country codes"
+                    |> it "validate country codes"
                 ]
             , let
                 testComplementEqual x =
@@ -54,7 +54,7 @@ suite =
                     tShirtCotonFrance
                     (\tshirtCotonFrance_ ->
                         [ testComplementEqual 41.65 tshirtCotonFrance_
-                            |> asTest "compute OutOfEuropeEOL complement impact for a fully natural garment"
+                            |> it "compute OutOfEuropeEOL complement impact for a fully natural garment"
                         ]
                     )
                 , TestUtils.suiteFromResult3
@@ -78,7 +78,7 @@ suite =
                                 ]
                           }
                             |> testComplementEqual 102.85
-                            |> asTest "compute OutOfEuropeEOL complement impact for a half-natural, half-synthetic garment"
+                            |> it "compute OutOfEuropeEOL complement impact for a half-natural, half-synthetic garment"
                         ]
                     )
                 ]
@@ -95,7 +95,7 @@ suite =
                     tShirtCotonFrance
                     (\tShirtCotonFrance_ ->
                         [ testComplementEqual 42.5 tShirtCotonFrance_
-                            |> asTest "compute Microfibers complement impact for a fully natural garment"
+                            |> it "compute Microfibers complement impact for a fully natural garment"
                         ]
                     )
                 , TestUtils.suiteFromResult3
@@ -119,7 +119,7 @@ suite =
                                 ]
                           }
                             |> testComplementEqual 90.95
-                            |> asTest "compute Microfibers complement impact for a half-natural, half-synthetic garment"
+                            |> it "compute Microfibers complement impact for a half-natural, half-synthetic garment"
                         ]
                     )
                 ]

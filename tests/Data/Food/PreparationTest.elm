@@ -9,7 +9,7 @@ import Energy
 import Expect
 import Mass
 import Test exposing (..)
-import TestUtils exposing (asTest, suiteWithDb)
+import TestUtils exposing (it, suiteWithDb)
 
 
 suite : Test
@@ -27,7 +27,7 @@ suite =
                     |> ImpactSet.getImpact Definition.Ecs
                     |> Impact.toFloat
                     |> Expect.within (Expect.Absolute 0.001) 11.544
-                    |> asTest "compute impacts from applying a consumption preparation technique"
+                    |> it "compute impacts from applying a consumption preparation technique"
                 ]
             ]
         )

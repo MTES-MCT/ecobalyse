@@ -12,7 +12,7 @@ import Expect
 import Mass exposing (Mass)
 import Quantity
 import Test exposing (..)
-import TestUtils exposing (asTest, suiteWithDb)
+import TestUtils exposing (it, suiteWithDb)
 
 
 kg : Float -> Mass
@@ -37,13 +37,13 @@ suite =
                 [ kg 1
                     |> Formula.genericWaste (Unit.qtyVariationRatio 0.5)
                     |> Expect.equal { mass = kg 2, waste = kg 1 }
-                    |> asTest "should compute generic waste using input waste ratio"
+                    |> it "should compute generic waste using input waste ratio"
                 ]
             , describe "Formula.makingDeadStock"
                 [ kg 1
                     |> Formula.makingDeadStock Split.half
                     |> Expect.equal { mass = kg 2, deadstock = kg 1 }
-                    |> asTest "should compute deadstock from deadstock data"
+                    |> it "should compute deadstock from deadstock data"
                 ]
             , describe "Formula.makingImpact"
                 (let
@@ -73,16 +73,16 @@ suite =
                     |> ImpactSet.getImpact Definition.Cch
                     |> Impact.toFloat
                     |> Expect.within (Expect.Absolute 0.01) 0.435
-                    |> asTest "should compute Making stage cch from process and country data"
+                    |> it "should compute Making stage cch from process and country data"
                  , res.impacts
                     |> ImpactSet.getImpact Definition.Fwe
                     |> Impact.toFloat
                     |> Expect.within (Expect.Absolute 0.01) 1.305
-                    |> asTest "should compute Making stage fwe from process and country data"
+                    |> it "should compute Making stage fwe from process and country data"
                  , res.kwh
                     |> Energy.inKilowattHours
                     |> Expect.within (Expect.Absolute 0.01) 0.87
-                    |> asTest "should compute Making stage kwh from process and country data"
+                    |> it "should compute Making stage kwh from process and country data"
                  ]
                 )
             , describe "Formula.weavingImpact"
@@ -105,7 +105,7 @@ suite =
                  in
                  [ res.picking
                     |> Expect.equal (Just (Unit.pickPerMeter 9958))
-                    |> asTest "should compute Fabric stage picking"
+                    |> it "should compute Fabric stage picking"
 
                  --  , res.impacts
                  --     |> Impact.getImpact (Definition.Cch)
@@ -143,16 +143,16 @@ suite =
                     |> ImpactSet.getImpact Definition.Cch
                     |> Impact.toFloat
                     |> Expect.within (Expect.Absolute 0.01) 1
-                    |> asTest "should compute KnittingWeaving stage cch from process and product data"
+                    |> it "should compute KnittingWeaving stage cch from process and product data"
                  , res.impacts
                     |> ImpactSet.getImpact Definition.Fwe
                     |> Impact.toFloat
                     |> Expect.within (Expect.Absolute 0.01) 2.5
-                    |> asTest "should compute KnittingWeaving stage fwe from process and product data"
+                    |> it "should compute KnittingWeaving stage fwe from process and product data"
                  , res.kwh
                     |> Energy.inKilowattHours
                     |> Expect.within (Expect.Absolute 0.01) 5
-                    |> asTest "should compute KnittingWeaving stage kwh from process and product data"
+                    |> it "should compute KnittingWeaving stage kwh from process and product data"
                  ]
                 )
             ]

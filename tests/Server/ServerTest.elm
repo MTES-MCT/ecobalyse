@@ -12,8 +12,8 @@ import Static.TestJson as TestJson
 import Test exposing (..)
 import TestUtils
     exposing
-        ( asTest
-        , createServerRequest
+        ( createServerRequest
+        , it
         , itFromResult
         , suiteWithDb
         )
@@ -31,10 +31,10 @@ suite =
                 -- Note: these prevent false elm-review reports
                 [ Worker.input (always Sub.none)
                     |> Expect.notEqual Sub.none
-                    |> asTest "should apply input subscription"
+                    |> it "should apply input subscription"
                 , Worker.output Encode.null
                     |> Expect.notEqual Cmd.none
-                    |> asTest "should apply output command"
+                    |> it "should apply output command"
                 ]
             , describe "handleRequest"
                 [ Encode.null
@@ -42,19 +42,19 @@ suite =
                     |> handleRequest
                     |> Tuple.first
                     |> Expect.equal 404
-                    |> asTest "should catch invalid endpoints"
+                    |> it "should catch invalid endpoints"
                 , Encode.null
                     |> createServerRequest dbs "GET" "/object/processes/transform/invalid-material-type"
                     |> handleRequest
                     |> Tuple.first
                     |> Expect.equal 400
-                    |> asTest "should reject an invalid materialType"
+                    |> it "should reject an invalid materialType"
                 , Encode.null
                     |> createServerRequest dbs "GET" "/object/processes/transform/pp"
                     |> handleRequest
                     |> Tuple.first
                     |> Expect.equal 200
-                    |> asTest "should accept a valid materialType"
+                    |> it "should accept a valid materialType"
 
                 -- POST queries
                 , Encode.null
@@ -62,7 +62,7 @@ suite =
                     |> handleRequest
                     |> Tuple.first
                     |> Expect.equal 400
-                    |> asTest "should reject an invalid POST query"
+                    |> it "should reject an invalid POST query"
                 , itFromResult "should accept a valid POST query"
                     (List.head dbs.food.ingredients
                         |> Maybe.map .id

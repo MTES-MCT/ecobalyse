@@ -12,7 +12,7 @@ import Length
 import Test exposing (..)
 import TestUtils
     exposing
-        ( asTest
+        ( it
         , suiteFromResult
         , suiteWithDb
         , tShirtCotonFrance
@@ -57,7 +57,7 @@ suite =
                                 |> Result.map (\{ road, sea } -> ( Length.inKilometers road, Length.inKilometers sea ))
                         )
                     |> Expect.equal (Ok ( 2500, 19930 ))
-                    |> asTest "should compute default distances"
+                    |> it "should compute default distances"
                 , let
                     tShirtCotonEnnoblementIndia =
                         tShirtCotonFrance
@@ -80,7 +80,7 @@ suite =
                                 |> Result.map (\{ road, sea } -> ( Length.inKilometers road, Length.inKilometers sea ))
                         )
                     |> Expect.equal (Ok ( 1500, 42138 ))
-                    |> asTest "should compute custom distances"
+                    |> it "should compute custom distances"
                 ]
             , describe "encode"
                 [ suiteFromResult "should include all stages by default"
@@ -88,7 +88,7 @@ suite =
                     (\query ->
                         [ encodedStageLabels db query
                             |> Expect.equal (Ok (List.map Label.toString stageLabelsInOrder))
-                            |> asTest "include all stages by default"
+                            |> it "include all stages by default"
                         ]
                     )
                 , suiteFromResult "should hide disabled stages"
@@ -102,7 +102,7 @@ suite =
                                         |> List.map Label.toString
                                     )
                                 )
-                            |> asTest "hide disabled stages"
+                            |> it "hide disabled stages"
                         ]
                     )
                 , suiteFromResult "should hide upcyclable stages when upcycled"
@@ -116,7 +116,7 @@ suite =
                                         |> List.map Label.toString
                                     )
                                 )
-                            |> asTest "hide upcyclable stages when upcycled"
+                            |> it "hide upcyclable stages when upcycled"
                         ]
                     )
                 , suiteFromResult "should hide extra disabled stages when upcycled"
@@ -130,7 +130,7 @@ suite =
                                         |> List.map Label.toString
                                     )
                                 )
-                            |> asTest "hide extra disabled stages when upcycled"
+                            |> it "hide extra disabled stages when upcycled"
                         ]
                     )
                 ]

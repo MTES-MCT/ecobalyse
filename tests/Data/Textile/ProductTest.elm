@@ -4,7 +4,7 @@ import Data.Textile.Product as Product
 import Duration
 import Expect
 import Test exposing (..)
-import TestUtils exposing (asTest)
+import TestUtils exposing (it)
 
 
 suite : Test
@@ -13,6 +13,6 @@ suite =
         [ describe "customDaysOfWear"
             [ Product.customDaysOfWear { daysOfWear = Duration.days 100, wearsPerCycle = 20 }
                 |> Expect.equal 5
-                |> asTest "should compute custom number of days of wear"
+                |> it "should compute custom number of days of wear"
             ]
         ]
