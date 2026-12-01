@@ -1,7 +1,5 @@
 {
-  "categories": [
-    "use"
-  ],
+  "categories": ["use"],
   "comment": "Réduction de la consommation sur la durée de vie, pour une puissance de pédalage de 100W et une durée de vie de 75 000 km",
   "displayName": "Pédalage, Réduction de consommation, WMTC Class1-45km/h - kilométrage de 75 000 km",
   "elecKwh": -165,
@@ -29,16 +27,9 @@
     "wtu": 0
   },
   "metadata": [
-    {
-      "id": "19700166-69c0-41c4-ad2f-1a4d236a748f",
-      "scopes": [
-        "veli"
-      ]
-    }
+    { "id": "19700166-69c0-41c4-ad2f-1a4d236a748f", "scopes": ["veli"] }
   ],
-  "scopes": [
-    "veli"
-  ],
+  "scopes": ["veli"],
   "source": "Ecobalyse_manual_lcia",
   "unit": "item"
 }

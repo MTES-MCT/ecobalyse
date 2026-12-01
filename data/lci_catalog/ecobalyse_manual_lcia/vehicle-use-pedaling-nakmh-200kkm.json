@@ -1,7 +1,5 @@
 {
-  "categories": [
-    "use"
-  ],
+  "categories": ["use"],
   "comment": "Réduction de la consommation sur la durée de vie, pour une puissance de pédalage de 100W et une durée de vie de 200 000 km",
   "displayName": "Pédalage, Réduction de consommation, WLTP - kilométrage de 200 000 km",
   "elecKwh": -180,
@@ -29,16 +27,9 @@
     "wtu": 0
   },
   "metadata": [
-    {
-      "id": "8996b147-8a8f-49fc-a4a1-9d1abaab6d22",
-      "scopes": [
-        "veli"
-      ]
-    }
+    { "id": "8996b147-8a8f-49fc-a4a1-9d1abaab6d22", "scopes": ["veli"] }
   ],
-  "scopes": [
-    "veli"
-  ],
+  "scopes": ["veli"],
   "source": "Ecobalyse_manual_lcia",
   "unit": "item"
 }
