@@ -15137,6 +15137,22 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
+    "categories": ["material", "material_type:synthetic_fibers"],
+    "comment": "Upcycled material. Manufacturing impact is null. See usage modalities at this link : https://fabrique-numerique.gitbook.io/ecobalyse/methodes-tous-secteurs/surcyclage-upcycling",
+    "displayName": "Matériau remanufacturé",
+    "elecKwh": 0,
+    "heatMJ": 0,
+    "id": "d05cf6c9-93f8-4cc4-9959-77b712f2ba9f",
+    "impacts": { "ecs": 0 },
+    "location": null,
+    "massPerUnit": null,
+    "qtyVariationRatio": 1.0,
+    "scopes": ["textile"],
+    "source": "Ecobalyse_manual_lcia",
+    "unit": "kg"
+  },
+  {
+    "activityName": "This process is not linked to a Brightway activity",
     "categories": ["transformation"],
     "comment": "corr3 (cf doc): valeurs issues du rapport BAT2023 avec majoration de 50%",
     "displayName": "Mercerisage",
