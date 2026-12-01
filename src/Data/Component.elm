@@ -2312,14 +2312,9 @@ getAssemblyOperations { db } query =
             operations
 
         Nothing ->
-            query.product
-                |> Maybe.andThen
-                    (\productId ->
-                        db.products
-                            |> ProductCategory.findById productId
-                            |> Result.toMaybe
-                            |> Maybe.map .assembly
-                    )
+            query
+                |> getProductCategory db.products
+                |> Maybe.map .assembly
                 |> Maybe.withDefault []
 
 
@@ -2345,14 +2340,9 @@ getConsumptions { db } query =
             consumptions
 
         Nothing ->
-            query.product
-                |> Maybe.andThen
-                    (\productId ->
-                        db.products
-                            |> ProductCategory.findById productId
-                            |> Result.toMaybe
-                            |> Maybe.map .consumptions
-                    )
+            query
+                |> getProductCategory db.products
+                |> Maybe.map .consumptions
                 |> Maybe.withDefault []
 
 
@@ -2370,16 +2360,7 @@ getDistributionProcessId { config, db, sector } query =
             Just processId
 
         Nothing ->
-            case
-                query.product
-                    |> Maybe.andThen
-                        (\productId ->
-                            db.products
-                                |> ProductCategory.findById productId
-                                |> Result.toMaybe
-                                |> Maybe.andThen .distribution
-                        )
-            of
+            case query |> getProductCategory db.products |> Maybe.andThen .distribution of
                 Just processId ->
                     Just processId
 
@@ -2590,6 +2571,14 @@ getMaterialDistribution (Results results) =
             (AnyDict.empty Category.materialTypeToString)
 
 
+getProductCategory : List ProductCategory -> Query -> Maybe ProductCategory
+getProductCategory products { product } =
+    product
+        |> resolveProductCategory products
+        |> Result.toMaybe
+        |> Maybe.withDefault Nothing
+
+
 {-| Create a list of expanded elements with their associated results and parent item quantity.
 -}
 getResultedElementList : Results -> List ExpandedItem -> Result String (List ResultedElement)
@@ -2664,14 +2653,9 @@ getTransportCooling { db } query =
             cooling
 
         Nothing ->
-            query.product
-                |> Maybe.andThen
-                    (\productId ->
-                        db.products
-                            |> ProductCategory.findById productId
-                            |> Result.toMaybe
-                            |> Maybe.map .cooling
-                    )
+            query
+                |> getProductCategory db.products
+                |> Maybe.map .cooling
                 |> Maybe.withDefault False
 
 
@@ -2933,14 +2917,10 @@ queryPackagingsToString db packagings =
 
 
 queryProductToString : DataContainer db -> Maybe ProductCategory.Id -> Result String (Maybe String)
-queryProductToString db maybeProductId =
-    case maybeProductId of
-        Just productId ->
-            ProductCategory.findById productId db.products
-                |> Result.map (.label >> Just)
-
-        Nothing ->
-            Ok Nothing
+queryProductToString { products } maybeProductId =
+    maybeProductId
+        |> resolveProductCategory products
+        |> Result.map (Maybe.map .label)
 
 
 queryToString : DataContainer db -> Query -> Result String String
@@ -2993,6 +2973,24 @@ removeElementTransform targetElement transformIndex =
 removePackaging : Index -> Query -> Query
 removePackaging index query =
     { query | packagings = query.packagings |> LE.removeAt index }
+
+
+{-| Resolve and expand an optional product category id against the database:
+
+  - `Ok Nothing` when no id is set
+  - `Err` when the id is unknown
+
+-}
+resolveProductCategory : List ProductCategory -> Maybe ProductCategory.Id -> Result String (Maybe ProductCategory)
+resolveProductCategory products maybeProductId =
+    case maybeProductId of
+        Just productId ->
+            products
+                |> ProductCategory.findById productId
+                |> Result.map Just
+
+        Nothing ->
+            Ok Nothing
 
 
 {-| Scale the amounts of a list of elements against a ratio
@@ -3638,14 +3636,14 @@ validateQuery ({ db } as requirements) query =
 
 validateProduct : Requirements db -> Maybe ProductCategory.Id -> Result String (Maybe ProductCategory.Id)
 validateProduct requirements maybeProductId =
-    case maybeProductId of
-        Just productId ->
-            requirements.db.products
-                |> ProductCategory.findById productId
-                |> Result.andThen
-                    (\product ->
+    maybeProductId
+        |> resolveProductCategory requirements.db.products
+        |> Result.andThen
+            (\maybeProduct ->
+                case maybeProduct of
+                    Just product ->
                         if requirements.sector == Sector.Generic product.sector then
-                            Ok productId
+                            Ok (Just product.id)
 
                         else
                             Err <|
@@ -3653,11 +3651,10 @@ validateProduct requirements maybeProductId =
                                     ++ product.label
                                     ++ " n’est pas disponible pour le périmètre "
                                     ++ Sector.toLabel requirements.sector
-                    )
-                |> Result.map Just
 
-        Nothing ->
-            Ok Nothing
+                    Nothing ->
+                        Ok Nothing
+            )
 
 
 validateTransformProcessesUnit : Process.Unit -> List ExpandedLocalizedProcess -> Result String (List ExpandedLocalizedProcess)
