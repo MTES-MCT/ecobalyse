@@ -64,6 +64,13 @@ class ForestManagement(str, Enum):
     certified_diversified_forest = "certifiedDiversifiedForest"
 
 
+class TextileOrigin(str, Enum):
+    artificial_from_organic = "ArtificialFromOrganic"
+    natural_from_animal = "NaturalFromAnimal"
+    natural_from_vegetal = "NaturalFromVegetal"
+    synthetic = "Synthetic"
+
+
 class Impacts(BaseModel):
     acd: float = 0
     cch: float = 0
@@ -104,7 +111,7 @@ class Material(EcoModel):
     alias: Annotated[str, AfterValidator(validate_id)]
     recycled_from: uuid.UUID | None
     name: str
-    origin: str
+    origin: TextileOrigin
     primary: bool | None
     geographic_origin: str
     default_country: str

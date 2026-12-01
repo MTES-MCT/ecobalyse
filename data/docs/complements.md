@@ -193,3 +193,5 @@ The value is in Pts per kg of fiber. Coefficients are the ones of the textile si
 The textile simulator applies the complement to the mass of the **final product**, whereas the generic engine multiplies it by the quantity of **raw material**, which is higher because of losses along the way (spinning, weaving/knitting, making). Since we lose about 30% of mass between the raw material and the final product, `MICROFIBERS_RAW_MATERIAL_RATIO` reduces the complement by 30% (`0.7`), see https://github.com/MTES-MCT/ecobalyse/issues/2236. This gives, per kg of raw material: 574 Pts (synthetic), 273 Pts (animal), 231 Pts (artificial), 175 Pts (vegetal).
 
 The value is the same whatever the scope using the process (apparel, furniture, object).
+
+The `origin` field is validated by `schemas/lci-schema.json` and by the `TextileOrigin` enum in [`models/process.py`](../models/process.py).

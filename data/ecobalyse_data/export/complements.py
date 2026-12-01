@@ -1,6 +1,7 @@
 import matplotlib.pyplot as plt
 
 import config
+from models.process import TextileOrigin
 
 # Forest Management Coefficients
 # ------------------------------
@@ -55,10 +56,10 @@ def compute_forest_complement(
 # Positive value -> malus (same sign convention as impacts).
 
 MICROFIBERS_COEFFICIENTS = {
-    "ArtificialFromOrganic": 330,
-    "NaturalFromAnimal": 390,
-    "NaturalFromVegetal": 250,
-    "Synthetic": 820,
+    TextileOrigin.artificial_from_organic: 330,
+    TextileOrigin.natural_from_animal: 390,
+    TextileOrigin.natural_from_vegetal: 250,
+    TextileOrigin.synthetic: 820,
 }
 
 # The textile simulator applies the complement to the mass of the final product,
