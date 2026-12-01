@@ -1973,6 +1973,9 @@ components:
           cooling:
             type: boolean
             description: Transport réfrigéré par défaut
+          deadstocks:
+            type: number
+            description: Pourcentage de stock dormant ou invendus du produit modélisé.
           distribution:
             type: string
             description: Procédé de distribution par défaut
