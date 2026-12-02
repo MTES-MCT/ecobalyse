@@ -5,7 +5,7 @@ module Page.Explore.GenericExamples exposing (table)
 
 import Data.Dataset as Dataset
 import Data.Example as Example exposing (Example)
-import Data.Generic.Query as Query
+import Data.Generic.Query as GenericQuery
 import Data.Sector as Sector exposing (Sector)
 import Data.Text as Text
 import Data.Uuid as Uuid
@@ -21,7 +21,7 @@ table :
     { maxScore : Float, maxPer100g : Float }
     -> Sector.GenericSector
     -> { detailed : Bool, sector : Sector }
-    -> Table ( Example Query.Query, { score : Float, per100g : Float } ) String msg
+    -> Table ( Example GenericQuery.Query, { score : Float, per100g : Float } ) String msg
 table { maxScore, maxPer100g } genericSector { detailed, sector } =
     { filename = Sector.toString sector ++ "-examples"
     , toId = Tuple.first >> .id >> Uuid.toString

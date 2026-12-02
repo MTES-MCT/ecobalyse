@@ -1046,7 +1046,7 @@ simulatorFormView session model ({ inputs } as simulator) =
         , impact = model.impact
         , labels = GenericView.sectorLabels Context.TextileTrims Sector.Textile
         , lifeCycle =
-            GenericQuery.emptyQuery
+            GenericQuery.empty
                 |> GenericQuery.setQueryItems inputs.trims
                 |> GenericLifeCycle.compute
                     { config = session.componentConfig
@@ -1061,7 +1061,7 @@ simulatorFormView session model ({ inputs } as simulator) =
         , openSelectProcessModal = \_ _ _ _ -> SetModal NoModal
         , openSelectProductionItem = AddTrimModal >> SetModal
         , productWeight = Nothing
-        , query = GenericQuery.emptyQuery |> GenericQuery.setQueryItems inputs.trims
+        , query = GenericQuery.empty |> GenericQuery.setQueryItems inputs.trims
         , removeAssemblyOperation = \_ -> NoOp
         , removeConsumption = \_ -> NoOp
         , removePackaging = \_ -> NoOp

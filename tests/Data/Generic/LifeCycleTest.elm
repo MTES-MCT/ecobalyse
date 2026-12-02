@@ -7,7 +7,7 @@ import Data.Generic as Generic exposing (Requirements)
 import Data.Generic.Amount as Amount
 import Data.Generic.Item as Item exposing (Item)
 import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
-import Data.Generic.Query as Query exposing (defaultTransportOptions, emptyAssembly, emptyQuery)
+import Data.Generic.Query as Query exposing (defaultTransportOptions, empty, emptyAssembly)
 import Data.Generic.Results as Results
 import Data.Impact as Impact exposing (Impact)
 import Data.Impact.Definition as Definition
@@ -394,7 +394,7 @@ suite =
                                         Mass.kilograms 1.25
 
                                     queryWith operations =
-                                        { emptyQuery
+                                        { empty
                                             | assembly = { emptyAssembly | operations = Just operations }
                                         }
                                 in
@@ -409,7 +409,7 @@ suite =
                                         |> Mass.inKilograms
                                         |> expectFloatMostlyEqual 1.25
                                     , preAssemblyMass
-                                        |> LifeCycle.assembledMass requirements emptyQuery
+                                        |> LifeCycle.assembledMass requirements empty
                                         |> Mass.inKilograms
                                         |> expectFloatMostlyEqual 1.25
                                     ]
@@ -513,7 +513,7 @@ suite =
                                     -- tests
                                     (\( testDistributionProcess, testRequirements ) ->
                                         [ suiteFromResult "distribution result tests"
-                                            (emptyQuery
+                                            (empty
                                                 |> Query.setQueryItems chairItems
                                                 |> Query.updateDistribution (Just testDistributionProcess.id)
                                                 |> LifeCycle.compute testRequirements
@@ -544,7 +544,7 @@ suite =
                                     (Process.idFromString GTU.nonExistentUuid
                                         |> Result.map
                                             (\missingDistributionId ->
-                                                emptyQuery
+                                                empty
                                                     |> Query.setQueryItems chairItems
                                                     |> Query.updateDistribution (Just missingDistributionId)
                                                     |> LifeCycle.compute requirements
@@ -893,7 +893,7 @@ suite =
                             computePackagingEcsImpacts packagings =
                                 LifeCycle.emptyLifeCycle
                                     |> LifeCycle.computePackagingImpacts requirements
-                                        (emptyQuery |> (\query -> { query | packagings = packagings }))
+                                        (empty |> (\query -> { query | packagings = packagings }))
                                     |> Result.map (.packaging >> List.map GTU.getEcsImpact)
                          in
                          [ itFromResult "should compute no packaging impacts for a query without packagings"
@@ -951,7 +951,7 @@ suite =
                                 |> Result.andThen
                                     (\categoryProduct ->
                                         """{ "components": [{ "id": "9178fe2e-6944-41d5-ad1b-7abbe8905c48", "quantity": 1 }] }"""
-                                            |> decodeJsonThen (Query.decodeQuery db.processes)
+                                            |> decodeJsonThen (Query.decode db.processes)
                                                 (\query ->
                                                     query
                                                         |> Query.updateProduct (Just categoryProduct)
@@ -1050,7 +1050,7 @@ suite =
                                   "assemblyCountry": "FR",
                                   "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]
                                 }"""
-                                |> decodeJsonThen (Query.decodeQuery db.processes) Ok
+                                |> decodeJsonThen (Query.decode db.processes) Ok
                                 |> Result.map .assembly
                             )
                             (.country >> Expect.equal (Just CountryCode.france))
@@ -1582,7 +1582,7 @@ suite =
                                                     (\process -> { process | categories = Category.TransportedCooled :: process.categories })
                                     in
                                     """{"components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]}"""
-                                        |> decodeJsonThen (Query.decodeQuery db.processes) (LifeCycle.compute testSpecificReqs)
+                                        |> decodeJsonThen (Query.decode db.processes) (LifeCycle.compute testSpecificReqs)
                                         |> Result.map (.transports >> .toAssembly >> .roadCooled >> Length.inKilometers)
                                         |> Result.withDefault 0
                                         |> Expect.greaterThan 0
@@ -1934,13 +1934,13 @@ doubledQuantitiesExpectations base doubled =
 
 computeAssemblyEcsImpact : Requirements db -> String -> Result String Float
 computeAssemblyEcsImpact requirements =
-    decodeJsonThen (Query.decodeQuery requirements.db.processes) (LifeCycle.compute requirements)
+    decodeJsonThen (Query.decode requirements.db.processes) (LifeCycle.compute requirements)
         >> Result.map (.assembly >> Results.extractImpacts >> GTU.getEcsImpact)
 
 
 computeItemsWithRequirements : Requirements db -> List Item -> Result String LifeCycle
 computeItemsWithRequirements requirements items =
-    emptyQuery
+    empty
         |> Query.setQueryItems items
         |> LifeCycle.compute requirements
 
@@ -1953,7 +1953,7 @@ extractComplementEcsImpact =
 decodeAndComputeQueryThen : Requirements db -> String -> Result String LifeCycle
 decodeAndComputeQueryThen ({ db } as requirements) =
     decodeJsonThen
-        (Query.decodeQuery db.processes)
+        (Query.decode db.processes)
         (LifeCycle.compute requirements)
 
 

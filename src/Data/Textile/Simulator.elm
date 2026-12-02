@@ -215,7 +215,7 @@ handleTrimsWeight db ({ componentConfig, inputs } as simulator) =
     -- because they're added at the Making stage and carried through the next stages of the lifecycle
     let
         trimsMass =
-            GenericQuery.emptyQuery
+            GenericQuery.empty
                 |> GenericQuery.setQueryItems inputs.trims
                 |> GenericLifeCycle.compute { config = componentConfig, db = db, sector = Sector.Textile }
                 |> Result.map (.production >> Results.extractMass)
@@ -757,7 +757,7 @@ computeTotalTransportImpacts simulator =
 
 computeTrims : Db -> Simulator -> Result String Simulator
 computeTrims db ({ componentConfig, durability, inputs } as simulator) =
-    GenericQuery.emptyQuery
+    GenericQuery.empty
         |> GenericQuery.setQueryItems inputs.trims
         |> GenericLifeCycle.compute { config = componentConfig, db = db, sector = Sector.Textile }
         -- FIXME: atm we don't include eol impacts, would we ever want that for textile?
