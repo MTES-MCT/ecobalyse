@@ -10,13 +10,12 @@ import Data.Generic as Generic
         ( Component
         , Item
         , Requirements
-        , defaultTransportOptions
-        , emptyAssembly
-        , emptyQuery
         )
 import Data.Generic.Amount as Amount
+import Data.Generic.Consumption as Consumption
 import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
 import Data.Generic.ProductCategory as Product exposing (ProductCategory)
+import Data.Generic.Query as Query exposing (defaultTransportOptions, emptyAssembly, emptyQuery)
 import Data.Generic.Results as Results
 import Data.Impact as Impact exposing (Impact)
 import Data.Impact.Definition as Definition
@@ -126,11 +125,11 @@ suite =
                                     )
                                 , itFromResult2 "should include that origin in the component score"
                                     (mashedTomato
-                                        |> LifeCycle.computeImpacts requirements Generic.defaultTransportOptions
+                                        |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
                                         |> Result.map extractEcsImpact
                                     )
                                     (withoutMaterialCountry
-                                        |> LifeCycle.computeImpacts requirements Generic.defaultTransportOptions
+                                        |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
                                         |> Result.map extractEcsImpact
                                     )
                                     (\withDefaultOrigin withoutOrigin ->
@@ -779,8 +778,8 @@ suite =
                                     (\( testDistributionProcess, testRequirements ) ->
                                         [ suiteFromResult "distribution result tests"
                                             (emptyQuery
-                                                |> Generic.setQueryItems chairItems
-                                                |> Generic.updateDistribution (Just testDistributionProcess.id)
+                                                |> Query.setQueryItems chairItems
+                                                |> Query.updateDistribution (Just testDistributionProcess.id)
                                                 |> LifeCycle.compute testRequirements
                                                 |> Result.map .distribution
                                             )
@@ -810,8 +809,8 @@ suite =
                                         |> Result.map
                                             (\missingDistributionId ->
                                                 emptyQuery
-                                                    |> Generic.setQueryItems chairItems
-                                                    |> Generic.updateDistribution (Just missingDistributionId)
+                                                    |> Query.setQueryItems chairItems
+                                                    |> Query.updateDistribution (Just missingDistributionId)
                                                     |> LifeCycle.compute requirements
                                             )
                                         |> Result.withDefault (Err "Invalid process id fixture")
@@ -827,17 +826,17 @@ suite =
                             -- tests
                             (\deadstockCategory component halfWaste ->
                                 [ suiteFromResult "should compute the lifecycle"
-                                    (Component.compute requirements
+                                    (LifeCycle.compute requirements
                                         { emptyQuery
                                             | assembly = { emptyAssembly | operations = Just [ halfWaste.id, halfWaste.id ] }
-                                            , items = [ Component.createItem component.id ]
+                                            , items = [ Generic.createItem component.id ]
                                             , product = Just deadstockCategory.id
                                         }
                                     )
                                     (\{ assembly, productMass, production } ->
                                         let
                                             assemblyMass =
-                                                assembly |> Component.extractMass |> Mass.inKilograms
+                                                assembly |> Results.extractMass |> Mass.inKilograms
 
                                             assemblyRatio =
                                                 Unit.qtyVariationRatioToFloat halfWaste.qtyVariationRatio
@@ -854,7 +853,7 @@ suite =
                                             )
                                         , it "should produce enough to cover both assembly losses and deadstocks"
                                             (production
-                                                |> Component.extractMass
+                                                |> Results.extractMass
                                                 |> Mass.inKilograms
                                                 |> expectFloatMostlyEqual (soldMass / assemblyRatio / assemblyRatio / deadstockRatio)
                                             )
@@ -1192,7 +1191,7 @@ suite =
                                 |> Result.andThen
                                     (\chipsBagProcess ->
                                         computePackagingEcsImpacts
-                                            [ Generic.packaging (Amount.fromFloat 2) chipsBagProcess.id ]
+                                            [ Query.packaging (Amount.fromFloat 2) chipsBagProcess.id ]
                                     )
                                 |> Result.map (List.head >> Maybe.withDefault -99)
                             )
@@ -1205,7 +1204,7 @@ suite =
                             (Process.idFromString nonExistentUuid
                                 |> Result.andThen
                                     (\missingPackagingId ->
-                                        computePackagingEcsImpacts [ Generic.packaging (Amount.fromFloat 1) missingPackagingId ]
+                                        computePackagingEcsImpacts [ Query.packaging (Amount.fromFloat 1) missingPackagingId ]
                                     )
                                 |> expectResultErrorContains "Procédé introuvable par id"
                             )
@@ -1236,10 +1235,10 @@ suite =
                                 |> Result.andThen
                                     (\categoryProduct ->
                                         """{ "components": [{ "id": "9178fe2e-6944-41d5-ad1b-7abbe8905c48", "quantity": 1 }] }"""
-                                            |> decodeJsonThen (Generic.decodeQuery db.processes)
+                                            |> decodeJsonThen (Query.decodeQuery db.processes)
                                                 (\query ->
                                                     query
-                                                        |> Generic.updateProduct (Just categoryProduct)
+                                                        |> Query.updateProduct (Just categoryProduct)
                                                         |> LifeCycle.compute requirements
                                                 )
                                     )
@@ -1335,7 +1334,7 @@ suite =
                                   "assemblyCountry": "FR",
                                   "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]
                                 }"""
-                                |> decodeJsonThen (Generic.decodeQuery db.processes) Ok
+                                |> decodeJsonThen (Query.decodeQuery db.processes) Ok
                                 |> Result.map .assembly
                             )
                             (.country >> Expect.equal (Just CountryCode.france))
@@ -1867,7 +1866,7 @@ suite =
                                                     (\process -> { process | categories = Category.TransportedCooled :: process.categories })
                                     in
                                     """{"components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]}"""
-                                        |> decodeJsonThen (Generic.decodeQuery db.processes) (LifeCycle.compute testSpecificReqs)
+                                        |> decodeJsonThen (Query.decodeQuery db.processes) (LifeCycle.compute testSpecificReqs)
                                         |> Result.map (.transports >> .toAssembly >> .roadCooled >> Length.inKilometers)
                                         |> Result.withDefault 0
                                         |> Expect.greaterThan 0
@@ -2258,7 +2257,7 @@ suite =
                         )
                         (Expect.equal "1 Custom new component [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
                     , it "queryToString with an empty query"
-                        (Generic.queryToString db emptyQuery
+                        (Query.queryToString db emptyQuery
                             |> Expect.equal (Ok "")
                         )
                     , itFromResult "queryToString with a product category"
@@ -2267,7 +2266,7 @@ suite =
                             |> Result.andThen
                                 (\product ->
                                     { emptyQuery | product = Just product.id }
-                                        |> Generic.queryToString db
+                                        |> Query.queryToString db
                                         |> Result.map (\description -> ( product.label, description ))
                                 )
                         )
@@ -2302,7 +2301,7 @@ suite =
                                  { "amount": 1, "processId": "931c9bb0-619a-5f75-b41b-ab8061e2ad92" }
                                ]
                              }"""
-                            |> decodeJsonThen (Generic.decodeQuery db.processes) (Generic.queryToString db)
+                            |> decodeJsonThen (Query.decodeQuery db.processes) (Query.queryToString db)
                         )
                         (\description ->
                             [ it "should have the expected items description"
@@ -2400,14 +2399,14 @@ suite =
                       describe "mapItems"
                         [ it "should reset the assembly country when mapItems empties the list"
                             (query
-                                |> Generic.mapItems (always [])
+                                |> Query.mapItems (always [])
                                 |> .assembly
                                 |> .country
                                 |> Expect.equal Nothing
                             )
                         , it "should preserve the assembly country when mapItems keeps the list"
                             (query
-                                |> Generic.mapItems (always [ Generic.createItem Nothing ])
+                                |> Query.mapItems (always [ Generic.createItem Nothing ])
                                 |> .assembly
                                 |> .country
                                 |> Expect.equal (Just CountryCode.france)
@@ -2505,21 +2504,21 @@ suite =
                       describe "setQueryItems"
                         [ it "should preserve the assembly country for a single item"
                             (query
-                                |> Generic.setQueryItems [ Generic.createItem Nothing ]
+                                |> Query.setQueryItems [ Generic.createItem Nothing ]
                                 |> .assembly
                                 |> .country
                                 |> Expect.equal (Just CountryCode.france)
                             )
                         , it "should preserve the assembly country for multiple items"
                             (query
-                                |> Generic.setQueryItems [ Generic.createItem Nothing, Generic.createItem Nothing ]
+                                |> Query.setQueryItems [ Generic.createItem Nothing, Generic.createItem Nothing ]
                                 |> .assembly
                                 |> .country
                                 |> Expect.equal (Just CountryCode.france)
                             )
                         , it "should reset the assembly country when the list becomes empty"
                             (query
-                                |> Generic.setQueryItems []
+                                |> Query.setQueryItems []
                                 |> .assembly
                                 |> .country
                                 |> Expect.equal Nothing
@@ -2697,35 +2696,35 @@ suite =
                                 [ it "should reject a non-positive amount" <|
                                     ({ emptyQuery
                                         | consumptions =
-                                            Just [ Generic.consumption (Just (Amount.fromFloat -1)) steelProcess.id ]
+                                            Just [ Consumption.consumption (Just (Amount.fromFloat -1)) steelProcess.id ]
                                      }
-                                        |> Generic.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
+                                        |> Query.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
                                         |> expectResultErrorContains "Une quantité doit être supérieure ou égale à zéro"
                                     )
                                 ]
                             , describe "distribution validation"
                                 [ it "should accept a distribution process" <|
                                     (emptyQuery
-                                        |> Generic.updateDistribution (Just dryDistributionProcess.id)
-                                        |> Generic.validateQuery requirements
+                                        |> Query.updateDistribution (Just dryDistributionProcess.id)
+                                        |> Query.validateQuery requirements
                                         |> Expect.ok
                                     )
                                 , it "should reject a distribution referencing a missing process" <|
                                     (emptyQuery
-                                        |> Generic.updateDistribution (Just nonExistingProcessId)
-                                        |> Generic.validateQuery requirements
+                                        |> Query.updateDistribution (Just nonExistingProcessId)
+                                        |> Query.validateQuery requirements
                                         |> expectResultErrorContains "Procédé introuvable par id"
                                     )
                                 , it "should reject a distribution referencing a process that is not a distribution" <|
                                     (emptyQuery
-                                        |> Generic.updateDistribution (Just sawingProcess.id)
-                                        |> Generic.validateQuery requirements
+                                        |> Query.updateDistribution (Just sawingProcess.id)
+                                        |> Query.validateQuery requirements
                                         |> expectResultErrorContains "Le procédé n'est pas une distribution"
                                     )
                                 , it "should reject a distribution referencing a process that does not accept a volume" <|
                                     (emptyQuery
-                                        |> Generic.updateDistribution (Just dryDistributionProcess.id)
-                                        |> Generic.validateQuery
+                                        |> Query.updateDistribution (Just dryDistributionProcess.id)
+                                        |> Query.validateQuery
                                             (requirements
                                                 |> updateRequirementsProcess dryDistributionProcess
                                                     (\p -> { p | unit = Process.SquareMeter })
@@ -2734,8 +2733,8 @@ suite =
                                     )
                                 , it "should reject a distribution referencing a process with the wrong sector" <|
                                     (emptyQuery
-                                        |> Generic.updateDistribution (Just dryDistributionProcess.id)
-                                        |> Generic.validateQuery
+                                        |> Query.updateDistribution (Just dryDistributionProcess.id)
+                                        |> Query.validateQuery
                                             (requirements
                                                 |> updateRequirementsProcess dryDistributionProcess
                                                     (\p -> { p | sectors = [] })
@@ -2752,8 +2751,8 @@ suite =
                                 (let
                                     validateDurability sector durability =
                                         emptyQuery
-                                            |> Generic.updateDurability (Unit.ratio durability)
-                                            |> Generic.validateQuery { requirements | sector = Sector.Generic sector }
+                                            |> Query.updateDurability (Unit.ratio durability)
+                                            |> Query.validateQuery { requirements | sector = Sector.Generic sector }
                                  in
                                  [ it "should accept a durability param enabled by config"
                                     (validateDurability Sector.Object 1.42
@@ -2828,27 +2827,27 @@ suite =
                                 [ it "should reject a consumption referencing a missing process" <|
                                     ({ emptyQuery
                                         | consumptions =
-                                            Just [ Generic.consumption (Just (Amount.fromFloat 1)) nonExistingProcessId ]
+                                            Just [ Consumption.consumption (Just (Amount.fromFloat 1)) nonExistingProcessId ]
                                      }
-                                        |> Generic.validateQuery requirements
+                                        |> Query.validateQuery requirements
                                         |> expectResultErrorContains ("Aucun procédé scopé Objets avec cet id: " ++ Process.idToString nonExistingProcessId)
                                     )
                                 , it "should reject a consumption referencing a process with the wrong sector" <|
                                     ({ emptyQuery
                                         | consumptions =
                                             -- Note: the sawing process isn't sectored for Food2
-                                            Just [ Generic.consumption (Just (Amount.fromFloat 1)) sawingProcess.id ]
+                                            Just [ Consumption.consumption (Just (Amount.fromFloat 1)) sawingProcess.id ]
                                      }
-                                        |> Generic.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
+                                        |> Query.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
                                         |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString sawingProcess.id)
                                     )
                                 , itFromResult "should reject a productmassdependent consumption with an amount"
                                     (findProcessByLabel requirements "Cuisson au four")
                                     (\oven ->
                                         { emptyQuery
-                                            | consumptions = Just [ Generic.consumption (Just (Amount.fromFloat 1)) oven.id ]
+                                            | consumptions = Just [ Consumption.consumption (Just (Amount.fromFloat 1)) oven.id ]
                                         }
-                                            |> Generic.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
+                                            |> Query.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
                                             |> expectResultErrorContains "le champ amount n'est pas accepté"
                                     )
                                 , itFromResult "should reject a non-productmassdependent consumption without an amount"
@@ -2857,28 +2856,28 @@ suite =
                                     )
                                     (\packaging ->
                                         { emptyQuery
-                                            | consumptions = Just [ Generic.consumption Nothing packaging.id ]
+                                            | consumptions = Just [ Consumption.consumption Nothing packaging.id ]
                                         }
-                                            |> Generic.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
+                                            |> Query.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
                                             |> expectResultErrorContains "le champ amount est requis"
                                     )
                                 , it "should reject a packaging referencing a missing process" <|
                                     ({ emptyQuery
                                         | packagings =
-                                            [ Generic.packaging (Amount.fromFloat 1) nonExistingProcessId
+                                            [ Query.packaging (Amount.fromFloat 1) nonExistingProcessId
                                             ]
                                      }
-                                        |> Generic.validateQuery requirements
+                                        |> Query.validateQuery requirements
                                         |> expectResultErrorContains ("Aucun procédé scopé Objets avec cet id: " ++ Process.idToString nonExistingProcessId)
                                     )
                                 , it "should reject a packaging referencing a process with the wrong sector" <|
                                     ({ emptyQuery
                                         | packagings =
                                             -- Note: the sawing process isn't sectored for Food2
-                                            [ Generic.packaging (Amount.fromFloat 1) sawingProcess.id
+                                            [ Query.packaging (Amount.fromFloat 1) sawingProcess.id
                                             ]
                                      }
-                                        |> Generic.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
+                                        |> Query.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
                                         |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString sawingProcess.id)
                                     )
                                 ]
@@ -2888,13 +2887,13 @@ suite =
                         [ describe "decoding"
                             [ it "should decode a query with no product field defined" <|
                                 ("""{"components":[]}"""
-                                    |> decodeJson (Generic.decodeQuery db.processes)
+                                    |> decodeJson (Query.decodeQuery db.processes)
                                     |> Result.map .product
                                     |> Expect.equal (Ok Nothing)
                                 )
                             , it "should decode omitted consumptions, cooling, and assembly operations as unspecified" <|
                                 ("""{"components":[]}"""
-                                    |> decodeJson (Generic.decodeQuery db.processes)
+                                    |> decodeJson (Query.decodeQuery db.processes)
                                     |> Result.map
                                         (\query ->
                                             ( query.consumptions
@@ -2906,7 +2905,7 @@ suite =
                                 )
                             , it "should decode an explicit empty consumptions list" <|
                                 ("""{"components":[],"consumptions":[]}"""
-                                    |> decodeJson (Generic.decodeQuery db.processes)
+                                    |> decodeJson (Query.decodeQuery db.processes)
                                     |> Result.map .consumptions
                                     |> Expect.equal (Ok (Just []))
                                 )
@@ -2916,9 +2915,9 @@ suite =
                                     ("""{"components":[],"consumptions":["{{id}}"]}"""
                                         |> String.replace "{{id}}" (Process.idToString oven.id)
                                     )
-                                        |> decodeJson (Generic.decodeQuery db.processes)
+                                        |> decodeJson (Query.decodeQuery db.processes)
                                         |> Result.map .consumptions
-                                        |> Expect.equal (Ok (Just [ Generic.consumption Nothing oven.id ]))
+                                        |> Expect.equal (Ok (Just [ Consumption.consumption Nothing oven.id ]))
                                 )
                             , itFromResult "should decode a productmassdependent consumption as an object without amount"
                                 (findProcessByLabel requirements "Cuisson au four")
@@ -2926,9 +2925,9 @@ suite =
                                     ("""{"components":[],"consumptions":[{"processId":"{{id}}"}]}"""
                                         |> String.replace "{{id}}" (Process.idToString oven.id)
                                     )
-                                        |> decodeJson (Generic.decodeQuery db.processes)
+                                        |> decodeJson (Query.decodeQuery db.processes)
                                         |> Result.map .consumptions
-                                        |> Expect.equal (Ok (Just [ Generic.consumption Nothing oven.id ]))
+                                        |> Expect.equal (Ok (Just [ Consumption.consumption Nothing oven.id ]))
                                 )
                             , itFromResult "should reject a productmassdependent consumption with an amount"
                                 (findProcessByLabel requirements "Cuisson au four")
@@ -2936,7 +2935,7 @@ suite =
                                     ("""{"components":[],"consumptions":[{"amount":1,"processId":"{{id}}"}]}"""
                                         |> String.replace "{{id}}" (Process.idToString oven.id)
                                     )
-                                        |> decodeJson (Generic.decodeQuery db.processes)
+                                        |> decodeJson (Query.decodeQuery db.processes)
                                         |> expectResultErrorContains "le champ amount n'est pas accepté"
                                 )
                             , itFromResult "should reject a non-productmassdependent consumption without an amount"
@@ -2947,7 +2946,7 @@ suite =
                                     ("""{"components":[],"consumptions":["{{id}}"]}"""
                                         |> String.replace "{{id}}" (Process.idToString packaging.id)
                                     )
-                                        |> decodeJson (Generic.decodeQuery db.processes)
+                                        |> decodeJson (Query.decodeQuery db.processes)
                                         |> expectResultErrorContains "le champ amount est requis"
                                 )
                             , itFromResult "should decode a non-productmassdependent consumption with an amount"
@@ -2958,19 +2957,19 @@ suite =
                                     ("""{"components":[],"consumptions":[{"amount":2,"processId":"{{id}}"}]}"""
                                         |> String.replace "{{id}}" (Process.idToString packaging.id)
                                     )
-                                        |> decodeJson (Generic.decodeQuery db.processes)
+                                        |> decodeJson (Query.decodeQuery db.processes)
                                         |> Result.map .consumptions
-                                        |> Expect.equal (Ok (Just [ Generic.consumption (Just (Amount.fromFloat 2)) packaging.id ]))
+                                        |> Expect.equal (Ok (Just [ Consumption.consumption (Just (Amount.fromFloat 2)) packaging.id ]))
                                 )
                             , it "should decode an explicit empty assembly operations list" <|
                                 ("""{"components":[],"assembly":{"operations":[]}}"""
-                                    |> decodeJson (Generic.decodeQuery db.processes)
+                                    |> decodeJson (Query.decodeQuery db.processes)
                                     |> Result.map (.assembly >> .operations)
                                     |> Expect.equal (Ok (Just []))
                                 )
                             , it "should decode explicitly disabled cooling" <|
                                 ("""{"components":[],"transportOptions":{"cooling":false}}"""
-                                    |> decodeJson (Generic.decodeQuery db.processes)
+                                    |> decodeJson (Query.decodeQuery db.processes)
                                     |> Result.map (.transportOptions >> .cooling)
                                     |> Expect.equal (Ok (Just False))
                                 )
@@ -2978,7 +2977,7 @@ suite =
                         , describe "encoding"
                             [ it "should omit unspecified consumptions, cooling, and assembly operations when encoding" <|
                                 (emptyQuery
-                                    |> Generic.encodeQuery
+                                    |> Query.encodeQuery
                                     |> Encode.encode 0
                                     |> Expect.all
                                         [ String.contains "\"consumptions\"" >> Expect.equal False
@@ -2988,21 +2987,21 @@ suite =
                                 )
                             , it "should encode an explicit empty consumptions list" <|
                                 ({ emptyQuery | consumptions = Just [] }
-                                    |> Generic.encodeQuery
+                                    |> Query.encodeQuery
                                     |> Encode.encode 0
                                     |> String.contains "\"consumptions\":[]"
                                     |> Expect.equal True
                                 )
                             , it "should encode an explicit empty assembly operations list" <|
                                 ({ emptyQuery | assembly = { emptyAssembly | operations = Just [] } }
-                                    |> Generic.encodeQuery
+                                    |> Query.encodeQuery
                                     |> Encode.encode 0
                                     |> String.contains "\"operations\":[]"
                                     |> Expect.equal True
                                 )
                             , it "should encode explicit cooling false" <|
                                 ({ emptyQuery | transportOptions = { defaultTransportOptions | cooling = Just False } }
-                                    |> Generic.encodeQuery
+                                    |> Query.encodeQuery
                                     |> Encode.encode 0
                                     |> String.contains "\"cooling\":false"
                                     |> Expect.equal True
@@ -3134,8 +3133,8 @@ suite =
                             (requirements.db.products |> List.head |> Result.fromMaybe "no product categories in test db")
                             (\categoryProduct ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just categoryProduct)
-                                    |> Generic.updateProduct Nothing
+                                    |> Query.updateProduct (Just categoryProduct)
+                                    |> Query.updateProduct Nothing
                                     |> Expect.all
                                         [ .product >> Expect.equal Nothing
                                         , .assembly >> .operations >> Expect.equal Nothing
@@ -3148,7 +3147,7 @@ suite =
                             (findProductCategoryByLabel requirements "Charcuterie")
                             (\categoryProduct ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just categoryProduct)
+                                    |> Query.updateProduct (Just categoryProduct)
                                     |> Expect.all
                                         [ .product >> Expect.equal (Just categoryProduct.id)
                                         , .assembly >> .operations >> Expect.equal Nothing
@@ -3162,8 +3161,8 @@ suite =
                             (findProcessByLabel requirements "Réfrigération")
                             (\categoryProduct refrigeration ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just categoryProduct)
-                                    |> Generic.getConsumptions requirements
+                                    |> Query.updateProduct (Just categoryProduct)
+                                    |> Query.getConsumptions requirements
                                     |> List.map .processId
                                     |> Expect.equal [ refrigeration.id ]
                             )
@@ -3172,9 +3171,9 @@ suite =
                             (findProductCategoryByLabel requirements "Produits congelés")
                             (\charcuterie frozen ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just charcuterie)
-                                    |> Generic.updateProduct (Just frozen)
-                                    |> Generic.getConsumptions requirements
+                                    |> Query.updateProduct (Just charcuterie)
+                                    |> Query.updateProduct (Just frozen)
+                                    |> Query.getConsumptions requirements
                                     |> List.map .processId
                                     |> Expect.equal (List.map .processId frozen.consumptions)
                             )
@@ -3182,9 +3181,9 @@ suite =
                             (findProductCategoryByLabel requirements "Charcuterie")
                             (\categoryProduct ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just categoryProduct)
+                                    |> Query.updateProduct (Just categoryProduct)
                                     |> (\query -> { query | consumptions = Just [] })
-                                    |> Generic.updateProduct (Just categoryProduct)
+                                    |> Query.updateProduct (Just categoryProduct)
                                     |> .consumptions
                                     |> Expect.equal (Just [])
                             )
@@ -3193,10 +3192,10 @@ suite =
                             (findProcessByLabel requirements "Cuisson au four")
                             (\charcuterie ovenCooking ->
                                 { emptyQuery
-                                    | consumptions = Just [ Generic.consumption Nothing ovenCooking.id ]
+                                    | consumptions = Just [ Consumption.consumption Nothing ovenCooking.id ]
                                     , product = Just charcuterie.id
                                 }
-                                    |> Generic.getConsumptions requirements
+                                    |> Query.getConsumptions requirements
                                     |> List.map .processId
                                     |> Expect.equal [ ovenCooking.id ]
                             )
@@ -3207,23 +3206,23 @@ suite =
                                     | consumptions = Just []
                                     , product = Just charcuterie.id
                                 }
-                                    |> Generic.getConsumptions requirements
+                                    |> Query.getConsumptions requirements
                                     |> Expect.equal []
                             )
                         , it "should resolve no consumptions when product and query are unspecified" <|
                             (emptyQuery
-                                |> Generic.getConsumptions requirements
+                                |> Query.getConsumptions requirements
                                 |> Expect.equal []
                             )
                         , itFromResult "should preserve explicit consumptions so deleting them all does not leverage category defaults"
                             (findProductCategoryByLabel requirements "Charcuterie")
                             (\charcuterie ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just charcuterie)
-                                    |> Generic.removeConsumption requirements 0
+                                    |> Query.updateProduct (Just charcuterie)
+                                    |> Query.removeConsumption requirements 0
                                     |> Expect.all
                                         [ .consumptions >> Expect.equal (Just [])
-                                        , Generic.getConsumptions requirements >> Expect.equal []
+                                        , Query.getConsumptions requirements >> Expect.equal []
                                         ]
                             )
                         , itFromResult2 "should preserve category consumptions when adding one"
@@ -3231,9 +3230,9 @@ suite =
                             (findProcessByLabel requirements "Cuisson au four")
                             (\charcuterie ovenCooking ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just charcuterie)
-                                    |> Generic.addConsumption requirements ovenCooking
-                                    |> Generic.getConsumptions requirements
+                                    |> Query.updateProduct (Just charcuterie)
+                                    |> Query.addConsumption requirements ovenCooking
+                                    |> Query.getConsumptions requirements
                                     |> List.map .processId
                                     |> Expect.equal (List.map .processId charcuterie.consumptions ++ [ ovenCooking.id ])
                             )
@@ -3242,28 +3241,28 @@ suite =
                             (findProcessByLabel requirements "Réfrigération")
                             (\charcuterie refrigeration ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just charcuterie)
-                                    |> Generic.updateConsumptionAmount requirements 0 (Amount.fromFloat 3)
+                                    |> Query.updateProduct (Just charcuterie)
+                                    |> Query.updateConsumptionAmount requirements 0 (Amount.fromFloat 3)
                                     |> .consumptions
-                                    |> Expect.equal (Just [ Generic.consumption Nothing refrigeration.id ])
+                                    |> Expect.equal (Just [ Consumption.consumption Nothing refrigeration.id ])
                             )
                         , itFromResult "should update a non-productmassdependent consumption amount"
                             (findProcessByLabel requirements "Sachet en plastique (PE) flow pack et étui carton pour pizza, réfrigérée - 380g")
                             (\packaging ->
                                 { emptyQuery
-                                    | consumptions = Just [ Generic.consumption (Just (Amount.fromFloat 1)) packaging.id ]
+                                    | consumptions = Just [ Consumption.consumption (Just (Amount.fromFloat 1)) packaging.id ]
                                 }
-                                    |> Generic.updateConsumptionAmount requirements 0 (Amount.fromFloat 3)
+                                    |> Query.updateConsumptionAmount requirements 0 (Amount.fromFloat 3)
                                     |> .consumptions
-                                    |> Expect.equal (Just [ Generic.consumption (Just (Amount.fromFloat 3)) packaging.id ])
+                                    |> Expect.equal (Just [ Consumption.consumption (Just (Amount.fromFloat 3)) packaging.id ])
                             )
                         , itFromResult2 "should apply category default assembly operations when selecting a product"
                             (findProductCategoryByLabel requirements "VAEs de moins de 100kg")
                             (findProcessByLabel requirements "Assemblage")
                             (\categoryProduct assemblage ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just categoryProduct)
-                                    |> Generic.getAssemblyOperations requirements
+                                    |> Query.updateProduct (Just categoryProduct)
+                                    |> Query.getAssemblyOperations requirements
                                     |> Expect.equal [ assemblage.id ]
                             )
                         , itFromResult2 "should replace resolved assembly operations when selecting another product category"
@@ -3271,22 +3270,22 @@ suite =
                             (findProductCategoryByLabel requirements "Charcuterie")
                             (\bikes charcuterie ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just bikes)
-                                    |> Generic.updateProduct (Just charcuterie)
+                                    |> Query.updateProduct (Just bikes)
+                                    |> Query.updateProduct (Just charcuterie)
                                     |> Expect.all
                                         [ .assembly >> .operations >> Expect.equal Nothing
-                                        , Generic.getAssemblyOperations requirements >> Expect.equal []
+                                        , Query.getAssemblyOperations requirements >> Expect.equal []
                                         ]
                             )
                         , itFromResult "should not reset explicit assembly operations when re-selecting the same product"
                             (findProductCategoryByLabel requirements "VAEs de moins de 100kg")
                             (\categoryProduct ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just categoryProduct)
+                                    |> Query.updateProduct (Just categoryProduct)
                                     |> (\({ assembly } as query) ->
                                             { query | assembly = { assembly | operations = Just [] } }
                                        )
-                                    |> Generic.updateProduct (Just categoryProduct)
+                                    |> Query.updateProduct (Just categoryProduct)
                                     |> .assembly
                                     |> .operations
                                     |> Expect.equal (Just [])
@@ -3299,7 +3298,7 @@ suite =
                                     | assembly = { emptyAssembly | operations = Just [ regulatoryAssemblage.id ] }
                                     , product = Just bikes.id
                                 }
-                                    |> Generic.getAssemblyOperations requirements
+                                    |> Query.getAssemblyOperations requirements
                                     |> Expect.equal [ regulatoryAssemblage.id ]
                             )
                         , itFromResult "should let an explicit empty assembly operations list take precedence over the category"
@@ -3309,23 +3308,23 @@ suite =
                                     | assembly = { emptyAssembly | operations = Just [] }
                                     , product = Just bikes.id
                                 }
-                                    |> Generic.getAssemblyOperations requirements
+                                    |> Query.getAssemblyOperations requirements
                                     |> Expect.equal []
                             )
                         , it "should resolve no assembly operations when product and query are unspecified" <|
                             (emptyQuery
-                                |> Generic.getAssemblyOperations requirements
+                                |> Query.getAssemblyOperations requirements
                                 |> Expect.equal []
                             )
                         , itFromResult "should preserve explicit assembly operations so deleting them all does not leverage category defaults"
                             (findProductCategoryByLabel requirements "VAEs de moins de 100kg")
                             (\bikes ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just bikes)
-                                    |> Generic.removeAssemblyOperation requirements 0
+                                    |> Query.updateProduct (Just bikes)
+                                    |> Query.removeAssemblyOperation requirements 0
                                     |> Expect.all
                                         [ .assembly >> .operations >> Expect.equal (Just [])
-                                        , Generic.getAssemblyOperations requirements >> Expect.equal []
+                                        , Query.getAssemblyOperations requirements >> Expect.equal []
                                         ]
                             )
                         , itFromResult2 "should preserve category assembly operations when adding one"
@@ -3333,42 +3332,42 @@ suite =
                             (findProcessByLabel requirements "Assemblage - calcul réglementaire Score Environnemental VE")
                             (\bikes regulatoryAssemblage ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just bikes)
-                                    |> Generic.addAssemblyOperation requirements regulatoryAssemblage
-                                    |> Generic.getAssemblyOperations requirements
+                                    |> Query.updateProduct (Just bikes)
+                                    |> Query.addAssemblyOperation requirements regulatoryAssemblage
+                                    |> Query.getAssemblyOperations requirements
                                     |> Expect.equal (bikes.assembly ++ [ regulatoryAssemblage.id ])
                             )
                         , itFromResult "should use product category cooling when the query doesn't set it"
                             (findProductCategoryByLabel requirements "Charcuterie")
                             (\charcuterie ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just charcuterie)
-                                    |> Generic.getTransportCooling requirements
+                                    |> Query.updateProduct (Just charcuterie)
+                                    |> Query.getTransportCooling requirements
                                     |> Expect.equal True
                             )
                         , itFromResult "should let an explicit cooling value have precedence over product category defaults"
                             (findProductCategoryByLabel requirements "Charcuterie")
                             (\charcuterie ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just charcuterie)
-                                    |> Generic.setTransportCooling False
-                                    |> Generic.getTransportCooling requirements
+                                    |> Query.updateProduct (Just charcuterie)
+                                    |> Query.setTransportCooling False
+                                    |> Query.getTransportCooling requirements
                                     |> Expect.equal False
                             )
                         , itFromResult "should disable product category cooling when the query doesn't set it"
                             (findProductCategoryByLabel requirements "Céréales brutes")
                             (\cereals ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just cereals)
-                                    |> Generic.getTransportCooling requirements
+                                    |> Query.updateProduct (Just cereals)
+                                    |> Query.getTransportCooling requirements
                                     |> Expect.equal False
                             )
                         , itFromResult "should resolve product category distribution when the query doesn't set it"
                             (findProductCategoryByLabel requirements "Charcuterie")
                             (\charcuterie ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just charcuterie)
-                                    |> Generic.getDistributionProcessId { requirements | sector = Sector.Generic Sector.Food2 }
+                                    |> Query.updateProduct (Just charcuterie)
+                                    |> Query.getDistributionProcessId { requirements | sector = Sector.Generic Sector.Food2 }
                                     |> Expect.equal charcuterie.distribution
                             )
                         , itFromResult2 "should let explicit distribution taking precedence over product category value"
@@ -3376,9 +3375,9 @@ suite =
                             (findProductCategoryByLabel requirements "Produits congelés")
                             (\charcuterie frozen ->
                                 emptyQuery
-                                    |> Generic.updateProduct (Just charcuterie)
-                                    |> Generic.updateDistribution frozen.distribution
-                                    |> Generic.getDistributionProcessId { requirements | sector = Sector.Generic Sector.Food2 }
+                                    |> Query.updateProduct (Just charcuterie)
+                                    |> Query.updateDistribution frozen.distribution
+                                    |> Query.getDistributionProcessId { requirements | sector = Sector.Generic Sector.Food2 }
                                     |> Expect.equal frozen.distribution
                             )
                         , it "should reject a query carrying an unknown product id" <|
@@ -3386,18 +3385,18 @@ suite =
                                 |> Result.andThen
                                     (\id ->
                                         { emptyQuery | product = Just id }
-                                            |> Generic.validateQuery requirements
+                                            |> Query.validateQuery requirements
                                     )
                                 |> expectResultErrorContains "Catégorie de produit introuvable"
                             )
                         , it "should reject a query with an invalid product uuid" <|
                             ("""{"components":[],"product":"not-a-uuid"}"""
-                                |> decodeJson (Generic.decodeQuery db.processes)
+                                |> decodeJson (Query.decodeQuery db.processes)
                                 |> Expect.err
                             )
                         , it "should fall back to the sectored default distribution process when product is unset" <|
                             (emptyQuery
-                                |> Generic.getDistributionProcessId { requirements | sector = Sector.Generic Sector.Food2 }
+                                |> Query.getDistributionProcessId { requirements | sector = Sector.Generic Sector.Food2 }
                                 |> Expect.equal
                                     (requirements.config.distribution.defaultProcess
                                         |> Sector.dictGetMaybe (Sector.Generic Sector.Food2)
@@ -3406,7 +3405,7 @@ suite =
                             )
                         , it "should not fall back to a sectored default distribution process from another sector" <|
                             (emptyQuery
-                                |> Generic.getDistributionProcessId requirements
+                                |> Query.getDistributionProcessId requirements
                                 |> Expect.equal Nothing
                             )
                         ]
@@ -3844,14 +3843,14 @@ nonExistentUuid =
 
 computeAssemblyEcsImpact : Requirements db -> String -> Result String Float
 computeAssemblyEcsImpact requirements =
-    decodeJsonThen (Generic.decodeQuery requirements.db.processes) (LifeCycle.compute requirements)
+    decodeJsonThen (Query.decodeQuery requirements.db.processes) (LifeCycle.compute requirements)
         >> Result.map (.assembly >> Results.extractImpacts >> getEcsImpact)
 
 
 computeItemsWithRequirements : Requirements db -> List Item -> Result String LifeCycle
 computeItemsWithRequirements requirements items =
     emptyQuery
-        |> Generic.setQueryItems items
+        |> Query.setQueryItems items
         |> LifeCycle.compute requirements
 
 
@@ -3928,7 +3927,7 @@ getEcsImpact =
 decodeAndComputeQueryThen : Requirements db -> String -> Result String LifeCycle
 decodeAndComputeQueryThen ({ db } as requirements) =
     decodeJsonThen
-        (Generic.decodeQuery db.processes)
+        (Query.decodeQuery db.processes)
         (LifeCycle.compute requirements)
 
 

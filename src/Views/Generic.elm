@@ -11,11 +11,9 @@ import Data.AutocompleteSelector as AutocompleteSelector
 import Data.Country.Code as CountryCode
 import Data.Generic as Generic
     exposing
-        ( ExpandedQuantifiedProcess
-        , Index
+        ( Index
         , ProductionItem
         , Quantity
-        , Query
         , Requirements
         , TargetElement
         , TargetItem
@@ -23,6 +21,7 @@ import Data.Generic as Generic
 import Data.Generic.Config as Config
 import Data.Generic.LifeCycle as LifeCycle exposing (EndOfLifeMaterialImpacts, LifeCycle)
 import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
+import Data.Generic.Query as Query exposing (ExpandedQuantifiedProcess, Query)
 import Data.Generic.Results as Results
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition)
@@ -225,7 +224,7 @@ addPackagingButton ({ query } as config) =
                 |> List.filter
                     (\{ id } ->
                         query.packagings
-                            |> List.map Generic.getPackagingProcessId
+                            |> List.map Query.getPackagingProcessId
                             |> List.member id
                             |> not
                     )
@@ -399,7 +398,7 @@ packagingView ({ query } as config) lifeCycle =
                 lifeCycle
                 { deletionLabel = "Supprimer cet emballage"
                 , emptyListLabel = "Aucun emballage"
-                , expandFn = Generic.expandPackagings
+                , expandFn = Query.expandPackagings
                 , idPrefix = "packaging"
                 , impactsList = lifeCycle.packaging
                 , removeFn = config.removePackaging
@@ -586,7 +585,7 @@ airTransportToggler ({ query } as config) =
 cooledTransportToggler : Config db msg -> Html msg
 cooledTransportToggler ({ query } as config) =
     togglerView
-        { checked = query |> Generic.getTransportCooling (requirementsFromConfig config)
+        { checked = query |> Query.getTransportCooling (requirementsFromConfig config)
         , id = "transportCoolingSwitch"
         , label = "réfrigéré"
         , onCheck = config.toggleTransportCooling
@@ -663,8 +662,8 @@ assemblyView ({ db, impact, query, sector } as config) lifeCycle =
                 ]
             , case
                 query
-                    |> Generic.getAssemblyOperations (requirementsFromConfig config)
-                    |> Generic.expandAssembly db.processes
+                    |> Query.getAssemblyOperations (requirementsFromConfig config)
+                    |> Query.expandAssembly db.processes
               of
                 Err error ->
                     div [ class "px-3 pb-3" ] [ error |> Alert.simpleError (Just "Erreur") ]
@@ -747,7 +746,7 @@ addAssemblyOperationButton ({ openSelectAssemblyOperationModal, query } as confi
                     (\{ id } ->
                         -- prevent adding the same operation twice
                         query
-                            |> Generic.getAssemblyOperations (requirementsFromConfig config)
+                            |> Query.getAssemblyOperations (requirementsFromConfig config)
                             |> List.member id
                             |> not
                     )
@@ -790,7 +789,7 @@ distributionView ({ componentConfig, db, impact, query, sector, updateDistributi
                 ]
                 |> Just
           , -- only render distribution process selector if any is available
-            case Generic.getAvailableDistributionProcesses db sector of
+            case Query.getAvailableDistributionProcesses db sector of
                 [] ->
                     Nothing
 
@@ -798,7 +797,7 @@ distributionView ({ componentConfig, db, impact, query, sector, updateDistributi
                     let
                         distribution =
                             query
-                                |> Generic.getDistributionProcessId
+                                |> Query.getDistributionProcessId
                                     { config = componentConfig, db = db, sector = sector }
                     in
                     distributionProcesses
@@ -836,12 +835,12 @@ useStageView ({ impact, query } as config) lifeCycle =
             ]
         , div [ class "d-flex flex-column p-0" ]
             [ query
-                |> Generic.getConsumptions (requirementsFromConfig config)
+                |> Query.getConsumptions (requirementsFromConfig config)
                 |> quantifiedProcessList config
                     lifeCycle
                     { deletionLabel = "Supprimer cette consommation"
                     , emptyListLabel = "Aucune consommation"
-                    , expandFn = Generic.expandConsumptions
+                    , expandFn = Query.expandConsumptions
                     , idPrefix = "consumption"
                     , impactsList = lifeCycle.use
                     , removeFn = config.removeConsumption
@@ -861,7 +860,7 @@ addConsumptionButton ({ openSelectConsumptionModal, query } as config) =
                 |> List.filter
                     (\{ id } ->
                         query
-                            |> Generic.getConsumptions (requirementsFromConfig config)
+                            |> Query.getConsumptions (requirementsFromConfig config)
                             |> List.map .processId
                             |> List.member id
                             |> not

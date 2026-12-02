@@ -24,6 +24,7 @@ import Data.Food.Recipe as Recipe
 import Data.Generic as Generic exposing (Component)
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
+import Data.Generic.Query as Query
 import Data.Generic.Simulator as GenericSimulator
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition, Definitions)
@@ -515,7 +516,7 @@ componentsExplorer session sector tableConfig tableState maybeId =
 
 genericExamplesExplorer :
     Session
-    -> Table.Config ( Example Generic.Query, { score : Float, per100g : Float } ) Msg
+    -> Table.Config ( Example Query.Query, { score : Float, per100g : Float } ) Msg
     -> SortableTable.State
     -> Sector.GenericSector
     -> Maybe Uuid
@@ -552,7 +553,7 @@ genericExamplesExplorer session tableConfig tableState genericSector maybeId =
             }
     in
     [ scoredExamples
-        |> List.filter (Tuple.first >> .query >> (/=) Generic.emptyQuery)
+        |> List.filter (Tuple.first >> .query >> (/=) Query.emptyQuery)
         |> List.sortBy (Tuple.first >> .name)
         |> Table.viewList (Tuple.first >> .id >> Data.Uuid.toString >> OpenDetail)
             tableConfig
@@ -762,7 +763,7 @@ getFoodScorePer100g db =
         >> Result.withDefault 0
 
 
-getGenericScore : Session -> Sector -> Example Generic.Query -> Float
+getGenericScore : Session -> Sector -> Example Query.Query -> Float
 getGenericScore { componentConfig, db } sector { query } =
     query
         |> GenericSimulator.compute { config = componentConfig, db = db, sector = sector }
@@ -774,7 +775,7 @@ getGenericScore { componentConfig, db } sector { query } =
         |> Result.withDefault 0
 
 
-getGenericScorePer100g : Session -> Sector -> Example Generic.Query -> Float
+getGenericScorePer100g : Session -> Sector -> Example Query.Query -> Float
 getGenericScorePer100g { componentConfig, db } sector { query } =
     query
         |> GenericSimulator.compute { config = componentConfig, db = db, sector = sector }

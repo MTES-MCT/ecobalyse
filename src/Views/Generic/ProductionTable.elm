@@ -11,11 +11,11 @@ import Data.Generic as Generic
         , Index
         , ProductionItem(..)
         , Quantity
-        , Query
         , TargetItem
         )
 import Data.Generic.Amount as Amount
 import Data.Generic.LifeCycle as LifeCycle
+import Data.Generic.Query exposing (Query)
 import Data.Generic.Results as Results exposing (Results)
 import Data.Impact.Definition exposing (Definition)
 import Data.Process as Process

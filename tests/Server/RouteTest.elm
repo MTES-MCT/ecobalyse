@@ -6,6 +6,7 @@ import Data.Example as Example
 import Data.Food.Preparation as Preparation
 import Data.Food.Query as FoodQuery exposing (PackagingAmount(..))
 import Data.Generic as Generic
+import Data.Generic.Query as Query
 import Data.Process.Category as ProcessCategory
 import Data.Sector as Sector
 import Data.Split as Split
@@ -165,17 +166,17 @@ genericEndpoints db =
                     |> asTest "reject GET /object/processes/transform without materialType"
                 ]
             , describe "POST endpoints"
-                [ Generic.encodeQuery query
+                [ Query.encodeQuery query
                     |> testGenericEndpoint db "/object/simulator"
                     |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok query)))
                     |> asTest "map POST /object/simulator"
                 , Encode.object []
                     |> testGenericEndpoint db "/object/simulator"
-                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Generic.emptyQuery)))
+                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Query.emptyQuery)))
                     |> asTest "accept an empty JSON object"
                 , Encode.object [ ( "components", Encode.list Encode.string [] ) ]
                     |> testGenericEndpoint db "/object/simulator"
-                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Generic.emptyQuery)))
+                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Query.emptyQuery)))
                     |> asTest "accept an empty components list"
                 , Encode.null
                     |> testGenericEndpoint db "/object/simulator"

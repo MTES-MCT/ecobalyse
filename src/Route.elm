@@ -8,7 +8,7 @@ module Route exposing
 import Data.Dataset as Dataset exposing (Dataset)
 import Data.Example as Example
 import Data.Food.Query as FoodQuery
-import Data.Generic as Generic
+import Data.Generic.Query as Query
 import Data.Impact.Definition as Definition
 import Data.ImpactSet as ImpactSet
 import Data.Sector as Sector exposing (Sector)
@@ -30,7 +30,7 @@ type Route
     | FoodBuilder Definition.Trigram (Maybe FoodQuery.Query)
     | FoodBuilderExample Uuid
     | FoodBuilderHome
-    | GenericSimulator Sector.GenericSector Definition.Trigram (Maybe Generic.Query)
+    | GenericSimulator Sector.GenericSector Definition.Trigram (Maybe Query.Query)
     | GenericSimulatorExample Sector.GenericSector Uuid
     | GenericSimulatorHome Sector.GenericSector
     | Home
@@ -99,7 +99,7 @@ parseGenericSimulatorRoutes =
             sectorParser
                 </> Parser.s "simulator"
                 </> ImpactSet.parseTrigram
-                </> Generic.parseBase64Query
+                </> Query.parseBase64Query
         , Parser.map GenericSimulatorExample
             (sectorParser
                 </> Parser.s "edit-example"
@@ -228,7 +228,7 @@ toString route =
                     [ Sector.toString (Sector.Generic genericSector)
                     , "simulator"
                     , Definition.toString trigram
-                    , Generic.encodeBase64Query query
+                    , Query.encodeBase64Query query
                     ]
 
                 GenericSimulator genericSector trigram Nothing ->
