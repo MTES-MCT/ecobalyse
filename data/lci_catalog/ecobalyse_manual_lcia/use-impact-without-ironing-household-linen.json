@@ -1,7 +1,7 @@
 {
   "categories": ["use"],
   "comment": "https://github.com/MTES-MCT/ecobalyse/issues/3054",
-  "displayName": "Utilisation : Impact hors repassage (Tout linges de lit, bain, table et nettoyage)",
+  "displayName": "Utilisation : impact hors repassage (tous linges de lit, bain, table et nettoyage)",
   "elecKwh": 0.3528,
   "heatMJ": 0,
   "id": "ed553e06-f93d-4650-87ae-1af61ec88cee",
