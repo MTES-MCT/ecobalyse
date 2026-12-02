@@ -54,18 +54,21 @@ import Data.Country.Code as CountryCode
 import Data.Generic
     exposing
         ( DataContainer
-        , Index
-        , Item
         , Requirements
         , amountProcessToString
+        )
+import Data.Generic.Amount as Amount exposing (Amount)
+import Data.Generic.Config as Config
+import Data.Generic.Consumption as Consumption exposing (Consumption)
+import Data.Generic.Item
+    exposing
+        ( Index
+        , Item
         , decodeItem
         , encodeItem
         , itemsToString
         , validateItem
         )
-import Data.Generic.Amount as Amount exposing (Amount)
-import Data.Generic.Config as Config
-import Data.Generic.Consumption as Consumption exposing (Consumption)
 import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Process as Process exposing (Process)
 import Data.Process.Category as Category

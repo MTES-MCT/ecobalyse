@@ -12,7 +12,7 @@ module Data.Textile.Product exposing
     , toSearchableString
     )
 
-import Data.Generic as Generic
+import Data.Generic.Item as Item
 import Data.Process as Process exposing (Process)
 import Data.Split as Split exposing (Split)
 import Data.Textile.Economics as Economics exposing (Economics)
@@ -59,7 +59,7 @@ type alias Product =
     , making : MakingOptions
     , name : String
     , surfaceMass : Unit.SurfaceMass
-    , trims : List Generic.Item
+    , trims : List Item.Item
     , use : UseOptions
     , yarnSize : Unit.YarnSize
     }
@@ -128,7 +128,7 @@ decode processes =
         |> Pipe.required "making" decodeMakingOptions
         |> Pipe.required "name" Decode.string
         |> Pipe.required "surfaceMass" Unit.decodeSurfaceMass
-        |> Pipe.required "trims" (Decode.list Generic.decodeItem)
+        |> Pipe.required "trims" (Decode.list Item.decodeItem)
         |> Pipe.required "use" (decodeUseOptions processes)
         |> Pipe.required "yarnSize" Unit.decodeYarnSize
 
@@ -172,7 +172,7 @@ encode v =
         , ( "name", Encode.string v.name )
         , ( "fabric", Fabric.encode v.fabric )
         , ( "making", encodeMakingOptions v.making )
-        , ( "trims", Encode.list Generic.encodeItem v.trims )
+        , ( "trims", Encode.list Item.encodeItem v.trims )
         , ( "use", encodeUseOptions v.use )
         , ( "endOfLife", encodeEndOfLifeOptions v.endOfLife )
         ]

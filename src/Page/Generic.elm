@@ -20,9 +20,10 @@ import Data.Dataset as Dataset
 import Data.Db exposing (Db)
 import Data.Example as Example exposing (Example)
 import Data.Format as DataFormat
-import Data.Generic as Generic exposing (Index, TargetElement, TargetItem)
+import Data.Generic as Generic
 import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Generic.Config as Config
+import Data.Generic.Item as Item exposing (Index, TargetElement, TargetItem)
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.ProductCategory as Product
 import Data.Generic.Query as Query exposing (Query)
@@ -93,7 +94,7 @@ type alias Model =
 
 
 type Modal
-    = AddProductionItemModal (Autocomplete Generic.ProductionItem)
+    = AddProductionItemModal (Autocomplete Item.ProductionItem)
     | ComparatorModal
     | ItemEditModal TargetItem
     | SelectAssemblyOperationModal (Autocomplete Process)
@@ -115,7 +116,7 @@ type Msg
     | OnAutocompleteAddAssemblyOperation (Autocomplete.Msg Process)
     | OnAutocompleteAddConsumption (Autocomplete.Msg Process)
     | OnAutocompleteAddProcess Category TargetItem (Maybe Index) (Autocomplete.Msg Process)
-    | OnAutocompleteAddProductionItem (Autocomplete.Msg Generic.ProductionItem)
+    | OnAutocompleteAddProductionItem (Autocomplete.Msg Item.ProductionItem)
     | OnAutocompleteExample (Autocomplete.Msg Query)
     | OnAutocompletePackaging (Autocomplete.Msg Process)
     | OnAutocompleteSelectAssemblyOperation
@@ -152,7 +153,7 @@ type Msg
     | UpdateAssemblyCountry (Maybe CountryCode.Code)
     | UpdateBookmarkName String
     | UpdateComponentItemName TargetItem String
-    | UpdateComponentItemQuantity Index Generic.Quantity
+    | UpdateComponentItemQuantity Index Item.Quantity
     | UpdateConsumptionAmount Index FloatInput.State
     | UpdateContributionDescription String
     | UpdateContributionName String
@@ -359,7 +360,7 @@ suggestBookmarkName { db, store } genericSector examples query =
 
         _ ->
             query.items
-                |> Generic.itemsToString db
+                |> Item.itemsToString db
                 |> Result.withDefault "N/A"
 
 
@@ -402,7 +403,7 @@ applyAmountInputState state applyAmount ( session, model ) =
 
 applyElementAmount : Session -> Model -> Query -> TargetElement -> Amount -> PageUpdate Model Msg
 applyElementAmount session model query targetElement amount =
-    case Generic.updateElementAmount session.db targetElement amount query.items of
+    case Item.updateElementAmount session.db targetElement amount query.items of
         Err error ->
             createPageUpdate session model
                 |> App.notifyError "Erreur de mise à jour de la quantité" error
@@ -438,7 +439,7 @@ applyItemUnitMass session model query itemIndex mass =
             |> updateQuery
                 (query
                     |> Query.mapItems
-                        (Generic.updateItem itemIndex
+                        (Item.updateItem itemIndex
                             (\item -> { item | unitMass = Just mass })
                         )
                 )
@@ -738,7 +739,7 @@ update ({ navKey } as session) msg model =
 
         RemoveElement targetElement ->
             createPageUpdate session model
-                |> updateQuery (query |> Query.mapItems (Generic.removeElement targetElement))
+                |> updateQuery (query |> Query.mapItems (Item.removeElement targetElement))
                 |> App.withCmds [ Plausible.send session <| Plausible.ComponentUpdated globalSector ]
 
         RemoveElementTransform targetElement transformIndex ->
@@ -746,7 +747,7 @@ update ({ navKey } as session) msg model =
                 |> updateQuery
                     (query
                         |> Query.mapItems
-                            (Generic.removeElementTransform targetElement transformIndex)
+                            (Item.removeElementTransform targetElement transformIndex)
                     )
                 |> App.withCmds [ Plausible.send session <| Plausible.ComponentUpdated globalSector ]
 
@@ -870,14 +871,14 @@ update ({ navKey } as session) msg model =
             createPageUpdate session model
                 |> updateQuery
                     (query
-                        |> Query.mapItems (Generic.updateItemCustomName targetItem name)
+                        |> Query.mapItems (Item.updateItemCustomName targetItem name)
                     )
 
         UpdateComponentItemQuantity itemIndex quantity ->
             createPageUpdate session model
                 |> updateQuery
                     (query
-                        |> Query.mapItems (Generic.updateItem itemIndex (\item -> { item | quantity = quantity }))
+                        |> Query.mapItems (Item.updateItem itemIndex (\item -> { item | quantity = quantity }))
                     )
                 |> App.withCmds [ Plausible.send session <| Plausible.ComponentUpdated globalSector ]
 
@@ -923,7 +924,7 @@ update ({ navKey } as session) msg model =
                 |> updateQuery
                     (query
                         |> Query.mapItems
-                            (Generic.updateElementMaterialCountry targetElement maybeCountryCode)
+                            (Item.updateElementMaterialCountry targetElement maybeCountryCode)
                     )
                 |> App.withCmds [ Plausible.send session <| Plausible.ComponentUpdated globalSector ]
 
@@ -932,7 +933,7 @@ update ({ navKey } as session) msg model =
                 |> updateQuery
                     (query
                         |> Query.mapItems
-                            (Generic.updateElementTransformCountry targetElement transformIndex maybeCountryCode)
+                            (Item.updateElementTransformCountry targetElement transformIndex maybeCountryCode)
                     )
                 |> App.withCmds [ Plausible.send session <| Plausible.ComponentUpdated globalSector ]
 
@@ -1051,20 +1052,20 @@ selectExample autocompleteState ({ model } as pageUpdate) =
         |> App.withCmds [ Plausible.send pageUpdate.session <| Plausible.ExampleSelected (Sector.Generic model.genericSector) ]
 
 
-selectProductionItem : Query -> Autocomplete Generic.ProductionItem -> PageUpdate Model Msg -> PageUpdate Model Msg
+selectProductionItem : Query -> Autocomplete Item.ProductionItem -> PageUpdate Model Msg -> PageUpdate Model Msg
 selectProductionItem query autocompleteState ({ model, session } as pageUpdate) =
     let
         plausibleCommand =
             Plausible.send pageUpdate.session <| Plausible.ComponentAdded (Sector.Generic model.genericSector)
     in
     case Autocomplete.selectedValue autocompleteState of
-        Just (Generic.ComponentItem component) ->
+        Just (Item.ComponentItem component) ->
             pageUpdate
-                |> updateQuery (query |> Query.mapItems (Generic.addItem component.id))
+                |> updateQuery (query |> Query.mapItems (Item.addItem component.id))
                 |> App.apply update (SetModals [])
                 |> App.withCmds [ plausibleCommand ]
 
-        Just (Generic.MaterialItem process) ->
+        Just (Item.MaterialItem process) ->
             let
                 newItemIndex =
                     List.length query.items
@@ -1072,7 +1073,7 @@ selectProductionItem query autocompleteState ({ model, session } as pageUpdate) 
                 newItem =
                     { custom = Nothing
                     , id = Nothing
-                    , quantity = Generic.quantityFromInt 1
+                    , quantity = Item.quantityFromInt 1
                     , unitMass = Nothing
                     }
 
@@ -1082,7 +1083,7 @@ selectProductionItem query autocompleteState ({ model, session } as pageUpdate) 
             case
                 { query | items = query.items ++ [ newItem ] }
                     |> Query.tryMapItems
-                        (Generic.addOrSetProcess session.db Category.Material targetItem Nothing process)
+                        (Item.addOrSetProcess session.db Category.Material targetItem Nothing process)
             of
                 Err error ->
                     pageUpdate |> App.notifyError "Erreur" error
@@ -1158,7 +1159,7 @@ selectProcess category targetItem maybeElementIndex autocompleteState query ({ m
             case
                 query
                     |> Query.tryMapItems
-                        (Generic.addOrSetProcess session.db category targetItem maybeElementIndex process)
+                        (Item.addOrSetProcess session.db category targetItem maybeElementIndex process)
             of
                 Err err ->
                     pageUpdate |> App.notifyError "Erreur" err
@@ -1693,7 +1694,7 @@ modalView session ({ modals } as model) modal =
                 , onAutocompleteSelect = OnAutocompleteSelectProductionItem
                 , placeholderText = sectorLabels.search
                 , title = sectorLabels.select
-                , toLabel = Generic.productionItemToLabel
+                , toLabel = Item.productionItemToLabel
                 , toCategory = always ""
                 }
 

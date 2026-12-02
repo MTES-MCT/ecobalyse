@@ -9,16 +9,9 @@ module Views.Generic exposing
 import Autocomplete exposing (Autocomplete)
 import Data.AutocompleteSelector as AutocompleteSelector
 import Data.Country.Code as CountryCode
-import Data.Generic as Generic
-    exposing
-        ( Index
-        , ProductionItem
-        , Quantity
-        , Requirements
-        , TargetElement
-        , TargetItem
-        )
+import Data.Generic as Generic exposing (Requirements)
 import Data.Generic.Config as Config
+import Data.Generic.Item exposing (Index, ProductionItem, Quantity, TargetElement, TargetItem)
 import Data.Generic.LifeCycle as LifeCycle exposing (EndOfLifeMaterialImpacts, LifeCycle)
 import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Generic.Query as Query exposing (ExpandedQuantifiedProcess, Query)
