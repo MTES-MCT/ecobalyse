@@ -44718,7 +44718,7 @@
     "elecKwh": 0,
     "heatMJ": 0,
     "id": "a80dba1a-404d-4f21-bdde-d3c61c3fcfc4",
-    "impacts": { "ecs": 4372.0 },
+    "impacts": { "ecs": 21370.0 },
     "landOccupation": null,
     "location": null,
     "massPerUnit": null,
