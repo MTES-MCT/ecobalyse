@@ -164,6 +164,7 @@ applyDeadstockToProductMass requirements query ({ productMass } as lifeCycle) =
             productMass |> applyDeadstockQtyVariation requirements query
     }
 
+
 applyDurability : Maybe Unit.Ratio -> LifeCycle -> Impacts
 applyDurability maybeDurability =
     sumLifeCycleImpacts
@@ -337,7 +338,6 @@ complementPoints : ComplementsResultsImpacts -> Impact
 complementPoints =
     Complement.mergeComplementsResultsImpacts
         >> ImpactSet.getImpact Definition.Ecs
-
 
 
 {-| Computes impacts from a list of available components, processes and specified component items
@@ -876,6 +876,7 @@ deadstockQtyVariation requirements query =
         |> Query.getDeadstocks requirements
         |> Unit.wasteToQtyVariation
 
+
 empty : LifeCycle
 empty =
     { assembly = Results.empty
@@ -1079,8 +1080,6 @@ errors =
     }
 
 
-
-
 {-| Get an element's results at a given location in the results tree.
 -}
 getElementResult : ( Index, Index ) -> Results -> Result String Results
@@ -1217,6 +1216,7 @@ getQueryQtyVariations ({ db } as requirements) query =
                     -- deadstock is the last quantity variation: unsold goods are already assembled
                     ++ [ deadstockQtyVariation requirements query ]
             )
+
 
 {-| Create a list of expanded elements with their associated results and parent item quantity.
 -}

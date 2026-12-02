@@ -46,7 +46,7 @@ type alias Config =
 Note: `Data.Generic.Requirements.DataContainer` can't be used here to prevent circular imports.
 
 -}
-type alias DataContainer db =
+type alias Db db =
     { db
         | countries : List Country
         , processes : List Process
@@ -129,7 +129,7 @@ type alias UseConfig =
     }
 
 
-decode : DataContainer db -> Decoder Config
+decode : Db db -> Decoder Config
 decode { countries, processes } =
     Decode.succeed Config
         |> DU.strictOptionalWithDefault "defaultExamples" (Sector.decodeDict Uuid.decoder) (AnyDict.empty Sector.toString)
@@ -258,7 +258,7 @@ getDocLink { docLinks } sector key =
             docLinks.default |> Dict.get key
 
 
-parse : DataContainer db -> String -> Result String Config
+parse : Db db -> String -> Result String Config
 parse db =
     Decode.decodeString (decode db)
         >> Result.mapError Decode.errorToString
