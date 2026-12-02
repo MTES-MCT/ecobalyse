@@ -9730,7 +9730,7 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "concerte",
+    "alias": "concrete",
     "comment": "Adapted from BAFU 'Concrete, normal, at plant', 2380 kg/m3",
     "database": "BAFU 2025v2",
     "exchanges": [
