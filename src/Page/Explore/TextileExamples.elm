@@ -49,7 +49,7 @@ table { db } { maxScore, maxPer100g } { detailed, sector } =
                         -- The example provides specific trims
                         Just trims ->
                             trims
-                                |> List.map (Item.itemToString db)
+                                |> List.map (Item.toString db)
                                 |> RE.combine
                                 |> Result.map
                                     (String.join ", "

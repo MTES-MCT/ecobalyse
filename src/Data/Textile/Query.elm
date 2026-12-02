@@ -162,7 +162,7 @@ decode =
         |> DU.strictOptional "printing" Printing.decode
         |> Pipe.required "product" (Decode.map Product.Id Decode.string)
         |> DU.strictOptional "surfaceMass" Unit.decodeSurfaceMass
-        |> DU.strictOptional "trims" (Decode.list Item.decodeItem)
+        |> DU.strictOptional "trims" (Decode.list Item.decode)
         |> Pipe.optional "upcycled" Decode.bool False
         |> DU.strictOptional "yarnSize" Unit.decodeYarnSize
 
@@ -207,7 +207,7 @@ encode query =
         , ( "printing", query.printing |> Maybe.map Printing.encode )
         , ( "product", query.product |> Product.idToString |> Encode.string |> Just )
         , ( "surfaceMass", query.surfaceMass |> Maybe.map Unit.encodeSurfaceMass )
-        , ( "trims", query.trims |> Maybe.map (Encode.list Item.encodeItem) )
+        , ( "trims", query.trims |> Maybe.map (Encode.list Item.encode) )
         , ( "upcycled", Encode.bool query.upcycled |> Just )
         , ( "yarnSize", query.yarnSize |> Maybe.map Unit.encodeYarnSize )
         ]

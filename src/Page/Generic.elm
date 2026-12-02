@@ -1078,7 +1078,7 @@ selectProductionItem query autocompleteState ({ model, session } as pageUpdate) 
                     }
 
                 targetItem =
-                    ( Generic.emptyComponent, newItemIndex )
+                    ( Generic.empty, newItemIndex )
             in
             case
                 { query | items = query.items ++ [ newItem ] }
@@ -1463,7 +1463,7 @@ simulatorView ({ componentConfig } as session) ({ genericSector } as model) =
             [ let
                 lifeCycle =
                     model.lifeCycle
-                        |> Result.withDefault LifeCycle.emptyLifeCycle
+                        |> Result.withDefault LifeCycle.empty
               in
               SidebarView.view
                 { noOp = NoOp

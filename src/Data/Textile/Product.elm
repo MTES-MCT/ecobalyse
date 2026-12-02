@@ -128,7 +128,7 @@ decode processes =
         |> Pipe.required "making" decodeMakingOptions
         |> Pipe.required "name" Decode.string
         |> Pipe.required "surfaceMass" Unit.decodeSurfaceMass
-        |> Pipe.required "trims" (Decode.list Item.decodeItem)
+        |> Pipe.required "trims" (Decode.list Item.decode)
         |> Pipe.required "use" (decodeUseOptions processes)
         |> Pipe.required "yarnSize" Unit.decodeYarnSize
 
@@ -172,7 +172,7 @@ encode v =
         , ( "name", Encode.string v.name )
         , ( "fabric", Fabric.encode v.fabric )
         , ( "making", encodeMakingOptions v.making )
-        , ( "trims", Encode.list Item.encodeItem v.trims )
+        , ( "trims", Encode.list Item.encode v.trims )
         , ( "use", encodeUseOptions v.use )
         , ( "endOfLife", encodeEndOfLifeOptions v.endOfLife )
         ]

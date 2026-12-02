@@ -41,22 +41,22 @@ suite =
             [ suiteFromResult "setupRequirements"
                 (GTU.createTestRequirements db)
                 (\requirements ->
-                    [ it "queryToString with an empty query"
-                        (Query.queryToString db empty
+                    [ it "toString with an empty query"
+                        (Query.toString db empty
                             |> Expect.equal (Ok "")
                         )
-                    , itFromResult "queryToString with a product category"
+                    , itFromResult "toString with a product category"
                         (List.head db.products
                             |> Result.fromMaybe "No product categories in db"
                             |> Result.andThen
                                 (\product ->
                                     { empty | product = Just product.id }
-                                        |> Query.queryToString db
+                                        |> Query.toString db
                                         |> Result.map (\description -> ( product.label, description ))
                                 )
                         )
                         (\( label, description ) -> Expect.equal label description)
-                    , suiteFromResult "queryToString with items, assembly, packaging, distribution and consumption"
+                    , suiteFromResult "toString with items, assembly, packaging, distribution and consumption"
                         (""" { "components": [
                                  { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
                                    "quantity": 1,
@@ -86,7 +86,7 @@ suite =
                                  { "amount": 1, "processId": "931c9bb0-619a-5f75-b41b-ab8061e2ad92" }
                                ]
                              }"""
-                            |> decodeJsonThen (Query.decode db.processes) (Query.queryToString db)
+                            |> decodeJsonThen (Query.decode db.processes) (Query.toString db)
                         )
                         (\description ->
                             [ it "should have the expected items description"
@@ -185,7 +185,7 @@ suite =
                                         | consumptions =
                                             Just [ Consumption.consumption (Just (Amount.fromFloat -1)) steelProcess.id ]
                                      }
-                                        |> Query.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
+                                        |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
                                         |> expectResultErrorContains "Une quantité doit être supérieure ou égale à zéro"
                                     )
                                 ]
@@ -193,25 +193,25 @@ suite =
                                 [ it "should accept a distribution process" <|
                                     (empty
                                         |> Query.updateDistribution (Just dryDistributionProcess.id)
-                                        |> Query.validateQuery requirements
+                                        |> Query.validate requirements
                                         |> Expect.ok
                                     )
                                 , it "should reject a distribution referencing a missing process" <|
                                     (empty
                                         |> Query.updateDistribution (Just nonExistingProcessId)
-                                        |> Query.validateQuery requirements
+                                        |> Query.validate requirements
                                         |> expectResultErrorContains "Procédé introuvable par id"
                                     )
                                 , it "should reject a distribution referencing a process that is not a distribution" <|
                                     (empty
                                         |> Query.updateDistribution (Just sawingProcess.id)
-                                        |> Query.validateQuery requirements
+                                        |> Query.validate requirements
                                         |> expectResultErrorContains "Le procédé n'est pas une distribution"
                                     )
                                 , it "should reject a distribution referencing a process that does not accept a volume" <|
                                     (empty
                                         |> Query.updateDistribution (Just dryDistributionProcess.id)
-                                        |> Query.validateQuery
+                                        |> Query.validate
                                             (requirements
                                                 |> GTU.updateRequirementsProcess dryDistributionProcess
                                                     (\p -> { p | unit = Process.SquareMeter })
@@ -221,7 +221,7 @@ suite =
                                 , it "should reject a distribution referencing a process with the wrong sector" <|
                                     (empty
                                         |> Query.updateDistribution (Just dryDistributionProcess.id)
-                                        |> Query.validateQuery
+                                        |> Query.validate
                                             (requirements
                                                 |> GTU.updateRequirementsProcess dryDistributionProcess
                                                     (\p -> { p | sectors = [] })
@@ -239,7 +239,7 @@ suite =
                                     validateDurability sector durability =
                                         empty
                                             |> Query.updateDurability (Unit.ratio durability)
-                                            |> Query.validateQuery { requirements | sector = Sector.Generic sector }
+                                            |> Query.validate { requirements | sector = Sector.Generic sector }
                                  in
                                  [ it "should accept a durability param enabled by config"
                                     (validateDurability Sector.Object 1.42
@@ -316,7 +316,7 @@ suite =
                                         | consumptions =
                                             Just [ Consumption.consumption (Just (Amount.fromFloat 1)) nonExistingProcessId ]
                                      }
-                                        |> Query.validateQuery requirements
+                                        |> Query.validate requirements
                                         |> expectResultErrorContains ("Aucun procédé scopé Objets avec cet id: " ++ Process.idToString nonExistingProcessId)
                                     )
                                 , it "should reject a consumption referencing a process with the wrong sector" <|
@@ -325,7 +325,7 @@ suite =
                                             -- Note: the sawing process isn't sectored for Food2
                                             Just [ Consumption.consumption (Just (Amount.fromFloat 1)) sawingProcess.id ]
                                      }
-                                        |> Query.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
+                                        |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
                                         |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString sawingProcess.id)
                                     )
                                 , itFromResult "should reject a productmassdependent consumption with an amount"
@@ -334,7 +334,7 @@ suite =
                                         { empty
                                             | consumptions = Just [ Consumption.consumption (Just (Amount.fromFloat 1)) oven.id ]
                                         }
-                                            |> Query.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
+                                            |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
                                             |> expectResultErrorContains "le champ amount n'est pas accepté"
                                     )
                                 , itFromResult "should reject a non-productmassdependent consumption without an amount"
@@ -345,7 +345,7 @@ suite =
                                         { empty
                                             | consumptions = Just [ Consumption.consumption Nothing packaging.id ]
                                         }
-                                            |> Query.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
+                                            |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
                                             |> expectResultErrorContains "le champ amount est requis"
                                     )
                                 , it "should reject a packaging referencing a missing process" <|
@@ -354,7 +354,7 @@ suite =
                                             [ Query.packaging (Amount.fromFloat 1) nonExistingProcessId
                                             ]
                                      }
-                                        |> Query.validateQuery requirements
+                                        |> Query.validate requirements
                                         |> expectResultErrorContains ("Aucun procédé scopé Objets avec cet id: " ++ Process.idToString nonExistingProcessId)
                                     )
                                 , it "should reject a packaging referencing a process with the wrong sector" <|
@@ -364,7 +364,7 @@ suite =
                                             [ Query.packaging (Amount.fromFloat 1) sawingProcess.id
                                             ]
                                      }
-                                        |> Query.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
+                                        |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
                                         |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString sawingProcess.id)
                                     )
                                 ]
@@ -872,7 +872,7 @@ suite =
                                 |> Result.andThen
                                     (\id ->
                                         { empty | product = Just id }
-                                            |> Query.validateQuery requirements
+                                            |> Query.validate requirements
                                     )
                                 |> expectResultErrorContains "Catégorie de produit introuvable"
                             )

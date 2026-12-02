@@ -546,7 +546,7 @@ encode inputs =
         , ( "printing", inputs.printing |> Maybe.map Printing.encode |> Maybe.withDefault Encode.null )
         , ( "product", Product.encode inputs.product )
         , ( "surfaceMass", inputs.surfaceMass |> Maybe.map Unit.encodeSurfaceMass |> Maybe.withDefault Encode.null )
-        , ( "trims", Encode.list Item.encodeItem inputs.trims )
+        , ( "trims", Encode.list Item.encode inputs.trims )
         , ( "upcycled", Encode.bool inputs.upcycled )
         , ( "yarnSize", inputs.yarnSize |> Maybe.map Unit.encodeYarnSize |> Maybe.withDefault Encode.null )
         ]

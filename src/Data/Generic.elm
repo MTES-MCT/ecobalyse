@@ -15,7 +15,7 @@ module Data.Generic exposing
     , decodeUnitMass
     , elementMassShare
     , elementToString
-    , emptyComponent
+    , empty
     , encodeElement
     , encodeId
     , expandElement
@@ -293,8 +293,8 @@ elementsToString db component =
         |> Result.map (String.join " | ")
 
 
-emptyComponent : Component
-emptyComponent =
+empty : Component
+empty =
     { comment = Nothing
     , elements = []
     , id = Nothing

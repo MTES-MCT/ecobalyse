@@ -101,7 +101,7 @@ decodeGenericQueryBody : Generic.Config -> Db -> GenericSector -> Encode.Value -
 decodeGenericQueryBody config db genericSector body =
     decodeGenericQuery db.processes body
         |> Result.andThen
-            (GenericQuery.validateQuery
+            (GenericQuery.validate
                 { config = config
                 , db = db
                 , sector = Sector.Generic genericSector

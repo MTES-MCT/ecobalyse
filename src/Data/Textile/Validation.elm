@@ -42,7 +42,7 @@ validate db query =
         |> Validation.ok "printing" query.printing
         |> Validation.check "product" (validateProduct db query.product)
         |> Validation.maybe "surfaceMass" query.surfaceMass validateSurfaceMass
-        |> Validation.maybe "trims" query.trims (List.map (Item.validateItem db.components) >> RE.combine)
+        |> Validation.maybe "trims" query.trims (List.map (Item.validate db.components) >> RE.combine)
         |> Validation.ok "upcycled" query.upcycled
         |> Validation.maybe "yarnSize" query.yarnSize validateYarnSize
 

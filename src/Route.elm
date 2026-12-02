@@ -99,7 +99,7 @@ parseGenericSimulatorRoutes =
             sectorParser
                 </> Parser.s "simulator"
                 </> ImpactSet.parseTrigram
-                </> GenericQuery.parseBase64Query
+                </> GenericQuery.parseBase64
         , Parser.map GenericSimulatorExample
             (sectorParser
                 </> Parser.s "edit-example"
@@ -228,7 +228,7 @@ toString route =
                     [ Sector.toString (Sector.Generic genericSector)
                     , "simulator"
                     , Definition.toString trigram
-                    , GenericQuery.encodeBase64Query query
+                    , GenericQuery.encodeBase64 query
                     ]
 
                 GenericSimulator genericSector trigram Nothing ->

@@ -82,15 +82,15 @@ suite =
                                 (Expect.equal Nothing)
                             , itFromResult "should preserve an existing custom name when adding an element"
                                 ([ Item.createItem Nothing ]
-                                    |> Item.addElement ( Generic.emptyComponent, 0 ) validMaterial
-                                    |> Result.map (Item.updateItemCustomName ( Generic.emptyComponent, 0 ) "custom label")
-                                    |> Result.andThen (Item.addElement ( Generic.emptyComponent, 0 ) validMaterial)
+                                    |> Item.addElement ( Generic.empty, 0 ) validMaterial
+                                    |> Result.map (Item.updateItemCustomName ( Generic.empty, 0 ) "custom label")
+                                    |> Result.andThen (Item.addElement ( Generic.empty, 0 ) validMaterial)
                                     |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
                                 )
                                 (Expect.equal (Just "custom label"))
                             , itFromResult "should use raw material name when adding the first element to an item"
                                 ([ Item.createItem Nothing ]
-                                    |> Item.addElement ( Generic.emptyComponent, 0 ) validMaterial
+                                    |> Item.addElement ( Generic.empty, 0 ) validMaterial
                                     |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
                                 )
                                 (Expect.equal validMaterial.displayName)
@@ -142,13 +142,13 @@ suite =
                                     ( testComponent, 0 )
 
                                 itemsWithMaterialCountry =
-                                    decodeJson (Decode.list Item.decodeItem) <|
+                                    decodeJson (Decode.list Item.decode) <|
                                         """ [ { "quantity": 1, "custom": { "name": "Test", "elements": [
                                             { "amount": 1, "material": { "id": "6527710e-2434-5347-9bef-2205e0aa4f66", "country": "FR" }, "transforms": [] }
                                         ] } } ] """
 
                                 itemsWithExistingTransform =
-                                    decodeJson (Decode.list Item.decodeItem) <|
+                                    decodeJson (Decode.list Item.decode) <|
                                         """ [ { "quantity": 1, "custom": { "name": "Test", "elements": [
                                             { "amount": 1, "material": { "id": "6527710e-2434-5347-9bef-2205e0aa4f66", "country": "FR" }, "transforms": [
                                                 { "id": "111539de-deea-588a-9581-6f6ceaa2dfa9", "country": "DE" }
@@ -183,15 +183,15 @@ suite =
                         )
                     , describe "Unit mass handling" <|
                         unitMassTestSuite requirements fixtures
-                    , describe "decodeItem"
+                    , describe "decode"
                         [ it "should decode an item"
                             ("""{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }"""
-                                |> decodeJson Item.decodeItem
+                                |> decodeJson Item.decode
                                 |> Expect.ok
                             )
                         , it "should decode a catalogue item without a custom payload"
                             ("""{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }"""
-                                |> decodeJson Item.decodeItem
+                                |> decodeJson Item.decode
                                 |> Result.map .custom
                                 |> Expect.equal (Ok Nothing)
                             )
@@ -210,7 +210,7 @@ suite =
                                     ]
                                   }
                                 }"""
-                                |> decodeJsonThen Item.decodeItem
+                                |> decodeJsonThen Item.decode
                                     (.custom
                                         >> Maybe.andThen (.elements >> LE.getAt 0)
                                         >> Maybe.map (.material >> .country)
@@ -236,7 +236,7 @@ suite =
                                     ]
                                   }
                                 }"""
-                                |> decodeJsonThen Item.decodeItem
+                                |> decodeJsonThen Item.decode
                                     (.custom
                                         >> Maybe.andThen (.elements >> LE.getAt 0)
                                         >> Maybe.andThen (.transforms >> LE.getAt 0)
@@ -256,7 +256,7 @@ suite =
                                     }
                                   ]
                                 }"""
-                                |> decodeJsonThen Item.decodeItem
+                                |> decodeJsonThen Item.decode
                                     (.custom
                                         >> Maybe.andThen .name
                                         >> Result.fromMaybe "Missing custom name"
@@ -265,12 +265,12 @@ suite =
                             (Expect.equal "Tomate FR")
                         , it "should reject an item with an invalid nested custom object"
                             ("""{"quantity":1,"custom":{"name":"X"}}"""
-                                |> decodeJson Item.decodeItem
+                                |> decodeJson Item.decode
                                 |> expectResultErrorContains "elements"
                             )
                         , it "should reject an item with invalid elements at the root"
                             ("""{"quantity":1,"name":"X","elements":[{"amount":1}]}"""
-                                |> decodeJson Item.decodeItem
+                                |> decodeJson Item.decode
                                 |> expectResultErrorContains "material"
                             )
                         , itFromResult "should prefer a nested custom object over root elements"
@@ -293,7 +293,7 @@ suite =
                                     ]
                                   }
                                 }"""
-                                |> decodeJsonThen Item.decodeItem
+                                |> decodeJsonThen Item.decode
                                     (.custom
                                         >> Maybe.andThen .name
                                         >> Result.fromMaybe "Missing custom name"
@@ -313,8 +313,8 @@ suite =
                                     ]
                                   }
                                 }"""
-                                |> decodeJsonThen Item.decodeItem
-                                    (Item.encodeItem >> Encode.encode 0 >> Ok)
+                                |> decodeJsonThen Item.decode
+                                    (Item.encode >> Encode.encode 0 >> Ok)
                             )
                             (Expect.all
                                 [ String.contains "\"custom\"" >> Expect.equal False
@@ -336,7 +336,7 @@ suite =
                                 ]
                               }
                             }"""
-                            |> decodeJson Item.decodeItem
+                            |> decodeJson Item.decode
                             |> Result.andThen
                                 (\item ->
                                     item
@@ -356,7 +356,7 @@ suite =
                                 (Expect.equal component.name "custom name")
                             ]
                         )
-                    , itFromResult "itemToString with an existing component"
+                    , itFromResult "toString with an existing component"
                         (""" { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
                                "quantity": 1,
                                "custom": {
@@ -372,10 +372,10 @@ suite =
                                  ]
                                }
                             }"""
-                            |> decodeJsonThen Item.decodeItem (Item.itemToString db)
+                            |> decodeJsonThen Item.decode (Item.toString db)
                         )
                         (Expect.equal "1 Pied 70 cm (plein bois) [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
-                    , itFromResult "itemToString with an existing component and a custom name"
+                    , itFromResult "toString with an existing component and a custom name"
                         -- setup
                         (""" { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
                                "quantity": 1,
@@ -393,10 +393,10 @@ suite =
                                  ]
                                }
                             }"""
-                            |> decodeJsonThen Item.decodeItem (Item.itemToString db)
+                            |> decodeJsonThen Item.decode (Item.toString db)
                         )
                         (Expect.equal "1 Customized existing component [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
-                    , itFromResult "itemToString with a new component"
+                    , itFromResult "toString with a new component"
                         (""" { "quantity": 1,
                                "custom": {
                                  "name": "Custom new component",
@@ -412,7 +412,7 @@ suite =
                                  ]
                                }
                             }"""
-                            |> decodeJsonThen Item.decodeItem (Item.itemToString db)
+                            |> decodeJsonThen Item.decode (Item.toString db)
                         )
                         (Expect.equal "1 Custom new component [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
                     , suiteFromResult2 "removeElement"
@@ -423,7 +423,7 @@ suite =
                         (\testComponent material ->
                             [ itFromResult "should remove an item element"
                                 ("""[ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
-                                    |> decodeJsonThen (Decode.list Item.decodeItem)
+                                    |> decodeJsonThen (Decode.list Item.decode)
                                         (Item.addElement ( testComponent, 0 ) material
                                             >> Result.map (Item.removeElement ( ( testComponent, 0 ), 1 ))
                                         )
@@ -502,7 +502,7 @@ suite =
                         (\testComponent ->
                             [ itFromResult "should set a custom name to a component item"
                                 (""" [ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
-                                    |> decodeJsonThen (Decode.list Item.decodeItem)
+                                    |> decodeJsonThen (Decode.list Item.decode)
                                         (Item.updateItemCustomName ( testComponent, 0 ) "My custom component" >> Ok)
                                     |> Result.map
                                         (\items ->
@@ -515,10 +515,10 @@ suite =
                                 (Expect.equal (Just "My custom component"))
                             , itFromResult "should trim a custom item name when serializing it"
                                 (""" [ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
-                                    |> decodeJsonThen (Decode.list Item.decodeItem)
+                                    |> decodeJsonThen (Decode.list Item.decode)
                                         (Item.updateItemCustomName ( testComponent, 0 ) " My custom component " >> Ok)
-                                    |> Result.map (Encode.list Item.encodeItem >> Encode.encode 0)
-                                    |> Result.andThen (decodeJson (Decode.list Item.decodeItem))
+                                    |> Result.map (Encode.list Item.encode >> Encode.encode 0)
+                                    |> Result.andThen (decodeJson (Decode.list Item.decode))
                                     |> Result.map
                                         (\items ->
                                             items
@@ -530,17 +530,17 @@ suite =
                                 (Expect.equal (Just "My custom component"))
                             ]
                         )
-                    , describe "validateItem"
+                    , describe "validate"
                         [ it "should reject a non-positive quantity" <|
                             (Item.createItem Nothing
                                 |> (\item -> { item | quantity = Item.quantityFromInt 0 })
-                                |> Item.validateItem db.components
+                                |> Item.validate db.components
                                 |> expectResultErrorContains "La quantité doit être un nombre entier positif"
                             )
                         , it "should reject an item referencing a missing component" <|
                             (Generic.idFromString "64fa65b3-c2df-4fd0-958b-83965bd6aa09"
                                 |> Result.map (\badId -> Item.createItem (Just badId))
-                                |> Result.andThen (Item.validateItem db.components)
+                                |> Result.andThen (Item.validate db.components)
                                 |> expectResultErrorContains "Aucun composant avec id="
                             )
                         ]
@@ -563,7 +563,7 @@ unitMassTestSuite requirements fixtures =
                        }
                      ]
                    }"""
-                |> decodeJson Item.decodeItem
+                |> decodeJson Item.decode
 
         -- 1kg of steel with its unit mass overridden to 0.247kg
         steelWithCustomUnitMass =
@@ -573,7 +573,7 @@ unitMassTestSuite requirements fixtures =
                        { "amount": 1, "material": "6527710e-2434-5347-9bef-2205e0aa4f66" }
                      ]
                    }"""
-                |> decodeJson Item.decodeItem
+                |> decodeJson Item.decode
 
         -- Helpers
         applyToItem update item =
@@ -582,12 +582,12 @@ unitMassTestSuite requirements fixtures =
 
         updateFirstElementAmount amount =
             Amount.fromFloat amount
-                |> Item.updateElementAmount requirements.db ( ( Generic.emptyComponent, 0 ), 0 )
+                |> Item.updateElementAmount requirements.db ( ( Generic.empty, 0 ), 0 )
                 |> applyToItem
 
         finalElementAmountFromFloat float item =
             Amount.fromFloat float
-                |> Item.finalElementAmount requirements.db Generic.emptyComponent item
+                |> Item.finalElementAmount requirements.db Generic.empty item
                 |> Result.map Amount.toFloat
 
         incomingAmount results =
@@ -613,7 +613,7 @@ unitMassTestSuite requirements fixtures =
             LifeCycle.computeItemResults requirements defaultTransportOptions []
 
         toComputedResults =
-            decodeJsonThen Item.decodeItem computeItem
+            decodeJsonThen Item.decode computeItem
 
         twoKilogramElements maybeUnitMass quantity =
             let
@@ -677,7 +677,7 @@ unitMassTestSuite requirements fixtures =
                 , GTU.extractEcsImpact scaled
                     |> expectFloatMostlyEqual (GTU.extractEcsImpact unscaled * 0.25)
                 , twoKilogramElements (Just 0.5) 1
-                    |> decodeJson Item.decodeItem
+                    |> decodeJson Item.decode
                     |> Result.map
                         (\item ->
                             ( item.unitMass |> Maybe.map Mass.inKilograms
@@ -709,7 +709,7 @@ unitMassTestSuite requirements fixtures =
                      }
                   ]
                 }"""
-            |> decodeJsonThen Item.decodeItem
+            |> decodeJsonThen Item.decode
                 (\item ->
                     item
                         |> LifeCycle.computeItemResults requirements defaultTransportOptions []
@@ -746,12 +746,12 @@ unitMassTestSuite requirements fixtures =
         )
     , it "should reject a zero unitMass"
         ("""{"quantity": 1, "unitMass": 0}"""
-            |> decodeJson Item.decodeItem
+            |> decodeJson Item.decode
             |> expectResultErrorContains "strictement positive"
         )
     , it "should reject a negative unitMass"
         ("""{"quantity": 1, "unitMass": -1}"""
-            |> decodeJson Item.decodeItem
+            |> decodeJson Item.decode
             |> expectResultErrorContains "strictement positive"
         )
     , it "should fail to apply unitMass when element mass is zero"
@@ -761,7 +761,7 @@ unitMassTestSuite requirements fixtures =
                     { "amount": 1, "material": "17431e06-2973-516e-b043-be9ad405e4fb" }
                   ]
                 }"""
-            |> decodeJsonThen Item.decodeItem
+            |> decodeJsonThen Item.decode
                 (\item ->
                     case fixtures.wood of
                         Ok woodProcess ->
@@ -784,10 +784,10 @@ unitMassTestSuite requirements fixtures =
         (expectFloatMostlyEqual 0.247)
     , itFromResult "should keep the stored amount when unitMass is absent"
         (twoKilogramElements Nothing 1
-            |> decodeJsonThen Item.decodeItem
+            |> decodeJsonThen Item.decode
                 (\item ->
                     Amount.fromFloat 1
-                        |> Item.finalElementAmount requirements.db Generic.emptyComponent item
+                        |> Item.finalElementAmount requirements.db Generic.empty item
                 )
         )
         (Amount.toFloat >> expectFloatMostlyEqual 1)
@@ -840,7 +840,7 @@ unitMassTestSuite requirements fixtures =
         )
     , itFromResult "should update final amounts and clear unitMass when an element amount changes"
         (twoKilogramElements (Just 0.5) 1
-            |> decodeJsonThen Item.decodeItem
+            |> decodeJsonThen Item.decode
                 (\item ->
                     item
                         |> updateFirstElementAmount 0.4
@@ -883,10 +883,10 @@ unitMassTestSuite requirements fixtures =
                                { "amount": 1, "material": "6527710e-2434-5347-9bef-2205e0aa4f66" }
                              ]
                            }"""
-                        |> decodeJsonThen Item.decodeItem
+                        |> decodeJsonThen Item.decode
                             (\item ->
                                 item
-                                    |> applyToItem (Item.addElement ( Generic.emptyComponent, 0 ) addedMaterial)
+                                    |> applyToItem (Item.addElement ( Generic.empty, 0 ) addedMaterial)
                                     |> Result.andThen
                                         (\withExtra ->
                                             computeItem withExtra
@@ -911,11 +911,11 @@ unitMassTestSuite requirements fixtures =
         )
     , itFromResult "should omit unitMass when absent"
         ("""{"quantity": 1}"""
-            |> decodeJsonThen Item.decodeItem
+            |> decodeJsonThen Item.decode
                 (\item ->
                     Ok
                         ( item.unitMass
-                        , Item.encodeItem item |> Encode.encode 0
+                        , Item.encode item |> Encode.encode 0
                         )
                 )
         )
@@ -927,8 +927,8 @@ unitMassTestSuite requirements fixtures =
         )
     , itFromResult "should encode unitMass in kilograms when set"
         ("""{"quantity": 1, "unitMass": 0.5}"""
-            |> decodeJsonThen Item.decodeItem
-                (Item.encodeItem >> Encode.encode 0 >> Ok)
+            |> decodeJsonThen Item.decode
+                (Item.encode >> Encode.encode 0 >> Ok)
         )
         (String.contains "\"unitMass\":0.5" >> Expect.equal True)
     ]
