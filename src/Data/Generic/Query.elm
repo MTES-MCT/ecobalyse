@@ -7,13 +7,13 @@ module Data.Generic.Query exposing
     , TransportOptions
     , addAssemblyOperation
     , addConsumption
-    , decodeQuery
+    , decode
     , defaultDurability
     , defaultTransportOptions
+    , empty
     , emptyAssembly
-    , emptyQuery
+    , encode
     , encodeBase64Query
-    , encodeQuery
     , expandAssembly
     , expandConsumptions
     , expandPackagings
@@ -178,7 +178,7 @@ decodeBase64Query : String -> Result String Query
 decodeBase64Query =
     Base64.decode
         >> Result.andThen
-            (Decode.decodeString (decodeQuery [])
+            (Decode.decodeString (decode [])
                 >> Result.mapError Decode.errorToString
             )
 
@@ -207,8 +207,8 @@ decodeQuantifiedProcess =
         |> Decode.required "processId" Process.decodeId
 
 
-decodeQuery : List Process -> Decoder Query
-decodeQuery processes =
+decode : List Process -> Decoder Query
+decode processes =
     decodeAssembly
         |> Decode.andThen
             (\assembly ->
@@ -259,15 +259,8 @@ defaultTransportOptions =
     }
 
 
-emptyAssembly : Assembly
-emptyAssembly =
-    { country = Nothing
-    , operations = Nothing
-    }
-
-
-emptyQuery : Query
-emptyQuery =
+empty : Query
+empty =
     { assembly = emptyAssembly
     , consumptions = Nothing
     , distribution = Nothing
@@ -280,26 +273,15 @@ emptyQuery =
     }
 
 
-encodeBase64Query : Query -> String
-encodeBase64Query =
-    encodeQuery >> Encode.encode 0 >> Base64.encode
+emptyAssembly : Assembly
+emptyAssembly =
+    { country = Nothing
+    , operations = Nothing
+    }
 
 
-encodePackaging : Packaging -> Encode.Value
-encodePackaging (Packaging quantifiedProcess) =
-    encodeQuantifiedProcess quantifiedProcess
-
-
-encodeQuantifiedProcess : QuantifiedProcess -> Encode.Value
-encodeQuantifiedProcess v =
-    Encode.object
-        [ ( "amount", v.amount |> Amount.toFloat |> Encode.float )
-        , ( "processId", v.processId |> Process.encodeId )
-        ]
-
-
-encodeQuery : Query -> Encode.Value
-encodeQuery query =
+encode : Query -> Encode.Value
+encode query =
     EU.optionalPropertiesObject
         [ ( "assembly"
           , if query.assembly == emptyAssembly then
@@ -335,6 +317,24 @@ encodeAssembly assembly =
             [ ( "country", assembly.country |> Maybe.map CountryCode.encode )
             , ( "operations", assembly.operations |> Maybe.map (Encode.list Process.encodeId) )
             ]
+
+
+encodeBase64Query : Query -> String
+encodeBase64Query =
+    encode >> Encode.encode 0 >> Base64.encode
+
+
+encodePackaging : Packaging -> Encode.Value
+encodePackaging (Packaging quantifiedProcess) =
+    encodeQuantifiedProcess quantifiedProcess
+
+
+encodeQuantifiedProcess : QuantifiedProcess -> Encode.Value
+encodeQuantifiedProcess v =
+    Encode.object
+        [ ( "amount", v.amount |> Amount.toFloat |> Encode.float )
+        , ( "processId", v.processId |> Process.encodeId )
+        ]
 
 
 encodeTransportOptions : TransportOptions -> Maybe Encode.Value

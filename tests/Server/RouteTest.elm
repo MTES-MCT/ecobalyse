@@ -167,17 +167,17 @@ genericEndpoints db =
                     |> asTest "reject GET /object/processes/transform without materialType"
                 ]
             , describe "POST endpoints"
-                [ Query.encodeQuery query
+                [ Query.encode query
                     |> testGenericEndpoint db "/object/simulator"
                     |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok query)))
                     |> asTest "map POST /object/simulator"
                 , Encode.object []
                     |> testGenericEndpoint db "/object/simulator"
-                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Query.emptyQuery)))
+                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Query.empty)))
                     |> asTest "accept an empty JSON object"
                 , Encode.object [ ( "components", Encode.list Encode.string [] ) ]
                     |> testGenericEndpoint db "/object/simulator"
-                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Query.emptyQuery)))
+                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Query.empty)))
                     |> asTest "accept an empty components list"
                 , Encode.null
                     |> testGenericEndpoint db "/object/simulator"

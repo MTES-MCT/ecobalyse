@@ -553,7 +553,7 @@ genericExamplesExplorer session tableConfig tableState genericSector maybeId =
             }
     in
     [ scoredExamples
-        |> List.filter (Tuple.first >> .query >> (/=) Query.emptyQuery)
+        |> List.filter (Tuple.first >> .query >> (/=) Query.empty)
         |> List.sortBy (Tuple.first >> .name)
         |> Table.viewList (Tuple.first >> .id >> Data.Uuid.toString >> OpenDetail)
             tableConfig

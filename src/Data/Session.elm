@@ -42,7 +42,7 @@ import Data.Db as Db exposing (Db)
 import Data.Food.Query as FoodQuery
 import Data.Generic as Generic
 import Data.Generic.Config as GenericConfig
-import Data.Generic.Query as Query
+import Data.Generic.Query as GenericQuery
 import Data.Sector as Sector exposing (GenericSector)
 import Data.Textile.Query as TextileQuery
 import Data.User as User
@@ -56,13 +56,13 @@ import Set exposing (Set)
 
 
 type alias Queries =
-    { apparel : Query.Query
+    { apparel : GenericQuery.Query
     , food : FoodQuery.Query
-    , food2 : Query.Query
-    , furniture : Query.Query
-    , object : Query.Query
+    , food2 : GenericQuery.Query
+    , furniture : GenericQuery.Query
+    , object : GenericQuery.Query
     , textile : TextileQuery.Query
-    , veli : Query.Query
+    , veli : GenericQuery.Query
     }
 
 
@@ -207,7 +207,7 @@ saveBookmark bookmark =
 -- Queries
 
 
-genericQuery : GenericSector -> Session -> Query.Query
+genericQuery : GenericSector -> Session -> GenericQuery.Query
 genericQuery genericSector session =
     case genericSector of
         Sector.Apparel ->
@@ -231,7 +231,7 @@ updateFoodQuery foodQuery ({ queries } as session) =
     { session | queries = { queries | food = foodQuery } }
 
 
-updateGenericQuery : GenericSector -> Query.Query -> Session -> Session
+updateGenericQuery : GenericSector -> GenericQuery.Query -> Session -> Session
 updateGenericQuery genericSector query ({ queries } as session) =
     case genericSector of
         Sector.Apparel ->

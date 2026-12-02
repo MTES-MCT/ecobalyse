@@ -243,7 +243,7 @@ initFromExample session genericSector uuid =
         exampleQuery =
             example
                 |> Result.map .query
-                |> Result.withDefault Query.emptyQuery
+                |> Result.withDefault Query.empty
     in
     { activeImpactsTab = ImpactTabs.StagesImpactsTab
     , bookmarkName = exampleQuery |> suggestBookmarkName session genericSector examples
@@ -300,7 +300,7 @@ initQuery session genericSector =
                             |> Result.toMaybe
                             |> Maybe.map .query
                     )
-                |> Maybe.withDefault Query.emptyQuery
+                |> Maybe.withDefault Query.empty
 
         else
             sessionQuery
@@ -1044,7 +1044,7 @@ selectExample autocompleteState ({ model } as pageUpdate) =
     let
         exampleQuery =
             Autocomplete.selectedValue autocompleteState
-                |> Maybe.withDefault Query.emptyQuery
+                |> Maybe.withDefault Query.empty
     in
     pageUpdate
         |> updateQuery exampleQuery
@@ -1435,7 +1435,7 @@ simulatorView ({ componentConfig } as session) ({ genericSector } as model) =
             , div [ class "sticky-md-top bg-white pb-3" ]
                 [ ExampleView.view
                     { currentQuery = currentQuery
-                    , emptyQuery = Query.emptyQuery
+                    , emptyQuery = Query.empty
                     , examples = model.examples
                     , helpUrl = Nothing
                     , onOpen = SelectExampleModal >> AppendModal

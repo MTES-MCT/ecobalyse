@@ -7,13 +7,13 @@ module Data.Generic.Db exposing
 -}
 
 import Data.Example as Example exposing (Example)
-import Data.Generic.Query as Query
+import Data.Generic.Query as GenericQuery
 import Data.Process exposing (Process)
 import Result.Extra as RE
 
 
 type alias Db =
-    { examples : List (Example Query.Query)
+    { examples : List (Example GenericQuery.Query)
     }
 
 
@@ -22,6 +22,6 @@ buildFromJson processes examplesJson =
     examplesJson
         |> RE.combineMap
             (Example.decodeListFromJsonString <|
-                Query.decodeQuery processes
+                GenericQuery.decode processes
             )
         |> Result.map (List.concat >> Db)

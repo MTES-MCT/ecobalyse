@@ -92,7 +92,7 @@ suite =
                         |> Example.findByName "Boîte en plastique (1,2 kg)"
                     )
                     (\{ query } ->
-                        Query.encodeQuery query
+                        Query.encode query
                             |> createServerRequest dbs "POST" "/object/simulator"
                             |> handleRequest
                             |> Tuple.first

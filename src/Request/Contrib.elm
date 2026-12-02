@@ -4,7 +4,7 @@ module Request.Contrib exposing
     , createExampleContrib
     )
 
-import Data.Generic.Query as Query
+import Data.Generic.Query as GenericQuery
 import Data.Sector as Sector exposing (Sector)
 import Data.Session exposing (Session)
 import Json.Decode as Decode exposing (Decoder)
@@ -16,7 +16,7 @@ import Request.BackendHttp as BackendHttp exposing (WebData)
 type alias ExampleContribData =
     { description : String
     , name : String
-    , query : Query.Query
+    , query : GenericQuery.Query
     , sector : Sector
     }
 
@@ -52,6 +52,6 @@ encodeExampleContribData contribData =
     Encode.object
         [ ( "description", Encode.string contribData.description )
         , ( "name", Encode.string contribData.name )
-        , ( "query", Query.encodeQuery contribData.query )
+        , ( "query", GenericQuery.encode contribData.query )
         , ( "scope", contribData.sector |> Sector.toString |> Encode.string )
         ]

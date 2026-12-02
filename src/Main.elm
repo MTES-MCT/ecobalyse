@@ -10,7 +10,7 @@ import Data.Example as Example
 import Data.Food.Query as FoodQuery
 import Data.Generic as Generic
 import Data.Generic.Config as GenericConfig
-import Data.Generic.Query as Query
+import Data.Generic.Query as GenericQuery
 import Data.ImpactSet as ImpactSet
 import Data.Key as Key
 import Data.Notification as Notification exposing (Notification)
@@ -226,17 +226,17 @@ setupSession { flags, navKey } dbLoadingState db componentRawConfig componentCon
         , notifications = []
         , plausible = flags.plausible
         , queries =
-            { apparel = Query.emptyQuery
+            { apparel = GenericQuery.empty
             , food = FoodQuery.empty
-            , food2 = Query.emptyQuery
-            , furniture = Query.emptyQuery
-            , object = Query.emptyQuery
+            , food2 = GenericQuery.empty
+            , furniture = GenericQuery.empty
+            , object = GenericQuery.empty
             , textile =
                 db.textile.examples
                     |> Example.findByName "Tshirt coton (150g) - Majorant par défaut"
                     |> Result.map .query
                     |> Result.withDefault TextileQuery.default
-            , veli = Query.emptyQuery
+            , veli = GenericQuery.empty
             }
         , rawData =
             { config = componentRawConfig

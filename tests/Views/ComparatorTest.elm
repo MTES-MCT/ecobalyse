@@ -107,7 +107,7 @@ cookedHamBookmark db =
     }
     """
         |> String.replace "{cookedHamProcessId}" cookedHamProcessId
-        |> Decode.decodeString (Query.decodeQuery db.processes)
+        |> Decode.decodeString (Query.decode db.processes)
         |> Result.mapError Decode.errorToString
         |> Result.map
             (\query ->
