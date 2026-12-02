@@ -12,14 +12,7 @@ import Data.Split as Split
 import Data.Unit as Unit
 import Expect
 import GenericFixtures
-import GenericTestUtils
-    exposing
-        ( createTestRequirements
-        , findProcessByLabel
-        , findProductCategoryByLabel
-        , nonExistentUuid
-        , updateRequirementsProcess
-        )
+import GenericTestUtils as GTU
 import Json.Encode as Encode
 import Test exposing (..)
 import TestUtils
@@ -46,7 +39,7 @@ suite =
                     GenericFixtures.fixtures db
             in
             [ suiteFromResult "setupRequirements"
-                (createTestRequirements db)
+                (GTU.createTestRequirements db)
                 (\requirements ->
                     [ it "queryToString with an empty query"
                         (Query.queryToString db emptyQuery
@@ -177,7 +170,7 @@ suite =
                         ]
                     , suiteFromResult4 "validateQuery"
                         -- Non-existing process
-                        (Process.idFromString nonExistentUuid)
+                        (Process.idFromString GTU.nonExistentUuid)
                         -- Steel process
                         fixtures.steel
                         -- Sawing process
@@ -220,7 +213,7 @@ suite =
                                         |> Query.updateDistribution (Just dryDistributionProcess.id)
                                         |> Query.validateQuery
                                             (requirements
-                                                |> updateRequirementsProcess dryDistributionProcess
+                                                |> GTU.updateRequirementsProcess dryDistributionProcess
                                                     (\p -> { p | unit = Process.SquareMeter })
                                             )
                                         |> expectResultErrorContains "Le procédé de distribution doit accepter un volume"
@@ -230,7 +223,7 @@ suite =
                                         |> Query.updateDistribution (Just dryDistributionProcess.id)
                                         |> Query.validateQuery
                                             (requirements
-                                                |> updateRequirementsProcess dryDistributionProcess
+                                                |> GTU.updateRequirementsProcess dryDistributionProcess
                                                     (\p -> { p | sectors = [] })
                                             )
                                         |> expectResultErrorContains
@@ -336,7 +329,7 @@ suite =
                                         |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString sawingProcess.id)
                                     )
                                 , itFromResult "should reject a productmassdependent consumption with an amount"
-                                    (findProcessByLabel requirements "Cuisson au four")
+                                    (GTU.findProcessByLabel requirements "Cuisson au four")
                                     (\oven ->
                                         { emptyQuery
                                             | consumptions = Just [ Consumption.consumption (Just (Amount.fromFloat 1)) oven.id ]
@@ -404,7 +397,7 @@ suite =
                                     |> Expect.equal (Ok (Just []))
                                 )
                             , itFromResult "should decode a productmassdependent consumption as a uuid"
-                                (findProcessByLabel requirements "Cuisson au four")
+                                (GTU.findProcessByLabel requirements "Cuisson au four")
                                 (\oven ->
                                     ("""{"components":[],"consumptions":["{{id}}"]}"""
                                         |> String.replace "{{id}}" (Process.idToString oven.id)
@@ -414,7 +407,7 @@ suite =
                                         |> Expect.equal (Ok (Just [ Consumption.consumption Nothing oven.id ]))
                                 )
                             , itFromResult "should decode a productmassdependent consumption as an object without amount"
-                                (findProcessByLabel requirements "Cuisson au four")
+                                (GTU.findProcessByLabel requirements "Cuisson au four")
                                 (\oven ->
                                     ("""{"components":[],"consumptions":[{"processId":"{{id}}"}]}"""
                                         |> String.replace "{{id}}" (Process.idToString oven.id)
@@ -424,7 +417,7 @@ suite =
                                         |> Expect.equal (Ok (Just [ Consumption.consumption Nothing oven.id ]))
                                 )
                             , itFromResult "should reject a productmassdependent consumption with an amount"
-                                (findProcessByLabel requirements "Cuisson au four")
+                                (GTU.findProcessByLabel requirements "Cuisson au four")
                                 (\oven ->
                                     ("""{"components":[],"consumptions":[{"amount":1,"processId":"{{id}}"}]}"""
                                         |> String.replace "{{id}}" (Process.idToString oven.id)
@@ -524,8 +517,8 @@ suite =
                                 |> Expect.equal (Ok (Just []))
                             )
                         , itFromResult2 "should decode product category consumptions with optional amounts"
-                            (findProcessByLabel requirements "Réfrigération")
-                            (findProcessByLabel requirements "Cuisson à la poêle")
+                            (GTU.findProcessByLabel requirements "Réfrigération")
+                            (GTU.findProcessByLabel requirements "Cuisson à la poêle")
                             (\refrigeration panCooking ->
                                 ("""[{
                                       "cooling": false,
@@ -556,8 +549,8 @@ suite =
                                         )
                             )
                         , itFromResult2 "should decode product category consumptions from process ids"
-                            (findProcessByLabel requirements "Réfrigération")
-                            (findProcessByLabel requirements "Cuisson au four")
+                            (GTU.findProcessByLabel requirements "Réfrigération")
+                            (GTU.findProcessByLabel requirements "Cuisson au four")
                             (\refrigeration ovenCooking ->
                                 ("""[{
                                       "cooling": false,
@@ -585,7 +578,7 @@ suite =
                                         )
                             )
                         , itFromResult "should decode product category assembly from process ids"
-                            (findProcessByLabel requirements "Assemblage")
+                            (GTU.findProcessByLabel requirements "Assemblage")
                             (\assemblage ->
                                 ("""[{
                                       "assembly": ["{{assemblageId}}"],
@@ -638,7 +631,7 @@ suite =
                                         ]
                             )
                         , itFromResult "should reset product category-dependent fields to Nothing when selecting a product"
-                            (findProductCategoryByLabel requirements "Charcuterie")
+                            (GTU.findProductCategoryByLabel requirements "Charcuterie")
                             (\categoryProduct ->
                                 emptyQuery
                                     |> Query.updateProduct (Just categoryProduct)
@@ -651,8 +644,8 @@ suite =
                                         ]
                             )
                         , itFromResult2 "should apply category default consumptions when selecting a product"
-                            (findProductCategoryByLabel requirements "Charcuterie")
-                            (findProcessByLabel requirements "Réfrigération")
+                            (GTU.findProductCategoryByLabel requirements "Charcuterie")
+                            (GTU.findProcessByLabel requirements "Réfrigération")
                             (\categoryProduct refrigeration ->
                                 emptyQuery
                                     |> Query.updateProduct (Just categoryProduct)
@@ -661,8 +654,8 @@ suite =
                                     |> Expect.equal [ refrigeration.id ]
                             )
                         , itFromResult2 "should replace resolved consumptions when selecting another product category"
-                            (findProductCategoryByLabel requirements "Charcuterie")
-                            (findProductCategoryByLabel requirements "Produits congelés")
+                            (GTU.findProductCategoryByLabel requirements "Charcuterie")
+                            (GTU.findProductCategoryByLabel requirements "Produits congelés")
                             (\charcuterie frozen ->
                                 emptyQuery
                                     |> Query.updateProduct (Just charcuterie)
@@ -672,7 +665,7 @@ suite =
                                     |> Expect.equal (List.map .processId frozen.consumptions)
                             )
                         , itFromResult "should not reset explicit consumptions when re-selecting the same product"
-                            (findProductCategoryByLabel requirements "Charcuterie")
+                            (GTU.findProductCategoryByLabel requirements "Charcuterie")
                             (\categoryProduct ->
                                 emptyQuery
                                     |> Query.updateProduct (Just categoryProduct)
@@ -682,8 +675,8 @@ suite =
                                     |> Expect.equal (Just [])
                             )
                         , itFromResult2 "should let an explicit consumptions list take precedence over the category"
-                            (findProductCategoryByLabel requirements "Charcuterie")
-                            (findProcessByLabel requirements "Cuisson au four")
+                            (GTU.findProductCategoryByLabel requirements "Charcuterie")
+                            (GTU.findProcessByLabel requirements "Cuisson au four")
                             (\charcuterie ovenCooking ->
                                 { emptyQuery
                                     | consumptions = Just [ Consumption.consumption Nothing ovenCooking.id ]
@@ -694,7 +687,7 @@ suite =
                                     |> Expect.equal [ ovenCooking.id ]
                             )
                         , itFromResult "should let an explicit empty consumptions list take precedence over the category"
-                            (findProductCategoryByLabel requirements "Charcuterie")
+                            (GTU.findProductCategoryByLabel requirements "Charcuterie")
                             (\charcuterie ->
                                 { emptyQuery
                                     | consumptions = Just []
@@ -709,7 +702,7 @@ suite =
                                 |> Expect.equal []
                             )
                         , itFromResult "should preserve explicit consumptions so deleting them all does not leverage category defaults"
-                            (findProductCategoryByLabel requirements "Charcuterie")
+                            (GTU.findProductCategoryByLabel requirements "Charcuterie")
                             (\charcuterie ->
                                 emptyQuery
                                     |> Query.updateProduct (Just charcuterie)
@@ -720,8 +713,8 @@ suite =
                                         ]
                             )
                         , itFromResult2 "should preserve category consumptions when adding one"
-                            (findProductCategoryByLabel requirements "Charcuterie")
-                            (findProcessByLabel requirements "Cuisson au four")
+                            (GTU.findProductCategoryByLabel requirements "Charcuterie")
+                            (GTU.findProcessByLabel requirements "Cuisson au four")
                             (\charcuterie ovenCooking ->
                                 emptyQuery
                                     |> Query.updateProduct (Just charcuterie)
@@ -731,8 +724,8 @@ suite =
                                     |> Expect.equal (List.map .processId charcuterie.consumptions ++ [ ovenCooking.id ])
                             )
                         , itFromResult2 "should not update the amount of a productmassdependent consumption"
-                            (findProductCategoryByLabel requirements "Charcuterie")
-                            (findProcessByLabel requirements "Réfrigération")
+                            (GTU.findProductCategoryByLabel requirements "Charcuterie")
+                            (GTU.findProcessByLabel requirements "Réfrigération")
                             (\charcuterie refrigeration ->
                                 emptyQuery
                                     |> Query.updateProduct (Just charcuterie)
@@ -741,7 +734,7 @@ suite =
                                     |> Expect.equal (Just [ Consumption.consumption Nothing refrigeration.id ])
                             )
                         , itFromResult "should update a non-productmassdependent consumption amount"
-                            (findProcessByLabel requirements "Sachet en plastique (PE) flow pack et étui carton pour pizza, réfrigérée - 380g")
+                            (GTU.findProcessByLabel requirements "Sachet en plastique (PE) flow pack et étui carton pour pizza, réfrigérée - 380g")
                             (\packaging ->
                                 { emptyQuery
                                     | consumptions = Just [ Consumption.consumption (Just (Amount.fromFloat 1)) packaging.id ]
@@ -751,8 +744,8 @@ suite =
                                     |> Expect.equal (Just [ Consumption.consumption (Just (Amount.fromFloat 3)) packaging.id ])
                             )
                         , itFromResult2 "should apply category default assembly operations when selecting a product"
-                            (findProductCategoryByLabel requirements "VAEs de moins de 100kg")
-                            (findProcessByLabel requirements "Assemblage")
+                            (GTU.findProductCategoryByLabel requirements "VAEs de moins de 100kg")
+                            (GTU.findProcessByLabel requirements "Assemblage")
                             (\categoryProduct assemblage ->
                                 emptyQuery
                                     |> Query.updateProduct (Just categoryProduct)
@@ -760,8 +753,8 @@ suite =
                                     |> Expect.equal [ assemblage.id ]
                             )
                         , itFromResult2 "should replace resolved assembly operations when selecting another product category"
-                            (findProductCategoryByLabel requirements "VAEs de moins de 100kg")
-                            (findProductCategoryByLabel requirements "Charcuterie")
+                            (GTU.findProductCategoryByLabel requirements "VAEs de moins de 100kg")
+                            (GTU.findProductCategoryByLabel requirements "Charcuterie")
                             (\bikes charcuterie ->
                                 emptyQuery
                                     |> Query.updateProduct (Just bikes)
@@ -772,7 +765,7 @@ suite =
                                         ]
                             )
                         , itFromResult "should not reset explicit assembly operations when re-selecting the same product"
-                            (findProductCategoryByLabel requirements "VAEs de moins de 100kg")
+                            (GTU.findProductCategoryByLabel requirements "VAEs de moins de 100kg")
                             (\categoryProduct ->
                                 emptyQuery
                                     |> Query.updateProduct (Just categoryProduct)
@@ -785,8 +778,8 @@ suite =
                                     |> Expect.equal (Just [])
                             )
                         , itFromResult2 "should let an explicit assembly operations list take precedence over the category"
-                            (findProductCategoryByLabel requirements "VAEs de moins de 100kg")
-                            (findProcessByLabel requirements "Assemblage - calcul réglementaire Score Environnemental VE")
+                            (GTU.findProductCategoryByLabel requirements "VAEs de moins de 100kg")
+                            (GTU.findProcessByLabel requirements "Assemblage - calcul réglementaire Score Environnemental VE")
                             (\bikes regulatoryAssemblage ->
                                 { emptyQuery
                                     | assembly = { emptyAssembly | operations = Just [ regulatoryAssemblage.id ] }
@@ -796,7 +789,7 @@ suite =
                                     |> Expect.equal [ regulatoryAssemblage.id ]
                             )
                         , itFromResult "should let an explicit empty assembly operations list take precedence over the category"
-                            (findProductCategoryByLabel requirements "VAEs de moins de 100kg")
+                            (GTU.findProductCategoryByLabel requirements "VAEs de moins de 100kg")
                             (\bikes ->
                                 { emptyQuery
                                     | assembly = { emptyAssembly | operations = Just [] }
@@ -811,7 +804,7 @@ suite =
                                 |> Expect.equal []
                             )
                         , itFromResult "should preserve explicit assembly operations so deleting them all does not leverage category defaults"
-                            (findProductCategoryByLabel requirements "VAEs de moins de 100kg")
+                            (GTU.findProductCategoryByLabel requirements "VAEs de moins de 100kg")
                             (\bikes ->
                                 emptyQuery
                                     |> Query.updateProduct (Just bikes)
@@ -822,8 +815,8 @@ suite =
                                         ]
                             )
                         , itFromResult2 "should preserve category assembly operations when adding one"
-                            (findProductCategoryByLabel requirements "VAEs de moins de 100kg")
-                            (findProcessByLabel requirements "Assemblage - calcul réglementaire Score Environnemental VE")
+                            (GTU.findProductCategoryByLabel requirements "VAEs de moins de 100kg")
+                            (GTU.findProcessByLabel requirements "Assemblage - calcul réglementaire Score Environnemental VE")
                             (\bikes regulatoryAssemblage ->
                                 emptyQuery
                                     |> Query.updateProduct (Just bikes)
@@ -832,7 +825,7 @@ suite =
                                     |> Expect.equal (bikes.assembly ++ [ regulatoryAssemblage.id ])
                             )
                         , itFromResult "should use product category cooling when the query doesn't set it"
-                            (findProductCategoryByLabel requirements "Charcuterie")
+                            (GTU.findProductCategoryByLabel requirements "Charcuterie")
                             (\charcuterie ->
                                 emptyQuery
                                     |> Query.updateProduct (Just charcuterie)
@@ -840,7 +833,7 @@ suite =
                                     |> Expect.equal True
                             )
                         , itFromResult "should let an explicit cooling value have precedence over product category defaults"
-                            (findProductCategoryByLabel requirements "Charcuterie")
+                            (GTU.findProductCategoryByLabel requirements "Charcuterie")
                             (\charcuterie ->
                                 emptyQuery
                                     |> Query.updateProduct (Just charcuterie)
@@ -849,7 +842,7 @@ suite =
                                     |> Expect.equal False
                             )
                         , itFromResult "should disable product category cooling when the query doesn't set it"
-                            (findProductCategoryByLabel requirements "Céréales brutes")
+                            (GTU.findProductCategoryByLabel requirements "Céréales brutes")
                             (\cereals ->
                                 emptyQuery
                                     |> Query.updateProduct (Just cereals)
@@ -857,7 +850,7 @@ suite =
                                     |> Expect.equal False
                             )
                         , itFromResult "should resolve product category distribution when the query doesn't set it"
-                            (findProductCategoryByLabel requirements "Charcuterie")
+                            (GTU.findProductCategoryByLabel requirements "Charcuterie")
                             (\charcuterie ->
                                 emptyQuery
                                     |> Query.updateProduct (Just charcuterie)
@@ -865,8 +858,8 @@ suite =
                                     |> Expect.equal charcuterie.distribution
                             )
                         , itFromResult2 "should let explicit distribution taking precedence over product category value"
-                            (findProductCategoryByLabel requirements "Charcuterie")
-                            (findProductCategoryByLabel requirements "Produits congelés")
+                            (GTU.findProductCategoryByLabel requirements "Charcuterie")
+                            (GTU.findProductCategoryByLabel requirements "Produits congelés")
                             (\charcuterie frozen ->
                                 emptyQuery
                                     |> Query.updateProduct (Just charcuterie)
@@ -875,7 +868,7 @@ suite =
                                     |> Expect.equal frozen.distribution
                             )
                         , it "should reject a query carrying an unknown product id" <|
-                            (Product.idFromString nonExistentUuid
+                            (Product.idFromString GTU.nonExistentUuid
                                 |> Result.andThen
                                     (\id ->
                                         { emptyQuery | product = Just id }

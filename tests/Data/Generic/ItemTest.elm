@@ -13,7 +13,7 @@ import Data.Process.Category as Category
 import Data.Split as Split
 import Expect
 import GenericFixtures exposing (chair)
-import GenericTestUtils exposing (createTestRequirements, extractEcsImpact, updateRequirementsProcess)
+import GenericTestUtils as GTU
 import Json.Decode as Decode
 import Json.Encode as Encode
 import List.Extra as LE
@@ -47,7 +47,7 @@ suite =
                     GenericFixtures.fixtures db
             in
             [ suiteFromResult "setupRequirements"
-                (createTestRequirements db)
+                (GTU.createTestRequirements db)
                 (\requirements ->
                     [ suiteFromResult3 "addElement"
                         -- setup
@@ -674,8 +674,8 @@ unitMassTestSuite requirements fixtures =
                 , Results.extractMass scaled
                     |> Mass.inKilograms
                     |> expectFloatMostlyEqual (Results.extractUnitMass scaled |> Mass.inKilograms)
-                , extractEcsImpact scaled
-                    |> expectFloatMostlyEqual (extractEcsImpact unscaled * 0.25)
+                , GTU.extractEcsImpact scaled
+                    |> expectFloatMostlyEqual (GTU.extractEcsImpact unscaled * 0.25)
                 , twoKilogramElements (Just 0.5) 1
                     |> decodeJson Item.decodeItem
                     |> Result.map
@@ -768,7 +768,7 @@ unitMassTestSuite requirements fixtures =
                             item
                                 |> LifeCycle.computeItemResults
                                     (requirements
-                                        |> updateRequirementsProcess woodProcess
+                                        |> GTU.updateRequirementsProcess woodProcess
                                             (\process -> { process | massPerUnit = Nothing })
                                     )
                                     defaultTransportOptions

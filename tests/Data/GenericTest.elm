@@ -8,13 +8,7 @@ import Data.Process as Process
 import Data.Sector as Sector
 import Data.Split as Split
 import Expect
-import GenericTestUtils
-    exposing
-        ( createTestRequirements
-        , extractEcsImpact
-        , findProcessByLabel
-        , nonExistentUuid
-        )
+import GenericTestUtils as GTU
 import List.Extra as LE
 import Mass
 import Quantity
@@ -36,7 +30,7 @@ suite =
     suiteWithDb "Data.Generic" <|
         \db ->
             [ suiteFromResult "setupRequirements"
-                (createTestRequirements db)
+                (GTU.createTestRequirements db)
                 (\requirements ->
                     [ describe "applyDefaultOrigins"
                         [ suiteFromResult "process default origin handling"
@@ -81,11 +75,11 @@ suite =
                                 , itFromResult2 "should include that origin in the component score"
                                     (mashedTomato
                                         |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
-                                        |> Result.map extractEcsImpact
+                                        |> Result.map GTU.extractEcsImpact
                                     )
                                     (withoutMaterialCountry
                                         |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
-                                        |> Result.map extractEcsImpact
+                                        |> Result.map GTU.extractEcsImpact
                                     )
                                     (\withDefaultOrigin withoutOrigin ->
                                         withoutOrigin
@@ -113,10 +107,10 @@ suite =
                                     """
                                         |> String.replace "{{tomatoId}}" (Process.idToString tomato.id)
                                         |> String.replace "{{cookingId}}" (Process.idToString cooking.id)
-                                        |> String.replace "{{unknownId}}" nonExistentUuid
+                                        |> String.replace "{{unknownId}}" GTU.nonExistentUuid
                                 )
-                                |> RE.andMap (findProcessByLabel requirements "Tomate FR")
-                                |> RE.andMap (findProcessByLabel requirements "Cuisson des fruits et légumes frais")
+                                |> RE.andMap (GTU.findProcessByLabel requirements "Tomate FR")
+                                |> RE.andMap (GTU.findProcessByLabel requirements "Cuisson des fruits et légumes frais")
                                 |> Result.andThen (decodeJson Generic.decode)
                             )
                             (\fixture ->
