@@ -17582,7 +17582,7 @@
     "categories": ["use"],
     "comment": "https://github.com/MTES-MCT/ecobalyse/issues/3054",
     "density": 0,
-    "displayName": "Utilisation : Impact hors repassage (Tout accessoires textile)",
+    "displayName": "Utilisation : impact hors repassage (tous accessoires textiles)",
     "elecMJ": 0.81,
     "heatMJ": 0,
     "id": "d306280e-27e5-475c-ae4d-6462c43ff684",
