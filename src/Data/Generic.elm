@@ -1,33 +1,24 @@
 module Data.Generic exposing
-    ( DataContainer
-    , Requirements
+    ( compute
+    , toStagesImpacts
     )
 
-import Data.Country exposing (Country)
-import Data.Generic.Component as Component
-import Data.Generic.Config exposing (Config)
-import Data.Generic.ProductCategory exposing (ProductCategory)
-import Data.Impact.Definition exposing (Definitions)
-import Data.Process exposing (Process)
-import Data.Sector exposing (Sector)
-import Data.Transport as Transport
+import Data.Db exposing (Db)
+import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
+import Data.Generic.Query as Query
+import Data.Generic.Requirements exposing (Requirements)
+import Data.Impact.Definition as Definition
+import Data.ImpactSet as ImpactSet
+import Data.Stages as Stages
 
 
-{-| A Db-like interface holding components and processes
--}
-type alias DataContainer db =
-    { db
-        | components : List Component.Component
-        , countries : List Country
-        , definitions : Definitions
-        , distances : Transport.Distances
-        , processes : List Process
-        , products : List ProductCategory
-    }
+compute : Requirements Db -> Query.Query -> Result String LifeCycle
+compute requirements =
+    Query.validate requirements
+        >> Result.andThen (LifeCycle.compute requirements)
 
 
-type alias Requirements db =
-    { config : Config
-    , db : DataContainer db
-    , sector : Sector
-    }
+toStagesImpacts : Definition.Trigram -> LifeCycle -> ImpactSet.StagesImpacts
+toStagesImpacts trigram =
+    LifeCycle.stagesImpacts
+        >> Stages.map (Maybe.map (ImpactSet.getImpact trigram))

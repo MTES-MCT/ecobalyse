@@ -51,17 +51,13 @@ import Data.Common.DecodeUtils as DU
 import Data.Common.EncodeUtils as EU
 import Data.Country as Country
 import Data.Country.Code as CountryCode
-import Data.Generic exposing (DataContainer, Requirements)
 import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Generic.Component as Component
 import Data.Generic.Config as Config
 import Data.Generic.Consumption as Consumption exposing (Consumption)
-import Data.Generic.Item as Item
-    exposing
-        ( Index
-        , Item
-        )
+import Data.Generic.Item as Item exposing (Item)
 import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
+import Data.Generic.Requirements exposing (DataContainer, Requirements)
 import Data.Process as Process exposing (Process)
 import Data.Process.Category as Category
 import Data.Sector as Sector exposing (Sector)
@@ -643,7 +639,7 @@ productToString db maybeProductId =
             Ok Nothing
 
 
-removeAssemblyOperation : Requirements db -> Index -> Query -> Query
+removeAssemblyOperation : Requirements db -> Item.Index -> Query -> Query
 removeAssemblyOperation requirements index ({ assembly } as query) =
     { query
         | assembly =
@@ -653,12 +649,12 @@ removeAssemblyOperation requirements index ({ assembly } as query) =
     }
 
 
-removeConsumption : Requirements db -> Index -> Query -> Query
+removeConsumption : Requirements db -> Item.Index -> Query -> Query
 removeConsumption requirements index query =
     { query | consumptions = Just (getConsumptions requirements query |> LE.removeAt index) }
 
 
-removePackaging : Index -> Query -> Query
+removePackaging : Item.Index -> Query -> Query
 removePackaging index query =
     { query | packagings = query.packagings |> LE.removeAt index }
 
@@ -737,7 +733,7 @@ updateAssemblyCountry country ({ assembly } as query) =
     { query | assembly = { assembly | country = country } }
 
 
-updateConsumptionAmount : Requirements db -> Index -> Amount -> Query -> Query
+updateConsumptionAmount : Requirements db -> Item.Index -> Amount -> Query -> Query
 updateConsumptionAmount requirements index amount query =
     { query
         | consumptions =
@@ -799,7 +795,7 @@ updateDurability durability query =
     }
 
 
-updatePackagingAmount : Index -> Amount -> Query -> Query
+updatePackagingAmount : Item.Index -> Amount -> Query -> Query
 updatePackagingAmount index amount query =
     { query
         | packagings =

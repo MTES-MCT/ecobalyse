@@ -5,7 +5,6 @@ import Data.AutocompleteSelector as AutocompleteSelector
 import Data.Complement as Complement
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
-import Data.Generic as Generic
 import Data.Generic.Amount exposing (Amount)
 import Data.Generic.Component as Component
     exposing
@@ -21,6 +20,7 @@ import Data.Generic.Item as Item
         )
 import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
 import Data.Generic.Query as Query exposing (Query)
+import Data.Generic.Requirements exposing (DataContainer, Requirements)
 import Data.Generic.Results as Results exposing (Results)
 import Data.Impact.Definition exposing (Definition)
 import Data.ImpactSet as ImpactSet exposing (Impacts)
@@ -62,7 +62,7 @@ type alias Config db msg =
     , query : Query
     , removeElement : TargetElement -> msg
     , removeElementTransform : TargetElement -> Index -> msg
-    , requirements : Generic.Requirements db
+    , requirements : Requirements db
     , updateElementAmount : TargetElement -> FloatInput.State -> msg
     , updateElementMaterialCountry : TargetElement -> Maybe CountryCode.Code -> msg
     , updateElementTransformCountry : TargetElement -> Index -> Maybe CountryCode.Code -> msg
@@ -183,7 +183,7 @@ assemblyLossRows config elementMass =
                     ++ deadstockRows
 
 
-createElementMaterialAutocomplete : Generic.DataContainer db -> Sector -> Autocomplete Process
+createElementMaterialAutocomplete : DataContainer db -> Sector -> Autocomplete Process
 createElementMaterialAutocomplete db sector =
     db.processes
         |> Process.listAvailableByCategory sector Category.Material

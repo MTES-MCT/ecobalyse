@@ -3,7 +3,6 @@ module Views.Generic.ProductionTable exposing (view)
 import Autocomplete exposing (Autocomplete)
 import Data.AutocompleteSelector as AutocompleteSelector
 import Data.Format as DataFormat
-import Data.Generic as Generic
 import Data.Generic.Amount as Amount
 import Data.Generic.Component as Component
     exposing
@@ -20,6 +19,7 @@ import Data.Generic.Item as Item
         )
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Query exposing (Query)
+import Data.Generic.Requirements exposing (Requirements)
 import Data.Generic.Results as Results exposing (Results)
 import Data.Impact.Definition exposing (Definition)
 import Data.Process as Process
@@ -63,7 +63,7 @@ type alias Config db msg =
     , productWeight : Maybe Mass
     , query : Query
     , removeItem : Index -> msg
-    , requirements : Generic.Requirements db
+    , requirements : Requirements db
     , setDetailed : List Index -> msg
     , unitMassLocked : Bool
     , updateItemQuantity : Index -> Quantity -> msg

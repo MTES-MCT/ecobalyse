@@ -9,12 +9,12 @@ module Views.Generic exposing
 import Autocomplete exposing (Autocomplete)
 import Data.AutocompleteSelector as AutocompleteSelector
 import Data.Country.Code as CountryCode
-import Data.Generic as Generic exposing (Requirements)
 import Data.Generic.Config as GenericConfig
 import Data.Generic.Item exposing (Index, ProductionItem, Quantity, TargetElement, TargetItem)
 import Data.Generic.LifeCycle as LifeCycle exposing (EndOfLifeMaterialImpacts, LifeCycle)
 import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Generic.Query as Query exposing (ExpandedQuantifiedProcess, Query)
+import Data.Generic.Requirements exposing (DataContainer, Requirements)
 import Data.Generic.Results as Results
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition)
@@ -49,7 +49,7 @@ import Views.Transport as TransportView
 type alias Config db msg =
     { componentConfig : GenericConfig.Config
     , context : Context
-    , db : Generic.DataContainer db
+    , db : DataContainer db
     , debug : Bool
     , detailed : List Index
     , docsUrl : Maybe String

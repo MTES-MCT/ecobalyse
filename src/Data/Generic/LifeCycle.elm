@@ -31,12 +31,12 @@ import Data.Common.EncodeUtils as EU
 import Data.Complement as Complement exposing (ComplementsImpacts, ComplementsResultsImpacts)
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
-import Data.Generic exposing (Requirements)
 import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Generic.Component as Component exposing (Component, Element, ExpandedElement, ExpandedLocalizedProcess)
 import Data.Generic.Config as Config exposing (Config, EndOfLifeStrategies, EndOfLifeStrategy)
 import Data.Generic.Item as Item exposing (ExpandedItem, Index, Item, Quantity)
 import Data.Generic.Query as Query exposing (DistributionProcessError(..), Query, TransportOptions)
+import Data.Generic.Requirements exposing (Requirements)
 import Data.Generic.Results as Results exposing (Results(..), Stage(..))
 import Data.Impact as Impact exposing (Impact)
 import Data.Impact.Definition as Definition exposing (Definitions, Trigram)

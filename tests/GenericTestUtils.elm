@@ -9,8 +9,8 @@ module GenericTestUtils exposing
     )
 
 import Data.Db exposing (Db)
-import Data.Generic exposing (Requirements)
 import Data.Generic.ProductCategory exposing (ProductCategory)
+import Data.Generic.Requirements exposing (Requirements)
 import Data.Generic.Results as Results exposing (Results)
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition
