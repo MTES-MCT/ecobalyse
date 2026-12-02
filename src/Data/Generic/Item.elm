@@ -320,18 +320,6 @@ encode item =
         )
 
 
-expandItem : DataContainer db -> Item -> Result String ExpandedItem
-expandItem db { custom, id, quantity } =
-    case id of
-        Just id_ ->
-            db.components
-                |> Component.findById id_
-                |> Result.andThen (expandExistingItem db custom quantity)
-
-        Nothing ->
-            expandNewItem db custom quantity
-
-
 expandExistingItem : DataContainer db -> Maybe Custom -> Quantity -> Component -> Result String ExpandedItem
 expandExistingItem db custom quantity component =
     custom
@@ -344,6 +332,25 @@ expandExistingItem db custom quantity component =
                 , quantity = quantity
                 }
             )
+
+
+expandItem : DataContainer db -> Item -> Result String ExpandedItem
+expandItem db { custom, id, quantity } =
+    case id of
+        Just id_ ->
+            db.components
+                |> Component.findById id_
+                |> Result.andThen (expandExistingItem db custom quantity)
+
+        Nothing ->
+            expandNewItem db custom quantity
+
+
+{-| Take a list of component items and resolve them with actual components and processes
+-}
+expandItems : DataContainer a -> List Item -> Result String (List ExpandedItem)
+expandItems db =
+    List.map (expandItem db) >> RE.combine
 
 
 expandNewItem : DataContainer db -> Maybe Custom -> Quantity -> Result String ExpandedItem
@@ -360,13 +367,6 @@ expandNewItem db custom quantity =
                 |> Component.expandElements db
             )
         |> RE.andMap (Ok quantity)
-
-
-{-| Take a list of component items and resolve them with actual components and processes
--}
-expandItems : DataContainer a -> List Item -> Result String (List ExpandedItem)
-expandItems db =
-    List.map (expandItem db) >> RE.combine
 
 
 {-| Final element amount once the item unit mass is applied.
@@ -426,17 +426,6 @@ itemElements ( component, itemIndex ) =
     LE.getAt itemIndex
         >> Maybe.andThen .custom
         >> customElements component
-
-
-toComponent : DataContainer db -> Item -> Result String Component
-toComponent { components } { custom, id } =
-    case id of
-        Just id_ ->
-            Component.findById id_ components
-                |> Result.map (\component -> custom |> componentFromCustom (Just component))
-
-        Nothing ->
-            custom |> componentFromCustom Nothing |> Ok
 
 
 itemsToString : DataContainer db -> List Item -> Result String String
@@ -550,35 +539,20 @@ setElementMaterial db targetElement material items =
             |> Ok
 
 
-{-| Compute the ratio between a mass (usually a unit mass) and the total mass of a
-list of elements (a component elements)
--}
-unitMassRatio : DataContainer db -> List Element -> Maybe Mass -> Result String Unit.Ratio
-unitMassRatio db elements maybeUnitMass =
-    case maybeUnitMass of
-        Just unitMass ->
-            elements
-                |> List.map (Component.getElementMass db)
-                |> RE.combine
-                |> Result.map (List.foldl Quantity.plus Quantity.zero)
-                |> Result.andThen
-                    (\unscaledMass ->
-                        if unscaledMass == Quantity.zero then
-                            Err <|
-                                "Impossible de spécifier la masse unitaire d’un composant lorsque "
-                                    ++ "la masse des éléments qui le constituent est nulle"
-
-                        else
-                            Ok <| Unit.ratio (Mass.inKilograms unitMass / Mass.inKilograms unscaledMass)
-                    )
-
-        Nothing ->
-            Ok (Unit.ratio 1)
-
-
 targetElementToString : TargetElement -> String
 targetElementToString ( ( _, index ), elementIndex ) =
     String.join "-" [ String.fromInt index, String.fromInt elementIndex ]
+
+
+toComponent : DataContainer db -> Item -> Result String Component
+toComponent { components } { custom, id } =
+    case id of
+        Just id_ ->
+            Component.findById id_ components
+                |> Result.map (\component -> custom |> componentFromCustom (Just component))
+
+        Nothing ->
+            custom |> componentFromCustom Nothing |> Ok
 
 
 toString : DataContainer db -> Item -> Result String String
@@ -608,6 +582,32 @@ toString db { custom, id, quantity } =
             custom
                 |> componentFromCustom Nothing
                 |> formatComponent
+
+
+{-| Compute the ratio between a mass (usually a unit mass) and the total mass of a
+list of elements (a component elements)
+-}
+unitMassRatio : DataContainer db -> List Element -> Maybe Mass -> Result String Unit.Ratio
+unitMassRatio db elements maybeUnitMass =
+    case maybeUnitMass of
+        Just unitMass ->
+            elements
+                |> List.map (Component.getElementMass db)
+                |> RE.combine
+                |> Result.map (List.foldl Quantity.plus Quantity.zero)
+                |> Result.andThen
+                    (\unscaledMass ->
+                        if unscaledMass == Quantity.zero then
+                            Err <|
+                                "Impossible de spécifier la masse unitaire d’un composant lorsque "
+                                    ++ "la masse des éléments qui le constituent est nulle"
+
+                        else
+                            Ok <| Unit.ratio (Mass.inKilograms unitMass / Mass.inKilograms unscaledMass)
+                    )
+
+        Nothing ->
+            Ok (Unit.ratio 1)
 
 
 updateCustom : Component -> (Custom -> Custom) -> Maybe Custom -> Maybe Custom
@@ -718,6 +718,11 @@ updateElementTransformCountry targetElement transformIndex maybeCountryCode =
             }
 
 
+updateItem : Index -> (Item -> Item) -> List Item -> List Item
+updateItem itemIndex =
+    LE.updateAt itemIndex
+
+
 updateItemCustom : TargetItem -> (Custom -> Custom) -> List Item -> List Item
 updateItemCustom ( component, itemIndex ) fn =
     updateItem itemIndex <|
@@ -733,11 +738,6 @@ updateItemCustomName : TargetItem -> String -> List Item -> List Item
 updateItemCustomName targetItem name =
     updateItemCustom targetItem <|
         \custom -> { custom | name = Just name }
-
-
-updateItem : Index -> (Item -> Item) -> List Item -> List Item
-updateItem itemIndex =
-    LE.updateAt itemIndex
 
 
 validate : List Component -> Item -> Result String Item

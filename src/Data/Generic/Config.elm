@@ -186,14 +186,6 @@ decodeEndOfLifeConfig processes =
         |> Decode.required "strategies" (decodeEndOfLifeStrategiesConfig processes)
 
 
-decodeEndOfLifeStrategiesConfig : List Process -> Decoder EndOfLifeStrategiesConfig
-decodeEndOfLifeStrategiesConfig processes =
-    Decode.succeed EndOfLifeStrategiesConfig
-        |> Decode.required "default" (decodeEndOfLifeStrategies processes)
-        |> Decode.required "collected" (Category.decodeMaterialDict (decodeEndOfLifeStrategies processes))
-        |> Decode.required "nonCollected" (Category.decodeMaterialDict (decodeEndOfLifeStrategies processes))
-
-
 decodeEndOfLifeStrategies : List Process -> Decoder EndOfLifeStrategies
 decodeEndOfLifeStrategies processes =
     let
@@ -207,18 +199,12 @@ decodeEndOfLifeStrategies processes =
         |> Decode.andThen validateEndOfLifeStrategies
 
 
-validateEndOfLifeStrategies : EndOfLifeStrategies -> Decoder EndOfLifeStrategies
-validateEndOfLifeStrategies ({ incinerating, landfilling, recycling } as strategy) =
-    case
-        [ incinerating, landfilling, recycling ]
-            |> List.map .split
-            |> Split.assemble
-    of
-        Err err ->
-            Decode.fail <| "Stratégies de fin de vie invalides\u{00A0}: " ++ err
-
-        Ok _ ->
-            Decode.succeed strategy
+decodeEndOfLifeStrategiesConfig : List Process -> Decoder EndOfLifeStrategiesConfig
+decodeEndOfLifeStrategiesConfig processes =
+    Decode.succeed EndOfLifeStrategiesConfig
+        |> Decode.required "default" (decodeEndOfLifeStrategies processes)
+        |> Decode.required "collected" (Category.decodeMaterialDict (decodeEndOfLifeStrategies processes))
+        |> Decode.required "nonCollected" (Category.decodeMaterialDict (decodeEndOfLifeStrategies processes))
 
 
 decodeEndOfLifeStrategy : List Process -> Decoder EndOfLifeStrategy
@@ -312,3 +298,17 @@ validateDurabilityBounds ({ min, max } as bounds) =
 
     else
         Decode.succeed bounds
+
+
+validateEndOfLifeStrategies : EndOfLifeStrategies -> Decoder EndOfLifeStrategies
+validateEndOfLifeStrategies ({ incinerating, landfilling, recycling } as strategy) =
+    case
+        [ incinerating, landfilling, recycling ]
+            |> List.map .split
+            |> Split.assemble
+    of
+        Err err ->
+            Decode.fail <| "Stratégies de fin de vie invalides\u{00A0}: " ++ err
+
+        Ok _ ->
+            Decode.succeed strategy
