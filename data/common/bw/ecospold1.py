@@ -13,10 +13,12 @@ so the schema was contributing nothing to this data.
 """
 
 import re
+from io import StringIO
+from pathlib import Path
 
 from bw2io.migrations import Migration
 from bw2io.units import DEFAULT_UNITS_CONVERSION
-from lxml import objectify
+from lxml import etree, objectify
 from pyecospold import core
 from pyecospold.lxmlh import parsers
 
@@ -58,7 +60,11 @@ def repair(text: str) -> str:
     return _NOT_A_NUMBER.sub("", text)
 
 
-def _parse_without_schema(file, schema_path, lookup):
+def _parse_without_schema(
+    file: str | Path | StringIO,
+    schema_path: str,
+    lookup: etree.CustomElementClassLookup,
+) -> etree.ElementBase:
     parser = objectify.makeparser()
     parser.set_element_class_lookup(lookup)
     return objectify.parse(file, parser).getroot()
@@ -71,8 +77,8 @@ def stop_validating_ecospold1() -> None:
     `bw2io.extractors.ecospold1` reads `pyecospold.parse_file_v1`, which resolves
     `parse_file` at call time, so patching the module attribute is enough.
     """
-    parsers.parse_file = _parse_without_schema
-    core.parse_file = _parse_without_schema
+    parsers.parse_file = _parse_without_schema  # ty: ignore[invalid-assignment]
+    core.parse_file = _parse_without_schema  # ty: ignore[invalid-assignment]
 
 
 def capitalize_compartments(data: list[dict]) -> list[dict]:

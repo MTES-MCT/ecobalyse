@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """Import BAFU from its own EcoSpold 1 package rather than from a SimaPro CSV export.
 
 The two are the same database seen through two exporters, and they do not name flows the
@@ -6,16 +7,10 @@ same way. Measured on the raw names, before any normalization: the native names 
 ecoinvent flows for 86.9% of the biosphere exchanges, SimaPro's for 69.0%. SimaPro writes
 `Chromium (VI)`, `Copper, ion` and `Zinc (II)` where the package writes `Chromium VI`,
 `Copper` and `Zinc`, so most of `simapro-biosphere.json` has no object here.
-
-The package is not on S3, so the directory holding the `process_<uuid>.xml` files is
-given on the command line:
-
-    just import-bafu-ecospold1 "/path/to/BAFU-2025_LCI ecoSpold v1 Files"
 """
 
-import argparse
 import functools
-import tempfile
+import zipfile
 from pathlib import Path
 
 import bw2data
@@ -36,7 +31,7 @@ from bw2io.strategies import (
     update_ecoinvent_locations,
 )
 
-from common import brightway_patch as brightway_patch
+from common import brightway_patch as brightway_patch  # noqa: PLC0414
 from common.bw.ecospold1 import (
     UNIT_MIGRATION,
     capitalize_compartments,
@@ -47,6 +42,7 @@ from common.bw.ecospold1 import (
 )
 from common.import_ import link_and_write, setup_project
 from config import settings
+from ecobalyse_data import s3
 from ecobalyse_data.logging import logger
 
 # The two `simapro` strategies are here despite their name. Neither is about SimaPro: one
@@ -99,21 +95,34 @@ def repair_package(source: Path, target: Path) -> int:
     return len(datasets)
 
 
-def import_bafu_ecospold1(source: Path, dbname: str) -> None:
+def import_bafu_ecospold1(
+    database_s3_key: str,
+    database_md5: str,
+    dbname: str,
+) -> None:
     stop_validating_ecospold1()
     register_unit_migration()
-    with tempfile.TemporaryDirectory() as tempdir:
-        repaired = Path(tempdir)
-        logger.info(f"🟢 Repairing {source}")
-        count = repair_package(source, repaired)
-        logger.info(f"🟢 Importing {count} datasets into {dbname}")
 
-        # Single process: a dataset the extractor refuses raises inside the worker, and
-        # the pool loses the message trying to pickle it, so the reason is never seen.
-        database = SingleOutputEcospold1Importer(str(repaired), dbname, use_mp=False)
+    local_path = s3.get_file(database_s3_key, database_md5)
+    ecospold_folder_path = local_path.parent / local_path.stem
+
+    if not ecospold_folder_path.is_dir():
+        logger.debug(f"-> Extracting BAFU zip file to {ecospold_folder_path}")
+        with zipfile.ZipFile(local_path) as zf:
+            zf.extractall(ecospold_folder_path.parent)
+        assert ecospold_folder_path.is_dir()
+
+    repaired = Path(ecospold_folder_path)
+    logger.info(f"🟢 Repairing {ecospold_folder_path}")
+    count = repair_package(ecospold_folder_path, repaired)
+    logger.info(f"🟢 Importing {count} datasets into {dbname}")
+
+    # Single process: a dataset the extractor refuses raises inside the worker, and
+    # the pool loses the message trying to pickle it, so the reason is never seen.
+    database = SingleOutputEcospold1Importer(str(repaired), dbname, use_mp=False)
 
     database.statistics()
-    database.strategies = STRATEGIES
+    database.strategies = STRATEGIES  # ty: ignore[invalid-assignment]
     database.apply_strategies()
     database.statistics()
 
@@ -122,24 +131,16 @@ def import_bafu_ecospold1(source: Path, dbname: str) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "source",
-        type=Path,
-        help="directory holding the EcoSpold 1 `process_<uuid>.xml` datasets",
-    )
-    parser.add_argument(
-        "--dbname",
-        default=f"{settings.bw.BAFU} ecospold1",
-        help="name of the Brightway database to create",
-    )
-    args = parser.parse_args()
-
     setup_project()
-    if args.dbname in bw2data.databases:
-        logger.info(f"{args.dbname} already imported")
-        return
-    import_bafu_ecospold1(args.source, args.dbname)
+
+    if (db := settings.bw.BAFU_ECOSPOLD) not in bw2data.databases:
+        import_bafu_ecospold1(
+            settings.dbfiles.BAFU_ECOSPOLD,
+            settings.dbfiles.BAFU_ECOSPOLD_MD5,
+            db,
+        )
+    else:
+        logger.info(f"{db} already imported, skipping.")
 
 
 if __name__ == "__main__":
