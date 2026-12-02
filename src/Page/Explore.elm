@@ -22,6 +22,7 @@ import Data.Food.Ingredient as Ingredient exposing (Ingredient)
 import Data.Food.Query as FoodQuery
 import Data.Food.Recipe as Recipe
 import Data.Generic as Generic exposing (Component)
+import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Generic.Simulator as GenericSimulator
 import Data.Impact as Impact
@@ -766,7 +767,7 @@ getGenericScore { componentConfig, db } sector { query } =
     query
         |> GenericSimulator.compute { config = componentConfig, db = db, sector = sector }
         |> Result.map
-            (Generic.sumLifeCycleImpacts
+            (LifeCycle.sumLifeCycleImpacts
                 >> ImpactSet.getImpact Definition.Ecs
                 >> Impact.toFloat
             )
@@ -780,7 +781,7 @@ getGenericScorePer100g { componentConfig, db } sector { query } =
         |> Result.map
             (\lifeCycle ->
                 lifeCycle
-                    |> Generic.sumLifeCycleImpacts
+                    |> LifeCycle.sumLifeCycleImpacts
                     |> ImpactSet.per100grams lifeCycle.productMass
                     |> ImpactSet.getImpact Definition.Ecs
                     |> Impact.toFloat

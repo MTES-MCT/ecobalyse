@@ -3,6 +3,7 @@ module Page.Explore.Components exposing (table)
 import Data.Dataset as Dataset
 import Data.Generic as Generic exposing (Component)
 import Data.Generic.Amount as Amount
+import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Results as Results
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition
@@ -107,7 +108,7 @@ table ({ db } as session) { sector } =
 
 getComponentEcoscore : Session -> Sector -> Component -> Result String Float
 getComponentEcoscore { componentConfig, db } sector =
-    Generic.computeImpacts
+    LifeCycle.computeImpacts
         { config = componentConfig
         , db = db
         , sector = sector

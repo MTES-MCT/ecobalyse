@@ -23,6 +23,7 @@ import Data.Db exposing (Db)
 import Data.Example as Example
 import Data.Format as DataFormat
 import Data.Generic as Generic exposing (Index)
+import Data.Generic.LifeCycle as GenericLifeCycle
 import Data.Gitbook as Gitbook
 import Data.Impact.Definition as Definition exposing (Definition)
 import Data.ImpactSet as ImpactSet
@@ -1046,7 +1047,7 @@ simulatorFormView session model ({ inputs } as simulator) =
         , lifeCycle =
             Generic.emptyQuery
                 |> Generic.setQueryItems inputs.trims
-                |> Generic.compute
+                |> GenericLifeCycle.compute
                     { config = session.componentConfig
                     , db = session.db
                     , sector = Sector.Textile
