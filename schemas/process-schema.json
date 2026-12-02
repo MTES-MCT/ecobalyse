@@ -7,8 +7,8 @@
     "categories": { "$ref": "lci-schema.json/#/properties/categories" },
     "comment": { "type": "string" },
     "displayName": { "$ref": "lci-schema.json/#/properties/displayName" },
-    "elecKwh": { "minimum": 0, "type": "number" },
-    "heatMJ": { "minimum": 0, "type": "number" },
+    "elecKwh": { "type": "number" },
+    "heatMJ": { "type": "number" },
     "id": { "$ref": "lci-schema.json/#/properties/id" },
     "impacts": {
       "properties": {
