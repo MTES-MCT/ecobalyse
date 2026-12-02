@@ -37,25 +37,28 @@ import Data.Generic
         , Config
         , Element
         , ExpandedElement
-        , ExpandedItem
         , ExpandedLocalizedProcess
-        , Index
-        , Item
-        , Quantity
         , Requirements
-        , customElements
         , emptyComponent
         , encodeId
         , expandElement
-        , expandItems
         , findById
         , getFinalElementCountry
         , massFromProcess
-        , quantityToInt
-        , scaleElementsToUnitMass
         )
 import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Generic.Config as Config exposing (EndOfLifeStrategies, EndOfLifeStrategy)
+import Data.Generic.Item
+    exposing
+        ( ExpandedItem
+        , Index
+        , Item
+        , Quantity
+        , customElements
+        , expandItems
+        , quantityToInt
+        , scaleElementsToUnitMass
+        )
 import Data.Generic.Query
     exposing
         ( DistributionProcessError(..)

@@ -26,7 +26,7 @@ import Base64
 import Data.Common.DecodeUtils as DU
 import Data.Common.EncodeUtils as EU
 import Data.Country.Code as CountryCode
-import Data.Generic as Generic exposing (Item)
+import Data.Generic.Item as Item exposing (Item)
 import Data.Split as Split exposing (Split)
 import Data.Text as Text
 import Data.Textile.Dyeing as Dyeing exposing (ProcessType)
@@ -162,7 +162,7 @@ decode =
         |> DU.strictOptional "printing" Printing.decode
         |> Pipe.required "product" (Decode.map Product.Id Decode.string)
         |> DU.strictOptional "surfaceMass" Unit.decodeSurfaceMass
-        |> DU.strictOptional "trims" (Decode.list Generic.decodeItem)
+        |> DU.strictOptional "trims" (Decode.list Item.decodeItem)
         |> Pipe.optional "upcycled" Decode.bool False
         |> DU.strictOptional "yarnSize" Unit.decodeYarnSize
 
@@ -207,7 +207,7 @@ encode query =
         , ( "printing", query.printing |> Maybe.map Printing.encode )
         , ( "product", query.product |> Product.idToString |> Encode.string |> Just )
         , ( "surfaceMass", query.surfaceMass |> Maybe.map Unit.encodeSurfaceMass )
-        , ( "trims", query.trims |> Maybe.map (Encode.list Generic.encodeItem) )
+        , ( "trims", query.trims |> Maybe.map (Encode.list Item.encodeItem) )
         , ( "upcycled", Encode.bool query.upcycled |> Just )
         , ( "yarnSize", query.yarnSize |> Maybe.map Unit.encodeYarnSize )
         ]

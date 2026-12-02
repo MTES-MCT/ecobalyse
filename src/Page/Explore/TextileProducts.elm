@@ -2,7 +2,7 @@ module Page.Explore.TextileProducts exposing (table)
 
 import Data.Dataset as Dataset
 import Data.Env as Env
-import Data.Generic as Generic
+import Data.Generic.Item as Item
 import Data.Process as Process
 import Data.Sector exposing (Sector)
 import Data.Session exposing (Session)
@@ -65,7 +65,7 @@ table { db } { detailed, sector } =
                         text "Aucun"
 
                     else
-                        case Generic.itemsToString db trims of
+                        case Item.itemsToString db trims of
                             Err error ->
                                 span [ class "text-danger" ] [ text <| "Erreur: " ++ error ]
 

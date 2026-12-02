@@ -7,13 +7,16 @@ import Data.Generic as Generic
     exposing
         ( Component
         , ExpandedElement
-        , ExpandedItem
+        )
+import Data.Generic.Amount as Amount
+import Data.Generic.Item as Item
+    exposing
+        ( ExpandedItem
         , Index
         , ProductionItem(..)
         , Quantity
         , TargetItem
         )
-import Data.Generic.Amount as Amount
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Query exposing (Query)
 import Data.Generic.Results as Results exposing (Results)
@@ -93,8 +96,8 @@ addProductionItemButton ({ requirements } as config) =
 
         autocompleteState =
             availableProductionItems
-                |> List.sortBy Generic.productionItemToLabel
-                |> AutocompleteSelector.init Generic.productionItemToLabel
+                |> List.sortBy Item.productionItemToLabel
+                |> AutocompleteSelector.init Item.productionItemToLabel
     in
     button
         [ type_ "button"
@@ -372,7 +375,7 @@ quantityInput config itemIndex quantity =
         [ input
             [ type_ "number"
             , class "form-control form-control-sm text-end"
-            , quantity |> Generic.quantityToInt |> String.fromInt |> value
+            , quantity |> Item.quantityToInt |> String.fromInt |> value
             , step "1"
             , Attr.min "1"
             , onInput <|
@@ -386,7 +389,7 @@ quantityInput config itemIndex quantity =
                                 else
                                     Nothing
                             )
-                        |> Maybe.map (Generic.quantityFromInt >> config.updateItemQuantity itemIndex)
+                        |> Maybe.map (Item.quantityFromInt >> config.updateItemQuantity itemIndex)
                         |> Maybe.withDefault config.noOp
             ]
             []
@@ -499,7 +502,7 @@ view ({ docsUrl, explorerRoute, query } as config) productionResults =
                 ]
 
           else
-            case Generic.expandItems config.requirements.db query.items of
+            case Item.expandItems config.requirements.db query.items of
                 Err error ->
                     error |> Alert.simpleError (Just "Erreur")
 

@@ -22,7 +22,7 @@ import Data.Dataset as Dataset
 import Data.Db exposing (Db)
 import Data.Example as Example
 import Data.Format as DataFormat
-import Data.Generic as Generic exposing (Index)
+import Data.Generic.Item as Item exposing (Index)
 import Data.Generic.LifeCycle as GenericLifeCycle
 import Data.Generic.Query as GenericQuery
 import Data.Gitbook as Gitbook
@@ -99,7 +99,7 @@ type alias Model =
 
 type Modal
     = AddMaterialModal (Maybe Inputs.MaterialInput) (Autocomplete Material)
-    | AddTrimModal (Autocomplete Generic.ProductionItem)
+    | AddTrimModal (Autocomplete Item.ProductionItem)
     | ComparatorModal
     | ConfirmSwitchToRegulatoryModal
     | ExplorerDetailsTab Material
@@ -124,7 +124,7 @@ type Msg
     | OnAutocompleteMaterial (Autocomplete.Msg Material)
     | OnAutocompleteProduct (Autocomplete.Msg Product)
     | OnAutocompleteSelect
-    | OnAutocompleteTrim (Autocomplete.Msg Generic.ProductionItem)
+    | OnAutocompleteTrim (Autocomplete.Msg Item.ProductionItem)
     | OnDragLeaveBookmark
     | OnDragOverBookmark Bookmark
     | OnDragStartBookmark Bookmark
@@ -166,7 +166,7 @@ type Msg
     | UpdateRenamedBookmarkName Bookmark String
     | UpdateStageCountry Label CountryCode.Code
     | UpdateSurfaceMass (Maybe Unit.SurfaceMass)
-    | UpdateTrimQuantity Index Generic.Quantity
+    | UpdateTrimQuantity Index Item.Quantity
     | UpdateUpcycled Bool
     | UpdateYarnSize (Maybe Unit.YarnSize)
 
@@ -666,7 +666,7 @@ update ({ db, queries, navKey } as session) msg model =
                 |> updateQuery
                     (query
                         |> Query.updateTrims db.textile.products
-                            (Generic.updateItem trimIndex (\item -> { item | quantity = quantity }))
+                            (Item.updateItem trimIndex (\item -> { item | quantity = quantity }))
                     )
 
         UpdateUpcycled upcycled ->
@@ -773,20 +773,20 @@ selectExample autocompleteState { model, session } =
         |> App.withCmds [ Plausible.send session <| Plausible.ExampleSelected Sector.Textile ]
 
 
-selectTrim : Autocomplete Generic.ProductionItem -> PageUpdate Model Msg -> PageUpdate Model Msg
+selectTrim : Autocomplete Item.ProductionItem -> PageUpdate Model Msg -> PageUpdate Model Msg
 selectTrim autocompleteState ({ session } as pageUpdate) =
     case Autocomplete.selectedValue autocompleteState of
-        Just (Generic.ComponentItem trim) ->
+        Just (Item.ComponentItem trim) ->
             pageUpdate
                 |> App.apply update (SetModal NoModal)
                 |> updateQuery
                     (session.queries.textile
-                        |> Query.updateTrims session.db.textile.products (Generic.addItem trim.id)
+                        |> Query.updateTrims session.db.textile.products (Item.addItem trim.id)
                     )
 
         -- Note: raw materials are not offered in the Textile trims context, so
         -- only components are selectable here.
-        Just (Generic.MaterialItem _) ->
+        Just (Item.MaterialItem _) ->
             pageUpdate |> App.notifyError "Erreur" "Un matériau brut ne peut pas être ajouté comme accessoire"
 
         Nothing ->
@@ -1500,7 +1500,7 @@ view session model =
                                 , onAutocompleteSelect = OnAutocompleteSelect
                                 , placeholderText = "tapez ici un nom d'accesoire pour le rechercher"
                                 , title = "Sélectionnez un accessoire"
-                                , toLabel = Generic.productionItemToLabel
+                                , toLabel = Item.productionItemToLabel
                                 , toCategory = always ""
                                 }
 

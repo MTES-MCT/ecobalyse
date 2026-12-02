@@ -20,7 +20,7 @@ import Data.Common.EncodeUtils as EU
 import Data.Db exposing (Db)
 import Data.Food.Query as FoodQuery
 import Data.Food.Recipe as Recipe
-import Data.Generic as Generic
+import Data.Generic.Item as Item
 import Data.Generic.Query as Query
 import Data.Sector as Sector exposing (GenericSector, Sector)
 import Data.Textile.Inputs as Inputs
@@ -226,7 +226,7 @@ toQueryDescription db bookmark =
 
         Generic _ { items } ->
             items
-                |> Generic.itemsToString db
+                |> Item.itemsToString db
                 |> Result.withDefault "N/A"
 
         Textile textileQuery ->

@@ -8,13 +8,16 @@ import Data.Country.Code as CountryCode
 import Data.Generic as Generic
     exposing
         ( ExpandedElement
-        , ExpandedItem
         , ExpandedLocalizedProcess
+        )
+import Data.Generic.Amount exposing (Amount)
+import Data.Generic.Item as Item
+    exposing
+        ( ExpandedItem
         , Index
         , TargetElement
         , TargetItem
         )
-import Data.Generic.Amount exposing (Amount)
 import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
 import Data.Generic.Query as Query exposing (Query)
 import Data.Generic.Results as Results exposing (Results)
@@ -90,7 +93,7 @@ addElementTransformButton { openSelectProcessModal, query, requirements } materi
                 |> Sector.anyOf [ requirements.sector ]
                 |> Process.listAvailableMaterialTransforms material
                 |> List.sortBy Process.getDisplayName
-                |> Process.available (Generic.elementTransforms ( targetItem, elementIndex ) query.items)
+                |> Process.available (Item.elementTransforms ( targetItem, elementIndex ) query.items)
 
         autocompleteState =
             availableTransformProcesses
@@ -249,7 +252,7 @@ elementCompositionRows config targetElement expandedElement itemResults elementR
             case config.query.items |> LE.getAt itemIndex of
                 Just item ->
                     amount
-                        |> Generic.finalElementAmount config.requirements.db component item
+                        |> Item.finalElementAmount config.requirements.db component item
                         |> Result.withDefault amount
 
                 Nothing ->
@@ -600,7 +603,7 @@ materialCompositionRows config targetElement materialResults material =
                             , classes = "RegionSelector form-select-sm w-100"
                             , countries = config.requirements.db.countries
                             , disabled = False
-                            , domId = "material-country-" ++ Generic.targetElementToString targetElement
+                            , domId = "material-country-" ++ Item.targetElementToString targetElement
                             , emptyLabel = "---"
                             , hideLabel = True
                             , label = Just "Région"
@@ -736,7 +739,7 @@ transformProcessRows config cooling targetElement transformsResults transforms =
                                         , disabled = False
                                         , domId =
                                             "transform-country-"
-                                                ++ Generic.targetElementToString targetElement
+                                                ++ Item.targetElementToString targetElement
                                                 ++ "-"
                                                 ++ String.fromInt transformIndex
                                         , emptyLabel = "---"
@@ -765,7 +768,7 @@ transformProcessRows config cooling targetElement transformsResults transforms =
 -}
 view : Config db msg -> TargetItem -> Html msg
 view ({ lifeCycle, query } as config) ( _, itemIndex ) =
-    case Generic.expandItems config.requirements.db query.items of
+    case Item.expandItems config.requirements.db query.items of
         Err error ->
             Alert.simpleError (Just "Erreur") error
 

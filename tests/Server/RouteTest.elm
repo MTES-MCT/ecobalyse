@@ -6,6 +6,7 @@ import Data.Example as Example
 import Data.Food.Preparation as Preparation
 import Data.Food.Query as FoodQuery exposing (PackagingAmount(..))
 import Data.Generic as Generic
+import Data.Generic.Item as Item
 import Data.Generic.Query as Query
 import Data.Process.Category as ProcessCategory
 import Data.Sector as Sector
@@ -353,7 +354,7 @@ textileEndpoints db =
                                         Just
                                             [ { custom = Nothing
                                               , id = Just nonExistentId
-                                              , quantity = Generic.quantityFromInt 1
+                                              , quantity = Item.quantityFromInt 1
                                               , unitMass = Nothing
                                               }
                                             ]
@@ -377,7 +378,7 @@ textileEndpoints db =
                                         Just
                                             [ { custom = Nothing
                                               , id = Just id
-                                              , quantity = Generic.quantityFromInt -1
+                                              , quantity = Item.quantityFromInt -1
                                               , unitMass = Nothing
                                               }
                                             ]
