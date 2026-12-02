@@ -16,7 +16,7 @@ import Data.Food.Origin as Origin
 import Data.Food.Query as FoodQuery
 import Data.Food.Recipe as Recipe
 import Data.Generic.Component as Component exposing (Component)
-import Data.Generic.Config as Config
+import Data.Generic.Config as Config exposing (Config)
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.ProductCategory as ProductCategory
 import Data.Generic.Query as GenericQuery
@@ -68,7 +68,7 @@ processes file. Caching by that payload keeps the two datasets from mixing.
 
 -}
 type alias CachedDb =
-    { config : Config.Config
+    { config : Config
     , db : Db
     , processes : String
     }
@@ -79,7 +79,7 @@ type alias JsonResponse =
 
 
 type alias GenericRequirements =
-    { config : Config.Config
+    { config : Config
     , db : Db
     , genericSector : GenericSector
     }
@@ -208,7 +208,7 @@ executeGenericQuery { config, db, genericSector } request query =
         |> toResponse request
 
 
-executeTextileQuery : Request -> Db -> Config.Config -> (Simulator -> Encode.Value) -> TextileQuery.Query -> JsonResponse
+executeTextileQuery : Request -> Db -> Config -> (Simulator -> Encode.Value) -> TextileQuery.Query -> JsonResponse
 executeTextileQuery request db config encoder =
     Simulator.compute db config
         >> Result.mapError Validation.fromErrorString
@@ -345,7 +345,7 @@ handleRequest componentConfigJson db request =
             handleConfiguredRequest db config request
 
 
-handleConfiguredRequest : Db -> Config.Config -> Request -> JsonResponse
+handleConfiguredRequest : Db -> Config -> Request -> JsonResponse
 handleConfiguredRequest db config request =
     case Route.endpoint db config request of
         -- GET routes

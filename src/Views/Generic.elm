@@ -10,7 +10,7 @@ import Autocomplete exposing (Autocomplete)
 import Data.AutocompleteSelector as AutocompleteSelector
 import Data.Country.Code as CountryCode
 import Data.Generic as Generic exposing (Requirements)
-import Data.Generic.Config as Config
+import Data.Generic.Config as GenericConfig
 import Data.Generic.Item exposing (Index, ProductionItem, Quantity, TargetElement, TargetItem)
 import Data.Generic.LifeCycle as LifeCycle exposing (EndOfLifeMaterialImpacts, LifeCycle)
 import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
@@ -47,7 +47,7 @@ import Views.Transport as TransportView
 
 
 type alias Config db msg =
-    { componentConfig : Config.Config
+    { componentConfig : GenericConfig.Config
     , context : Context
     , db : Generic.DataContainer db
     , debug : Bool
@@ -342,7 +342,7 @@ lifeCycleView ({ impact, query, sector } as config) lifeCycle =
 
 documentationLink : Config db msg -> String -> Html msg
 documentationLink { componentConfig, sector } section =
-    case Config.getDocLink componentConfig sector section of
+    case GenericConfig.getDocLink componentConfig sector section of
         Just docUrl ->
             Button.docsPillLink
                 [ class "bg-secondary"
@@ -359,7 +359,7 @@ documentationLink { componentConfig, sector } section =
 
 smallDocumentationLink : Config db msg -> String -> Html msg
 smallDocumentationLink { componentConfig, sector } section =
-    case Config.getDocLink componentConfig sector section of
+    case GenericConfig.getDocLink componentConfig sector section of
         Just docUrl ->
             Button.smallPillLink
                 [ class "text-muted"
@@ -919,7 +919,7 @@ endOfLifeView ({ componentConfig, query, sector, updateRecyclable } as config) l
             , documentationLink config "eol"
             ]
         , div [ class "card-body table-responsive p-0" ]
-            [ if config.componentConfig.endOfLife |> Config.sectorEnabled sector then
+            [ if config.componentConfig.endOfLife |> GenericConfig.sectorEnabled sector then
                 div []
                     [ table [ class "table mb-0 fs-7" ]
                         [ thead []

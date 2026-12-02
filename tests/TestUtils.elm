@@ -26,7 +26,7 @@ module TestUtils exposing
 
 import Data.Country.Code as CountryCode
 import Data.Db exposing (Db)
-import Data.Generic.Config as Config
+import Data.Generic.Config as Config exposing (Config)
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Trigrams)
 import Data.ImpactSet as ImpactSet exposing (Impacts)
@@ -51,7 +51,7 @@ asTest =
     it
 
 
-componentConfig : Db -> Result String Config.Config
+componentConfig : Db -> Result String Config
 componentConfig db =
     Config.parse db TestJson.componentConfigJson
 
