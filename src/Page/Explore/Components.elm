@@ -3,6 +3,7 @@ module Page.Explore.Components exposing (table)
 import Data.Dataset as Dataset
 import Data.Generic as Generic exposing (Component)
 import Data.Generic.Amount as Amount
+import Data.Generic.Results as Results
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition
 import Data.ImpactSet as ImpactSet
@@ -113,7 +114,7 @@ getComponentEcoscore { componentConfig, db } sector =
         }
         Generic.defaultTransportOptions
         >> Result.map
-            (Generic.extractImpacts
+            (Results.extractImpacts
                 >> ImpactSet.getImpact Definition.Ecs
                 >> Impact.toFloat
             )

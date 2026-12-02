@@ -17,6 +17,7 @@ import Data.Generic as Generic
         )
 import Data.Generic.Amount as Amount
 import Data.Generic.ProductCategory as Product exposing (ProductCategory)
+import Data.Generic.Results as Results
 import Data.Impact as Impact exposing (Impact)
 import Data.Impact.Definition as Definition
 import Data.ImpactSet as ImpactSet exposing (Impacts)
@@ -331,7 +332,7 @@ suite =
                     , describe "applyTransforms"
                         [ let
                             getTestMass transforms =
-                                Generic.Results
+                                Results.Results
                                     { amount = Amount.fromFloat 1
                                     , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                     , impacts = ImpactSet.empty
@@ -347,8 +348,8 @@ suite =
                                         Nothing
                                         Process.Kilogram
                                         (List.map Generic.nonLocalizedExpandedProcess transforms)
-                                    |> Result.withDefault Generic.emptyResults
-                                    |> Generic.extractMass
+                                    |> Result.withDefault Results.emptyResults
+                                    |> Results.extractMass
                                     |> Mass.inKilograms
                           in
                           describe "qtyVariationRatio"
@@ -374,7 +375,7 @@ suite =
                             ]
                         , let
                             getTestEcsImpact transforms =
-                                Generic.Results
+                                Results.Results
                                     { amount = Amount.fromFloat 1
                                     , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                     , impacts = ImpactSet.empty
@@ -390,7 +391,7 @@ suite =
                                         Nothing
                                         Process.Kilogram
                                         (List.map Generic.nonLocalizedExpandedProcess transforms)
-                                    |> Result.withDefault Generic.emptyResults
+                                    |> Result.withDefault Results.emptyResults
                                     |> extractEcsImpact
                           in
                           describe "impacts"
@@ -431,7 +432,7 @@ suite =
                                 (\country ->
                                     let
                                         getImpact steps =
-                                            Generic.Results
+                                            Results.Results
                                                 { amount = Amount.fromFloat 1
                                                 , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                                 , impacts = ImpactSet.empty
@@ -447,7 +448,7 @@ suite =
                                                     Nothing
                                                     Process.Kilogram
                                                     steps
-                                                |> Result.withDefault Generic.emptyResults
+                                                |> Result.withDefault Results.emptyResults
                                                 |> extractEcsImpact
 
                                         ( defaultImpact, localizedImpact ) =
@@ -476,7 +477,7 @@ suite =
                             fixtures.injectionMoulding
                             (\transformInKg ->
                                 [ it "should reject when the unit of the material and the transforms do not match"
-                                    (Generic.Results
+                                    (Results.Results
                                         { amount = Amount.fromFloat 1
                                         , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                         , impacts = ImpactSet.empty
@@ -498,7 +499,7 @@ suite =
                             )
                         , let
                             getTestResults transforms =
-                                Generic.Results
+                                Results.Results
                                     { amount = Amount.fromFloat 1
                                     , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                     , impacts = ImpactSet.empty |> ImpactSet.insertWithoutAggregateComputation Definition.Ecs (Impact.fromFloat 100)
@@ -514,7 +515,7 @@ suite =
                                         Nothing
                                         Process.Kilogram
                                         (List.map Generic.nonLocalizedExpandedProcess transforms)
-                                    |> Result.withDefault Generic.emptyResults
+                                    |> Result.withDefault Results.emptyResults
                           in
                           describe "impacts & qtyVariationRatio"
                             [ let
@@ -542,7 +543,7 @@ suite =
                                 -- (1kg * 0.5) * 0.5 == 0.25
                                 , it "should handle impacts+qtyVariationRatio when applying transforms: mass"
                                     (noElecAndNoHeat
-                                        |> Generic.extractMass
+                                        |> Results.extractMass
                                         |> Mass.inKilograms
                                         |> Expect.within (Expect.Absolute 0.01) 0.25
                                     )
@@ -566,7 +567,7 @@ suite =
                                     )
                                 , it "should handle impacts+qtyVariationRatio when applying transforms: mass"
                                     (withElecAndHeat
-                                        |> Generic.extractMass
+                                        |> Results.extractMass
                                         |> Mass.inKilograms
                                         |> Expect.within (Expect.Absolute 0.01) 0.25
                                     )
@@ -576,17 +577,17 @@ suite =
                             let
                                 extractTransportStagesCount kind results =
                                     results
-                                        |> Generic.extractItems
-                                        |> List.filter (Generic.extractStage >> (==) (Just kind))
+                                        |> Results.extractItems
+                                        |> List.filter (Results.extractStage >> (==) (Just kind))
                                         |> List.length
 
                                 extractStages results =
                                     results
-                                        |> Generic.extractItems
-                                        |> List.filterMap Generic.extractStage
+                                        |> Results.extractItems
+                                        |> List.filterMap Results.extractStage
 
                                 getResults cooling localizedTransforms =
-                                    Generic.Results
+                                    Results.Results
                                         { amount = Amount.fromFloat 1
                                         , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                         , impacts = ImpactSet.empty
@@ -602,19 +603,19 @@ suite =
                                             Nothing
                                             Process.Kilogram
                                             localizedTransforms
-                                        |> Result.withDefault Generic.emptyResults
+                                        |> Result.withDefault Results.emptyResults
                             in
                             [ it "should add one transport stage per transform step"
                                 (getResults defaultTransportOptions
                                     [ Generic.nonLocalizedExpandedProcess fading
                                     , Generic.nonLocalizedExpandedProcess fading
                                     ]
-                                    |> extractTransportStagesCount Generic.TransportStage
+                                    |> extractTransportStagesCount Results.TransportStage
                                     |> Expect.equal 2
                                 )
                             , it "should add no transport stage when no transform is applied"
                                 (getResults defaultTransportOptions []
-                                    |> extractTransportStagesCount Generic.TransportStage
+                                    |> extractTransportStagesCount Results.TransportStage
                                     |> Expect.equal 0
                                 )
                             , it "should insert transport before each transform stage"
@@ -624,10 +625,10 @@ suite =
                                     ]
                                     |> extractStages
                                     |> Expect.equal
-                                        [ Generic.TransportStage
-                                        , Generic.TransformStage
-                                        , Generic.TransportStage
-                                        , Generic.TransformStage
+                                        [ Results.TransportStage
+                                        , Results.TransformStage
+                                        , Results.TransportStage
+                                        , Results.TransformStage
                                         ]
                                 )
                             , itFromResult "should never feature air transport for intermediary transport, even when byAir is set"
@@ -890,7 +891,7 @@ suite =
                                     )
                                 , it "should compute element mass"
                                     (elementResults
-                                        |> Generic.extractMass
+                                        |> Results.extractMass
                                         |> Mass.inKilograms
                                         |> Expect.within (Expect.Absolute 0.000001) 1
                                     )
@@ -916,7 +917,7 @@ suite =
                                     )
                                 , it "should compute mass according on material unit"
                                     (results
-                                        |> Result.map (Generic.extractMass >> Mass.inKilograms)
+                                        |> Result.map (Results.extractMass >> Mass.inKilograms)
                                         |> Result.withDefault 0
                                         |> Expect.within (Expect.Absolute 1) 660
                                     )
@@ -938,7 +939,7 @@ suite =
                             (\results ->
                                 [ it "should compute mass as 0 when a non-kg process features an unknown massPerUnit"
                                     (results
-                                        |> Generic.extractMass
+                                        |> Results.extractMass
                                         |> Mass.inKilograms
                                         |> Expect.equal 0
                                     )
@@ -1046,8 +1047,8 @@ suite =
                             )
                             (\results ->
                                 expectFloatMostlyEqual
-                                    (Generic.extractUnitMass results |> Mass.inKilograms)
-                                    (Generic.extractMass results |> Mass.inKilograms)
+                                    (Results.extractUnitMass results |> Mass.inKilograms)
+                                    (Results.extractMass results |> Mass.inKilograms)
                             )
                          , itFromResult2 "should keep unit mass unchanged when quantity is scaled"
                             ("""{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1}"""
@@ -1059,14 +1060,14 @@ suite =
                             (\unitResults doubledResults ->
                                 expectAllSucceed
                                     [ expectFloatMostlyEqual
-                                        (Generic.extractUnitMass unitResults |> Mass.inKilograms)
-                                        (Generic.extractUnitMass doubledResults |> Mass.inKilograms)
+                                        (Results.extractUnitMass unitResults |> Mass.inKilograms)
+                                        (Results.extractUnitMass doubledResults |> Mass.inKilograms)
                                     , expectFloatMostlyEqual
-                                        ((Generic.extractMass unitResults |> Mass.inKilograms) * 2)
-                                        (Generic.extractMass doubledResults |> Mass.inKilograms)
+                                        ((Results.extractMass unitResults |> Mass.inKilograms) * 2)
+                                        (Results.extractMass doubledResults |> Mass.inKilograms)
                                     , expectFloatMostlyEqual
-                                        ((Generic.getTotalImpacts unitResults |> getEcsImpact) * 2)
-                                        (Generic.getTotalImpacts doubledResults |> getEcsImpact)
+                                        ((Results.getTotalImpacts unitResults |> getEcsImpact) * 2)
+                                        (Results.getTotalImpacts doubledResults |> getEcsImpact)
                                     ]
                             )
                          , itFromResult "should split unit mass evenly across two 1kg elements"
@@ -1084,14 +1085,14 @@ suite =
                             (\results ->
                                 let
                                     unitMass =
-                                        Generic.extractUnitMass results
+                                        Results.extractUnitMass results
 
                                     elementShares =
-                                        Generic.extractItems results
+                                        Results.extractItems results
                                             |> List.map
                                                 (\elementResults ->
                                                     unitMass
-                                                        |> Generic.elementMassShare (Generic.extractMass elementResults)
+                                                        |> Generic.elementMassShare (Results.extractMass elementResults)
                                                 )
                                 in
                                 expectAllSucceed
@@ -1131,13 +1132,13 @@ suite =
                                     extractShares results =
                                         let
                                             unitMass =
-                                                Generic.extractUnitMass results
+                                                Results.extractUnitMass results
                                         in
-                                        Generic.extractItems results
+                                        Results.extractItems results
                                             |> List.map
                                                 (\elementResults ->
                                                     unitMass
-                                                        |> Generic.elementMassShare (Generic.extractMass elementResults)
+                                                        |> Generic.elementMassShare (Results.extractMass elementResults)
                                                 )
                                 in
                                 expectAllSucceed
@@ -1145,9 +1146,9 @@ suite =
                                         |> Expect.equal (extractShares unitResults)
                                     , extractShares doubledResults
                                         |> Expect.equal [ Split.half, Split.half ]
-                                    , Generic.extractUnitMass doubledResults
+                                    , Results.extractUnitMass doubledResults
                                         |> Mass.inKilograms
-                                        |> expectFloatMostlyEqual (Generic.extractUnitMass unitResults |> Mass.inKilograms)
+                                        |> expectFloatMostlyEqual (Results.extractUnitMass unitResults |> Mass.inKilograms)
                                     ]
                             )
                          ]
@@ -1216,10 +1217,10 @@ suite =
                                 |> decodeAndComputeQueryThen requirements
                                 |> Result.map
                                     (\lifeCycle ->
-                                        ( Generic.extractMass lifeCycle.production
+                                        ( Results.extractMass lifeCycle.production
                                             |> Mass.inKilograms
                                         , Mass.inKilograms lifeCycle.productMass
-                                        , lifeCycle.assembly |> Generic.extractImpacts |> getEcsImpact
+                                        , lifeCycle.assembly |> Results.extractImpacts |> getEcsImpact
                                         )
                                     )
                             )
@@ -1244,8 +1245,8 @@ suite =
                                     )
                             )
                             (Expect.all
-                                [ .assembly >> Generic.extractItems >> List.length >> Expect.equal 1
-                                , .assembly >> Generic.extractImpacts >> getEcsImpact >> Expect.greaterThan 0
+                                [ .assembly >> Results.extractItems >> List.length >> Expect.equal 1
+                                , .assembly >> Results.extractImpacts >> getEcsImpact >> Expect.greaterThan 0
                                 ]
                             )
                         , suiteFromResult "should apply 50% waste ratios sequentially"
@@ -1268,13 +1269,13 @@ suite =
 
                                     productionMass =
                                         lifeCycle.production
-                                            |> Generic.extractMass
+                                            |> Results.extractMass
                                             |> Mass.inKilograms
 
                                     operationMasses =
                                         lifeCycle.assembly
-                                            |> Generic.extractItems
-                                            |> List.map (Generic.extractMass >> Mass.inKilograms)
+                                            |> Results.extractItems
+                                            |> List.map (Results.extractMass >> Mass.inKilograms)
 
                                     firstMass =
                                         operationMasses
@@ -1363,20 +1364,20 @@ suite =
                                         Unit.qtyVariationRatioToFloat weaving.qtyVariationRatio
 
                                     element =
-                                        Generic.extractItems lifeCycle.production
+                                        Results.extractItems lifeCycle.production
                                             |> List.head
-                                            |> Maybe.andThen (Generic.extractItems >> List.head)
+                                            |> Maybe.andThen (Results.extractItems >> List.head)
                                 in
                                 case element of
                                     Just elementResults ->
-                                        case elementResults |> Generic.extractItems |> List.head of
+                                        case elementResults |> Results.extractItems |> List.head of
                                             Just material ->
                                                 expectAllSucceed
                                                     [ material
-                                                        |> Generic.extractAmount
+                                                        |> Results.extractAmount
                                                         |> Amount.toFloat
                                                         |> expectFloatMostlyEqual (1 / weavingRatio / confectionRatio)
-                                                    , Generic.extractMass elementResults
+                                                    , Results.extractMass elementResults
                                                         |> Mass.inKilograms
                                                         |> expectFloatMostlyEqual (1 / confectionRatio)
                                                     , lifeCycle.productMass
@@ -1426,7 +1427,7 @@ suite =
                                         4
 
                                     baseProductionMass =
-                                        Generic.extractMass lifeCycle.production
+                                        Results.extractMass lifeCycle.production
                                             |> Mass.inKilograms
 
                                     baseDistributionVolume =
@@ -1451,7 +1452,7 @@ suite =
                                     )
                                 , it "should grow production mass by the inverse combined assembly ratio"
                                     (withAssemblyWaste.production
-                                        |> Generic.extractMass
+                                        |> Results.extractMass
                                         |> Mass.inKilograms
                                         |> expectFloatMostlyEqual (baseProductionMass * incomingMassRatio)
                                     )
@@ -1811,8 +1812,8 @@ suite =
                                     ]
                                 }
                                     |> Generic.computeElementResults requirements defaultTransportOptions
-                                    |> Result.map Generic.extractItems
-                                    |> Result.map (List.any (Generic.extractStage >> (==) (Just Generic.TransportStage)))
+                                    |> Result.map Results.extractItems
+                                    |> Result.map (List.any (Results.extractStage >> (==) (Just Results.TransportStage)))
                                     |> Expect.equal (Ok True)
                             )
                         , let
@@ -2577,7 +2578,7 @@ suite =
                                     |> ImpactSet.sumImpacts
                                     |> getEcsImpact
                                     |> expectFloatMostlyEqual
-                                        ([ Generic.extractImpacts lifeCycle.production
+                                        ([ Results.extractImpacts lifeCycle.production
                                          , lifeCycle.transports.toAssembly.impacts
                                          , lifeCycle.transports.toDistribution.impacts
                                          ]
@@ -3457,13 +3458,13 @@ unitMassTestSuite requirements fixtures =
 
         incomingAmount results =
             results
-                |> Generic.extractItems
+                |> Results.extractItems
                 |> List.head
                 |> Maybe.andThen
-                    (Generic.extractItems
-                        >> LE.find (Generic.extractStage >> (==) (Just Generic.MaterialStage))
+                    (Results.extractItems
+                        >> LE.find (Results.extractStage >> (==) (Just Results.MaterialStage))
                     )
-                |> Maybe.map (Generic.extractAmount >> Amount.toFloat)
+                |> Maybe.map (Results.extractAmount >> Amount.toFloat)
                 |> Result.fromMaybe "missing incoming material amount"
 
         storedAmount item =
@@ -3510,19 +3511,19 @@ unitMassTestSuite requirements fixtures =
         (\unscaled scaled ->
             let
                 elementMasses results =
-                    Generic.extractItems results
-                        |> List.map (Generic.extractMass >> Mass.inKilograms)
+                    Results.extractItems results
+                        |> List.map (Results.extractMass >> Mass.inKilograms)
 
                 shares results =
-                    Generic.extractItems results
+                    Results.extractItems results
                         |> List.map
                             (\elementResults ->
-                                Generic.extractUnitMass results
-                                    |> Generic.elementMassShare (Generic.extractMass elementResults)
+                                Results.extractUnitMass results
+                                    |> Generic.elementMassShare (Results.extractMass elementResults)
                             )
             in
             expectAllSucceed
-                [ Generic.extractUnitMass scaled
+                [ Results.extractUnitMass scaled
                     |> Mass.inKilograms
                     |> expectFloatMostlyEqual 0.5
                 , case elementMasses scaled of
@@ -3536,9 +3537,9 @@ unitMassTestSuite requirements fixtures =
                         Expect.fail "two element masses were expected"
                 , shares scaled
                     |> Expect.equal [ Split.half, Split.half ]
-                , Generic.extractMass scaled
+                , Results.extractMass scaled
                     |> Mass.inKilograms
-                    |> expectFloatMostlyEqual (Generic.extractUnitMass scaled |> Mass.inKilograms)
+                    |> expectFloatMostlyEqual (Results.extractUnitMass scaled |> Mass.inKilograms)
                 , extractEcsImpact scaled
                     |> expectFloatMostlyEqual (extractEcsImpact unscaled * 0.25)
                 , twoKilogramElements (Just 0.5) 1
@@ -3557,10 +3558,10 @@ unitMassTestSuite requirements fixtures =
         (twoKilogramElements (Just 0.5) 2 |> toComputedResults)
         (\results ->
             expectAllSucceed
-                [ Generic.extractUnitMass results
+                [ Results.extractUnitMass results
                     |> Mass.inKilograms
                     |> expectFloatMostlyEqual 0.5
-                , Generic.extractMass results
+                , Results.extractMass results
                     |> Mass.inKilograms
                     |> expectFloatMostlyEqual 1
                 ]
@@ -3582,17 +3583,17 @@ unitMassTestSuite requirements fixtures =
                             (\unscaled ->
                                 let
                                     half =
-                                        Mass.inKilograms (Generic.extractMass unscaled) / 2
+                                        Mass.inKilograms (Results.extractMass unscaled) / 2
                                 in
                                 { item | unitMass = Just (Mass.kilograms half) }
                                     |> Generic.computeItemResults requirements defaultTransportOptions []
                                     |> Result.map
                                         (\halved ->
-                                            ( Mass.inKilograms (Generic.extractMass unscaled)
-                                            , Mass.inKilograms (Generic.extractUnitMass halved)
-                                            , Generic.extractItems halved
+                                            ( Mass.inKilograms (Results.extractMass unscaled)
+                                            , Mass.inKilograms (Results.extractUnitMass halved)
+                                            , Results.extractItems halved
                                                 |> List.head
-                                                |> Maybe.map (Generic.extractAmount >> Amount.toFloat)
+                                                |> Maybe.map (Results.extractAmount >> Amount.toFloat)
                                             )
                                         )
                             )
@@ -3666,7 +3667,7 @@ unitMassTestSuite requirements fixtures =
                             (\results ->
                                 { item
                                     | unitMass =
-                                        Just <| Quantity.multiplyBy 0.5 (Generic.extractUnitMass results)
+                                        Just <| Quantity.multiplyBy 0.5 (Results.extractUnitMass results)
                                 }
                             )
                 )
@@ -3697,7 +3698,7 @@ unitMassTestSuite requirements fixtures =
             expectAllSucceed
                 [ updated.unitMass |> Expect.equal Nothing
                 , storedAmount updated |> expectOk (expectFloatMostlyEqual 1)
-                , Generic.extractUnitMass results
+                , Results.extractUnitMass results
                     |> Mass.inKilograms
                     |> expectFloatMostlyEqual 1
                 , incomingAmount results |> expectOk (expectFloatMostlyEqual 1)
@@ -3732,7 +3733,7 @@ unitMassTestSuite requirements fixtures =
 
                     _ ->
                         Expect.fail "two updated amounts were expected"
-                , Generic.extractUnitMass results
+                , Results.extractUnitMass results
                     |> Mass.inKilograms
                     |> expectFloatMostlyEqual 0.65
                 ]
@@ -3765,11 +3766,11 @@ unitMassTestSuite requirements fixtures =
                 [ withExtra.unitMass
                     |> Maybe.map Mass.inKilograms
                     |> Expect.equal (Just 1)
-                , Generic.extractUnitMass results
+                , Results.extractUnitMass results
                     |> Mass.inKilograms
                     |> expectFloatMostlyEqual 1
-                , Generic.extractItems results
-                    |> List.map (Generic.extractMass >> Mass.inKilograms)
+                , Results.extractItems results
+                    |> List.map (Results.extractMass >> Mass.inKilograms)
                     |> List.sum
                     |> expectFloatMostlyEqual 1
                 ]
@@ -3844,7 +3845,7 @@ nonExistentUuid =
 computeAssemblyEcsImpact : Requirements db -> String -> Result String Float
 computeAssemblyEcsImpact requirements =
     decodeJsonThen (Generic.decodeQuery requirements.db.processes) (Generic.compute requirements)
-        >> Result.map (.assembly >> Generic.extractImpacts >> getEcsImpact)
+        >> Result.map (.assembly >> Results.extractImpacts >> getEcsImpact)
 
 
 computeItemsWithRequirements : Requirements db -> List Item -> Result String LifeCycle
@@ -3866,14 +3867,14 @@ createTestRequirements db =
             )
 
 
-extractEcsImpact : Generic.Results -> Float
+extractEcsImpact : Results.Results -> Float
 extractEcsImpact =
-    Generic.extractImpacts >> getEcsImpact
+    Results.extractImpacts >> getEcsImpact
 
 
-extractComplementEcsImpact : Generic.Results -> Float
+extractComplementEcsImpact : Results.Results -> Float
 extractComplementEcsImpact =
-    Generic.extractComplementsImpacts >> Complement.mergeComplementsResultsImpacts >> getEcsImpact
+    Results.extractComplementsImpacts >> Complement.mergeComplementsResultsImpacts >> getEcsImpact
 
 
 findComponentById : Db -> String -> Result String Component

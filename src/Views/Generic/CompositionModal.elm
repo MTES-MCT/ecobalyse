@@ -13,11 +13,11 @@ import Data.Generic as Generic
         , Index
         , LifeCycle
         , Query
-        , Results
         , TargetElement
         , TargetItem
         )
 import Data.Generic.Amount exposing (Amount)
+import Data.Generic.Results as Results exposing (Results)
 import Data.Impact.Definition exposing (Definition)
 import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Data.Process as Process exposing (Process)
@@ -259,36 +259,36 @@ elementCompositionRows config targetElement expandedElement itemResults elementR
             Process.isTransportedCooled material.process
 
         stageItems =
-            Generic.extractItems elementResults
+            Results.extractItems elementResults
 
         materialResults =
             stageItems
-                |> LE.find (Generic.extractStage >> (==) (Just Generic.MaterialStage))
-                |> Maybe.withDefault Generic.emptyResults
+                |> LE.find (Results.extractStage >> (==) (Just Results.MaterialStage))
+                |> Maybe.withDefault Results.emptyResults
 
         transformsResults =
             stageItems
-                |> List.filter (Generic.extractStage >> (==) (Just Generic.TransformStage))
+                |> List.filter (Results.extractStage >> (==) (Just Results.TransformStage))
 
         elementMass =
-            Generic.extractMass elementResults
+            Results.extractMass elementResults
 
         assembledElementMass =
             elementMass
                 |> Generic.assembledMass config.requirements config.query
 
         share =
-            Generic.extractUnitMass itemResults
+            Results.extractUnitMass itemResults
                 |> Generic.elementMassShare elementMass
 
         transportImpacts =
             stageItems
-                |> List.filter (Generic.extractStage >> (==) (Just Generic.TransportStage))
-                |> List.map Generic.extractImpacts
+                |> List.filter (Results.extractStage >> (==) (Just Results.TransportStage))
+                |> List.map Results.extractImpacts
                 |> ImpactSet.sumImpacts
 
         totalImpact =
-            impactPill config <| Generic.getTotalImpacts elementResults
+            impactPill config <| Results.getTotalImpacts elementResults
 
         elementSummary =
             ProcessRow.view [ class "fs-7" ]
@@ -338,8 +338,8 @@ elementCompositionRows config targetElement expandedElement itemResults elementR
                         transformsResults
                         transforms
                     ++ (LE.last transformsResults
-                            |> Maybe.map Generic.extractMass
-                            |> Maybe.withDefault (Generic.extractMass materialResults)
+                            |> Maybe.map Results.extractMass
+                            |> Maybe.withDefault (Results.extractMass materialResults)
                             |> finalElementTransportView config elementCooling (Generic.getFinalElementCountry expandedElement)
                        )
     in
@@ -503,12 +503,12 @@ itemCompositionModalBody config targetItem { component, elements } itemResults =
                 )
                 [ text <| String.fromInt elementCount ]
             , compositionStat "masse unitaire"
-                [ Generic.extractUnitMass itemResults
+                [ Results.extractUnitMass itemResults
                     |> Generic.assembledMass config.requirements config.query
                     |> RichFormat.kilograms
                 ]
             , compositionStat "impact total"
-                [ Generic.getTotalImpacts itemResults
+                [ Results.getTotalImpacts itemResults
                     |> RichFormat.impact config.impact
                 ]
             ]
@@ -539,7 +539,7 @@ itemCompositionModalBody config targetItem { component, elements } itemResults =
                                 )
                                 (List.range 0 (elementCount - 1))
                                 elements
-                                (Generic.extractItems itemResults)
+                                (Results.extractItems itemResults)
                                 |> List.intersperse
                                     -- use an empty table row to separate elements
                                     (tbody [ class "composition-element-gap" ]
@@ -567,12 +567,12 @@ materialTransportView config cooling materialResults material transforms =
                 |> elementTransportView config
                     []
                     cooling
-                    (Generic.extractMass materialResults)
+                    (Results.extractMass materialResults)
                     material.country
             ]
 
         [] ->
-            Generic.extractMass materialResults
+            Results.extractMass materialResults
                 |> finalElementTransportView config cooling material.country
 
 
@@ -585,14 +585,14 @@ materialCompositionRows :
 materialCompositionRows config targetElement materialResults material =
     let
         complementsImpacts =
-            Generic.extractComplementsImpacts materialResults
+            Results.extractComplementsImpacts materialResults
 
         materialRow =
             ProcessRow.view [ class "fs-7" ]
                 { emptyProcessRow
                     | actions = modifyMaterialButton config targetElement
                     , amount =
-                        Generic.extractAmount materialResults
+                        Results.extractAmount materialResults
                             |> RichFormat.amount material.process
                     , country =
                         RegionSelector.view
@@ -610,7 +610,7 @@ materialCompositionRows config targetElement materialResults material =
                             , showCode = True
                             }
                     , impact =
-                        impactPill config <| Generic.getTotalImpacts materialResults
+                        impactPill config <| Results.getTotalImpacts materialResults
                     , label =
                         span [ class "fw-bold", title <| Process.getDisplayName material.process ]
                             [ text <| Process.getDisplayName material.process
@@ -672,7 +672,7 @@ transformProcessRows config cooling targetElement transformsResults transforms =
                     transformResult =
                         transformsResults
                             |> LE.getAt transformIndex
-                            |> Maybe.withDefault Generic.emptyResults
+                            |> Maybe.withDefault Results.emptyResults
 
                     -- note: outbound transport from the raw material step is rendered in the material section
                     inboundTransport =
@@ -685,8 +685,8 @@ transformProcessRows config cooling targetElement transformsResults transforms =
                                     previousMass =
                                         transformsResults
                                             |> LE.getAt (index - 1)
-                                            |> Maybe.withDefault Generic.emptyResults
-                                            |> Generic.extractMass
+                                            |> Maybe.withDefault Results.emptyResults
+                                            |> Results.extractMass
 
                                     previousCountry =
                                         transforms
@@ -726,7 +726,7 @@ transformProcessRows config cooling targetElement transformsResults transforms =
                                         ]
                                         [ Icon.trash ]
                                 , amount =
-                                    Generic.extractAmount transformResult
+                                    Results.extractAmount transformResult
                                         |> RichFormat.amount transform.process
                                 , country =
                                     RegionSelector.view
@@ -748,7 +748,7 @@ transformProcessRows config cooling targetElement transformsResults transforms =
                                         , showCode = True
                                         }
                                 , impact =
-                                    impactPill config <| Generic.extractImpacts transformResult
+                                    impactPill config <| Results.extractImpacts transformResult
                                 , label =
                                     span [ class "fw-bold cursor-help", title tooltipText ]
                                         [ text <| Process.getDisplayName transform.process
@@ -772,9 +772,9 @@ view ({ lifeCycle, query } as config) ( _, itemIndex ) =
         Ok expandedItems ->
             case LE.getAt itemIndex expandedItems of
                 Just expandedItem ->
-                    Generic.extractItems lifeCycle.production
+                    Results.extractItems lifeCycle.production
                         |> LE.getAt itemIndex
-                        |> Maybe.withDefault Generic.emptyResults
+                        |> Maybe.withDefault Results.emptyResults
                         |> itemCompositionModalBody config ( expandedItem.component, itemIndex ) expandedItem
 
                 Nothing ->
