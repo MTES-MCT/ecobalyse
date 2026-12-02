@@ -14,6 +14,7 @@ module Data.Generic.Config exposing
 
 import Data.Common.DecodeUtils as DU
 import Data.Country as Country exposing (Country)
+import Data.Generic.Context exposing (Context)
 import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Data.Process as Process exposing (Process)
 import Data.Process.Category as Category exposing (MaterialDict)
@@ -38,15 +39,6 @@ type alias Config =
     , production : ProductionConfig
     , transports : TransportConfig
     , use : UseConfig
-    }
-
-
-{-| A Db-like interface holding countries and processes
--}
-type alias DataContainer db =
-    { db
-        | countries : List Country
-        , processes : List Process
     }
 
 
@@ -126,7 +118,7 @@ type alias UseConfig =
     }
 
 
-decode : { db | countries : List Country, processes : List Process } -> Decoder Config
+decode : Context db -> Decoder Config
 decode { countries, processes } =
     Decode.succeed Config
         |> DU.strictOptionalWithDefault "defaultExamples" (Sector.decodeDict Uuid.decoder) (AnyDict.empty Sector.toString)
@@ -269,7 +261,7 @@ getDocLink { docLinks } sector key =
             docLinks.default |> Dict.get key
 
 
-parse : DataContainer db -> String -> Result String Config
+parse : Context db -> String -> Result String Config
 parse db =
     Decode.decodeString (decode db)
         >> Result.mapError Decode.errorToString

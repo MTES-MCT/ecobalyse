@@ -36,6 +36,7 @@ import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Format as DataFormat
 import Data.Generic.Amount as Amount exposing (Amount)
+import Data.Generic.Context exposing (Context)
 import Data.Process as Process exposing (Process)
 import Data.Sector as Sector exposing (Sector)
 import Data.Split as Split exposing (Split)
@@ -58,13 +59,6 @@ type alias Component =
     , name : String
     , published : Bool
     , sectors : List Sector
-    }
-
-
-type alias Context db =
-    { db
-        | countries : List Country
-        , processes : List Process
     }
 
 
