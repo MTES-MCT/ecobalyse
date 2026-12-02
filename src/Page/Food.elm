@@ -61,16 +61,16 @@ import Views.Button as Button
 import Views.Comparator as ComparatorView
 import Views.ComplementsDetails as ComplementsDetails
 import Views.Container as Container
+import Views.DownArrow as DownArrow
 import Views.Example as ExampleView
 import Views.Format as RichFormat
-import Views.Generic.DownArrow as DownArrow
-import Views.Generic.MassInput as MassInput
-import Views.Generic.StagesBorder as StagesBorder
 import Views.Icon as Icon
 import Views.ImpactTabs as ImpactTabs
 import Views.Link as Link
+import Views.MassInput as MassInput
 import Views.Modal as ModalView
 import Views.Sidebar as SidebarView
+import Views.StagesBorder as StagesBorder
 import Views.Transport as TransportView
 
 

@@ -34,12 +34,12 @@ import Mass exposing (Mass)
 import Route exposing (Route)
 import Views.Alert as Alert
 import Views.Button as Button
+import Views.DownArrow as DownArrow
 import Views.FloatInput as FloatInput
 import Views.Format as RichFormat
 import Views.Generic.AmountInput as AmountInput
 import Views.Generic.CompositionModal as CompositionModal
 import Views.Generic.Context as Context exposing (Context)
-import Views.Generic.DownArrow as DownArrow
 import Views.Generic.ProductionTable as ProductionTable
 import Views.Generic.RegionSelector as RegionSelector
 import Views.Icon as Icon

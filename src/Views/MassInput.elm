@@ -1,4 +1,4 @@
-module Views.Generic.MassInput exposing (view)
+module Views.MassInput exposing (view)
 
 import Html exposing (..)
 import Html.Attributes as Attr exposing (..)
