@@ -31,7 +31,7 @@ module Data.Generic.Query exposing
     , removeAssemblyOperation
     , removeConsumption
     , removePackaging
-    , setQueryItems
+    , setItems
     , setTransportByAir
     , setTransportCooling
     , toString
@@ -166,8 +166,8 @@ addConsumption requirements process query =
     }
 
 
-decodeBase64Query : String -> Result String Query
-decodeBase64Query =
+decodeBase64 : String -> Result String Query
+decodeBase64 =
     Base64.decode
         >> Result.andThen
             (Decode.decodeString (decode [])
@@ -524,7 +524,7 @@ getTransportCooling { db } query =
 
 mapItems : (List Item -> List Item) -> Query -> Query
 mapItems fn query =
-    setQueryItems (fn query.items) query
+    setItems (fn query.items) query
 
 
 packaging : Amount -> Process.Id -> Packaging
@@ -535,7 +535,7 @@ packaging amount =
 parseBase64 : Parser (Maybe Query -> a) a
 parseBase64 =
     Parser.custom "QUERY" <|
-        decodeBase64Query
+        decodeBase64
             >> Result.toMaybe
             >> Just
 
@@ -548,8 +548,8 @@ quantifiedProcessesToString label processes =
         |> (++) (label ++ "\u{00A0}: ")
 
 
-queryAssemblyToString : DataContainer db -> Assembly -> Result String (Maybe String)
-queryAssemblyToString db { country, operations } =
+assemblyToString : DataContainer db -> Assembly -> Result String (Maybe String)
+assemblyToString db { country, operations } =
     Result.map2
         (\maybeCountry maybeOperations ->
             case ( maybeCountry, maybeOperations ) of
@@ -587,8 +587,8 @@ queryAssemblyToString db { country, operations } =
         )
 
 
-queryConsumptionsToString : DataContainer db -> Maybe (List Consumption) -> Result String (Maybe String)
-queryConsumptionsToString db maybeConsumptions =
+consumptionsToString : DataContainer db -> Maybe (List Consumption) -> Result String (Maybe String)
+consumptionsToString db maybeConsumptions =
     case maybeConsumptions of
         Just [] ->
             Ok Nothing
@@ -601,8 +601,8 @@ queryConsumptionsToString db maybeConsumptions =
             Ok Nothing
 
 
-queryDistributionToString : DataContainer db -> Maybe Process.Id -> Result String (Maybe String)
-queryDistributionToString db maybeProcessId =
+distributionToString : DataContainer db -> Maybe Process.Id -> Result String (Maybe String)
+distributionToString db maybeProcessId =
     case maybeProcessId of
         Just processId ->
             Process.findById processId db.processes
@@ -612,8 +612,8 @@ queryDistributionToString db maybeProcessId =
             Ok Nothing
 
 
-queryItemsToString : DataContainer db -> List Item -> Result String (Maybe String)
-queryItemsToString db items =
+itemsToString : DataContainer db -> List Item -> Result String (Maybe String)
+itemsToString db items =
     if List.isEmpty items then
         Ok Nothing
 
@@ -622,8 +622,8 @@ queryItemsToString db items =
             |> Result.map Just
 
 
-queryPackagingsToString : DataContainer db -> List Packaging -> Result String (Maybe String)
-queryPackagingsToString db packagings =
+packagingsToString : DataContainer db -> List Packaging -> Result String (Maybe String)
+packagingsToString db packagings =
     if List.isEmpty packagings then
         Ok Nothing
 
@@ -632,8 +632,8 @@ queryPackagingsToString db packagings =
             |> Result.map (quantifiedProcessesToString "Emballage" >> Just)
 
 
-queryProductToString : DataContainer db -> Maybe ProductCategory.Id -> Result String (Maybe String)
-queryProductToString db maybeProductId =
+productToString : DataContainer db -> Maybe ProductCategory.Id -> Result String (Maybe String)
+productToString db maybeProductId =
     case maybeProductId of
         Just productId ->
             ProductCategory.findById productId db.products
@@ -681,8 +681,8 @@ resolveProductCategory products maybeProductId =
             Ok Nothing
 
 
-setQueryItems : List Item -> Query -> Query
-setQueryItems items query =
+setItems : List Item -> Query -> Query
+setItems items query =
     let
         currentAssembly =
             query.assembly
@@ -713,12 +713,12 @@ setTransportCooling cooling ({ transportOptions } as query) =
 
 toString : DataContainer db -> Query -> Result String String
 toString db query =
-    [ queryProductToString db query.product
-    , queryItemsToString db query.items
-    , queryAssemblyToString db query.assembly
-    , queryPackagingsToString db query.packagings
-    , queryDistributionToString db query.distribution
-    , queryConsumptionsToString db query.consumptions
+    [ productToString db query.product
+    , itemsToString db query.items
+    , assemblyToString db query.assembly
+    , packagingsToString db query.packagings
+    , distributionToString db query.distribution
+    , consumptionsToString db query.consumptions
     ]
         |> RE.combine
         |> Result.map (List.filterMap identity >> String.join ", ")
@@ -729,7 +729,7 @@ toString db query =
 tryMapItems : (List Item -> Result String (List Item)) -> Query -> Result String Query
 tryMapItems fn query =
     fn query.items
-        |> Result.map (\items -> setQueryItems items query)
+        |> Result.map (\items -> setItems items query)
 
 
 updateAssemblyCountry : Maybe CountryCode.Code -> Query -> Query

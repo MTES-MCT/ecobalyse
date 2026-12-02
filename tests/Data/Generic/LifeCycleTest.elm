@@ -515,7 +515,7 @@ suite =
                                     (\( testDistributionProcess, testRequirements ) ->
                                         [ suiteFromResult "distribution result tests"
                                             (empty
-                                                |> Query.setQueryItems chairItems
+                                                |> Query.setItems chairItems
                                                 |> Query.updateDistribution (Just testDistributionProcess.id)
                                                 |> LifeCycle.compute testRequirements
                                                 |> Result.map .distribution
@@ -546,7 +546,7 @@ suite =
                                         |> Result.map
                                             (\missingDistributionId ->
                                                 empty
-                                                    |> Query.setQueryItems chairItems
+                                                    |> Query.setItems chairItems
                                                     |> Query.updateDistribution (Just missingDistributionId)
                                                     |> LifeCycle.compute requirements
                                             )
@@ -1942,7 +1942,7 @@ computeAssemblyEcsImpact requirements =
 computeItemsWithRequirements : Requirements db -> List Item -> Result String LifeCycle
 computeItemsWithRequirements requirements items =
     empty
-        |> Query.setQueryItems items
+        |> Query.setItems items
         |> LifeCycle.compute requirements
 
 
