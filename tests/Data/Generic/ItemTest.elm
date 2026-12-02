@@ -4,7 +4,7 @@ import Data.Common.EncodeUtils as EU
 import Data.Country.Code as CountryCode
 import Data.Generic.Amount as Amount
 import Data.Generic.Component as Component
-import Data.Generic.Item as Item
+import Data.Generic.Item as Item exposing (Item)
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Query exposing (defaultTransportOptions)
 import Data.Generic.Requirements exposing (Requirements)
@@ -935,7 +935,7 @@ unitMassTestSuite requirements fixtures =
     ]
 
 
-elementTransformCountryAt : Item.Index -> Item.Index -> Item.Index -> List Item.Item -> Maybe CountryCode.Code
+elementTransformCountryAt : Item.Index -> Item.Index -> Item.Index -> List Item -> Maybe CountryCode.Code
 elementTransformCountryAt itemIndex elementIndex transformIndex items =
     items
         |> LE.getAt itemIndex
