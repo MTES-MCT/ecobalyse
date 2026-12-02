@@ -5,7 +5,7 @@ module Data.Generic exposing
 
 import Data.Country exposing (Country)
 import Data.Generic.Component as Component
-import Data.Generic.Config as Config
+import Data.Generic.Config exposing (Config)
 import Data.Generic.ProductCategory exposing (ProductCategory)
 import Data.Impact.Definition exposing (Definitions)
 import Data.Process exposing (Process)
@@ -27,7 +27,7 @@ type alias DataContainer db =
 
 
 type alias Requirements db =
-    { config : Config.Config
+    { config : Config
     , db : DataContainer db
     , sector : Sector
     }

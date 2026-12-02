@@ -42,13 +42,7 @@ import Data.Common.EncodeUtils as EU
 import Data.Country.Code as CountryCode
 import Data.Generic exposing (DataContainer)
 import Data.Generic.Amount as Amount exposing (Amount)
-import Data.Generic.Component as Component
-    exposing
-        ( Component
-        , Element
-        , ExpandedElement
-        , Id
-        )
+import Data.Generic.Component as Component exposing (Component, Element, ExpandedElement, Id)
 import Data.Process as Process exposing (Process)
 import Data.Process.Category as Category exposing (Category)
 import Data.Unit as Unit

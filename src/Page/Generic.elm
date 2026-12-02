@@ -23,7 +23,7 @@ import Data.Format as DataFormat
 import Data.Generic as Generic
 import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Generic.Component as Component
-import Data.Generic.Config as Config
+import Data.Generic.Config as Config exposing (Config)
 import Data.Generic.Item as Item exposing (Index, TargetElement, TargetItem)
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.ProductCategory as Product
@@ -1593,7 +1593,7 @@ productWeightView model =
         ]
 
 
-durabilityView : Config.Config -> Sector -> Maybe Unit.Ratio -> Html Msg
+durabilityView : Config -> Sector -> Maybe Unit.Ratio -> Html Msg
 durabilityView componentConfig sector maybeDurability =
     if componentConfig.durability |> Config.sectorEnabled sector |> not then
         text ""

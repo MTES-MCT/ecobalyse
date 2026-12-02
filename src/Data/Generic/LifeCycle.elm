@@ -33,32 +33,11 @@ import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Generic exposing (Requirements)
 import Data.Generic.Amount as Amount exposing (Amount)
-import Data.Generic.Component as Component
-    exposing
-        ( Component
-        , Element
-        , ExpandedElement
-        , ExpandedLocalizedProcess
-        )
-import Data.Generic.Config as Config exposing (EndOfLifeStrategies, EndOfLifeStrategy)
-import Data.Generic.Item as Item
-    exposing
-        ( ExpandedItem
-        , Index
-        , Item
-        , Quantity
-        )
-import Data.Generic.Query as Query
-    exposing
-        ( DistributionProcessError(..)
-        , Query
-        , TransportOptions
-        )
-import Data.Generic.Results as Results
-    exposing
-        ( Results(..)
-        , Stage(..)
-        )
+import Data.Generic.Component as Component exposing (Component, Element, ExpandedElement, ExpandedLocalizedProcess)
+import Data.Generic.Config as Config exposing (Config, EndOfLifeStrategies, EndOfLifeStrategy)
+import Data.Generic.Item as Item exposing (ExpandedItem, Index, Item, Quantity)
+import Data.Generic.Query as Query exposing (DistributionProcessError(..), Query, TransportOptions)
+import Data.Generic.Results as Results exposing (Results(..), Stage(..))
 import Data.Impact as Impact exposing (Impact)
 import Data.Impact.Definition as Definition exposing (Definitions, Trigram)
 import Data.ImpactSet as ImpactSet exposing (Impacts)
@@ -1214,7 +1193,7 @@ getEndOfLifeImpacts ({ config, sector } as requirements) recyclable lifeCycle =
         ImpactSet.empty
 
 
-getEndOfLifeSectorCollectionRate : Config.Config -> Bool -> Sector -> Split
+getEndOfLifeSectorCollectionRate : Config -> Bool -> Sector -> Split
 getEndOfLifeSectorCollectionRate { endOfLife } recyclable sector =
     if recyclable then
         endOfLife.sectorCollectionRates
@@ -1265,7 +1244,7 @@ getTotalTransportImpacts transports =
         ]
 
 
-loadEnergyMixes : Config.Config -> Maybe Country -> Result String EnergyMixes
+loadEnergyMixes : Config -> Maybe Country -> Result String EnergyMixes
 loadEnergyMixes config =
     Maybe.map
         (\{ electricityProcess, heatProcess } -> Ok <| EnergyMixes electricityProcess heatProcess)
