@@ -9,7 +9,7 @@ import Data.Generic.Item as Item exposing (Item)
 import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
 import Data.Generic.Query as Query exposing (defaultTransportOptions, empty, emptyAssembly)
 import Data.Generic.Requirements exposing (Requirements)
-import Data.Generic.Results as Results
+import Data.Generic.Results as Results exposing (Results(..))
 import Data.Impact as Impact exposing (Impact)
 import Data.Impact.Definition as Definition
 import Data.ImpactSet as ImpactSet
@@ -68,7 +68,7 @@ suite =
                     [ describe "applyTransforms"
                         [ let
                             getTestMass transforms =
-                                Results.Results
+                                Results
                                     { amount = Amount.fromFloat 1
                                     , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                     , impacts = ImpactSet.empty
@@ -111,7 +111,7 @@ suite =
                             ]
                         , let
                             getTestEcsImpact transforms =
-                                Results.Results
+                                Results
                                     { amount = Amount.fromFloat 1
                                     , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                     , impacts = ImpactSet.empty
@@ -168,7 +168,7 @@ suite =
                                 (\country ->
                                     let
                                         getImpact steps =
-                                            Results.Results
+                                            Results
                                                 { amount = Amount.fromFloat 1
                                                 , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                                 , impacts = ImpactSet.empty
@@ -213,7 +213,7 @@ suite =
                             fixtures.injectionMoulding
                             (\transformInKg ->
                                 [ it "should reject when the unit of the material and the transforms do not match"
-                                    (Results.Results
+                                    (Results
                                         { amount = Amount.fromFloat 1
                                         , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                         , impacts = ImpactSet.empty
@@ -235,7 +235,7 @@ suite =
                             )
                         , let
                             getTestResults transforms =
-                                Results.Results
+                                Results
                                     { amount = Amount.fromFloat 1
                                     , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                     , impacts = ImpactSet.empty |> ImpactSet.insertWithoutAggregateComputation Definition.Ecs (Impact.fromFloat 100)
@@ -323,7 +323,7 @@ suite =
                                         |> List.filterMap Results.extractStage
 
                                 getResults cooling localizedTransforms =
-                                    Results.Results
+                                    Results
                                         { amount = Amount.fromFloat 1
                                         , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                         , impacts = ImpactSet.empty
@@ -1946,7 +1946,7 @@ computeItemsWithRequirements requirements items =
         |> LifeCycle.compute requirements
 
 
-extractComplementEcsImpact : Results.Results -> Float
+extractComplementEcsImpact : Results -> Float
 extractComplementEcsImpact =
     Results.extractComplementsImpacts >> Complement.mergeComplementsResultsImpacts >> GTU.getEcsImpact
 

@@ -11,7 +11,7 @@ import Data.Complement as Complement
 import Data.Db exposing (Db)
 import Data.Food.Recipe as Recipe
 import Data.Generic as Generic
-import Data.Generic.Config as GenericConfig
+import Data.Generic.Config as GenericConfig exposing (Config)
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Results as Results
 import Data.Impact as Impact

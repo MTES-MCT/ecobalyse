@@ -18,7 +18,7 @@ import Data.Food.Recipe as Recipe
 import Data.Generic as Generic
 import Data.Generic.Component as Component exposing (Component)
 import Data.Generic.Config as Config exposing (Config)
-import Data.Generic.LifeCycle as LifeCycle
+import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
 import Data.Generic.ProductCategory as ProductCategory
 import Data.Generic.Query as GenericQuery
 import Data.Impact.Definition as Definition
@@ -299,7 +299,7 @@ genericProcessesResponse db genericSector filters =
         |> respondWith 200
 
 
-toGenericResults : Request -> Db -> GenericSector -> GenericQuery.Query -> LifeCycle.LifeCycle -> Encode.Value
+toGenericResults : Request -> Db -> GenericSector -> GenericQuery.Query -> LifeCycle -> Encode.Value
 toGenericResults request db genericSector query lifeCycle =
     EU.optionalPropertiesObject
         ([ ( "webUrl", toGenericWebUrl request genericSector query |> Encode.string |> Just )

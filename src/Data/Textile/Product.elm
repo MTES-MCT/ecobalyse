@@ -12,7 +12,7 @@ module Data.Textile.Product exposing
     , toSearchableString
     )
 
-import Data.Generic.Item as Item
+import Data.Generic.Item as Item exposing (Item)
 import Data.Process as Process exposing (Process)
 import Data.Split as Split exposing (Split)
 import Data.Textile.Economics as Economics exposing (Economics)
@@ -59,7 +59,7 @@ type alias Product =
     , making : MakingOptions
     , name : String
     , surfaceMass : Unit.SurfaceMass
-    , trims : List Item.Item
+    , trims : List Item
     , use : UseOptions
     , yarnSize : Unit.YarnSize
     }

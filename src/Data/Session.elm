@@ -40,7 +40,7 @@ import Data.Bookmark as Bookmark exposing (Bookmark)
 import Data.Common.DecodeUtils as DU
 import Data.Db as Db exposing (Db)
 import Data.Food.Query as FoodQuery
-import Data.Generic.Config as GenericConfig
+import Data.Generic.Config as Config exposing (Config)
 import Data.Generic.Query as GenericQuery
 import Data.Sector as Sector exposing (GenericSector)
 import Data.Textile.Query as TextileQuery
@@ -73,7 +73,7 @@ type alias RawData =
 
 type alias Session =
     { clientUrl : String
-    , componentConfig : GenericConfig.Config
+    , componentConfig : Config
     , currentVersion : Version
 
     -- FIXME: db and detailedImpacts may be desynced; we should rather use a type
@@ -390,7 +390,7 @@ logout =
 loadDb : Session -> { detailedImpacts : Bool } -> Db -> Result String Session
 loadDb session { detailedImpacts } db =
     session.rawData.config
-        |> GenericConfig.parse db
+        |> Config.parse db
         |> Result.map
             (\componentConfig ->
                 { session

@@ -11,7 +11,7 @@ module Views.ImpactTabs exposing
 
 import Data.Complement as Complement
 import Data.Food.Recipe as Recipe
-import Data.Generic.LifeCycle as LifeCycle
+import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
 import Data.Generic.Results as Results
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition, Definitions)
@@ -257,7 +257,7 @@ forFood results config =
     }
 
 
-forGeneric : Definitions -> LifeCycle.LifeCycle -> Config msg -> Config msg
+forGeneric : Definitions -> LifeCycle -> Config msg -> Config msg
 forGeneric definitions lifeCycle config =
     { config
         | complementsImpact =

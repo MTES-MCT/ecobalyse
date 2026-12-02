@@ -25,7 +25,7 @@ import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Generic.Component as Component
 import Data.Generic.Config as Config exposing (Config)
 import Data.Generic.Item as Item exposing (Index, TargetElement, TargetItem)
-import Data.Generic.LifeCycle as LifeCycle
+import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
 import Data.Generic.ProductCategory as Product
 import Data.Generic.Query as Query exposing (Query)
 import Data.Generic.Requirements exposing (Requirements)
@@ -89,7 +89,7 @@ type alias Model =
     , productWeight : Maybe Mass
     , initialQuery : Query
     , modals : List Modal
-    , lifeCycle : Result String LifeCycle.LifeCycle
+    , lifeCycle : Result String LifeCycle
     , genericSector : GenericSector
     }
 
