@@ -7,7 +7,7 @@ import Data.Common.DecodeUtils as DecodeUtils
 import Data.Db exposing (Db)
 import Data.Food.Query as FoodQuery
 import Data.Food.Validation as FoodValidation
-import Data.Generic as Generic
+import Data.Generic.Config as Config
 import Data.Generic.Query as GenericQuery
 import Data.Impact.Definition as Definition
 import Data.ImpactSet as ImpactSet
@@ -97,7 +97,7 @@ decodeGenericQuery processes body =
             |> Result.mapError Validation.fromDecodingError
 
 
-decodeGenericQueryBody : Generic.Config -> Db -> GenericSector -> Encode.Value -> Result Validation.Errors GenericQuery.Query
+decodeGenericQueryBody : Config.Config -> Db -> GenericSector -> Encode.Value -> Result Validation.Errors GenericQuery.Query
 decodeGenericQueryBody config db genericSector body =
     decodeGenericQuery db.processes body
         |> Result.andThen
@@ -117,7 +117,7 @@ decodeTextileQueryBody db =
         >> Result.andThen (TextileValidation.validate db)
 
 
-endpoint : Db -> Generic.Config -> Request -> Maybe Route
+endpoint : Db -> Config.Config -> Request -> Maybe Route
 endpoint db config { body, method, url } =
     -- Notes:
     -- - Url.fromString can't build a Url without a fully qualified URL, so as we only have the
@@ -136,7 +136,7 @@ genericGet path toRoute =
         |> Parser.map toRoute
 
 
-parser : Db -> Generic.Config -> Encode.Value -> Parser (Route -> a) a
+parser : Db -> Config.Config -> Encode.Value -> Parser (Route -> a) a
 parser db config body =
     Parser.oneOf
         [ -- Food

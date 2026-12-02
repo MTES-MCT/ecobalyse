@@ -1,8 +1,9 @@
 module Data.GenericTest exposing (..)
 
 import Data.Country.Code as CountryCode
-import Data.Generic as Generic exposing (Requirements)
+import Data.Generic exposing (Requirements)
 import Data.Generic.Component as Component exposing (Component)
+import Data.Generic.Config as Config
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Query as Query
 import Data.Process as Process
@@ -148,36 +149,36 @@ suite =
                         ]
                     , describe "elementMassShare"
                         [ it "should be 50% when element mass is half of unit mass"
-                            (Generic.elementMassShare (Mass.kilograms 1) (Mass.kilograms 2)
+                            (Component.elementMassShare (Mass.kilograms 1) (Mass.kilograms 2)
                                 |> Expect.equal Split.half
                             )
                         , it "should be 0 when unit mass is 0"
-                            (Generic.elementMassShare (Mass.kilograms 1) Quantity.zero
+                            (Component.elementMassShare (Mass.kilograms 1) Quantity.zero
                                 |> Expect.equal Split.zero
                             )
                         , it "should be 0 when element mass is 0"
-                            (Generic.elementMassShare Quantity.zero (Mass.kilograms 2)
+                            (Component.elementMassShare Quantity.zero (Mass.kilograms 2)
                                 |> Expect.equal Split.zero
                             )
                         , it "should be 100% when element mass equals unit mass"
-                            (Generic.elementMassShare (Mass.kilograms 2) (Mass.kilograms 2)
+                            (Component.elementMassShare (Mass.kilograms 2) (Mass.kilograms 2)
                                 |> Expect.equal Split.full
                             )
                         ]
                     , describe "getDocLink"
                         [ it "should retrieve a sectored documentation link"
                             ("assembly"
-                                |> Generic.getDocLink requirements.config (Sector.Generic Sector.Veli)
+                                |> Config.getDocLink requirements.config (Sector.Generic Sector.Veli)
                                 |> Expect.equal (Just "https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/assemblage")
                             )
                         , it "should fallback to a default documentation link when no sectored link exists"
                             ("assembly"
-                                |> Generic.getDocLink requirements.config (Sector.Generic Sector.Object)
+                                |> Config.getDocLink requirements.config (Sector.Generic Sector.Object)
                                 |> Expect.equal (Just "https://fabrique-numerique.gitbook.io/ecobalyse/methodes-transverses/assemblage")
                             )
                         , it "should retrieve Nothing when no doc link exists"
                             ("invalid"
-                                |> Generic.getDocLink requirements.config (Sector.Generic Sector.Object)
+                                |> Config.getDocLink requirements.config (Sector.Generic Sector.Object)
                                 |> Expect.equal Nothing
                             )
                         ]

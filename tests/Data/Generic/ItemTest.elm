@@ -2,7 +2,7 @@ module Data.Generic.ItemTest exposing (..)
 
 import Data.Common.EncodeUtils as EU
 import Data.Country.Code as CountryCode
-import Data.Generic as Generic exposing (Requirements)
+import Data.Generic exposing (Requirements)
 import Data.Generic.Amount as Amount
 import Data.Generic.Component as Component
 import Data.Generic.Item as Item
@@ -654,7 +654,7 @@ unitMassTestSuite requirements fixtures =
                         |> List.map
                             (\elementResults ->
                                 Results.extractUnitMass results
-                                    |> Generic.elementMassShare (Results.extractMass elementResults)
+                                    |> Component.elementMassShare (Results.extractMass elementResults)
                             )
             in
             expectAllSucceed

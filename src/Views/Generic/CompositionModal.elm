@@ -283,7 +283,7 @@ elementCompositionRows config targetElement expandedElement itemResults elementR
 
         share =
             Results.extractUnitMass itemResults
-                |> Generic.elementMassShare elementMass
+                |> Component.elementMassShare elementMass
 
         transportImpacts =
             stageItems

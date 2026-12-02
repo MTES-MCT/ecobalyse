@@ -8,7 +8,6 @@ import Data.Db exposing (Db, RawJsonString)
 import Data.Env as Env
 import Data.Example as Example
 import Data.Food.Query as FoodQuery
-import Data.Generic as Generic
 import Data.Generic.Config as GenericConfig
 import Data.Generic.Query as GenericQuery
 import Data.ImpactSet as ImpactSet
@@ -212,7 +211,7 @@ sectorGenericLoadData sector =
             ]
 
 
-setupSession : SessionConfig -> LoadingState -> Db -> String -> Generic.Config -> Session
+setupSession : SessionConfig -> LoadingState -> Db -> String -> GenericConfig.Config -> Session
 setupSession { flags, navKey } dbLoadingState db componentRawConfig componentConfig =
     Session.decodeRawStore flags.rawStore
         { clientUrl = flags.clientUrl

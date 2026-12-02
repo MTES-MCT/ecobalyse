@@ -3,7 +3,7 @@ module Data.Generic.LifeCycleTest exposing (..)
 import Data.Complement as Complement
 import Data.Country as Country
 import Data.Country.Code as CountryCode
-import Data.Generic as Generic exposing (Requirements)
+import Data.Generic exposing (Requirements)
 import Data.Generic.Amount as Amount
 import Data.Generic.Component as Component
 import Data.Generic.Item as Item exposing (Item)
@@ -828,7 +828,7 @@ suite =
                                             |> List.map
                                                 (\elementResults ->
                                                     unitMass
-                                                        |> Generic.elementMassShare (Results.extractMass elementResults)
+                                                        |> Component.elementMassShare (Results.extractMass elementResults)
                                                 )
                                 in
                                 expectAllSucceed
@@ -874,7 +874,7 @@ suite =
                                             |> List.map
                                                 (\elementResults ->
                                                     unitMass
-                                                        |> Generic.elementMassShare (Results.extractMass elementResults)
+                                                        |> Component.elementMassShare (Results.extractMass elementResults)
                                                 )
                                 in
                                 expectAllSucceed

@@ -14,7 +14,7 @@ import Data.Complement as Complement
 import Data.Country as Country
 import Data.Db exposing (Db)
 import Data.Env as Env
-import Data.Generic as Generic
+import Data.Generic.Config as Config
 import Data.Generic.LifeCycle as GenericLifeCycle
 import Data.Generic.Query as GenericQuery
 import Data.Generic.Results as Results
@@ -48,7 +48,7 @@ import Quantity
 
 type alias Simulator =
     { complementsImpacts : Complement.ComplementsImpacts
-    , componentConfig : Generic.Config
+    , componentConfig : Config.Config
     , daysOfWear : Duration
     , durability : Unit.HolisticDurability
     , impacts : Impacts
@@ -77,7 +77,7 @@ encode webUrl v =
         ]
 
 
-init : Db -> Generic.Config -> Query -> Result String Simulator
+init : Db -> Config.Config -> Query -> Result String Simulator
 init db componentConfig =
     Query.handleUpcycling
         >> Inputs.fromQuery db
@@ -106,7 +106,7 @@ init db componentConfig =
 
 {-| Computes simulation impacts.
 -}
-compute : Db -> Generic.Config -> Query -> Result String Simulator
+compute : Db -> Config.Config -> Query -> Result String Simulator
 compute db componentConfig query =
     let
         next fn =

@@ -40,7 +40,6 @@ import Data.Bookmark as Bookmark exposing (Bookmark)
 import Data.Common.DecodeUtils as DU
 import Data.Db as Db exposing (Db)
 import Data.Food.Query as FoodQuery
-import Data.Generic as Generic
 import Data.Generic.Config as GenericConfig
 import Data.Generic.Query as GenericQuery
 import Data.Sector as Sector exposing (GenericSector)
@@ -74,7 +73,7 @@ type alias RawData =
 
 type alias Session =
     { clientUrl : String
-    , componentConfig : Generic.Config
+    , componentConfig : GenericConfig.Config
     , currentVersion : Version
 
     -- FIXME: db and detailedImpacts may be desynced; we should rather use a type
