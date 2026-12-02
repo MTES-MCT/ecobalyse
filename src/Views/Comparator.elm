@@ -11,6 +11,7 @@ import Data.Complement as Complement
 import Data.Db exposing (Db)
 import Data.Food.Recipe as Recipe
 import Data.Generic as Generic
+import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Results as Results
 import Data.Generic.Simulator as GenericSimulator
 import Data.Impact as Impact
@@ -168,7 +169,7 @@ addToComparison { componentConfig, db } { name, query } =
                             lifeCycle.production
                                 |> Results.extractComplementsImpacts
                                 |> Complement.mapComplements (Maybe.map (ImpactSet.getImpact Definition.Ecs))
-                        , impacts = Generic.sumLifeCycleImpacts lifeCycle
+                        , impacts = LifeCycle.sumLifeCycleImpacts lifeCycle
                         , label = name
                         , stagesImpacts =
                             lifeCycle

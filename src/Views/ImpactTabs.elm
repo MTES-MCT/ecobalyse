@@ -11,7 +11,7 @@ module Views.ImpactTabs exposing
 
 import Data.Complement as Complement
 import Data.Food.Recipe as Recipe
-import Data.Generic as Generic
+import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Results as Results
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition, Definitions)
@@ -257,19 +257,19 @@ forFood results config =
     }
 
 
-forGeneric : Definitions -> Generic.LifeCycle -> Config msg -> Config msg
+forGeneric : Definitions -> LifeCycle.LifeCycle -> Config msg -> Config msg
 forGeneric definitions lifeCycle config =
     { config
         | complementsImpact =
             lifeCycle.production
                 |> Results.extractComplementsImpacts
                 |> Complement.mapComplements (Maybe.map (ImpactSet.getImpact config.impactDefinition.trigram))
-        , scoring = Generic.computeScoring definitions lifeCycle
+        , scoring = LifeCycle.computeScoring definitions lifeCycle
         , stagesImpacts =
             lifeCycle
-                |> Generic.stagesImpacts
+                |> LifeCycle.stagesImpacts
                 |> Stages.map (Maybe.map (ImpactSet.getImpact config.impactDefinition.trigram))
-        , total = Generic.sumLifeCycleImpacts lifeCycle
+        , total = LifeCycle.sumLifeCycleImpacts lifeCycle
     }
 
 

@@ -23,6 +23,7 @@ import Data.Format as DataFormat
 import Data.Generic as Generic exposing (Index, Query, TargetElement, TargetItem)
 import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Generic.Config as Config
+import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.ProductCategory as Product
 import Data.Generic.Results as Results
 import Data.Generic.Simulator as Simulator
@@ -85,7 +86,7 @@ type alias Model =
     , productWeight : Maybe Mass
     , initialQuery : Query
     , modals : List Modal
-    , lifeCycle : Result String Generic.LifeCycle
+    , lifeCycle : Result String LifeCycle.LifeCycle
     , genericSector : GenericSector
     }
 
@@ -1460,7 +1461,7 @@ simulatorView ({ componentConfig } as session) ({ genericSector } as model) =
             [ let
                 lifeCycle =
                     model.lifeCycle
-                        |> Result.withDefault Generic.emptyLifeCycle
+                        |> Result.withDefault LifeCycle.emptyLifeCycle
               in
               SidebarView.view
                 { noOp = NoOp
@@ -1474,8 +1475,8 @@ simulatorView ({ componentConfig } as session) ({ genericSector } as model) =
                 -- Score
                 , customScoreInfo = Nothing
                 , productMass = lifeCycle.productMass
-                , totalImpacts = lifeCycle |> Generic.applyDurability currentQuery.durability
-                , totalImpactsWithoutDurability = lifeCycle |> Generic.sumLifeCycleImpacts |> Just
+                , totalImpacts = lifeCycle |> LifeCycle.applyDurability currentQuery.durability
+                , totalImpactsWithoutDurability = lifeCycle |> LifeCycle.sumLifeCycleImpacts |> Just
 
                 -- Impacts tabs
                 , impactTabsConfig =

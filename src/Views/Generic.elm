@@ -11,10 +11,8 @@ import Data.AutocompleteSelector as AutocompleteSelector
 import Data.Country.Code as CountryCode
 import Data.Generic as Generic
     exposing
-        ( EndOfLifeMaterialImpacts
-        , ExpandedQuantifiedProcess
+        ( ExpandedQuantifiedProcess
         , Index
-        , LifeCycle
         , ProductionItem
         , Quantity
         , Query
@@ -23,6 +21,7 @@ import Data.Generic as Generic
         , TargetItem
         )
 import Data.Generic.Config as Config
+import Data.Generic.LifeCycle as LifeCycle exposing (EndOfLifeMaterialImpacts, LifeCycle)
 import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Generic.Results as Results
 import Data.Impact as Impact
@@ -258,7 +257,7 @@ viewDebug config query lifeCycle =
                     [ h5 [] [ text "Results" ]
                     , pre [ class "p-2 bg-light" ]
                         [ lifeCycle
-                            |> Generic.encodeLifeCycle (Just Definition.Ecs)
+                            |> LifeCycle.encodeLifeCycle (Just Definition.Ecs)
                             |> Encode.encode 2
                             |> text
                         ]
@@ -267,7 +266,7 @@ viewDebug config query lifeCycle =
                     [ h5 [] [ text "API response" ]
                     , pre [ class "p-2 bg-light" ]
                         [ lifeCycle
-                            |> Generic.encodeApiResponse config.db.definitions query
+                            |> LifeCycle.encodeApiResponse config.db.definitions query
                             |> Encode.object
                             |> Encode.encode 2
                             |> text
@@ -444,7 +443,7 @@ quantifiedProcessList { db, floatInputState, impact, noOp } lifeCycle listConfig
                                     tr []
                                         [ td [ class "ps-3 align-middle text-nowrap", style "min-width" "160px" ]
                                             [ amount
-                                                |> Generic.useProcessAmount lifeCycle process
+                                                |> LifeCycle.useProcessAmount lifeCycle process
                                                 |> AmountInput.view
                                                     { id = listConfig.idPrefix ++ "-" ++ String.fromInt index
                                                     , label = "Quantité"
@@ -941,7 +940,7 @@ endOfLifeView ({ componentConfig, query, sector, updateRecyclable } as config) l
                                 , th [ class "text-end pe-3" ] [ text "Impact" ]
                                 ]
                             ]
-                        , Generic.getEndOfLifeDetailedImpacts
+                        , LifeCycle.getEndOfLifeDetailedImpacts
                             { config = componentConfig
                             , db = config.db
                             , sector = config.sector
@@ -968,7 +967,7 @@ endOfLifeMaterialRow : Config db msg -> ( Category.Material, EndOfLifeMaterialIm
 endOfLifeMaterialRow ({ componentConfig, query, sector } as config) ( materialType, { collected, nonCollected } ) =
     let
         collectionShare =
-            sector |> Generic.getEndOfLifeSectorCollectionRate componentConfig query.recyclable
+            sector |> LifeCycle.getEndOfLifeSectorCollectionRate componentConfig query.recyclable
 
         nonCollectionShare =
             Split.complement collectionShare

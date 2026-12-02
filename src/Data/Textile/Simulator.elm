@@ -15,6 +15,7 @@ import Data.Country as Country
 import Data.Db exposing (Db)
 import Data.Env as Env
 import Data.Generic as Generic
+import Data.Generic.LifeCycle as GenericLifeCycle
 import Data.Generic.Results as Results
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition
@@ -215,7 +216,7 @@ handleTrimsWeight db ({ componentConfig, inputs } as simulator) =
         trimsMass =
             Generic.emptyQuery
                 |> Generic.setQueryItems inputs.trims
-                |> Generic.compute { config = componentConfig, db = db, sector = Sector.Textile }
+                |> GenericLifeCycle.compute { config = componentConfig, db = db, sector = Sector.Textile }
                 |> Result.map (.production >> Results.extractMass)
                 |> Result.withDefault Quantity.zero
     in
@@ -757,7 +758,7 @@ computeTrims : Db -> Simulator -> Result String Simulator
 computeTrims db ({ componentConfig, durability, inputs } as simulator) =
     Generic.emptyQuery
         |> Generic.setQueryItems inputs.trims
-        |> Generic.compute { config = componentConfig, db = db, sector = Sector.Textile }
+        |> GenericLifeCycle.compute { config = componentConfig, db = db, sector = Sector.Textile }
         -- FIXME: atm we don't include eol impacts, would we ever want that for textile?
         |> Result.map (.production >> Results.extractImpacts)
         |> Result.map

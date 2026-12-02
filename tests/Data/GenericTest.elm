@@ -9,13 +9,13 @@ import Data.Generic as Generic
     exposing
         ( Component
         , Item
-        , LifeCycle
         , Requirements
         , defaultTransportOptions
         , emptyAssembly
         , emptyQuery
         )
 import Data.Generic.Amount as Amount
+import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
 import Data.Generic.ProductCategory as Product exposing (ProductCategory)
 import Data.Generic.Results as Results
 import Data.Impact as Impact exposing (Impact)
@@ -126,11 +126,11 @@ suite =
                                     )
                                 , itFromResult2 "should include that origin in the component score"
                                     (mashedTomato
-                                        |> Generic.computeImpacts requirements Generic.defaultTransportOptions
+                                        |> LifeCycle.computeImpacts requirements Generic.defaultTransportOptions
                                         |> Result.map extractEcsImpact
                                     )
                                     (withoutMaterialCountry
-                                        |> Generic.computeImpacts requirements Generic.defaultTransportOptions
+                                        |> LifeCycle.computeImpacts requirements Generic.defaultTransportOptions
                                         |> Result.map extractEcsImpact
                                     )
                                     (\withDefaultOrigin withoutOrigin ->
@@ -343,7 +343,7 @@ suite =
                                     , quantity = 1
                                     , stage = Nothing
                                     }
-                                    |> Generic.applyTransforms requirements
+                                    |> LifeCycle.applyTransforms requirements
                                         defaultTransportOptions
                                         Nothing
                                         Process.Kilogram
@@ -386,7 +386,7 @@ suite =
                                     , quantity = 1
                                     , stage = Nothing
                                     }
-                                    |> Generic.applyTransforms requirements
+                                    |> LifeCycle.applyTransforms requirements
                                         defaultTransportOptions
                                         Nothing
                                         Process.Kilogram
@@ -443,7 +443,7 @@ suite =
                                                 , quantity = 1
                                                 , stage = Nothing
                                                 }
-                                                |> Generic.applyTransforms requirements
+                                                |> LifeCycle.applyTransforms requirements
                                                     defaultTransportOptions
                                                     Nothing
                                                     Process.Kilogram
@@ -488,7 +488,7 @@ suite =
                                         , quantity = 1
                                         , stage = Nothing
                                         }
-                                        |> Generic.applyTransforms requirements
+                                        |> LifeCycle.applyTransforms requirements
                                             defaultTransportOptions
                                             Nothing
                                             Process.CubicMeter
@@ -510,7 +510,7 @@ suite =
                                     , quantity = 1
                                     , stage = Nothing
                                     }
-                                    |> Generic.applyTransforms requirements
+                                    |> LifeCycle.applyTransforms requirements
                                         defaultTransportOptions
                                         Nothing
                                         Process.Kilogram
@@ -598,7 +598,7 @@ suite =
                                         , quantity = 1
                                         , stage = Nothing
                                         }
-                                        |> Generic.applyTransforms requirements
+                                        |> LifeCycle.applyTransforms requirements
                                             cooling
                                             Nothing
                                             Process.Kilogram
@@ -665,16 +665,16 @@ suite =
                                 in
                                 expectAllSucceed
                                     [ preAssemblyMass
-                                        |> Generic.assembledMass requirements (queryWith [ confection.id ])
+                                        |> LifeCycle.assembledMass requirements (queryWith [ confection.id ])
                                         |> Mass.inKilograms
                                         |> expectFloatMostlyEqual
                                             (1.25 * Unit.qtyVariationRatioToFloat confection.qtyVariationRatio)
                                     , preAssemblyMass
-                                        |> Generic.assembledMass requirements (queryWith [ missingId ])
+                                        |> LifeCycle.assembledMass requirements (queryWith [ missingId ])
                                         |> Mass.inKilograms
                                         |> expectFloatMostlyEqual 1.25
                                     , preAssemblyMass
-                                        |> Generic.assembledMass requirements emptyQuery
+                                        |> LifeCycle.assembledMass requirements emptyQuery
                                         |> Mass.inKilograms
                                         |> expectFloatMostlyEqual 1.25
                                     ]
@@ -781,7 +781,7 @@ suite =
                                             (emptyQuery
                                                 |> Generic.setQueryItems chairItems
                                                 |> Generic.updateDistribution (Just testDistributionProcess.id)
-                                                |> Generic.compute testRequirements
+                                                |> LifeCycle.compute testRequirements
                                                 |> Result.map .distribution
                                             )
                                             (\distribution ->
@@ -812,7 +812,7 @@ suite =
                                                 emptyQuery
                                                     |> Generic.setQueryItems chairItems
                                                     |> Generic.updateDistribution (Just missingDistributionId)
-                                                    |> Generic.compute requirements
+                                                    |> LifeCycle.compute requirements
                                             )
                                         |> Result.withDefault (Err "Invalid process id fixture")
                                         |> expectResultErrorContains "Procédé introuvable par id"
@@ -869,7 +869,7 @@ suite =
                             (findProcessByLabel requirements "Production de fibres de coton"
                                 |> Result.andThen
                                     (\cotton ->
-                                        Generic.computeElementResults requirements
+                                        LifeCycle.computeElementResults requirements
                                             defaultTransportOptions
                                             { amount = Amount.fromFloat 1
                                             , material = { country = Nothing, id = cotton.id }
@@ -907,7 +907,7 @@ suite =
                                         , material = { country = Nothing, id = materialInCubicMeters.id }
                                         , transforms = [ Generic.nonLocalizedProcess transformInCubicMeters.id ]
                                         }
-                                            |> Generic.computeElementResults requirements defaultTransportOptions
+                                            |> LifeCycle.computeElementResults requirements defaultTransportOptions
                                 in
                                 [ it "should compute impacts according on material unit"
                                     (results
@@ -931,7 +931,7 @@ suite =
                                         , material = { country = Nothing, id = woodProcess.id }
                                         , transforms = []
                                         }
-                                            |> Generic.computeElementResults
+                                            |> LifeCycle.computeElementResults
                                                 (updateRequirementsProcess woodProcess (\p -> { p | massPerUnit = Nothing }) requirements)
                                                 defaultTransportOptions
                                     )
@@ -955,7 +955,7 @@ suite =
                                         , material = { country = Nothing, id = materialInCubicMeters.id }
                                         , transforms = [ Generic.nonLocalizedProcess transformInCubicMeters.id ]
                                         }
-                                            |> Generic.computeElementResults requirements defaultTransportOptions
+                                            |> LifeCycle.computeElementResults requirements defaultTransportOptions
                                 in
                                 [ it "should compute complements impacts according on material unit"
                                     (results
@@ -969,18 +969,18 @@ suite =
                     , describe "computeInitialAmount"
                         [ it "should sequentially apply splits"
                             (Amount.fromFloat 100
-                                |> Generic.computeInitialAmount [ Unit.qtyVariationRatio 0.8, Unit.qtyVariationRatio 0.5 ]
+                                |> LifeCycle.computeInitialAmount [ Unit.qtyVariationRatio 0.8, Unit.qtyVariationRatio 0.5 ]
                                 -- 100 / 0.8 / 0.5 = 250
                                 |> Expect.equal (Ok <| Amount.fromFloat 250)
                             )
                         , it "should succeed with initial amount when no transforms is applied"
                             (Amount.fromFloat 100
-                                |> Generic.computeInitialAmount []
+                                |> LifeCycle.computeInitialAmount []
                                 |> Expect.equal (Ok <| Amount.fromFloat 100)
                             )
                         , it "should error when a quantity variation ratio is 0"
                             (Amount.fromFloat 100
-                                |> Generic.computeInitialAmount [ Unit.qtyVariationRatio 0 ]
+                                |> LifeCycle.computeInitialAmount [ Unit.qtyVariationRatio 0 ]
                                 |> expectResultErrorContains "Un ratio de variation de quantité ne peut pas être de 0"
                             )
                         ]
@@ -988,7 +988,7 @@ suite =
                         (let
                             toComputedResults =
                                 decodeJsonThen Generic.decodeItem
-                                    (Generic.computeItemResults requirements defaultTransportOptions [])
+                                    (LifeCycle.computeItemResults requirements defaultTransportOptions [])
 
                             combineMapBoth_ fn =
                                 -- RE.combineMapBoth with fn applied to the two tuple members
@@ -1176,8 +1176,8 @@ suite =
                     , describe "computePackagingImpacts"
                         (let
                             computePackagingEcsImpacts packagings =
-                                Generic.emptyLifeCycle
-                                    |> Generic.computePackagingImpacts requirements
+                                LifeCycle.emptyLifeCycle
+                                    |> LifeCycle.computePackagingImpacts requirements
                                         (emptyQuery |> (\query -> { query | packagings = packagings }))
                                     |> Result.map (.packaging >> List.map getEcsImpact)
                          in
@@ -1240,7 +1240,7 @@ suite =
                                                 (\query ->
                                                     query
                                                         |> Generic.updateProduct (Just categoryProduct)
-                                                        |> Generic.compute requirements
+                                                        |> LifeCycle.compute requirements
                                                 )
                                     )
                             )
@@ -1434,7 +1434,7 @@ suite =
                                         Volume.inCubicMeters lifeCycle.distribution.volume
 
                                     baseEndOfLifeMass =
-                                        Generic.getEndOfLifeTotalMass requirements lifeCycle
+                                        LifeCycle.getEndOfLifeTotalMass requirements lifeCycle
 
                                     baseEndOfLifeImpact =
                                         getEcsImpact lifeCycle.endOfLife
@@ -1458,7 +1458,7 @@ suite =
                                     )
                                 , it "should keep EoL stage material masses equal to the case without assembly waste"
                                     (withAssemblyWaste
-                                        |> Generic.getEndOfLifeTotalMass requirements
+                                        |> LifeCycle.getEndOfLifeTotalMass requirements
                                         |> expectFloatMostlyEqual baseEndOfLifeMass
                                     )
                                 , it "should keep EoL stage impacts equal to the case without assembly waste"
@@ -1486,7 +1486,7 @@ suite =
                                     )
                                 , it "should keep EoL stage masses consistent with product mass"
                                     (withAssemblyWaste
-                                        |> Generic.getEndOfLifeTotalMass requirements
+                                        |> LifeCycle.getEndOfLifeTotalMass requirements
                                         |> expectFloatMostlyEqual (Mass.inKilograms withAssemblyWaste.productMass)
                                     )
                                 ]
@@ -1811,14 +1811,14 @@ suite =
                                       }
                                     ]
                                 }
-                                    |> Generic.computeElementResults requirements defaultTransportOptions
+                                    |> LifeCycle.computeElementResults requirements defaultTransportOptions
                                     |> Result.map Results.extractItems
                                     |> Result.map (List.any (Results.extractStage >> (==) (Just Results.TransportStage)))
                                     |> Expect.equal (Ok True)
                             )
                         , let
                             getTransportStageEcs =
-                                Generic.stagesImpacts >> .transports >> Maybe.map getEcsImpact >> Maybe.withDefault 0
+                                LifeCycle.stagesImpacts >> .transports >> Maybe.map getEcsImpact >> Maybe.withDefault 0
                           in
                           describe "transport options"
                             [ itFromResult2 "should handle transport cooling"
@@ -1867,7 +1867,7 @@ suite =
                                                     (\process -> { process | categories = Category.TransportedCooled :: process.categories })
                                     in
                                     """{"components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]}"""
-                                        |> decodeJsonThen (Generic.decodeQuery db.processes) (Generic.compute testSpecificReqs)
+                                        |> decodeJsonThen (Generic.decodeQuery db.processes) (LifeCycle.compute testSpecificReqs)
                                         |> Result.map (.transports >> .toAssembly >> .roadCooled >> Length.inKilometers)
                                         |> Result.withDefault 0
                                         |> Expect.greaterThan 0
@@ -1903,7 +1903,7 @@ suite =
                         (db.countries |> Country.findByCode CountryCode.france)
                         (\france portugal ->
                             [ it "should compute distance between two countries"
-                                (Generic.computeTransportDistance requirements Split.zero (Just portugal) (Just france)
+                                (LifeCycle.computeTransportDistance requirements Split.zero (Just portugal) (Just france)
                                     |> Result.map (Maybe.withDefault Transport.noTransport)
                                     |> Result.map
                                         (\{ air, road, sea } ->
@@ -1915,7 +1915,7 @@ suite =
                                     |> Expect.equal (Ok ( False, True, False ))
                                 )
                             , it "should compute distance between two countries accounting transport to hubs"
-                                (Generic.computeTransportDistance requirements
+                                (LifeCycle.computeTransportDistance requirements
                                     Split.zero
                                     -- Note: exagerating distances to hub, to make this test resilient to future data updates
                                     (Just { portugal | distanceToHub = Length.kilometers 20000 })
@@ -1926,12 +1926,12 @@ suite =
                                     |> Expect.greaterThan 30000
                                 )
                             , it "should handle both countries unknown"
-                                (Generic.computeTransportDistance requirements Split.zero Nothing Nothing
+                                (LifeCycle.computeTransportDistance requirements Split.zero Nothing Nothing
                                     |> Expect.equal (Ok Nothing)
                                 )
                             , let
                                 getRoad from to =
-                                    Generic.computeTransportDistance requirements Split.zero from to
+                                    LifeCycle.computeTransportDistance requirements Split.zero from to
                                         |> Result.map (Maybe.map (.road >> Length.inKilometers) >> Maybe.withDefault -99)
                                         |> Result.withDefault -99
                               in
@@ -1961,7 +1961,7 @@ suite =
                         (\portugal france ->
                             [ it "should compute transported mass impacts"
                                 (Mass.kilogram
-                                    |> Generic.computeTransportedMassImpacts requirements
+                                    |> LifeCycle.computeTransportedMassImpacts requirements
                                         defaultTransportOptions
                                         (Just portugal)
                                         (Just france)
@@ -1971,7 +1971,7 @@ suite =
                                 )
                             , it "should never include air transport with default transport options"
                                 (Mass.kilogram
-                                    |> Generic.computeTransportedMassImpacts requirements
+                                    |> LifeCycle.computeTransportedMassImpacts requirements
                                         defaultTransportOptions
                                         (Just portugal)
                                         (Just france)
@@ -1981,7 +1981,7 @@ suite =
                                 )
                             , it "should include air transport when the option is set"
                                 (Mass.kilogram
-                                    |> Generic.computeTransportedMassImpacts requirements
+                                    |> LifeCycle.computeTransportedMassImpacts requirements
                                         { defaultTransportOptions | byAir = Split.full }
                                         (Just portugal)
                                         (Just france)
@@ -1991,7 +1991,7 @@ suite =
                                 )
                             , it "should include cooled transport when the option is set"
                                 (Mass.kilogram
-                                    |> Generic.computeTransportedMassImpacts requirements
+                                    |> LifeCycle.computeTransportedMassImpacts requirements
                                         { defaultTransportOptions | cooling = Just True }
                                         (Just portugal)
                                         (Just france)
@@ -2004,7 +2004,7 @@ suite =
                     , describe "computeVolumeFromMass"
                         [ it "should compute a volume from a mass"
                             -- Remember, this is a temporary situation until we obtain volume per unit data in processes db
-                            (Generic.computeVolumeFromMass (Mass.kilograms 1000)
+                            (LifeCycle.computeVolumeFromMass (Mass.kilograms 1000)
                                 |> Expect.equal (Volume.cubicMeters 1)
                             )
                         ]
@@ -2334,7 +2334,7 @@ suite =
                             |> Result.map
                                 (\lifeCycle ->
                                     lifeCycle
-                                        |> Generic.getEndOfLifeDetailedImpacts requirements True
+                                        |> LifeCycle.getEndOfLifeDetailedImpacts requirements True
                                 )
                         )
                         -- tests
@@ -2539,7 +2539,7 @@ suite =
                               "recyclable": true
                             }"""
                             |> decodeAndComputeQueryThen requirements
-                            |> Result.map (\results -> ( results, Generic.stagesImpacts results ))
+                            |> Result.map (\results -> ( results, LifeCycle.stagesImpacts results ))
                         )
                         (\( lifeCycle, stagesImpacts ) ->
                             [ it "should compute material stage impacts"
@@ -2596,7 +2596,7 @@ suite =
                               "recyclable": false
                             }"""
                             |> decodeAndComputeQueryThen requirements
-                            |> Result.map Generic.stagesImpacts
+                            |> Result.map LifeCycle.stagesImpacts
                         )
                         (\stagesImpacts ->
                             [ it "should also compute end of life stage impacts when not recyclable"
@@ -2657,12 +2657,12 @@ suite =
                                     }
                             in
                             [ it "should ignore provided amount and use product mass when using a mass-dependent process"
-                                (Generic.useProcessAmount lifeCycle massDependentProcess (Amount.fromFloat 999)
+                                (LifeCycle.useProcessAmount lifeCycle massDependentProcess (Amount.fromFloat 999)
                                     |> Amount.toFloat
                                     |> expectFloatMostlyEqual productMassInKg
                                 )
                             , it "should return the given amount for a regular, non-mass-dependent process"
-                                (Generic.useProcessAmount lifeCycle lowVoltageElecProcess (Amount.fromFloat 3)
+                                (LifeCycle.useProcessAmount lifeCycle lowVoltageElecProcess (Amount.fromFloat 3)
                                     |> Amount.toFloat
                                     |> expectFloatMostlyEqual 3
                                 )
@@ -3476,7 +3476,7 @@ unitMassTestSuite requirements fixtures =
                     Err "one stored amount was expected"
 
         computeItem =
-            Generic.computeItemResults requirements defaultTransportOptions []
+            LifeCycle.computeItemResults requirements defaultTransportOptions []
 
         toComputedResults =
             decodeJsonThen Generic.decodeItem computeItem
@@ -3578,7 +3578,7 @@ unitMassTestSuite requirements fixtures =
             |> decodeJsonThen Generic.decodeItem
                 (\item ->
                     item
-                        |> Generic.computeItemResults requirements defaultTransportOptions []
+                        |> LifeCycle.computeItemResults requirements defaultTransportOptions []
                         |> Result.andThen
                             (\unscaled ->
                                 let
@@ -3586,7 +3586,7 @@ unitMassTestSuite requirements fixtures =
                                         Mass.inKilograms (Results.extractMass unscaled) / 2
                                 in
                                 { item | unitMass = Just (Mass.kilograms half) }
-                                    |> Generic.computeItemResults requirements defaultTransportOptions []
+                                    |> LifeCycle.computeItemResults requirements defaultTransportOptions []
                                     |> Result.map
                                         (\halved ->
                                             ( Mass.inKilograms (Results.extractMass unscaled)
@@ -3632,7 +3632,7 @@ unitMassTestSuite requirements fixtures =
                     case fixtures.wood of
                         Ok woodProcess ->
                             item
-                                |> Generic.computeItemResults
+                                |> LifeCycle.computeItemResults
                                     (requirements
                                         |> updateRequirementsProcess woodProcess
                                             (\process -> { process | massPerUnit = Nothing })
@@ -3844,7 +3844,7 @@ nonExistentUuid =
 
 computeAssemblyEcsImpact : Requirements db -> String -> Result String Float
 computeAssemblyEcsImpact requirements =
-    decodeJsonThen (Generic.decodeQuery requirements.db.processes) (Generic.compute requirements)
+    decodeJsonThen (Generic.decodeQuery requirements.db.processes) (LifeCycle.compute requirements)
         >> Result.map (.assembly >> Results.extractImpacts >> getEcsImpact)
 
 
@@ -3852,7 +3852,7 @@ computeItemsWithRequirements : Requirements db -> List Item -> Result String Lif
 computeItemsWithRequirements requirements items =
     emptyQuery
         |> Generic.setQueryItems items
-        |> Generic.compute requirements
+        |> LifeCycle.compute requirements
 
 
 createTestRequirements : Db -> Result String (Requirements Db)
@@ -3929,7 +3929,7 @@ decodeAndComputeQueryThen : Requirements db -> String -> Result String LifeCycle
 decodeAndComputeQueryThen ({ db } as requirements) =
     decodeJsonThen
         (Generic.decodeQuery db.processes)
-        (Generic.compute requirements)
+        (LifeCycle.compute requirements)
 
 
 decodeJson : Decoder a -> String -> Result String a

@@ -11,12 +11,12 @@ import Data.Generic as Generic
         , ExpandedItem
         , ExpandedLocalizedProcess
         , Index
-        , LifeCycle
         , Query
         , TargetElement
         , TargetItem
         )
 import Data.Generic.Amount exposing (Amount)
+import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
 import Data.Generic.Results as Results exposing (Results)
 import Data.Impact.Definition exposing (Definition)
 import Data.ImpactSet as ImpactSet exposing (Impacts)
@@ -275,7 +275,7 @@ elementCompositionRows config targetElement expandedElement itemResults elementR
 
         assembledElementMass =
             elementMass
-                |> Generic.assembledMass config.requirements config.query
+                |> LifeCycle.assembledMass config.requirements config.query
 
         share =
             Results.extractUnitMass itemResults
@@ -380,7 +380,7 @@ elementTransportView ({ query } as config) attributes cooling transportedMass ma
 
         displayElementTransport =
             transportedMass
-                |> Generic.computeTransportedMassImpacts config.requirements
+                |> LifeCycle.computeTransportedMassImpacts config.requirements
                     -- Notes:
                     --   - air transport is always disabled before assembly (see Generic.computeTransports)
                     --   - cooling before assembly is driven by the material process, not the transport option
@@ -504,7 +504,7 @@ itemCompositionModalBody config targetItem { component, elements } itemResults =
                 [ text <| String.fromInt elementCount ]
             , compositionStat "masse unitaire"
                 [ Results.extractUnitMass itemResults
-                    |> Generic.assembledMass config.requirements config.query
+                    |> LifeCycle.assembledMass config.requirements config.query
                     |> RichFormat.kilograms
                 ]
             , compositionStat "impact total"
@@ -701,7 +701,7 @@ transformProcessRows config cooling targetElement transformsResults transforms =
                         "Procédé\u{00A0}: "
                             ++ Process.getDisplayName transform.process
                             ++ (transform.country
-                                    |> Generic.loadEnergyMixes config.requirements.config
+                                    |> LifeCycle.loadEnergyMixes config.requirements.config
                                     |> Result.map
                                         (\{ elec, heat } ->
                                             "\nÉlectricité\u{00A0}: "

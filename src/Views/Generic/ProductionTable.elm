@@ -15,6 +15,7 @@ import Data.Generic as Generic
         , TargetItem
         )
 import Data.Generic.Amount as Amount
+import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Results as Results exposing (Results)
 import Data.Impact.Definition exposing (Definition)
 import Data.Process as Process
@@ -133,7 +134,7 @@ elementSummaryRow config itemResults { material, transforms } elementResults =
                   else
                     text ""
                 , elementMass
-                    |> Generic.assembledMass config.requirements config.query
+                    |> LifeCycle.assembledMass config.requirements config.query
                     |> RichFormat.kilograms
                 ]
     in
@@ -308,12 +309,12 @@ itemView config itemIndex { component, elements, quantity } itemResults =
             , quantity = quantity |> quantityInput config itemIndex
             , totalMass =
                 Results.extractMass itemResults
-                    |> Generic.assembledMass config.requirements config.query
+                    |> LifeCycle.assembledMass config.requirements config.query
                     |> RichFormat.kilograms
             , unitMass =
                 if config.context == Context.TextileTrims then
                     Results.extractUnitMass itemResults
-                        |> Generic.assembledMass config.requirements config.query
+                        |> LifeCycle.assembledMass config.requirements config.query
                         |> RichFormat.kilograms
 
                 else
@@ -335,7 +336,7 @@ unitMassInput config itemIndex elements itemResults =
                 |> Maybe.andThen .unitMass
                 |> Maybe.withDefault
                     (Results.extractUnitMass itemResults
-                        |> Generic.assembledMass config.requirements config.query
+                        |> LifeCycle.assembledMass config.requirements config.query
                     )
 
         writeAccess =
