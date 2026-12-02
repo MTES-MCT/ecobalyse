@@ -3,21 +3,16 @@ module Data.Generic.LifeCycleTest exposing (..)
 import Data.Complement as Complement
 import Data.Country as Country
 import Data.Country.Code as CountryCode
-import Data.Generic as Generic
+import Data.Generic as Generic exposing (Requirements)
 import Data.Generic.Amount as Amount
-import Data.Generic.Item as Item
-import Data.Generic.LifeCycle as LifeCycle
-import Data.Generic.Query as Query
-    exposing
-        ( defaultTransportOptions
-        , emptyAssembly
-        , emptyQuery
-        )
+import Data.Generic.Item as Item exposing (Item)
+import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
+import Data.Generic.Query as Query exposing (defaultTransportOptions, emptyAssembly, emptyQuery)
 import Data.Generic.Results as Results
-import Data.Impact as Impact
+import Data.Impact as Impact exposing (Impact)
 import Data.Impact.Definition as Definition
 import Data.ImpactSet as ImpactSet
-import Data.Process as Process
+import Data.Process as Process exposing (Process)
 import Data.Process.Category as Category
 import Data.Sector as Sector
 import Data.Split as Split
@@ -1911,6 +1906,7 @@ suite =
             ]
 
 
+doubledQuantitiesExpectations : LifeCycle -> LifeCycle -> List Test
 doubledQuantitiesExpectations base doubled =
     let
         expectDoubledImpacts a b =
@@ -1945,27 +1941,32 @@ doubledQuantitiesExpectations base doubled =
     ]
 
 
+computeAssemblyEcsImpact : Requirements db -> String -> Result String Float
 computeAssemblyEcsImpact requirements =
     decodeJsonThen (Query.decodeQuery requirements.db.processes) (LifeCycle.compute requirements)
         >> Result.map (.assembly >> Results.extractImpacts >> getEcsImpact)
 
 
+computeItemsWithRequirements : Requirements db -> List Item -> Result String LifeCycle
 computeItemsWithRequirements requirements items =
     emptyQuery
         |> Query.setQueryItems items
         |> LifeCycle.compute requirements
 
 
+extractComplementEcsImpact : Results.Results -> Float
 extractComplementEcsImpact =
     Results.extractComplementsImpacts >> Complement.mergeComplementsResultsImpacts >> getEcsImpact
 
 
+decodeAndComputeQueryThen : Requirements db -> String -> Result String LifeCycle
 decodeAndComputeQueryThen ({ db } as requirements) =
     decodeJsonThen
         (Query.decodeQuery db.processes)
         (LifeCycle.compute requirements)
 
 
+resetProcessElecAndHeat : Process -> Process
 resetProcessElecAndHeat process =
     { process
         | elec = Quantity.zero
@@ -1973,6 +1974,7 @@ resetProcessElecAndHeat process =
     }
 
 
+setProcessEcsImpact : Impact -> Process -> Process
 setProcessEcsImpact ecs process =
     { process
         | impacts =
@@ -1981,6 +1983,7 @@ setProcessEcsImpact ecs process =
     }
 
 
+setProcessQtyVariationRatio : Unit.QuantityVariationRatio -> Process -> Process
 setProcessQtyVariationRatio qtyVariationRatio process =
     { process | qtyVariationRatio = qtyVariationRatio }
 

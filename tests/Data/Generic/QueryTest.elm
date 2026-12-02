@@ -5,12 +5,7 @@ import Data.Generic.Amount as Amount
 import Data.Generic.Consumption as Consumption
 import Data.Generic.Item as Item
 import Data.Generic.ProductCategory as Product
-import Data.Generic.Query as Query
-    exposing
-        ( defaultTransportOptions
-        , emptyAssembly
-        , emptyQuery
-        )
+import Data.Generic.Query as Query exposing (defaultTransportOptions, emptyAssembly, emptyQuery)
 import Data.Process as Process
 import Data.Sector as Sector
 import Data.Split as Split
