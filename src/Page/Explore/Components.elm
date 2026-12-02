@@ -1,8 +1,8 @@
 module Page.Explore.Components exposing (table)
 
-import Data.Component as Component exposing (Component)
-import Data.Component.Amount as Amount
 import Data.Dataset as Dataset
+import Data.Generic as Generic exposing (Component)
+import Data.Generic.Amount as Amount
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition
 import Data.ImpactSet as ImpactSet
@@ -18,22 +18,22 @@ import Views.Alert as Alert
 import Views.Format as RichFormat
 
 
-table : Session -> { detailed : Bool, sector : Sector } -> Table Component.Component String msg
+table : Session -> { detailed : Bool, sector : Sector } -> Table Generic.Component String msg
 table ({ db } as session) { sector } =
     { filename = "components"
-    , toId = .id >> Maybe.map Component.idToString >> Maybe.withDefault ""
+    , toId = .id >> Maybe.map Generic.idToString >> Maybe.withDefault ""
     , toRoute = .id >> Dataset.Components sector >> Route.Explore sector
-    , toSearchableText = Component.toSearchableString db >> Text.toSearchable
+    , toSearchableText = Generic.toSearchableString db >> Text.toSearchable
     , facets = []
     , legend = []
     , columns =
         [ { label = "Identifiant"
-          , toValue = Table.StringValue <| .id >> Maybe.map Component.idToString >> Maybe.withDefault Table.emptyLabel
+          , toValue = Table.StringValue <| .id >> Maybe.map Generic.idToString >> Maybe.withDefault Table.emptyLabel
           , toCell =
                 \component ->
                     case component.id of
                         Just id ->
-                            code [] [ text (Component.idToString id) ]
+                            code [] [ text (Generic.idToString id) ]
 
                         Nothing ->
                             text Table.emptyLabel
@@ -46,7 +46,7 @@ table ({ db } as session) { sector } =
           , toValue =
                 Table.StringValue <|
                     \{ elements } ->
-                        case Component.expandElements db elements of
+                        case Generic.expandElements db elements of
                             Err _ ->
                                 ""
 
@@ -62,7 +62,7 @@ table ({ db } as session) { sector } =
                                     |> String.join ", "
           , toCell =
                 \{ elements } ->
-                    case Component.expandElements db elements of
+                    case Generic.expandElements db elements of
                         Err err ->
                             Alert.simple
                                 { attributes = []
@@ -106,14 +106,14 @@ table ({ db } as session) { sector } =
 
 getComponentEcoscore : Session -> Sector -> Component -> Result String Float
 getComponentEcoscore { componentConfig, db } sector =
-    Component.computeImpacts
+    Generic.computeImpacts
         { config = componentConfig
         , db = db
         , sector = sector
         }
-        Component.defaultTransportOptions
+        Generic.defaultTransportOptions
         >> Result.map
-            (Component.extractImpacts
+            (Generic.extractImpacts
                 >> ImpactSet.getImpact Definition.Ecs
                 >> Impact.toFloat
             )

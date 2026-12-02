@@ -1,9 +1,9 @@
 module Server.ServerTest exposing (..)
 
-import Data.Component as Component
 import Data.Example as Example
 import Data.Food.Ingredient as Ingredient
 import Data.Food.Query as FoodQuery
+import Data.Generic as Generic
 import Expect
 import Json.Encode as Encode
 import Mass
@@ -92,7 +92,7 @@ suite =
                         |> Example.findByName "Boîte en plastique (1,2 kg)"
                     )
                     (\{ query } ->
-                        Component.encodeQuery query
+                        Generic.encodeQuery query
                             |> createServerRequest dbs "POST" "/object/simulator"
                             |> handleRequest
                             |> Tuple.first

@@ -1,4 +1,4 @@
-module Views.Component.DownArrow exposing (view)
+module Views.Generic.DownArrow exposing (view)
 
 import Html exposing (..)
 import Html.Attributes exposing (..)

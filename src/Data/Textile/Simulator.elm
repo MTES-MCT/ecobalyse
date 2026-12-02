@@ -11,10 +11,10 @@ module Data.Textile.Simulator exposing
 import Array
 import Data.Common.EncodeUtils as EU
 import Data.Complement as Complement
-import Data.Component as Component
 import Data.Country as Country
 import Data.Db exposing (Db)
 import Data.Env as Env
+import Data.Generic as Generic
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition
 import Data.ImpactSet as ImpactSet exposing (Impacts)
@@ -45,7 +45,7 @@ import Quantity
 
 type alias Simulator =
     { complementsImpacts : Complement.ComplementsImpacts
-    , componentConfig : Component.Config
+    , componentConfig : Generic.Config
     , daysOfWear : Duration
     , durability : Unit.HolisticDurability
     , impacts : Impacts
@@ -74,7 +74,7 @@ encode webUrl v =
         ]
 
 
-init : Db -> Component.Config -> Query -> Result String Simulator
+init : Db -> Generic.Config -> Query -> Result String Simulator
 init db componentConfig =
     Query.handleUpcycling
         >> Inputs.fromQuery db
@@ -103,7 +103,7 @@ init db componentConfig =
 
 {-| Computes simulation impacts.
 -}
-compute : Db -> Component.Config -> Query -> Result String Simulator
+compute : Db -> Generic.Config -> Query -> Result String Simulator
 compute db componentConfig query =
     let
         next fn =
@@ -212,10 +212,10 @@ handleTrimsWeight db ({ componentConfig, inputs } as simulator) =
     -- because they're added at the Making stage and carried through the next stages of the lifecycle
     let
         trimsMass =
-            Component.emptyQuery
-                |> Component.setQueryItems inputs.trims
-                |> Component.compute { config = componentConfig, db = db, sector = Sector.Textile }
-                |> Result.map (.production >> Component.extractMass)
+            Generic.emptyQuery
+                |> Generic.setQueryItems inputs.trims
+                |> Generic.compute { config = componentConfig, db = db, sector = Sector.Textile }
+                |> Result.map (.production >> Generic.extractMass)
                 |> Result.withDefault Quantity.zero
     in
     simulator
@@ -754,11 +754,11 @@ computeTotalTransportImpacts simulator =
 
 computeTrims : Db -> Simulator -> Result String Simulator
 computeTrims db ({ componentConfig, durability, inputs } as simulator) =
-    Component.emptyQuery
-        |> Component.setQueryItems inputs.trims
-        |> Component.compute { config = componentConfig, db = db, sector = Sector.Textile }
+    Generic.emptyQuery
+        |> Generic.setQueryItems inputs.trims
+        |> Generic.compute { config = componentConfig, db = db, sector = Sector.Textile }
         -- FIXME: atm we don't include eol impacts, would we ever want that for textile?
-        |> Result.map (.production >> Component.extractImpacts)
+        |> Result.map (.production >> Generic.extractImpacts)
         |> Result.map
             (\trimsImpacts ->
                 { simulator

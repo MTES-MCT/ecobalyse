@@ -22,9 +22,9 @@ module TestUtils exposing
     , tShirtCotonFrance
     )
 
-import Data.Component as Component
 import Data.Country.Code as CountryCode
 import Data.Db exposing (Db)
+import Data.Generic as Generic
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Trigrams)
 import Data.ImpactSet as ImpactSet exposing (Impacts)
@@ -48,9 +48,9 @@ asTest =
     it
 
 
-componentConfig : Db -> Result String Component.Config
+componentConfig : Db -> Result String Generic.Config
 componentConfig db =
-    Component.parseConfig db TestJson.componentConfigJson
+    Generic.parseConfig db TestJson.componentConfigJson
 
 
 expectAllSucceed : List Expectation -> Expectation
