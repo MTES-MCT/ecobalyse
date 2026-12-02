@@ -1,11 +1,11 @@
 module Server.RouteTest exposing (..)
 
-import Data.Component as Component
 import Data.Country.Code as CountryCode
 import Data.Db exposing (Db)
 import Data.Example as Example
 import Data.Food.Preparation as Preparation
 import Data.Food.Query as FoodQuery exposing (PackagingAmount(..))
+import Data.Generic as Generic
 import Data.Process.Category as ProcessCategory
 import Data.Sector as Sector
 import Data.Split as Split
@@ -165,17 +165,17 @@ genericEndpoints db =
                     |> asTest "reject GET /object/processes/transform without materialType"
                 ]
             , describe "POST endpoints"
-                [ Component.encodeQuery query
+                [ Generic.encodeQuery query
                     |> testGenericEndpoint db "/object/simulator"
                     |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok query)))
                     |> asTest "map POST /object/simulator"
                 , Encode.object []
                     |> testGenericEndpoint db "/object/simulator"
-                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Component.emptyQuery)))
+                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Generic.emptyQuery)))
                     |> asTest "accept an empty JSON object"
                 , Encode.object [ ( "components", Encode.list Encode.string [] ) ]
                     |> testGenericEndpoint db "/object/simulator"
-                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Component.emptyQuery)))
+                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Generic.emptyQuery)))
                     |> asTest "accept an empty components list"
                 , Encode.null
                     |> testGenericEndpoint db "/object/simulator"
@@ -344,7 +344,7 @@ textileEndpoints db =
             (\query ->
                 [ asTest "validate that a trim item id is valid" <|
                     -- Note: this component UUID doesn't exist
-                    case Component.idFromString "ed3db03c-f56e-48a8-879c-df522c74d410" of
+                    case Generic.idFromString "ed3db03c-f56e-48a8-879c-df522c74d410" of
                         Ok nonExistentId ->
                             TextileQuery.encode
                                 { query
@@ -352,7 +352,7 @@ textileEndpoints db =
                                         Just
                                             [ { custom = Nothing
                                               , id = Just nonExistentId
-                                              , quantity = Component.quantityFromInt 1
+                                              , quantity = Generic.quantityFromInt 1
                                               , unitMass = Nothing
                                               }
                                             ]
@@ -368,7 +368,7 @@ textileEndpoints db =
             tShirtCotonFrance
             (\query ->
                 [ asTest "validate that a trim item quantity is a positive integer" <|
-                    case Component.idFromString "0e8ea799-9b06-490c-a925-37564746c454" of
+                    case Generic.idFromString "0e8ea799-9b06-490c-a925-37564746c454" of
                         Ok id ->
                             TextileQuery.encode
                                 { query
@@ -376,7 +376,7 @@ textileEndpoints db =
                                         Just
                                             [ { custom = Nothing
                                               , id = Just id
-                                              , quantity = Component.quantityFromInt -1
+                                              , quantity = Generic.quantityFromInt -1
                                               , unitMass = Nothing
                                               }
                                             ]

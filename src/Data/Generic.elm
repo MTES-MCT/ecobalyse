@@ -1,4 +1,4 @@
-module Data.Component exposing
+module Data.Generic exposing
     ( Assembly
     , Component
     , Config
@@ -146,13 +146,13 @@ import Base64
 import Data.Common.DecodeUtils as DU
 import Data.Common.EncodeUtils as EU
 import Data.Complement as Complement exposing (ComplementsImpacts, ComplementsResultsImpacts)
-import Data.Component.Amount as Amount exposing (Amount)
-import Data.Component.Config as Config exposing (EndOfLifeStrategies, EndOfLifeStrategy)
-import Data.Component.Consumption as Consumption exposing (Consumption)
-import Data.Component.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Format as DataFormat
+import Data.Generic.Amount as Amount exposing (Amount)
+import Data.Generic.Config as Config exposing (EndOfLifeStrategies, EndOfLifeStrategy)
+import Data.Generic.Consumption as Consumption exposing (Consumption)
+import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Impact as Impact exposing (Impact)
 import Data.Impact.Definition as Definition exposing (Definitions, Trigram)
 import Data.ImpactSet as ImpactSet exposing (Impacts)

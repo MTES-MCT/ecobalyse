@@ -4,12 +4,12 @@ import App exposing (PageUpdate)
 import Browser exposing (Document)
 import Browser.Events
 import Browser.Navigation as Nav
-import Data.Component as Component
-import Data.Component.Config as ComponentConfig
 import Data.Db exposing (Db, RawJsonString)
 import Data.Env as Env
 import Data.Example as Example
 import Data.Food.Query as FoodQuery
+import Data.Generic as Generic
+import Data.Generic.Config as GenericConfig
 import Data.ImpactSet as ImpactSet
 import Data.Key as Key
 import Data.Notification as Notification exposing (Notification)
@@ -211,7 +211,7 @@ sectorGenericLoadData sector =
             ]
 
 
-setupSession : SessionConfig -> LoadingState -> Db -> String -> Component.Config -> Session
+setupSession : SessionConfig -> LoadingState -> Db -> String -> Generic.Config -> Session
 setupSession { flags, navKey } dbLoadingState db componentRawConfig componentConfig =
     Session.decodeRawStore flags.rawStore
         { clientUrl = flags.clientUrl
@@ -225,17 +225,17 @@ setupSession { flags, navKey } dbLoadingState db componentRawConfig componentCon
         , notifications = []
         , plausible = flags.plausible
         , queries =
-            { apparel = Component.emptyQuery
+            { apparel = Generic.emptyQuery
             , food = FoodQuery.empty
-            , food2 = Component.emptyQuery
-            , furniture = Component.emptyQuery
-            , object = Component.emptyQuery
+            , food2 = Generic.emptyQuery
+            , furniture = Generic.emptyQuery
+            , object = Generic.emptyQuery
             , textile =
                 db.textile.examples
                     |> Example.findByName "Tshirt coton (150g) - Majorant par défaut"
                     |> Result.map .query
                     |> Result.withDefault TextileQuery.default
-            , veli = Component.emptyQuery
+            , veli = Generic.emptyQuery
             }
         , rawData =
             { config = componentRawConfig
@@ -421,7 +421,7 @@ updateInitializing initMsg model =
                     ( model, Cmd.none )
 
                 RemoteData.Success componentRawConfig ->
-                    case ComponentConfig.parse db componentRawConfig of
+                    case GenericConfig.parse db componentRawConfig of
                         Err error ->
                             ( { model | state = Errored <| configLoadingError error }
                             , Cmd.none

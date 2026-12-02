@@ -7,8 +7,8 @@ module Views.Bookmark exposing (ActiveTab(..), view)
 -}
 
 import Data.Bookmark as Bookmark exposing (Bookmark)
-import Data.Component as Component
 import Data.Food.Query as FoodQuery
+import Data.Generic as Generic
 import Data.Impact.Definition exposing (Definition)
 import Data.Sector as Sector exposing (Sector)
 import Data.Session as Session exposing (Session)
@@ -96,11 +96,11 @@ view cfg =
         }
 
 
-buildGenericApiQuery : Sector -> Maybe String -> String -> Component.Query -> String
+buildGenericApiQuery : Sector -> Maybe String -> String -> Generic.Query -> String
 buildGenericApiQuery sector maybeToken clientUrl query =
     (clientUrl ++ "/api/" ++ Sector.toString sector ++ "/simulator")
         |> Text.buildCurlCommand maybeToken
-            (query |> Component.encodeQuery |> Encode.encode 0)
+            (query |> Generic.encodeQuery |> Encode.encode 0)
 
 
 shareGenericSector : Definition -> Session -> Sector.GenericSector -> ( String, String, String )
@@ -116,7 +116,7 @@ shareGenericSector impact session genericSector =
         |> (++) session.clientUrl
     , query
         |> buildGenericApiQuery (Sector.Generic genericSector) (Session.getAccessToken session) session.clientUrl
-    , Component.encodeQuery query
+    , Generic.encodeQuery query
         |> Encode.encode 2
     )
 
@@ -420,10 +420,10 @@ contributeExampleTabView ({ sector, session } as config) =
                     Session.genericQuery genericSector session
 
                 Nothing ->
-                    Component.emptyQuery
+                    Generic.emptyQuery
 
         simulationIsEmpty =
-            currentQuery == Component.emptyQuery
+            currentQuery == Generic.emptyQuery
 
         simulationExists =
             session.db.generic.examples

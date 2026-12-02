@@ -1,4 +1,4 @@
-module Data.Component.Config exposing
+module Data.Generic.Config exposing
     ( Bounds
     , Config
     , EndOfLifeConfig

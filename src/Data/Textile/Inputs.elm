@@ -15,11 +15,11 @@ module Data.Textile.Inputs exposing
     )
 
 import Data.Common.EncodeUtils as EU
-import Data.Component as Component exposing (Item)
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Db exposing (Db)
 import Data.Format as DataFormat
+import Data.Generic as Generic exposing (Item)
 import Data.Impact as Impact exposing (Impact)
 import Data.ImpactSet as ImpactSet
 import Data.Process as Process
@@ -546,7 +546,7 @@ encode inputs =
         , ( "printing", inputs.printing |> Maybe.map Printing.encode |> Maybe.withDefault Encode.null )
         , ( "product", Product.encode inputs.product )
         , ( "surfaceMass", inputs.surfaceMass |> Maybe.map Unit.encodeSurfaceMass |> Maybe.withDefault Encode.null )
-        , ( "trims", Encode.list Component.encodeItem inputs.trims )
+        , ( "trims", Encode.list Generic.encodeItem inputs.trims )
         , ( "upcycled", Encode.bool inputs.upcycled )
         , ( "yarnSize", inputs.yarnSize |> Maybe.map Unit.encodeYarnSize |> Maybe.withDefault Encode.null )
         ]

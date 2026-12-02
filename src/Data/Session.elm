@@ -38,10 +38,10 @@ module Data.Session exposing
 import Browser.Navigation as Nav
 import Data.Bookmark as Bookmark exposing (Bookmark)
 import Data.Common.DecodeUtils as DU
-import Data.Component as Component
-import Data.Component.Config as ComponentConfig
 import Data.Db as Db exposing (Db)
 import Data.Food.Query as FoodQuery
+import Data.Generic as Generic
+import Data.Generic.Config as GenericConfig
 import Data.Sector as Sector exposing (GenericSector)
 import Data.Textile.Query as TextileQuery
 import Data.User as User
@@ -55,13 +55,13 @@ import Set exposing (Set)
 
 
 type alias Queries =
-    { apparel : Component.Query
+    { apparel : Generic.Query
     , food : FoodQuery.Query
-    , food2 : Component.Query
-    , furniture : Component.Query
-    , object : Component.Query
+    , food2 : Generic.Query
+    , furniture : Generic.Query
+    , object : Generic.Query
     , textile : TextileQuery.Query
-    , veli : Component.Query
+    , veli : Generic.Query
     }
 
 
@@ -73,7 +73,7 @@ type alias RawData =
 
 type alias Session =
     { clientUrl : String
-    , componentConfig : Component.Config
+    , componentConfig : Generic.Config
     , currentVersion : Version
 
     -- FIXME: db and detailedImpacts may be desynced; we should rather use a type
@@ -206,7 +206,7 @@ saveBookmark bookmark =
 -- Queries
 
 
-genericQuery : GenericSector -> Session -> Component.Query
+genericQuery : GenericSector -> Session -> Generic.Query
 genericQuery genericSector session =
     case genericSector of
         Sector.Apparel ->
@@ -230,7 +230,7 @@ updateFoodQuery foodQuery ({ queries } as session) =
     { session | queries = { queries | food = foodQuery } }
 
 
-updateGenericQuery : GenericSector -> Component.Query -> Session -> Session
+updateGenericQuery : GenericSector -> Generic.Query -> Session -> Session
 updateGenericQuery genericSector query ({ queries } as session) =
     case genericSector of
         Sector.Apparel ->
@@ -390,7 +390,7 @@ logout =
 loadDb : Session -> { detailedImpacts : Bool } -> Db -> Result String Session
 loadDb session { detailedImpacts } db =
     session.rawData.config
-        |> ComponentConfig.parse db
+        |> GenericConfig.parse db
         |> Result.map
             (\componentConfig ->
                 { session

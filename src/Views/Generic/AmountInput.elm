@@ -1,9 +1,9 @@
-module Views.Component.AmountInput exposing
+module Views.Generic.AmountInput exposing
     ( Config
     , view
     )
 
-import Data.Component.Amount as Amount exposing (Amount)
+import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Process as Process
 import Html exposing (..)
 import Html.Attributes exposing (..)

@@ -1,9 +1,11 @@
-module Views.Component.CompositionModal exposing (view)
+module Views.Generic.CompositionModal exposing (view)
 
 import Autocomplete exposing (Autocomplete)
 import Data.AutocompleteSelector as AutocompleteSelector
 import Data.Complement as Complement
-import Data.Component as Component
+import Data.Country as Country exposing (Country)
+import Data.Country.Code as CountryCode
+import Data.Generic as Generic
     exposing
         ( ExpandedElement
         , ExpandedItem
@@ -15,9 +17,7 @@ import Data.Component as Component
         , TargetElement
         , TargetItem
         )
-import Data.Component.Amount exposing (Amount)
-import Data.Country as Country exposing (Country)
-import Data.Country.Code as CountryCode
+import Data.Generic.Amount exposing (Amount)
 import Data.Impact.Definition exposing (Definition)
 import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Data.Process as Process exposing (Process)
@@ -32,11 +32,11 @@ import List.Extra as LE
 import Mass exposing (Mass)
 import Quantity
 import Views.Alert as Alert
-import Views.Component.AmountInput as AmountInput
-import Views.Component.ProcessRow as ProcessRow exposing (emptyProcessRow)
-import Views.Component.RegionSelector as RegionSelector
 import Views.FloatInput as FloatInput
 import Views.Format as RichFormat
+import Views.Generic.AmountInput as AmountInput
+import Views.Generic.ProcessRow as ProcessRow exposing (emptyProcessRow)
+import Views.Generic.RegionSelector as RegionSelector
 import Views.Icon as Icon
 
 
@@ -58,7 +58,7 @@ type alias Config db msg =
     , query : Query
     , removeElement : TargetElement -> msg
     , removeElementTransform : TargetElement -> Index -> msg
-    , requirements : Component.Requirements db
+    , requirements : Generic.Requirements db
     , updateElementAmount : TargetElement -> FloatInput.State -> msg
     , updateElementMaterialCountry : TargetElement -> Maybe CountryCode.Code -> msg
     , updateElementTransformCountry : TargetElement -> Index -> Maybe CountryCode.Code -> msg
@@ -90,7 +90,7 @@ addElementTransformButton { openSelectProcessModal, query, requirements } materi
                 |> Sector.anyOf [ requirements.sector ]
                 |> Process.listAvailableMaterialTransforms material
                 |> List.sortBy Process.getDisplayName
-                |> Process.available (Component.elementTransforms ( targetItem, elementIndex ) query.items)
+                |> Process.available (Generic.elementTransforms ( targetItem, elementIndex ) query.items)
 
         autocompleteState =
             availableTransformProcesses
@@ -132,8 +132,8 @@ assemblyLossRows : Config db msg -> Mass -> List (Html msg)
 assemblyLossRows config elementMass =
     case
         config.query
-            |> Component.getAssemblyOperations config.requirements
-            |> Component.expandAssembly config.requirements.db.processes
+            |> Generic.getAssemblyOperations config.requirements
+            |> Generic.expandAssembly config.requirements.db.processes
     of
         Err error ->
             [ ("Erreur de récupération des opérations d’assemblage\u{00A0}: " ++ error)
@@ -179,7 +179,7 @@ assemblyLossRows config elementMass =
                     ++ deadstockRows
 
 
-createElementMaterialAutocomplete : Component.DataContainer db -> Sector -> Autocomplete Process
+createElementMaterialAutocomplete : Generic.DataContainer db -> Sector -> Autocomplete Process
 createElementMaterialAutocomplete db sector =
     db.processes
         |> Process.listAvailableByCategory sector Category.Material
@@ -249,7 +249,7 @@ elementCompositionRows config targetElement expandedElement itemResults elementR
             case config.query.items |> LE.getAt itemIndex of
                 Just item ->
                     amount
-                        |> Component.finalElementAmount config.requirements.db component item
+                        |> Generic.finalElementAmount config.requirements.db component item
                         |> Result.withDefault amount
 
                 Nothing ->
@@ -259,36 +259,36 @@ elementCompositionRows config targetElement expandedElement itemResults elementR
             Process.isTransportedCooled material.process
 
         stageItems =
-            Component.extractItems elementResults
+            Generic.extractItems elementResults
 
         materialResults =
             stageItems
-                |> LE.find (Component.extractStage >> (==) (Just Component.MaterialStage))
-                |> Maybe.withDefault Component.emptyResults
+                |> LE.find (Generic.extractStage >> (==) (Just Generic.MaterialStage))
+                |> Maybe.withDefault Generic.emptyResults
 
         transformsResults =
             stageItems
-                |> List.filter (Component.extractStage >> (==) (Just Component.TransformStage))
+                |> List.filter (Generic.extractStage >> (==) (Just Generic.TransformStage))
 
         elementMass =
-            Component.extractMass elementResults
+            Generic.extractMass elementResults
 
         assembledElementMass =
             elementMass
-                |> Component.assembledMass config.requirements config.query
+                |> Generic.assembledMass config.requirements config.query
 
         share =
-            Component.extractUnitMass itemResults
-                |> Component.elementMassShare elementMass
+            Generic.extractUnitMass itemResults
+                |> Generic.elementMassShare elementMass
 
         transportImpacts =
             stageItems
-                |> List.filter (Component.extractStage >> (==) (Just Component.TransportStage))
-                |> List.map Component.extractImpacts
+                |> List.filter (Generic.extractStage >> (==) (Just Generic.TransportStage))
+                |> List.map Generic.extractImpacts
                 |> ImpactSet.sumImpacts
 
         totalImpact =
-            impactPill config <| Component.getTotalImpacts elementResults
+            impactPill config <| Generic.getTotalImpacts elementResults
 
         elementSummary =
             ProcessRow.view [ class "fs-7" ]
@@ -338,9 +338,9 @@ elementCompositionRows config targetElement expandedElement itemResults elementR
                         transformsResults
                         transforms
                     ++ (LE.last transformsResults
-                            |> Maybe.map Component.extractMass
-                            |> Maybe.withDefault (Component.extractMass materialResults)
-                            |> finalElementTransportView config elementCooling (Component.getFinalElementCountry expandedElement)
+                            |> Maybe.map Generic.extractMass
+                            |> Maybe.withDefault (Generic.extractMass materialResults)
+                            |> finalElementTransportView config elementCooling (Generic.getFinalElementCountry expandedElement)
                        )
     in
     elementHeader config targetElement
@@ -380,9 +380,9 @@ elementTransportView ({ query } as config) attributes cooling transportedMass ma
 
         displayElementTransport =
             transportedMass
-                |> Component.computeTransportedMassImpacts config.requirements
+                |> Generic.computeTransportedMassImpacts config.requirements
                     -- Notes:
-                    --   - air transport is always disabled before assembly (see Component.computeTransports)
+                    --   - air transport is always disabled before assembly (see Generic.computeTransports)
                     --   - cooling before assembly is driven by the material process, not the transport option
                     { transportOptions | byAir = Split.zero, cooling = Just cooling }
                     maybeFrom
@@ -503,12 +503,12 @@ itemCompositionModalBody config targetItem { component, elements } itemResults =
                 )
                 [ text <| String.fromInt elementCount ]
             , compositionStat "masse unitaire"
-                [ Component.extractUnitMass itemResults
-                    |> Component.assembledMass config.requirements config.query
+                [ Generic.extractUnitMass itemResults
+                    |> Generic.assembledMass config.requirements config.query
                     |> RichFormat.kilograms
                 ]
             , compositionStat "impact total"
-                [ Component.getTotalImpacts itemResults
+                [ Generic.getTotalImpacts itemResults
                     |> RichFormat.impact config.impact
                 ]
             ]
@@ -539,7 +539,7 @@ itemCompositionModalBody config targetItem { component, elements } itemResults =
                                 )
                                 (List.range 0 (elementCount - 1))
                                 elements
-                                (Component.extractItems itemResults)
+                                (Generic.extractItems itemResults)
                                 |> List.intersperse
                                     -- use an empty table row to separate elements
                                     (tbody [ class "composition-element-gap" ]
@@ -567,12 +567,12 @@ materialTransportView config cooling materialResults material transforms =
                 |> elementTransportView config
                     []
                     cooling
-                    (Component.extractMass materialResults)
+                    (Generic.extractMass materialResults)
                     material.country
             ]
 
         [] ->
-            Component.extractMass materialResults
+            Generic.extractMass materialResults
                 |> finalElementTransportView config cooling material.country
 
 
@@ -585,14 +585,14 @@ materialCompositionRows :
 materialCompositionRows config targetElement materialResults material =
     let
         complementsImpacts =
-            Component.extractComplementsImpacts materialResults
+            Generic.extractComplementsImpacts materialResults
 
         materialRow =
             ProcessRow.view [ class "fs-7" ]
                 { emptyProcessRow
                     | actions = modifyMaterialButton config targetElement
                     , amount =
-                        Component.extractAmount materialResults
+                        Generic.extractAmount materialResults
                             |> RichFormat.amount material.process
                     , country =
                         RegionSelector.view
@@ -600,7 +600,7 @@ materialCompositionRows config targetElement materialResults material =
                             , classes = "RegionSelector form-select-sm w-100"
                             , countries = config.requirements.db.countries
                             , disabled = False
-                            , domId = "material-country-" ++ Component.targetElementToString targetElement
+                            , domId = "material-country-" ++ Generic.targetElementToString targetElement
                             , emptyLabel = "---"
                             , hideLabel = True
                             , label = Just "Région"
@@ -610,7 +610,7 @@ materialCompositionRows config targetElement materialResults material =
                             , showCode = True
                             }
                     , impact =
-                        impactPill config <| Component.getTotalImpacts materialResults
+                        impactPill config <| Generic.getTotalImpacts materialResults
                     , label =
                         span [ class "fw-bold", title <| Process.getDisplayName material.process ]
                             [ text <| Process.getDisplayName material.process
@@ -672,7 +672,7 @@ transformProcessRows config cooling targetElement transformsResults transforms =
                     transformResult =
                         transformsResults
                             |> LE.getAt transformIndex
-                            |> Maybe.withDefault Component.emptyResults
+                            |> Maybe.withDefault Generic.emptyResults
 
                     -- note: outbound transport from the raw material step is rendered in the material section
                     inboundTransport =
@@ -685,8 +685,8 @@ transformProcessRows config cooling targetElement transformsResults transforms =
                                     previousMass =
                                         transformsResults
                                             |> LE.getAt (index - 1)
-                                            |> Maybe.withDefault Component.emptyResults
-                                            |> Component.extractMass
+                                            |> Maybe.withDefault Generic.emptyResults
+                                            |> Generic.extractMass
 
                                     previousCountry =
                                         transforms
@@ -701,7 +701,7 @@ transformProcessRows config cooling targetElement transformsResults transforms =
                         "Procédé\u{00A0}: "
                             ++ Process.getDisplayName transform.process
                             ++ (transform.country
-                                    |> Component.loadEnergyMixes config.requirements.config
+                                    |> Generic.loadEnergyMixes config.requirements.config
                                     |> Result.map
                                         (\{ elec, heat } ->
                                             "\nÉlectricité\u{00A0}: "
@@ -726,7 +726,7 @@ transformProcessRows config cooling targetElement transformsResults transforms =
                                         ]
                                         [ Icon.trash ]
                                 , amount =
-                                    Component.extractAmount transformResult
+                                    Generic.extractAmount transformResult
                                         |> RichFormat.amount transform.process
                                 , country =
                                     RegionSelector.view
@@ -736,7 +736,7 @@ transformProcessRows config cooling targetElement transformsResults transforms =
                                         , disabled = False
                                         , domId =
                                             "transform-country-"
-                                                ++ Component.targetElementToString targetElement
+                                                ++ Generic.targetElementToString targetElement
                                                 ++ "-"
                                                 ++ String.fromInt transformIndex
                                         , emptyLabel = "---"
@@ -748,7 +748,7 @@ transformProcessRows config cooling targetElement transformsResults transforms =
                                         , showCode = True
                                         }
                                 , impact =
-                                    impactPill config <| Component.extractImpacts transformResult
+                                    impactPill config <| Generic.extractImpacts transformResult
                                 , label =
                                     span [ class "fw-bold cursor-help", title tooltipText ]
                                         [ text <| Process.getDisplayName transform.process
@@ -765,16 +765,16 @@ transformProcessRows config cooling targetElement transformsResults transforms =
 -}
 view : Config db msg -> TargetItem -> Html msg
 view ({ lifeCycle, query } as config) ( _, itemIndex ) =
-    case Component.expandItems config.requirements.db query.items of
+    case Generic.expandItems config.requirements.db query.items of
         Err error ->
             Alert.simpleError (Just "Erreur") error
 
         Ok expandedItems ->
             case LE.getAt itemIndex expandedItems of
                 Just expandedItem ->
-                    Component.extractItems lifeCycle.production
+                    Generic.extractItems lifeCycle.production
                         |> LE.getAt itemIndex
-                        |> Maybe.withDefault Component.emptyResults
+                        |> Maybe.withDefault Generic.emptyResults
                         |> itemCompositionModalBody config ( expandedItem.component, itemIndex ) expandedItem
 
                 Nothing ->

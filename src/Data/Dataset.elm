@@ -11,10 +11,10 @@ module Data.Dataset exposing
     , toRoutePath
     )
 
-import Data.Component as Component
-import Data.Component.ProductCategory as ProductCategory
 import Data.Country.Code as CountryCode
 import Data.Food.Ingredient as Ingredient
+import Data.Generic as Generic
+import Data.Generic.ProductCategory as ProductCategory
 import Data.Impact.Definition as Definition
 import Data.Process as Process
 import Data.Sector as Sector exposing (Sector)
@@ -31,7 +31,7 @@ It's used by Page.Explore and related routes.
 
 -}
 type Dataset
-    = Components Sector (Maybe Component.Id)
+    = Components Sector (Maybe Generic.Id)
     | Countries (Maybe CountryCode.Code)
     | FoodExamples (Maybe Uuid)
     | FoodIngredients (Maybe Ingredient.Id)
@@ -393,7 +393,7 @@ setIdFromString : String -> Dataset -> Dataset
 setIdFromString idString dataset =
     case dataset of
         Components sector _ ->
-            Components sector (Component.idFromString idString |> Result.toMaybe)
+            Components sector (Generic.idFromString idString |> Result.toMaybe)
 
         Countries _ ->
             Countries (Just (CountryCode.fromString idString))
@@ -472,7 +472,7 @@ toRoutePath : Dataset -> List String
 toRoutePath dataset =
     case dataset of
         Components _ (Just id) ->
-            [ slug dataset, Component.idToString id ]
+            [ slug dataset, Generic.idToString id ]
 
         Components _ Nothing ->
             [ slug dataset ]

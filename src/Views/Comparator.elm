@@ -8,9 +8,9 @@ module Views.Comparator exposing
 
 import Data.Bookmark as Bookmark exposing (Bookmark)
 import Data.Complement as Complement
-import Data.Component as Component
 import Data.Db exposing (Db)
 import Data.Food.Recipe as Recipe
+import Data.Generic as Generic
 import Data.Generic.Simulator as GenericSimulator
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition, Definitions)
@@ -69,7 +69,7 @@ type alias ChartEntry =
 
 
 type alias Requirements =
-    { componentConfig : Component.Config
+    { componentConfig : Generic.Config
     , db : Db
     }
 
@@ -165,9 +165,9 @@ addToComparison { componentConfig, db } { name, query } =
                     (\lifeCycle ->
                         { complementsImpact =
                             lifeCycle.production
-                                |> Component.extractComplementsImpacts
+                                |> Generic.extractComplementsImpacts
                                 |> Complement.mapComplements (Maybe.map (ImpactSet.getImpact Definition.Ecs))
-                        , impacts = Component.sumLifeCycleImpacts lifeCycle
+                        , impacts = Generic.sumLifeCycleImpacts lifeCycle
                         , label = name
                         , stagesImpacts =
                             lifeCycle

@@ -1,4 +1,4 @@
-module Views.Component.StagesBorder exposing (style)
+module Views.Generic.StagesBorder exposing (style)
 
 import Html
 import Html.Attributes as Attrs

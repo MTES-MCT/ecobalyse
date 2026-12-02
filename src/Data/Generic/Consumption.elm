@@ -1,4 +1,4 @@
-module Data.Component.Consumption exposing
+module Data.Generic.Consumption exposing
     ( Consumption
     , decode
     , decodeAndValidate
@@ -8,7 +8,7 @@ module Data.Component.Consumption exposing
     )
 
 import Data.Common.DecodeUtils as DU
-import Data.Component.Amount as Amount exposing (Amount)
+import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Process as Process exposing (Process)
 import Data.Process.Category as Category
 import Json.Decode as Decode exposing (Decoder)

@@ -60,12 +60,12 @@ import Views.Bookmark as BookmarkView
 import Views.Button as Button
 import Views.Comparator as ComparatorView
 import Views.ComplementsDetails as ComplementsDetails
-import Views.Component.DownArrow as DownArrow
-import Views.Component.MassInput as MassInput
-import Views.Component.StagesBorder as StagesBorder
 import Views.Container as Container
 import Views.Example as ExampleView
 import Views.Format as RichFormat
+import Views.Generic.DownArrow as DownArrow
+import Views.Generic.MassInput as MassInput
+import Views.Generic.StagesBorder as StagesBorder
 import Views.Icon as Icon
 import Views.ImpactTabs as ImpactTabs
 import Views.Link as Link

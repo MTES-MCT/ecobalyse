@@ -13,8 +13,6 @@ import App exposing (Msg, PageUpdate)
 import Browser.Events
 import Browser.Navigation as Nav
 import Csv.Encode as EncodeCsv exposing (Csv)
-import Data.Component as Component exposing (Component)
-import Data.Component.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Dataset as Dataset exposing (Dataset)
@@ -23,6 +21,8 @@ import Data.Example as Example exposing (Example)
 import Data.Food.Ingredient as Ingredient exposing (Ingredient)
 import Data.Food.Query as FoodQuery
 import Data.Food.Recipe as Recipe
+import Data.Generic as Generic exposing (Component)
+import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Generic.Simulator as GenericSimulator
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition, Definitions)
@@ -479,7 +479,7 @@ componentsExplorer :
     -> Sector
     -> Table.Config Component Msg
     -> SortableTable.State
-    -> Maybe Component.Id
+    -> Maybe Generic.Id
     -> List (Html Msg)
 componentsExplorer session sector tableConfig tableState maybeId =
     let
@@ -490,7 +490,7 @@ componentsExplorer session sector tableConfig tableState maybeId =
         |> List.sortBy .name
         |> Table.viewList
             -- @FIXME: the need for a Maybe.withDefault here looks bad
-            (.id >> Maybe.map Component.idToString >> Maybe.withDefault "" >> OpenDetail)
+            (.id >> Maybe.map Generic.idToString >> Maybe.withDefault "" >> OpenDetail)
             tableConfig
             tableState
             sector
@@ -498,7 +498,7 @@ componentsExplorer session sector tableConfig tableState maybeId =
     , case maybeId of
         Just id ->
             detailsModal
-                (case Component.findById id sectoredComponents of
+                (case Generic.findById id sectoredComponents of
                     Err error ->
                         alert error
 
@@ -514,7 +514,7 @@ componentsExplorer session sector tableConfig tableState maybeId =
 
 genericExamplesExplorer :
     Session
-    -> Table.Config ( Example Component.Query, { score : Float, per100g : Float } ) Msg
+    -> Table.Config ( Example Generic.Query, { score : Float, per100g : Float } ) Msg
     -> SortableTable.State
     -> Sector.GenericSector
     -> Maybe Uuid
@@ -551,7 +551,7 @@ genericExamplesExplorer session tableConfig tableState genericSector maybeId =
             }
     in
     [ scoredExamples
-        |> List.filter (Tuple.first >> .query >> (/=) Component.emptyQuery)
+        |> List.filter (Tuple.first >> .query >> (/=) Generic.emptyQuery)
         |> List.sortBy (Tuple.first >> .name)
         |> Table.viewList (Tuple.first >> .id >> Data.Uuid.toString >> OpenDetail)
             tableConfig
@@ -761,26 +761,26 @@ getFoodScorePer100g db =
         >> Result.withDefault 0
 
 
-getGenericScore : Session -> Sector -> Example Component.Query -> Float
+getGenericScore : Session -> Sector -> Example Generic.Query -> Float
 getGenericScore { componentConfig, db } sector { query } =
     query
         |> GenericSimulator.compute { config = componentConfig, db = db, sector = sector }
         |> Result.map
-            (Component.sumLifeCycleImpacts
+            (Generic.sumLifeCycleImpacts
                 >> ImpactSet.getImpact Definition.Ecs
                 >> Impact.toFloat
             )
         |> Result.withDefault 0
 
 
-getGenericScorePer100g : Session -> Sector -> Example Component.Query -> Float
+getGenericScorePer100g : Session -> Sector -> Example Generic.Query -> Float
 getGenericScorePer100g { componentConfig, db } sector { query } =
     query
         |> GenericSimulator.compute { config = componentConfig, db = db, sector = sector }
         |> Result.map
             (\lifeCycle ->
                 lifeCycle
-                    |> Component.sumLifeCycleImpacts
+                    |> Generic.sumLifeCycleImpacts
                     |> ImpactSet.per100grams lifeCycle.productMass
                     |> ImpactSet.getImpact Definition.Ecs
                     |> Impact.toFloat

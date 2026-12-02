@@ -1,4 +1,4 @@
-module Views.Component.SplitInput exposing (view)
+module Views.Generic.SplitInput exposing (view)
 
 import Data.Split as Split exposing (Split)
 import Html exposing (..)

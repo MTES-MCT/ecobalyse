@@ -1,8 +1,11 @@
-module Data.ComponentTest exposing (..)
+module Data.GenericTest exposing (..)
 
 import Data.Common.EncodeUtils as EU
 import Data.Complement as Complement
-import Data.Component as Component
+import Data.Country as Country
+import Data.Country.Code as CountryCode
+import Data.Db exposing (Db)
+import Data.Generic as Generic
     exposing
         ( Component
         , Item
@@ -12,11 +15,8 @@ import Data.Component as Component
         , emptyAssembly
         , emptyQuery
         )
-import Data.Component.Amount as Amount
-import Data.Component.ProductCategory as Product exposing (ProductCategory)
-import Data.Country as Country
-import Data.Country.Code as CountryCode
-import Data.Db exposing (Db)
+import Data.Generic.Amount as Amount
+import Data.Generic.ProductCategory as Product exposing (ProductCategory)
 import Data.Impact as Impact exposing (Impact)
 import Data.Impact.Definition as Definition
 import Data.ImpactSet as ImpactSet exposing (Impacts)
@@ -58,7 +58,7 @@ import Volume
 
 suite : Test
 suite =
-    suiteWithDb "Data.Component" <|
+    suiteWithDb "Data.Generic" <|
         \db ->
             let
                 -- these will be adapted and used as test transform processes
@@ -117,7 +117,7 @@ suite =
                                         |> Expect.equal (Just Nothing)
                                     )
                                 , itFromResult "should expose that origin once the component is expanded"
-                                    (Component.expandElements requirements.db mashedTomato.elements)
+                                    (Generic.expandElements requirements.db mashedTomato.elements)
                                     (List.head
                                         >> Maybe.andThen (.material >> .country)
                                         >> Maybe.map (\country -> ( country.code, country.name ))
@@ -125,11 +125,11 @@ suite =
                                     )
                                 , itFromResult2 "should include that origin in the component score"
                                     (mashedTomato
-                                        |> Component.computeImpacts requirements Component.defaultTransportOptions
+                                        |> Generic.computeImpacts requirements Generic.defaultTransportOptions
                                         |> Result.map extractEcsImpact
                                     )
                                     (withoutMaterialCountry
-                                        |> Component.computeImpacts requirements Component.defaultTransportOptions
+                                        |> Generic.computeImpacts requirements Generic.defaultTransportOptions
                                         |> Result.map extractEcsImpact
                                     )
                                     (\withDefaultOrigin withoutOrigin ->
@@ -162,13 +162,13 @@ suite =
                                 )
                                 |> RE.andMap (findProcessByLabel requirements "Tomate FR")
                                 |> RE.andMap (findProcessByLabel requirements "Cuisson des fruits et légumes frais")
-                                |> Result.andThen (decodeJson Component.decode)
+                                |> Result.andThen (decodeJson Generic.decode)
                             )
                             (\fixture ->
                                 let
                                     countryAt elementIndex selector =
                                         fixture
-                                            |> Component.applyDefaultOrigins requirements.db.processes
+                                            |> Generic.applyDefaultOrigins requirements.db.processes
                                             |> .elements
                                             |> LE.getAt elementIndex
                                             |> Maybe.andThen selector
@@ -205,7 +205,7 @@ suite =
                         (\testComponent validMaterial invalidMaterial ->
                             [ itFromResult "should add a new element using a valid material"
                                 (chair
-                                    |> Result.andThen (Component.addElement ( testComponent, 1 ) validMaterial)
+                                    |> Result.andThen (Generic.addElement ( testComponent, 1 ) validMaterial)
                                     |> Result.map
                                         (\items ->
                                             items
@@ -223,27 +223,27 @@ suite =
                                 (Expect.equal (Just validMaterial.id))
                             , itFromResult "should not overwrite the item name when adding an element"
                                 (chair
-                                    |> Result.andThen (Component.addElement ( testComponent, 1 ) validMaterial)
+                                    |> Result.andThen (Generic.addElement ( testComponent, 1 ) validMaterial)
                                     |> Result.map (LE.getAt 1 >> Maybe.andThen .custom >> Maybe.andThen .name)
                                 )
                                 (Expect.equal Nothing)
                             , itFromResult "should preserve an existing custom name when adding an element"
-                                ([ Component.createItem Nothing ]
-                                    |> Component.addElement ( Component.emptyComponent, 0 ) validMaterial
-                                    |> Result.map (Component.updateItemCustomName ( Component.emptyComponent, 0 ) "custom label")
-                                    |> Result.andThen (Component.addElement ( Component.emptyComponent, 0 ) validMaterial)
+                                ([ Generic.createItem Nothing ]
+                                    |> Generic.addElement ( Generic.emptyComponent, 0 ) validMaterial
+                                    |> Result.map (Generic.updateItemCustomName ( Generic.emptyComponent, 0 ) "custom label")
+                                    |> Result.andThen (Generic.addElement ( Generic.emptyComponent, 0 ) validMaterial)
                                     |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
                                 )
                                 (Expect.equal (Just "custom label"))
                             , itFromResult "should use raw material name when adding the first element to an item"
-                                ([ Component.createItem Nothing ]
-                                    |> Component.addElement ( Component.emptyComponent, 0 ) validMaterial
+                                ([ Generic.createItem Nothing ]
+                                    |> Generic.addElement ( Generic.emptyComponent, 0 ) validMaterial
                                     |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
                                 )
                                 (Expect.equal validMaterial.displayName)
                             , it "should reject an invalid element material"
                                 (chair
-                                    |> Result.andThen (Component.addElement ( testComponent, 1 ) invalidMaterial)
+                                    |> Result.andThen (Generic.addElement ( testComponent, 1 ) invalidMaterial)
                                     |> expectResultErrorContains "L'ajout d'un élément ne peut se faire qu'à partir d'un procédé matière"
                                 )
                             ]
@@ -257,7 +257,7 @@ suite =
                         (\testComponent validTransformProcess invalidTransformProcess ->
                             [ itFromResult "should add a valid transformation process to a component element"
                                 (chair
-                                    |> Result.andThen (Component.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing validTransformProcess)
+                                    |> Result.andThen (Generic.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing validTransformProcess)
                                     |> Result.map
                                         (\items ->
                                             items
@@ -271,10 +271,10 @@ suite =
                                                 |> Maybe.map .transforms
                                         )
                                 )
-                                (Expect.equal (Just [ Component.nonLocalizedProcess validTransformProcess.id ]))
+                                (Expect.equal (Just [ Generic.nonLocalizedProcess validTransformProcess.id ]))
                             , it "should reject an invalid transformation process"
                                 (chair
-                                    |> Result.andThen (Component.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing invalidTransformProcess)
+                                    |> Result.andThen (Generic.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing invalidTransformProcess)
                                     |> expectResultErrorContains "Seuls les procédés de catégorie `transformation` sont mobilisables comme procédés de transformation"
                                 )
                             ]
@@ -289,13 +289,13 @@ suite =
                                     ( testComponent, 0 )
 
                                 itemsWithMaterialCountry =
-                                    decodeJson (Decode.list Component.decodeItem) <|
+                                    decodeJson (Decode.list Generic.decodeItem) <|
                                         """ [ { "quantity": 1, "custom": { "name": "Test", "elements": [
                                             { "amount": 1, "material": { "id": "6527710e-2434-5347-9bef-2205e0aa4f66", "country": "FR" }, "transforms": [] }
                                         ] } } ] """
 
                                 itemsWithExistingTransform =
-                                    decodeJson (Decode.list Component.decodeItem) <|
+                                    decodeJson (Decode.list Generic.decodeItem) <|
                                         """ [ { "quantity": 1, "custom": { "name": "Test", "elements": [
                                             { "amount": 1, "material": { "id": "6527710e-2434-5347-9bef-2205e0aa4f66", "country": "FR" }, "transforms": [
                                                 { "id": "111539de-deea-588a-9581-6f6ceaa2dfa9", "country": "DE" }
@@ -304,13 +304,13 @@ suite =
                             in
                             [ itFromResult "should default a new transform country to the element material country"
                                 (itemsWithMaterialCountry
-                                    |> Result.andThen (Component.addOrSetProcess requirements.db Category.Transform targetItem (Just 0) firstTransform)
+                                    |> Result.andThen (Generic.addOrSetProcess requirements.db Category.Transform targetItem (Just 0) firstTransform)
                                     |> Result.map (elementTransformCountryAt 0 0 0)
                                 )
                                 (Expect.equal (Just CountryCode.france))
                             , itFromResult "should default a new transform country to the last transform country"
                                 (itemsWithExistingTransform
-                                    |> Result.andThen (Component.addOrSetProcess requirements.db Category.Transform targetItem (Just 0) secondTransform)
+                                    |> Result.andThen (Generic.addOrSetProcess requirements.db Category.Transform targetItem (Just 0) secondTransform)
                                     |> Result.map (elementTransformCountryAt 0 0 1)
                                 )
                                 (Expect.equal (Just (CountryCode.fromString "DE")))
@@ -321,8 +321,8 @@ suite =
                         (\testComponent ->
                             [ it "should allow adding the same component twice"
                                 ([]
-                                    |> Component.addItem testComponent.id
-                                    |> Component.addItem testComponent.id
+                                    |> Generic.addItem testComponent.id
+                                    |> Generic.addItem testComponent.id
                                     |> List.length
                                     |> Expect.equal 2
                                 )
@@ -331,7 +331,7 @@ suite =
                     , describe "applyTransforms"
                         [ let
                             getTestMass transforms =
-                                Component.Results
+                                Generic.Results
                                     { amount = Amount.fromFloat 1
                                     , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                     , impacts = ImpactSet.empty
@@ -342,13 +342,13 @@ suite =
                                     , quantity = 1
                                     , stage = Nothing
                                     }
-                                    |> Component.applyTransforms requirements
+                                    |> Generic.applyTransforms requirements
                                         defaultTransportOptions
                                         Nothing
                                         Process.Kilogram
-                                        (List.map Component.nonLocalizedExpandedProcess transforms)
-                                    |> Result.withDefault Component.emptyResults
-                                    |> Component.extractMass
+                                        (List.map Generic.nonLocalizedExpandedProcess transforms)
+                                    |> Result.withDefault Generic.emptyResults
+                                    |> Generic.extractMass
                                     |> Mass.inKilograms
                           in
                           describe "qtyVariationRatio"
@@ -374,7 +374,7 @@ suite =
                             ]
                         , let
                             getTestEcsImpact transforms =
-                                Component.Results
+                                Generic.Results
                                     { amount = Amount.fromFloat 1
                                     , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                     , impacts = ImpactSet.empty
@@ -385,12 +385,12 @@ suite =
                                     , quantity = 1
                                     , stage = Nothing
                                     }
-                                    |> Component.applyTransforms requirements
+                                    |> Generic.applyTransforms requirements
                                         defaultTransportOptions
                                         Nothing
                                         Process.Kilogram
-                                        (List.map Component.nonLocalizedExpandedProcess transforms)
-                                    |> Result.withDefault Component.emptyResults
+                                        (List.map Generic.nonLocalizedExpandedProcess transforms)
+                                    |> Result.withDefault Generic.emptyResults
                                     |> extractEcsImpact
                           in
                           describe "impacts"
@@ -431,7 +431,7 @@ suite =
                                 (\country ->
                                     let
                                         getImpact steps =
-                                            Component.Results
+                                            Generic.Results
                                                 { amount = Amount.fromFloat 1
                                                 , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                                 , impacts = ImpactSet.empty
@@ -442,16 +442,16 @@ suite =
                                                 , quantity = 1
                                                 , stage = Nothing
                                                 }
-                                                |> Component.applyTransforms requirements
+                                                |> Generic.applyTransforms requirements
                                                     defaultTransportOptions
                                                     Nothing
                                                     Process.Kilogram
                                                     steps
-                                                |> Result.withDefault Component.emptyResults
+                                                |> Result.withDefault Generic.emptyResults
                                                 |> extractEcsImpact
 
                                         ( defaultImpact, localizedImpact ) =
-                                            ( getImpact [ Component.nonLocalizedExpandedProcess fading ]
+                                            ( getImpact [ Generic.nonLocalizedExpandedProcess fading ]
                                             , getImpact [ { country = Just country, process = fading } ]
                                             )
                                     in
@@ -476,7 +476,7 @@ suite =
                             fixtures.injectionMoulding
                             (\transformInKg ->
                                 [ it "should reject when the unit of the material and the transforms do not match"
-                                    (Component.Results
+                                    (Generic.Results
                                         { amount = Amount.fromFloat 1
                                         , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                         , impacts = ImpactSet.empty
@@ -487,18 +487,18 @@ suite =
                                         , quantity = 1
                                         , stage = Nothing
                                         }
-                                        |> Component.applyTransforms requirements
+                                        |> Generic.applyTransforms requirements
                                             defaultTransportOptions
                                             Nothing
                                             Process.CubicMeter
-                                            [ Component.nonLocalizedExpandedProcess transformInKg ]
+                                            [ Generic.nonLocalizedExpandedProcess transformInKg ]
                                         |> Expect.equal (Err "Les procédés de transformation ne partagent pas la même unité que la matière source (m3)\u{00A0}: Moulage par injection (kg)")
                                     )
                                 ]
                             )
                         , let
                             getTestResults transforms =
-                                Component.Results
+                                Generic.Results
                                     { amount = Amount.fromFloat 1
                                     , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                     , impacts = ImpactSet.empty |> ImpactSet.insertWithoutAggregateComputation Definition.Ecs (Impact.fromFloat 100)
@@ -509,12 +509,12 @@ suite =
                                     , quantity = 1
                                     , stage = Nothing
                                     }
-                                    |> Component.applyTransforms requirements
+                                    |> Generic.applyTransforms requirements
                                         defaultTransportOptions
                                         Nothing
                                         Process.Kilogram
-                                        (List.map Component.nonLocalizedExpandedProcess transforms)
-                                    |> Result.withDefault Component.emptyResults
+                                        (List.map Generic.nonLocalizedExpandedProcess transforms)
+                                    |> Result.withDefault Generic.emptyResults
                           in
                           describe "impacts & qtyVariationRatio"
                             [ let
@@ -542,7 +542,7 @@ suite =
                                 -- (1kg * 0.5) * 0.5 == 0.25
                                 , it "should handle impacts+qtyVariationRatio when applying transforms: mass"
                                     (noElecAndNoHeat
-                                        |> Component.extractMass
+                                        |> Generic.extractMass
                                         |> Mass.inKilograms
                                         |> Expect.within (Expect.Absolute 0.01) 0.25
                                     )
@@ -566,7 +566,7 @@ suite =
                                     )
                                 , it "should handle impacts+qtyVariationRatio when applying transforms: mass"
                                     (withElecAndHeat
-                                        |> Component.extractMass
+                                        |> Generic.extractMass
                                         |> Mass.inKilograms
                                         |> Expect.within (Expect.Absolute 0.01) 0.25
                                     )
@@ -576,17 +576,17 @@ suite =
                             let
                                 extractTransportStagesCount kind results =
                                     results
-                                        |> Component.extractItems
-                                        |> List.filter (Component.extractStage >> (==) (Just kind))
+                                        |> Generic.extractItems
+                                        |> List.filter (Generic.extractStage >> (==) (Just kind))
                                         |> List.length
 
                                 extractStages results =
                                     results
-                                        |> Component.extractItems
-                                        |> List.filterMap Component.extractStage
+                                        |> Generic.extractItems
+                                        |> List.filterMap Generic.extractStage
 
                                 getResults cooling localizedTransforms =
-                                    Component.Results
+                                    Generic.Results
                                         { amount = Amount.fromFloat 1
                                         , complementsImpacts = Complement.emptyComplementsResultsImpacts
                                         , impacts = ImpactSet.empty
@@ -597,37 +597,37 @@ suite =
                                         , quantity = 1
                                         , stage = Nothing
                                         }
-                                        |> Component.applyTransforms requirements
+                                        |> Generic.applyTransforms requirements
                                             cooling
                                             Nothing
                                             Process.Kilogram
                                             localizedTransforms
-                                        |> Result.withDefault Component.emptyResults
+                                        |> Result.withDefault Generic.emptyResults
                             in
                             [ it "should add one transport stage per transform step"
                                 (getResults defaultTransportOptions
-                                    [ Component.nonLocalizedExpandedProcess fading
-                                    , Component.nonLocalizedExpandedProcess fading
+                                    [ Generic.nonLocalizedExpandedProcess fading
+                                    , Generic.nonLocalizedExpandedProcess fading
                                     ]
-                                    |> extractTransportStagesCount Component.TransportStage
+                                    |> extractTransportStagesCount Generic.TransportStage
                                     |> Expect.equal 2
                                 )
                             , it "should add no transport stage when no transform is applied"
                                 (getResults defaultTransportOptions []
-                                    |> extractTransportStagesCount Component.TransportStage
+                                    |> extractTransportStagesCount Generic.TransportStage
                                     |> Expect.equal 0
                                 )
                             , it "should insert transport before each transform stage"
                                 (getResults defaultTransportOptions
-                                    [ Component.nonLocalizedExpandedProcess fading
-                                    , Component.nonLocalizedExpandedProcess fading
+                                    [ Generic.nonLocalizedExpandedProcess fading
+                                    , Generic.nonLocalizedExpandedProcess fading
                                     ]
                                     |> extractStages
                                     |> Expect.equal
-                                        [ Component.TransportStage
-                                        , Component.TransformStage
-                                        , Component.TransportStage
-                                        , Component.TransformStage
+                                        [ Generic.TransportStage
+                                        , Generic.TransformStage
+                                        , Generic.TransportStage
+                                        , Generic.TransformStage
                                         ]
                                 )
                             , itFromResult "should never feature air transport for intermediary transport, even when byAir is set"
@@ -664,16 +664,16 @@ suite =
                                 in
                                 expectAllSucceed
                                     [ preAssemblyMass
-                                        |> Component.assembledMass requirements (queryWith [ confection.id ])
+                                        |> Generic.assembledMass requirements (queryWith [ confection.id ])
                                         |> Mass.inKilograms
                                         |> expectFloatMostlyEqual
                                             (1.25 * Unit.qtyVariationRatioToFloat confection.qtyVariationRatio)
                                     , preAssemblyMass
-                                        |> Component.assembledMass requirements (queryWith [ missingId ])
+                                        |> Generic.assembledMass requirements (queryWith [ missingId ])
                                         |> Mass.inKilograms
                                         |> expectFloatMostlyEqual 1.25
                                     , preAssemblyMass
-                                        |> Component.assembledMass requirements emptyQuery
+                                        |> Generic.assembledMass requirements emptyQuery
                                         |> Mass.inKilograms
                                         |> expectFloatMostlyEqual 1.25
                                     ]
@@ -704,7 +704,7 @@ suite =
                                     , { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 }
                                     , { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
                                 ]"""
-                                |> decodeJsonThen (Decode.list Component.decodeItem) (computeItemsWithRequirements requirements)
+                                |> decodeJsonThen (Decode.list Generic.decodeItem) (computeItemsWithRequirements requirements)
                                 |> Result.map (.production >> extractEcsImpact)
                                 |> TestUtils.expectResultMostlyEqual 282.4819824
                             )
@@ -778,9 +778,9 @@ suite =
                                     (\( testDistributionProcess, testRequirements ) ->
                                         [ suiteFromResult "distribution result tests"
                                             (emptyQuery
-                                                |> Component.setQueryItems chairItems
-                                                |> Component.updateDistribution (Just testDistributionProcess.id)
-                                                |> Component.compute testRequirements
+                                                |> Generic.setQueryItems chairItems
+                                                |> Generic.updateDistribution (Just testDistributionProcess.id)
+                                                |> Generic.compute testRequirements
                                                 |> Result.map .distribution
                                             )
                                             (\distribution ->
@@ -809,9 +809,9 @@ suite =
                                         |> Result.map
                                             (\missingDistributionId ->
                                                 emptyQuery
-                                                    |> Component.setQueryItems chairItems
-                                                    |> Component.updateDistribution (Just missingDistributionId)
-                                                    |> Component.compute requirements
+                                                    |> Generic.setQueryItems chairItems
+                                                    |> Generic.updateDistribution (Just missingDistributionId)
+                                                    |> Generic.compute requirements
                                             )
                                         |> Result.withDefault (Err "Invalid process id fixture")
                                         |> expectResultErrorContains "Procédé introuvable par id"
@@ -868,15 +868,15 @@ suite =
                             (findProcessByLabel requirements "Production de fibres de coton"
                                 |> Result.andThen
                                     (\cotton ->
-                                        Component.computeElementResults requirements
+                                        Generic.computeElementResults requirements
                                             defaultTransportOptions
                                             { amount = Amount.fromFloat 1
                                             , material = { country = Nothing, id = cotton.id }
 
                                             -- Note: weaving waste: 0.06253, fading: 0
                                             , transforms =
-                                                [ Component.nonLocalizedProcess weaving.id
-                                                , Component.nonLocalizedProcess fading.id
+                                                [ Generic.nonLocalizedProcess weaving.id
+                                                , Generic.nonLocalizedProcess fading.id
                                                 ]
                                             }
                                     )
@@ -890,7 +890,7 @@ suite =
                                     )
                                 , it "should compute element mass"
                                     (elementResults
-                                        |> Component.extractMass
+                                        |> Generic.extractMass
                                         |> Mass.inKilograms
                                         |> Expect.within (Expect.Absolute 0.000001) 1
                                     )
@@ -904,9 +904,9 @@ suite =
                                     results =
                                         { amount = Amount.fromFloat 1
                                         , material = { country = Nothing, id = materialInCubicMeters.id }
-                                        , transforms = [ Component.nonLocalizedProcess transformInCubicMeters.id ]
+                                        , transforms = [ Generic.nonLocalizedProcess transformInCubicMeters.id ]
                                         }
-                                            |> Component.computeElementResults requirements defaultTransportOptions
+                                            |> Generic.computeElementResults requirements defaultTransportOptions
                                 in
                                 [ it "should compute impacts according on material unit"
                                     (results
@@ -916,7 +916,7 @@ suite =
                                     )
                                 , it "should compute mass according on material unit"
                                     (results
-                                        |> Result.map (Component.extractMass >> Mass.inKilograms)
+                                        |> Result.map (Generic.extractMass >> Mass.inKilograms)
                                         |> Result.withDefault 0
                                         |> Expect.within (Expect.Absolute 1) 660
                                     )
@@ -930,7 +930,7 @@ suite =
                                         , material = { country = Nothing, id = woodProcess.id }
                                         , transforms = []
                                         }
-                                            |> Component.computeElementResults
+                                            |> Generic.computeElementResults
                                                 (updateRequirementsProcess woodProcess (\p -> { p | massPerUnit = Nothing }) requirements)
                                                 defaultTransportOptions
                                     )
@@ -938,7 +938,7 @@ suite =
                             (\results ->
                                 [ it "should compute mass as 0 when a non-kg process features an unknown massPerUnit"
                                     (results
-                                        |> Component.extractMass
+                                        |> Generic.extractMass
                                         |> Mass.inKilograms
                                         |> Expect.equal 0
                                     )
@@ -952,9 +952,9 @@ suite =
                                     results =
                                         { amount = Amount.fromFloat 1
                                         , material = { country = Nothing, id = materialInCubicMeters.id }
-                                        , transforms = [ Component.nonLocalizedProcess transformInCubicMeters.id ]
+                                        , transforms = [ Generic.nonLocalizedProcess transformInCubicMeters.id ]
                                         }
-                                            |> Component.computeElementResults requirements defaultTransportOptions
+                                            |> Generic.computeElementResults requirements defaultTransportOptions
                                 in
                                 [ it "should compute complements impacts according on material unit"
                                     (results
@@ -968,26 +968,26 @@ suite =
                     , describe "computeInitialAmount"
                         [ it "should sequentially apply splits"
                             (Amount.fromFloat 100
-                                |> Component.computeInitialAmount [ Unit.qtyVariationRatio 0.8, Unit.qtyVariationRatio 0.5 ]
+                                |> Generic.computeInitialAmount [ Unit.qtyVariationRatio 0.8, Unit.qtyVariationRatio 0.5 ]
                                 -- 100 / 0.8 / 0.5 = 250
                                 |> Expect.equal (Ok <| Amount.fromFloat 250)
                             )
                         , it "should succeed with initial amount when no transforms is applied"
                             (Amount.fromFloat 100
-                                |> Component.computeInitialAmount []
+                                |> Generic.computeInitialAmount []
                                 |> Expect.equal (Ok <| Amount.fromFloat 100)
                             )
                         , it "should error when a quantity variation ratio is 0"
                             (Amount.fromFloat 100
-                                |> Component.computeInitialAmount [ Unit.qtyVariationRatio 0 ]
+                                |> Generic.computeInitialAmount [ Unit.qtyVariationRatio 0 ]
                                 |> expectResultErrorContains "Un ratio de variation de quantité ne peut pas être de 0"
                             )
                         ]
                     , describe "computeItemResults"
                         (let
                             toComputedResults =
-                                decodeJsonThen Component.decodeItem
-                                    (Component.computeItemResults requirements defaultTransportOptions [])
+                                decodeJsonThen Generic.decodeItem
+                                    (Generic.computeItemResults requirements defaultTransportOptions [])
 
                             combineMapBoth_ fn =
                                 -- RE.combineMapBoth with fn applied to the two tuple members
@@ -1046,8 +1046,8 @@ suite =
                             )
                             (\results ->
                                 expectFloatMostlyEqual
-                                    (Component.extractUnitMass results |> Mass.inKilograms)
-                                    (Component.extractMass results |> Mass.inKilograms)
+                                    (Generic.extractUnitMass results |> Mass.inKilograms)
+                                    (Generic.extractMass results |> Mass.inKilograms)
                             )
                          , itFromResult2 "should keep unit mass unchanged when quantity is scaled"
                             ("""{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1}"""
@@ -1059,14 +1059,14 @@ suite =
                             (\unitResults doubledResults ->
                                 expectAllSucceed
                                     [ expectFloatMostlyEqual
-                                        (Component.extractUnitMass unitResults |> Mass.inKilograms)
-                                        (Component.extractUnitMass doubledResults |> Mass.inKilograms)
+                                        (Generic.extractUnitMass unitResults |> Mass.inKilograms)
+                                        (Generic.extractUnitMass doubledResults |> Mass.inKilograms)
                                     , expectFloatMostlyEqual
-                                        ((Component.extractMass unitResults |> Mass.inKilograms) * 2)
-                                        (Component.extractMass doubledResults |> Mass.inKilograms)
+                                        ((Generic.extractMass unitResults |> Mass.inKilograms) * 2)
+                                        (Generic.extractMass doubledResults |> Mass.inKilograms)
                                     , expectFloatMostlyEqual
-                                        ((Component.getTotalImpacts unitResults |> getEcsImpact) * 2)
-                                        (Component.getTotalImpacts doubledResults |> getEcsImpact)
+                                        ((Generic.getTotalImpacts unitResults |> getEcsImpact) * 2)
+                                        (Generic.getTotalImpacts doubledResults |> getEcsImpact)
                                     ]
                             )
                          , itFromResult "should split unit mass evenly across two 1kg elements"
@@ -1084,14 +1084,14 @@ suite =
                             (\results ->
                                 let
                                     unitMass =
-                                        Component.extractUnitMass results
+                                        Generic.extractUnitMass results
 
                                     elementShares =
-                                        Component.extractItems results
+                                        Generic.extractItems results
                                             |> List.map
                                                 (\elementResults ->
                                                     unitMass
-                                                        |> Component.elementMassShare (Component.extractMass elementResults)
+                                                        |> Generic.elementMassShare (Generic.extractMass elementResults)
                                                 )
                                 in
                                 expectAllSucceed
@@ -1131,13 +1131,13 @@ suite =
                                     extractShares results =
                                         let
                                             unitMass =
-                                                Component.extractUnitMass results
+                                                Generic.extractUnitMass results
                                         in
-                                        Component.extractItems results
+                                        Generic.extractItems results
                                             |> List.map
                                                 (\elementResults ->
                                                     unitMass
-                                                        |> Component.elementMassShare (Component.extractMass elementResults)
+                                                        |> Generic.elementMassShare (Generic.extractMass elementResults)
                                                 )
                                 in
                                 expectAllSucceed
@@ -1145,9 +1145,9 @@ suite =
                                         |> Expect.equal (extractShares unitResults)
                                     , extractShares doubledResults
                                         |> Expect.equal [ Split.half, Split.half ]
-                                    , Component.extractUnitMass doubledResults
+                                    , Generic.extractUnitMass doubledResults
                                         |> Mass.inKilograms
-                                        |> expectFloatMostlyEqual (Component.extractUnitMass unitResults |> Mass.inKilograms)
+                                        |> expectFloatMostlyEqual (Generic.extractUnitMass unitResults |> Mass.inKilograms)
                                     ]
                             )
                          ]
@@ -1156,27 +1156,27 @@ suite =
                         unitMassTestSuite requirements fixtures
                     , describe "elementMassShare"
                         [ it "should be 50% when element mass is half of unit mass"
-                            (Component.elementMassShare (Mass.kilograms 1) (Mass.kilograms 2)
+                            (Generic.elementMassShare (Mass.kilograms 1) (Mass.kilograms 2)
                                 |> Expect.equal Split.half
                             )
                         , it "should be 0 when unit mass is 0"
-                            (Component.elementMassShare (Mass.kilograms 1) Quantity.zero
+                            (Generic.elementMassShare (Mass.kilograms 1) Quantity.zero
                                 |> Expect.equal Split.zero
                             )
                         , it "should be 0 when element mass is 0"
-                            (Component.elementMassShare Quantity.zero (Mass.kilograms 2)
+                            (Generic.elementMassShare Quantity.zero (Mass.kilograms 2)
                                 |> Expect.equal Split.zero
                             )
                         , it "should be 100% when element mass equals unit mass"
-                            (Component.elementMassShare (Mass.kilograms 2) (Mass.kilograms 2)
+                            (Generic.elementMassShare (Mass.kilograms 2) (Mass.kilograms 2)
                                 |> Expect.equal Split.full
                             )
                         ]
                     , describe "computePackagingImpacts"
                         (let
                             computePackagingEcsImpacts packagings =
-                                Component.emptyLifeCycle
-                                    |> Component.computePackagingImpacts requirements
+                                Generic.emptyLifeCycle
+                                    |> Generic.computePackagingImpacts requirements
                                         (emptyQuery |> (\query -> { query | packagings = packagings }))
                                     |> Result.map (.packaging >> List.map getEcsImpact)
                          in
@@ -1191,7 +1191,7 @@ suite =
                                 |> Result.andThen
                                     (\chipsBagProcess ->
                                         computePackagingEcsImpacts
-                                            [ Component.packaging (Amount.fromFloat 2) chipsBagProcess.id ]
+                                            [ Generic.packaging (Amount.fromFloat 2) chipsBagProcess.id ]
                                     )
                                 |> Result.map (List.head >> Maybe.withDefault -99)
                             )
@@ -1204,7 +1204,7 @@ suite =
                             (Process.idFromString nonExistentUuid
                                 |> Result.andThen
                                     (\missingPackagingId ->
-                                        computePackagingEcsImpacts [ Component.packaging (Amount.fromFloat 1) missingPackagingId ]
+                                        computePackagingEcsImpacts [ Generic.packaging (Amount.fromFloat 1) missingPackagingId ]
                                     )
                                 |> expectResultErrorContains "Procédé introuvable par id"
                             )
@@ -1216,10 +1216,10 @@ suite =
                                 |> decodeAndComputeQueryThen requirements
                                 |> Result.map
                                     (\lifeCycle ->
-                                        ( Component.extractMass lifeCycle.production
+                                        ( Generic.extractMass lifeCycle.production
                                             |> Mass.inKilograms
                                         , Mass.inKilograms lifeCycle.productMass
-                                        , lifeCycle.assembly |> Component.extractImpacts |> getEcsImpact
+                                        , lifeCycle.assembly |> Generic.extractImpacts |> getEcsImpact
                                         )
                                     )
                             )
@@ -1235,17 +1235,17 @@ suite =
                                 |> Result.andThen
                                     (\categoryProduct ->
                                         """{ "components": [{ "id": "9178fe2e-6944-41d5-ad1b-7abbe8905c48", "quantity": 1 }] }"""
-                                            |> decodeJsonThen (Component.decodeQuery db.processes)
+                                            |> decodeJsonThen (Generic.decodeQuery db.processes)
                                                 (\query ->
                                                     query
-                                                        |> Component.updateProduct (Just categoryProduct)
-                                                        |> Component.compute requirements
+                                                        |> Generic.updateProduct (Just categoryProduct)
+                                                        |> Generic.compute requirements
                                                 )
                                     )
                             )
                             (Expect.all
-                                [ .assembly >> Component.extractItems >> List.length >> Expect.equal 1
-                                , .assembly >> Component.extractImpacts >> getEcsImpact >> Expect.greaterThan 0
+                                [ .assembly >> Generic.extractItems >> List.length >> Expect.equal 1
+                                , .assembly >> Generic.extractImpacts >> getEcsImpact >> Expect.greaterThan 0
                                 ]
                             )
                         , suiteFromResult "should apply 50% waste ratios sequentially"
@@ -1268,13 +1268,13 @@ suite =
 
                                     productionMass =
                                         lifeCycle.production
-                                            |> Component.extractMass
+                                            |> Generic.extractMass
                                             |> Mass.inKilograms
 
                                     operationMasses =
                                         lifeCycle.assembly
-                                            |> Component.extractItems
-                                            |> List.map (Component.extractMass >> Mass.inKilograms)
+                                            |> Generic.extractItems
+                                            |> List.map (Generic.extractMass >> Mass.inKilograms)
 
                                     firstMass =
                                         operationMasses
@@ -1334,7 +1334,7 @@ suite =
                                   "assemblyCountry": "FR",
                                   "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]
                                 }"""
-                                |> decodeJsonThen (Component.decodeQuery db.processes) Ok
+                                |> decodeJsonThen (Generic.decodeQuery db.processes) Ok
                                 |> Result.map .assembly
                             )
                             (.country >> Expect.equal (Just CountryCode.france))
@@ -1363,20 +1363,20 @@ suite =
                                         Unit.qtyVariationRatioToFloat weaving.qtyVariationRatio
 
                                     element =
-                                        Component.extractItems lifeCycle.production
+                                        Generic.extractItems lifeCycle.production
                                             |> List.head
-                                            |> Maybe.andThen (Component.extractItems >> List.head)
+                                            |> Maybe.andThen (Generic.extractItems >> List.head)
                                 in
                                 case element of
                                     Just elementResults ->
-                                        case elementResults |> Component.extractItems |> List.head of
+                                        case elementResults |> Generic.extractItems |> List.head of
                                             Just material ->
                                                 expectAllSucceed
                                                     [ material
-                                                        |> Component.extractAmount
+                                                        |> Generic.extractAmount
                                                         |> Amount.toFloat
                                                         |> expectFloatMostlyEqual (1 / weavingRatio / confectionRatio)
-                                                    , Component.extractMass elementResults
+                                                    , Generic.extractMass elementResults
                                                         |> Mass.inKilograms
                                                         |> expectFloatMostlyEqual (1 / confectionRatio)
                                                     , lifeCycle.productMass
@@ -1426,14 +1426,14 @@ suite =
                                         4
 
                                     baseProductionMass =
-                                        Component.extractMass lifeCycle.production
+                                        Generic.extractMass lifeCycle.production
                                             |> Mass.inKilograms
 
                                     baseDistributionVolume =
                                         Volume.inCubicMeters lifeCycle.distribution.volume
 
                                     baseEndOfLifeMass =
-                                        Component.getEndOfLifeTotalMass requirements lifeCycle
+                                        Generic.getEndOfLifeTotalMass requirements lifeCycle
 
                                     baseEndOfLifeImpact =
                                         getEcsImpact lifeCycle.endOfLife
@@ -1451,13 +1451,13 @@ suite =
                                     )
                                 , it "should grow production mass by the inverse combined assembly ratio"
                                     (withAssemblyWaste.production
-                                        |> Component.extractMass
+                                        |> Generic.extractMass
                                         |> Mass.inKilograms
                                         |> expectFloatMostlyEqual (baseProductionMass * incomingMassRatio)
                                     )
                                 , it "should keep EoL stage material masses equal to the case without assembly waste"
                                     (withAssemblyWaste
-                                        |> Component.getEndOfLifeTotalMass requirements
+                                        |> Generic.getEndOfLifeTotalMass requirements
                                         |> expectFloatMostlyEqual baseEndOfLifeMass
                                     )
                                 , it "should keep EoL stage impacts equal to the case without assembly waste"
@@ -1485,7 +1485,7 @@ suite =
                                     )
                                 , it "should keep EoL stage masses consistent with product mass"
                                     (withAssemblyWaste
-                                        |> Component.getEndOfLifeTotalMass requirements
+                                        |> Generic.getEndOfLifeTotalMass requirements
                                         |> expectFloatMostlyEqual (Mass.inKilograms withAssemblyWaste.productMass)
                                     )
                                 ]
@@ -1495,12 +1495,12 @@ suite =
                         [ suiteFromResult2 "unknown locations"
                             -- setup
                             ("""[{ "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 }]"""
-                                |> decodeJsonThen (Decode.list Component.decodeItem) (computeItemsWithRequirements requirements)
+                                |> decodeJsonThen (Decode.list Generic.decodeItem) (computeItemsWithRequirements requirements)
                             )
                             ("""[ { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 }
                                 , { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
                                 ]"""
-                                |> decodeJsonThen (Decode.list Component.decodeItem) (computeItemsWithRequirements requirements)
+                                |> decodeJsonThen (Decode.list Generic.decodeItem) (computeItemsWithRequirements requirements)
                             )
                             -- tests
                             (\singleItem multipleItems ->
@@ -1810,14 +1810,14 @@ suite =
                                       }
                                     ]
                                 }
-                                    |> Component.computeElementResults requirements defaultTransportOptions
-                                    |> Result.map Component.extractItems
-                                    |> Result.map (List.any (Component.extractStage >> (==) (Just Component.TransportStage)))
+                                    |> Generic.computeElementResults requirements defaultTransportOptions
+                                    |> Result.map Generic.extractItems
+                                    |> Result.map (List.any (Generic.extractStage >> (==) (Just Generic.TransportStage)))
                                     |> Expect.equal (Ok True)
                             )
                         , let
                             getTransportStageEcs =
-                                Component.stagesImpacts >> .transports >> Maybe.map getEcsImpact >> Maybe.withDefault 0
+                                Generic.stagesImpacts >> .transports >> Maybe.map getEcsImpact >> Maybe.withDefault 0
                           in
                           describe "transport options"
                             [ itFromResult2 "should handle transport cooling"
@@ -1866,7 +1866,7 @@ suite =
                                                     (\process -> { process | categories = Category.TransportedCooled :: process.categories })
                                     in
                                     """{"components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]}"""
-                                        |> decodeJsonThen (Component.decodeQuery db.processes) (Component.compute testSpecificReqs)
+                                        |> decodeJsonThen (Generic.decodeQuery db.processes) (Generic.compute testSpecificReqs)
                                         |> Result.map (.transports >> .toAssembly >> .roadCooled >> Length.inKilometers)
                                         |> Result.withDefault 0
                                         |> Expect.greaterThan 0
@@ -1902,7 +1902,7 @@ suite =
                         (db.countries |> Country.findByCode CountryCode.france)
                         (\france portugal ->
                             [ it "should compute distance between two countries"
-                                (Component.computeTransportDistance requirements Split.zero (Just portugal) (Just france)
+                                (Generic.computeTransportDistance requirements Split.zero (Just portugal) (Just france)
                                     |> Result.map (Maybe.withDefault Transport.noTransport)
                                     |> Result.map
                                         (\{ air, road, sea } ->
@@ -1914,7 +1914,7 @@ suite =
                                     |> Expect.equal (Ok ( False, True, False ))
                                 )
                             , it "should compute distance between two countries accounting transport to hubs"
-                                (Component.computeTransportDistance requirements
+                                (Generic.computeTransportDistance requirements
                                     Split.zero
                                     -- Note: exagerating distances to hub, to make this test resilient to future data updates
                                     (Just { portugal | distanceToHub = Length.kilometers 20000 })
@@ -1925,12 +1925,12 @@ suite =
                                     |> Expect.greaterThan 30000
                                 )
                             , it "should handle both countries unknown"
-                                (Component.computeTransportDistance requirements Split.zero Nothing Nothing
+                                (Generic.computeTransportDistance requirements Split.zero Nothing Nothing
                                     |> Expect.equal (Ok Nothing)
                                 )
                             , let
                                 getRoad from to =
-                                    Component.computeTransportDistance requirements Split.zero from to
+                                    Generic.computeTransportDistance requirements Split.zero from to
                                         |> Result.map (Maybe.map (.road >> Length.inKilometers) >> Maybe.withDefault -99)
                                         |> Result.withDefault -99
                               in
@@ -1960,7 +1960,7 @@ suite =
                         (\portugal france ->
                             [ it "should compute transported mass impacts"
                                 (Mass.kilogram
-                                    |> Component.computeTransportedMassImpacts requirements
+                                    |> Generic.computeTransportedMassImpacts requirements
                                         defaultTransportOptions
                                         (Just portugal)
                                         (Just france)
@@ -1970,7 +1970,7 @@ suite =
                                 )
                             , it "should never include air transport with default transport options"
                                 (Mass.kilogram
-                                    |> Component.computeTransportedMassImpacts requirements
+                                    |> Generic.computeTransportedMassImpacts requirements
                                         defaultTransportOptions
                                         (Just portugal)
                                         (Just france)
@@ -1980,7 +1980,7 @@ suite =
                                 )
                             , it "should include air transport when the option is set"
                                 (Mass.kilogram
-                                    |> Component.computeTransportedMassImpacts requirements
+                                    |> Generic.computeTransportedMassImpacts requirements
                                         { defaultTransportOptions | byAir = Split.full }
                                         (Just portugal)
                                         (Just france)
@@ -1990,7 +1990,7 @@ suite =
                                 )
                             , it "should include cooled transport when the option is set"
                                 (Mass.kilogram
-                                    |> Component.computeTransportedMassImpacts requirements
+                                    |> Generic.computeTransportedMassImpacts requirements
                                         { defaultTransportOptions | cooling = Just True }
                                         (Just portugal)
                                         (Just france)
@@ -2003,19 +2003,19 @@ suite =
                     , describe "computeVolumeFromMass"
                         [ it "should compute a volume from a mass"
                             -- Remember, this is a temporary situation until we obtain volume per unit data in processes db
-                            (Component.computeVolumeFromMass (Mass.kilograms 1000)
+                            (Generic.computeVolumeFromMass (Mass.kilograms 1000)
                                 |> Expect.equal (Volume.cubicMeters 1)
                             )
                         ]
                     , describe "decodeItem"
                         [ it "should decode an item"
                             ("""{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }"""
-                                |> decodeJson Component.decodeItem
+                                |> decodeJson Generic.decodeItem
                                 |> Expect.ok
                             )
                         , it "should decode a catalogue item without a custom payload"
                             ("""{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }"""
-                                |> decodeJson Component.decodeItem
+                                |> decodeJson Generic.decodeItem
                                 |> Result.map .custom
                                 |> Expect.equal (Ok Nothing)
                             )
@@ -2034,7 +2034,7 @@ suite =
                                     ]
                                   }
                                 }"""
-                                |> decodeJsonThen Component.decodeItem
+                                |> decodeJsonThen Generic.decodeItem
                                     (.custom
                                         >> Maybe.andThen (.elements >> LE.getAt 0)
                                         >> Maybe.map (.material >> .country)
@@ -2060,7 +2060,7 @@ suite =
                                     ]
                                   }
                                 }"""
-                                |> decodeJsonThen Component.decodeItem
+                                |> decodeJsonThen Generic.decodeItem
                                     (.custom
                                         >> Maybe.andThen (.elements >> LE.getAt 0)
                                         >> Maybe.andThen (.transforms >> LE.getAt 0)
@@ -2080,7 +2080,7 @@ suite =
                                     }
                                   ]
                                 }"""
-                                |> decodeJsonThen Component.decodeItem
+                                |> decodeJsonThen Generic.decodeItem
                                     (.custom
                                         >> Maybe.andThen .name
                                         >> Result.fromMaybe "Missing custom name"
@@ -2089,12 +2089,12 @@ suite =
                             (Expect.equal "Tomate FR")
                         , it "should reject an item with an invalid nested custom object"
                             ("""{"quantity":1,"custom":{"name":"X"}}"""
-                                |> decodeJson Component.decodeItem
+                                |> decodeJson Generic.decodeItem
                                 |> expectResultErrorContains "elements"
                             )
                         , it "should reject an item with invalid elements at the root"
                             ("""{"quantity":1,"name":"X","elements":[{"amount":1}]}"""
-                                |> decodeJson Component.decodeItem
+                                |> decodeJson Generic.decodeItem
                                 |> expectResultErrorContains "material"
                             )
                         , itFromResult "should prefer a nested custom object over root elements"
@@ -2117,7 +2117,7 @@ suite =
                                     ]
                                   }
                                 }"""
-                                |> decodeJsonThen Component.decodeItem
+                                |> decodeJsonThen Generic.decodeItem
                                     (.custom
                                         >> Maybe.andThen .name
                                         >> Result.fromMaybe "Missing custom name"
@@ -2137,8 +2137,8 @@ suite =
                                     ]
                                   }
                                 }"""
-                                |> decodeJsonThen Component.decodeItem
-                                    (Component.encodeItem >> Encode.encode 0 >> Ok)
+                                |> decodeJsonThen Generic.decodeItem
+                                    (Generic.encodeItem >> Encode.encode 0 >> Ok)
                             )
                             (Expect.all
                                 [ String.contains "\"custom\"" >> Expect.equal False
@@ -2150,17 +2150,17 @@ suite =
                     , describe "getDocLink"
                         [ it "should retrieve a sectored documentation link"
                             ("assembly"
-                                |> Component.getDocLink requirements.config (Sector.Generic Sector.Veli)
+                                |> Generic.getDocLink requirements.config (Sector.Generic Sector.Veli)
                                 |> Expect.equal (Just "https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/assemblage")
                             )
                         , it "should fallback to a default documentation link when no sectored link exists"
                             ("assembly"
-                                |> Component.getDocLink requirements.config (Sector.Generic Sector.Object)
+                                |> Generic.getDocLink requirements.config (Sector.Generic Sector.Object)
                                 |> Expect.equal (Just "https://fabrique-numerique.gitbook.io/ecobalyse/methodes-transverses/assemblage")
                             )
                         , it "should retrieve Nothing when no doc link exists"
                             ("invalid"
-                                |> Component.getDocLink requirements.config (Sector.Generic Sector.Object)
+                                |> Generic.getDocLink requirements.config (Sector.Generic Sector.Object)
                                 |> Expect.equal Nothing
                             )
                         ]
@@ -2177,11 +2177,11 @@ suite =
                                 ]
                               }
                             }"""
-                            |> decodeJson Component.decodeItem
+                            |> decodeJson Generic.decodeItem
                             |> Result.andThen
                                 (\item ->
                                     item
-                                        |> Component.itemToComponent db
+                                        |> Generic.itemToComponent db
                                         |> Result.map (\component -> ( item.custom, component ))
                                 )
                         )
@@ -2213,7 +2213,7 @@ suite =
                                  ]
                                }
                             }"""
-                            |> decodeJsonThen Component.decodeItem (Component.itemToString db)
+                            |> decodeJsonThen Generic.decodeItem (Generic.itemToString db)
                         )
                         (Expect.equal "1 Pied 70 cm (plein bois) [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
                     , itFromResult "itemToString with an existing component and a custom name"
@@ -2234,7 +2234,7 @@ suite =
                                  ]
                                }
                             }"""
-                            |> decodeJsonThen Component.decodeItem (Component.itemToString db)
+                            |> decodeJsonThen Generic.decodeItem (Generic.itemToString db)
                         )
                         (Expect.equal "1 Customized existing component [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
                     , itFromResult "itemToString with a new component"
@@ -2253,11 +2253,11 @@ suite =
                                  ]
                                }
                             }"""
-                            |> decodeJsonThen Component.decodeItem (Component.itemToString db)
+                            |> decodeJsonThen Generic.decodeItem (Generic.itemToString db)
                         )
                         (Expect.equal "1 Custom new component [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
                     , it "queryToString with an empty query"
-                        (Component.queryToString db emptyQuery
+                        (Generic.queryToString db emptyQuery
                             |> Expect.equal (Ok "")
                         )
                     , itFromResult "queryToString with a product category"
@@ -2266,7 +2266,7 @@ suite =
                             |> Result.andThen
                                 (\product ->
                                     { emptyQuery | product = Just product.id }
-                                        |> Component.queryToString db
+                                        |> Generic.queryToString db
                                         |> Result.map (\description -> ( product.label, description ))
                                 )
                         )
@@ -2301,7 +2301,7 @@ suite =
                                  { "amount": 1, "processId": "931c9bb0-619a-5f75-b41b-ab8061e2ad92" }
                                ]
                              }"""
-                            |> decodeJsonThen (Component.decodeQuery db.processes) (Component.queryToString db)
+                            |> decodeJsonThen (Generic.decodeQuery db.processes) (Generic.queryToString db)
                         )
                         (\description ->
                             [ it "should have the expected items description"
@@ -2333,7 +2333,7 @@ suite =
                             |> Result.map
                                 (\lifeCycle ->
                                     lifeCycle
-                                        |> Component.getEndOfLifeDetailedImpacts requirements True
+                                        |> Generic.getEndOfLifeDetailedImpacts requirements True
                                 )
                         )
                         -- tests
@@ -2399,14 +2399,14 @@ suite =
                       describe "mapItems"
                         [ it "should reset the assembly country when mapItems empties the list"
                             (query
-                                |> Component.mapItems (always [])
+                                |> Generic.mapItems (always [])
                                 |> .assembly
                                 |> .country
                                 |> Expect.equal Nothing
                             )
                         , it "should preserve the assembly country when mapItems keeps the list"
                             (query
-                                |> Component.mapItems (always [ Component.createItem Nothing ])
+                                |> Generic.mapItems (always [ Generic.createItem Nothing ])
                                 |> .assembly
                                 |> .country
                                 |> Expect.equal (Just CountryCode.france)
@@ -2420,9 +2420,9 @@ suite =
                         (\testComponent material ->
                             [ itFromResult "should remove an item element"
                                 ("""[ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
-                                    |> decodeJsonThen (Decode.list Component.decodeItem)
-                                        (Component.addElement ( testComponent, 0 ) material
-                                            >> Result.map (Component.removeElement ( ( testComponent, 0 ), 1 ))
+                                    |> decodeJsonThen (Decode.list Generic.decodeItem)
+                                        (Generic.addElement ( testComponent, 0 ) material
+                                            >> Result.map (Generic.removeElement ( ( testComponent, 0 ), 1 ))
                                         )
                                     |> Result.map
                                         (\items ->
@@ -2445,15 +2445,15 @@ suite =
                         (\testComponent testProcess ->
                             [ itFromResult "should remove an element transform"
                                 (chair
-                                    |> Result.andThen (Component.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing testProcess)
-                                    |> Result.map (Component.removeElementTransform ( ( testComponent, 1 ), 0 ) 0)
+                                    |> Result.andThen (Generic.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing testProcess)
+                                    |> Result.map (Generic.removeElementTransform ( ( testComponent, 1 ), 0 ) 0)
                                     |> Result.map (LE.getAt 1)
                                 )
                                 (Expect.equal
                                     (Just
                                         { custom = Nothing
                                         , id = testComponent.id
-                                        , quantity = Component.quantityFromInt 1
+                                        , quantity = Generic.quantityFromInt 1
                                         , unitMass = Nothing
                                         }
                                     )
@@ -2469,7 +2469,7 @@ suite =
                         (\testComponent validTestProcess invalidTestProcess ->
                             [ itFromResult "should set a valid element material"
                                 (chair
-                                    |> Result.andThen (Component.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) validTestProcess)
+                                    |> Result.andThen (Generic.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) validTestProcess)
                                     |> Result.map
                                         (\items ->
                                             items
@@ -2487,7 +2487,7 @@ suite =
                                 (Expect.equal (Just validTestProcess.id))
                             , it "should reject an invalid element material"
                                 (chair
-                                    |> Result.andThen (Component.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) invalidTestProcess)
+                                    |> Result.andThen (Generic.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) invalidTestProcess)
                                     |> expectResultErrorContains "Seuls les procédés de catégorie `material` sont mobilisables comme matière"
                                 )
                             ]
@@ -2504,21 +2504,21 @@ suite =
                       describe "setQueryItems"
                         [ it "should preserve the assembly country for a single item"
                             (query
-                                |> Component.setQueryItems [ Component.createItem Nothing ]
+                                |> Generic.setQueryItems [ Generic.createItem Nothing ]
                                 |> .assembly
                                 |> .country
                                 |> Expect.equal (Just CountryCode.france)
                             )
                         , it "should preserve the assembly country for multiple items"
                             (query
-                                |> Component.setQueryItems [ Component.createItem Nothing, Component.createItem Nothing ]
+                                |> Generic.setQueryItems [ Generic.createItem Nothing, Generic.createItem Nothing ]
                                 |> .assembly
                                 |> .country
                                 |> Expect.equal (Just CountryCode.france)
                             )
                         , it "should reset the assembly country when the list becomes empty"
                             (query
-                                |> Component.setQueryItems []
+                                |> Generic.setQueryItems []
                                 |> .assembly
                                 |> .country
                                 |> Expect.equal Nothing
@@ -2538,7 +2538,7 @@ suite =
                               "recyclable": true
                             }"""
                             |> decodeAndComputeQueryThen requirements
-                            |> Result.map (\results -> ( results, Component.stagesImpacts results ))
+                            |> Result.map (\results -> ( results, Generic.stagesImpacts results ))
                         )
                         (\( lifeCycle, stagesImpacts ) ->
                             [ it "should compute material stage impacts"
@@ -2577,7 +2577,7 @@ suite =
                                     |> ImpactSet.sumImpacts
                                     |> getEcsImpact
                                     |> expectFloatMostlyEqual
-                                        ([ Component.extractImpacts lifeCycle.production
+                                        ([ Generic.extractImpacts lifeCycle.production
                                          , lifeCycle.transports.toAssembly.impacts
                                          , lifeCycle.transports.toDistribution.impacts
                                          ]
@@ -2595,7 +2595,7 @@ suite =
                               "recyclable": false
                             }"""
                             |> decodeAndComputeQueryThen requirements
-                            |> Result.map Component.stagesImpacts
+                            |> Result.map Generic.stagesImpacts
                         )
                         (\stagesImpacts ->
                             [ it "should also compute end of life stage impacts when not recyclable"
@@ -2613,8 +2613,8 @@ suite =
                         (\testComponent ->
                             [ itFromResult "should set a custom name to a component item"
                                 (""" [ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
-                                    |> decodeJsonThen (Decode.list Component.decodeItem)
-                                        (Component.updateItemCustomName ( testComponent, 0 ) "My custom component" >> Ok)
+                                    |> decodeJsonThen (Decode.list Generic.decodeItem)
+                                        (Generic.updateItemCustomName ( testComponent, 0 ) "My custom component" >> Ok)
                                     |> Result.map
                                         (\items ->
                                             items
@@ -2626,10 +2626,10 @@ suite =
                                 (Expect.equal (Just "My custom component"))
                             , itFromResult "should trim a custom item name when serializing it"
                                 (""" [ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
-                                    |> decodeJsonThen (Decode.list Component.decodeItem)
-                                        (Component.updateItemCustomName ( testComponent, 0 ) " My custom component " >> Ok)
-                                    |> Result.map (Encode.list Component.encodeItem >> Encode.encode 0)
-                                    |> Result.andThen (decodeJson (Decode.list Component.decodeItem))
+                                    |> decodeJsonThen (Decode.list Generic.decodeItem)
+                                        (Generic.updateItemCustomName ( testComponent, 0 ) " My custom component " >> Ok)
+                                    |> Result.map (Encode.list Generic.encodeItem >> Encode.encode 0)
+                                    |> Result.andThen (decodeJson (Decode.list Generic.decodeItem))
                                     |> Result.map
                                         (\items ->
                                             items
@@ -2656,12 +2656,12 @@ suite =
                                     }
                             in
                             [ it "should ignore provided amount and use product mass when using a mass-dependent process"
-                                (Component.useProcessAmount lifeCycle massDependentProcess (Amount.fromFloat 999)
+                                (Generic.useProcessAmount lifeCycle massDependentProcess (Amount.fromFloat 999)
                                     |> Amount.toFloat
                                     |> expectFloatMostlyEqual productMassInKg
                                 )
                             , it "should return the given amount for a regular, non-mass-dependent process"
-                                (Component.useProcessAmount lifeCycle lowVoltageElecProcess (Amount.fromFloat 3)
+                                (Generic.useProcessAmount lifeCycle lowVoltageElecProcess (Amount.fromFloat 3)
                                     |> Amount.toFloat
                                     |> expectFloatMostlyEqual 3
                                 )
@@ -2669,15 +2669,15 @@ suite =
                         )
                     , describe "validateItem"
                         [ it "should reject a non-positive quantity" <|
-                            (Component.createItem Nothing
-                                |> (\item -> { item | quantity = Component.quantityFromInt 0 })
-                                |> Component.validateItem db.components
+                            (Generic.createItem Nothing
+                                |> (\item -> { item | quantity = Generic.quantityFromInt 0 })
+                                |> Generic.validateItem db.components
                                 |> expectResultErrorContains "La quantité doit être un nombre entier positif"
                             )
                         , it "should reject an item referencing a missing component" <|
-                            (Component.idFromString "64fa65b3-c2df-4fd0-958b-83965bd6aa09"
-                                |> Result.map (\badId -> Component.createItem (Just badId))
-                                |> Result.andThen (Component.validateItem db.components)
+                            (Generic.idFromString "64fa65b3-c2df-4fd0-958b-83965bd6aa09"
+                                |> Result.map (\badId -> Generic.createItem (Just badId))
+                                |> Result.andThen (Generic.validateItem db.components)
                                 |> expectResultErrorContains "Aucun composant avec id="
                             )
                         ]
@@ -2696,35 +2696,35 @@ suite =
                                 [ it "should reject a non-positive amount" <|
                                     ({ emptyQuery
                                         | consumptions =
-                                            Just [ Component.consumption (Just (Amount.fromFloat -1)) steelProcess.id ]
+                                            Just [ Generic.consumption (Just (Amount.fromFloat -1)) steelProcess.id ]
                                      }
-                                        |> Component.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
+                                        |> Generic.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
                                         |> expectResultErrorContains "Une quantité doit être supérieure ou égale à zéro"
                                     )
                                 ]
                             , describe "distribution validation"
                                 [ it "should accept a distribution process" <|
                                     (emptyQuery
-                                        |> Component.updateDistribution (Just dryDistributionProcess.id)
-                                        |> Component.validateQuery requirements
+                                        |> Generic.updateDistribution (Just dryDistributionProcess.id)
+                                        |> Generic.validateQuery requirements
                                         |> Expect.ok
                                     )
                                 , it "should reject a distribution referencing a missing process" <|
                                     (emptyQuery
-                                        |> Component.updateDistribution (Just nonExistingProcessId)
-                                        |> Component.validateQuery requirements
+                                        |> Generic.updateDistribution (Just nonExistingProcessId)
+                                        |> Generic.validateQuery requirements
                                         |> expectResultErrorContains "Procédé introuvable par id"
                                     )
                                 , it "should reject a distribution referencing a process that is not a distribution" <|
                                     (emptyQuery
-                                        |> Component.updateDistribution (Just sawingProcess.id)
-                                        |> Component.validateQuery requirements
+                                        |> Generic.updateDistribution (Just sawingProcess.id)
+                                        |> Generic.validateQuery requirements
                                         |> expectResultErrorContains "Le procédé n'est pas une distribution"
                                     )
                                 , it "should reject a distribution referencing a process that does not accept a volume" <|
                                     (emptyQuery
-                                        |> Component.updateDistribution (Just dryDistributionProcess.id)
-                                        |> Component.validateQuery
+                                        |> Generic.updateDistribution (Just dryDistributionProcess.id)
+                                        |> Generic.validateQuery
                                             (requirements
                                                 |> updateRequirementsProcess dryDistributionProcess
                                                     (\p -> { p | unit = Process.SquareMeter })
@@ -2733,8 +2733,8 @@ suite =
                                     )
                                 , it "should reject a distribution referencing a process with the wrong sector" <|
                                     (emptyQuery
-                                        |> Component.updateDistribution (Just dryDistributionProcess.id)
-                                        |> Component.validateQuery
+                                        |> Generic.updateDistribution (Just dryDistributionProcess.id)
+                                        |> Generic.validateQuery
                                             (requirements
                                                 |> updateRequirementsProcess dryDistributionProcess
                                                     (\p -> { p | sectors = [] })
@@ -2751,8 +2751,8 @@ suite =
                                 (let
                                     validateDurability sector durability =
                                         emptyQuery
-                                            |> Component.updateDurability (Unit.ratio durability)
-                                            |> Component.validateQuery { requirements | sector = Sector.Generic sector }
+                                            |> Generic.updateDurability (Unit.ratio durability)
+                                            |> Generic.validateQuery { requirements | sector = Sector.Generic sector }
                                  in
                                  [ it "should accept a durability param enabled by config"
                                     (validateDurability Sector.Object 1.42
@@ -2827,27 +2827,27 @@ suite =
                                 [ it "should reject a consumption referencing a missing process" <|
                                     ({ emptyQuery
                                         | consumptions =
-                                            Just [ Component.consumption (Just (Amount.fromFloat 1)) nonExistingProcessId ]
+                                            Just [ Generic.consumption (Just (Amount.fromFloat 1)) nonExistingProcessId ]
                                      }
-                                        |> Component.validateQuery requirements
+                                        |> Generic.validateQuery requirements
                                         |> expectResultErrorContains ("Aucun procédé scopé Objets avec cet id: " ++ Process.idToString nonExistingProcessId)
                                     )
                                 , it "should reject a consumption referencing a process with the wrong sector" <|
                                     ({ emptyQuery
                                         | consumptions =
                                             -- Note: the sawing process isn't sectored for Food2
-                                            Just [ Component.consumption (Just (Amount.fromFloat 1)) sawingProcess.id ]
+                                            Just [ Generic.consumption (Just (Amount.fromFloat 1)) sawingProcess.id ]
                                      }
-                                        |> Component.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
+                                        |> Generic.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
                                         |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString sawingProcess.id)
                                     )
                                 , itFromResult "should reject a productmassdependent consumption with an amount"
                                     (findProcessByLabel requirements "Cuisson au four")
                                     (\oven ->
                                         { emptyQuery
-                                            | consumptions = Just [ Component.consumption (Just (Amount.fromFloat 1)) oven.id ]
+                                            | consumptions = Just [ Generic.consumption (Just (Amount.fromFloat 1)) oven.id ]
                                         }
-                                            |> Component.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
+                                            |> Generic.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
                                             |> expectResultErrorContains "le champ amount n'est pas accepté"
                                     )
                                 , itFromResult "should reject a non-productmassdependent consumption without an amount"
@@ -2856,28 +2856,28 @@ suite =
                                     )
                                     (\packaging ->
                                         { emptyQuery
-                                            | consumptions = Just [ Component.consumption Nothing packaging.id ]
+                                            | consumptions = Just [ Generic.consumption Nothing packaging.id ]
                                         }
-                                            |> Component.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
+                                            |> Generic.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
                                             |> expectResultErrorContains "le champ amount est requis"
                                     )
                                 , it "should reject a packaging referencing a missing process" <|
                                     ({ emptyQuery
                                         | packagings =
-                                            [ Component.packaging (Amount.fromFloat 1) nonExistingProcessId
+                                            [ Generic.packaging (Amount.fromFloat 1) nonExistingProcessId
                                             ]
                                      }
-                                        |> Component.validateQuery requirements
+                                        |> Generic.validateQuery requirements
                                         |> expectResultErrorContains ("Aucun procédé scopé Objets avec cet id: " ++ Process.idToString nonExistingProcessId)
                                     )
                                 , it "should reject a packaging referencing a process with the wrong sector" <|
                                     ({ emptyQuery
                                         | packagings =
                                             -- Note: the sawing process isn't sectored for Food2
-                                            [ Component.packaging (Amount.fromFloat 1) sawingProcess.id
+                                            [ Generic.packaging (Amount.fromFloat 1) sawingProcess.id
                                             ]
                                      }
-                                        |> Component.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
+                                        |> Generic.validateQuery { requirements | sector = Sector.Generic Sector.Food2 }
                                         |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString sawingProcess.id)
                                     )
                                 ]
@@ -2887,13 +2887,13 @@ suite =
                         [ describe "decoding"
                             [ it "should decode a query with no product field defined" <|
                                 ("""{"components":[]}"""
-                                    |> decodeJson (Component.decodeQuery db.processes)
+                                    |> decodeJson (Generic.decodeQuery db.processes)
                                     |> Result.map .product
                                     |> Expect.equal (Ok Nothing)
                                 )
                             , it "should decode omitted consumptions, cooling, and assembly operations as unspecified" <|
                                 ("""{"components":[]}"""
-                                    |> decodeJson (Component.decodeQuery db.processes)
+                                    |> decodeJson (Generic.decodeQuery db.processes)
                                     |> Result.map
                                         (\query ->
                                             ( query.consumptions
@@ -2905,7 +2905,7 @@ suite =
                                 )
                             , it "should decode an explicit empty consumptions list" <|
                                 ("""{"components":[],"consumptions":[]}"""
-                                    |> decodeJson (Component.decodeQuery db.processes)
+                                    |> decodeJson (Generic.decodeQuery db.processes)
                                     |> Result.map .consumptions
                                     |> Expect.equal (Ok (Just []))
                                 )
@@ -2915,9 +2915,9 @@ suite =
                                     ("""{"components":[],"consumptions":["{{id}}"]}"""
                                         |> String.replace "{{id}}" (Process.idToString oven.id)
                                     )
-                                        |> decodeJson (Component.decodeQuery db.processes)
+                                        |> decodeJson (Generic.decodeQuery db.processes)
                                         |> Result.map .consumptions
-                                        |> Expect.equal (Ok (Just [ Component.consumption Nothing oven.id ]))
+                                        |> Expect.equal (Ok (Just [ Generic.consumption Nothing oven.id ]))
                                 )
                             , itFromResult "should decode a productmassdependent consumption as an object without amount"
                                 (findProcessByLabel requirements "Cuisson au four")
@@ -2925,9 +2925,9 @@ suite =
                                     ("""{"components":[],"consumptions":[{"processId":"{{id}}"}]}"""
                                         |> String.replace "{{id}}" (Process.idToString oven.id)
                                     )
-                                        |> decodeJson (Component.decodeQuery db.processes)
+                                        |> decodeJson (Generic.decodeQuery db.processes)
                                         |> Result.map .consumptions
-                                        |> Expect.equal (Ok (Just [ Component.consumption Nothing oven.id ]))
+                                        |> Expect.equal (Ok (Just [ Generic.consumption Nothing oven.id ]))
                                 )
                             , itFromResult "should reject a productmassdependent consumption with an amount"
                                 (findProcessByLabel requirements "Cuisson au four")
@@ -2935,7 +2935,7 @@ suite =
                                     ("""{"components":[],"consumptions":[{"amount":1,"processId":"{{id}}"}]}"""
                                         |> String.replace "{{id}}" (Process.idToString oven.id)
                                     )
-                                        |> decodeJson (Component.decodeQuery db.processes)
+                                        |> decodeJson (Generic.decodeQuery db.processes)
                                         |> expectResultErrorContains "le champ amount n'est pas accepté"
                                 )
                             , itFromResult "should reject a non-productmassdependent consumption without an amount"
@@ -2946,7 +2946,7 @@ suite =
                                     ("""{"components":[],"consumptions":["{{id}}"]}"""
                                         |> String.replace "{{id}}" (Process.idToString packaging.id)
                                     )
-                                        |> decodeJson (Component.decodeQuery db.processes)
+                                        |> decodeJson (Generic.decodeQuery db.processes)
                                         |> expectResultErrorContains "le champ amount est requis"
                                 )
                             , itFromResult "should decode a non-productmassdependent consumption with an amount"
@@ -2957,19 +2957,19 @@ suite =
                                     ("""{"components":[],"consumptions":[{"amount":2,"processId":"{{id}}"}]}"""
                                         |> String.replace "{{id}}" (Process.idToString packaging.id)
                                     )
-                                        |> decodeJson (Component.decodeQuery db.processes)
+                                        |> decodeJson (Generic.decodeQuery db.processes)
                                         |> Result.map .consumptions
-                                        |> Expect.equal (Ok (Just [ Component.consumption (Just (Amount.fromFloat 2)) packaging.id ]))
+                                        |> Expect.equal (Ok (Just [ Generic.consumption (Just (Amount.fromFloat 2)) packaging.id ]))
                                 )
                             , it "should decode an explicit empty assembly operations list" <|
                                 ("""{"components":[],"assembly":{"operations":[]}}"""
-                                    |> decodeJson (Component.decodeQuery db.processes)
+                                    |> decodeJson (Generic.decodeQuery db.processes)
                                     |> Result.map (.assembly >> .operations)
                                     |> Expect.equal (Ok (Just []))
                                 )
                             , it "should decode explicitly disabled cooling" <|
                                 ("""{"components":[],"transportOptions":{"cooling":false}}"""
-                                    |> decodeJson (Component.decodeQuery db.processes)
+                                    |> decodeJson (Generic.decodeQuery db.processes)
                                     |> Result.map (.transportOptions >> .cooling)
                                     |> Expect.equal (Ok (Just False))
                                 )
@@ -2977,7 +2977,7 @@ suite =
                         , describe "encoding"
                             [ it "should omit unspecified consumptions, cooling, and assembly operations when encoding" <|
                                 (emptyQuery
-                                    |> Component.encodeQuery
+                                    |> Generic.encodeQuery
                                     |> Encode.encode 0
                                     |> Expect.all
                                         [ String.contains "\"consumptions\"" >> Expect.equal False
@@ -2987,21 +2987,21 @@ suite =
                                 )
                             , it "should encode an explicit empty consumptions list" <|
                                 ({ emptyQuery | consumptions = Just [] }
-                                    |> Component.encodeQuery
+                                    |> Generic.encodeQuery
                                     |> Encode.encode 0
                                     |> String.contains "\"consumptions\":[]"
                                     |> Expect.equal True
                                 )
                             , it "should encode an explicit empty assembly operations list" <|
                                 ({ emptyQuery | assembly = { emptyAssembly | operations = Just [] } }
-                                    |> Component.encodeQuery
+                                    |> Generic.encodeQuery
                                     |> Encode.encode 0
                                     |> String.contains "\"operations\":[]"
                                     |> Expect.equal True
                                 )
                             , it "should encode explicit cooling false" <|
                                 ({ emptyQuery | transportOptions = { defaultTransportOptions | cooling = Just False } }
-                                    |> Component.encodeQuery
+                                    |> Generic.encodeQuery
                                     |> Encode.encode 0
                                     |> String.contains "\"cooling\":false"
                                     |> Expect.equal True
@@ -3133,8 +3133,8 @@ suite =
                             (requirements.db.products |> List.head |> Result.fromMaybe "no product categories in test db")
                             (\categoryProduct ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just categoryProduct)
-                                    |> Component.updateProduct Nothing
+                                    |> Generic.updateProduct (Just categoryProduct)
+                                    |> Generic.updateProduct Nothing
                                     |> Expect.all
                                         [ .product >> Expect.equal Nothing
                                         , .assembly >> .operations >> Expect.equal Nothing
@@ -3147,7 +3147,7 @@ suite =
                             (findProductCategoryByLabel requirements "Charcuterie")
                             (\categoryProduct ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just categoryProduct)
+                                    |> Generic.updateProduct (Just categoryProduct)
                                     |> Expect.all
                                         [ .product >> Expect.equal (Just categoryProduct.id)
                                         , .assembly >> .operations >> Expect.equal Nothing
@@ -3161,8 +3161,8 @@ suite =
                             (findProcessByLabel requirements "Réfrigération")
                             (\categoryProduct refrigeration ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just categoryProduct)
-                                    |> Component.getConsumptions requirements
+                                    |> Generic.updateProduct (Just categoryProduct)
+                                    |> Generic.getConsumptions requirements
                                     |> List.map .processId
                                     |> Expect.equal [ refrigeration.id ]
                             )
@@ -3171,9 +3171,9 @@ suite =
                             (findProductCategoryByLabel requirements "Produits congelés")
                             (\charcuterie frozen ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just charcuterie)
-                                    |> Component.updateProduct (Just frozen)
-                                    |> Component.getConsumptions requirements
+                                    |> Generic.updateProduct (Just charcuterie)
+                                    |> Generic.updateProduct (Just frozen)
+                                    |> Generic.getConsumptions requirements
                                     |> List.map .processId
                                     |> Expect.equal (List.map .processId frozen.consumptions)
                             )
@@ -3181,9 +3181,9 @@ suite =
                             (findProductCategoryByLabel requirements "Charcuterie")
                             (\categoryProduct ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just categoryProduct)
+                                    |> Generic.updateProduct (Just categoryProduct)
                                     |> (\query -> { query | consumptions = Just [] })
-                                    |> Component.updateProduct (Just categoryProduct)
+                                    |> Generic.updateProduct (Just categoryProduct)
                                     |> .consumptions
                                     |> Expect.equal (Just [])
                             )
@@ -3192,10 +3192,10 @@ suite =
                             (findProcessByLabel requirements "Cuisson au four")
                             (\charcuterie ovenCooking ->
                                 { emptyQuery
-                                    | consumptions = Just [ Component.consumption Nothing ovenCooking.id ]
+                                    | consumptions = Just [ Generic.consumption Nothing ovenCooking.id ]
                                     , product = Just charcuterie.id
                                 }
-                                    |> Component.getConsumptions requirements
+                                    |> Generic.getConsumptions requirements
                                     |> List.map .processId
                                     |> Expect.equal [ ovenCooking.id ]
                             )
@@ -3206,23 +3206,23 @@ suite =
                                     | consumptions = Just []
                                     , product = Just charcuterie.id
                                 }
-                                    |> Component.getConsumptions requirements
+                                    |> Generic.getConsumptions requirements
                                     |> Expect.equal []
                             )
                         , it "should resolve no consumptions when product and query are unspecified" <|
                             (emptyQuery
-                                |> Component.getConsumptions requirements
+                                |> Generic.getConsumptions requirements
                                 |> Expect.equal []
                             )
                         , itFromResult "should preserve explicit consumptions so deleting them all does not leverage category defaults"
                             (findProductCategoryByLabel requirements "Charcuterie")
                             (\charcuterie ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just charcuterie)
-                                    |> Component.removeConsumption requirements 0
+                                    |> Generic.updateProduct (Just charcuterie)
+                                    |> Generic.removeConsumption requirements 0
                                     |> Expect.all
                                         [ .consumptions >> Expect.equal (Just [])
-                                        , Component.getConsumptions requirements >> Expect.equal []
+                                        , Generic.getConsumptions requirements >> Expect.equal []
                                         ]
                             )
                         , itFromResult2 "should preserve category consumptions when adding one"
@@ -3230,9 +3230,9 @@ suite =
                             (findProcessByLabel requirements "Cuisson au four")
                             (\charcuterie ovenCooking ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just charcuterie)
-                                    |> Component.addConsumption requirements ovenCooking
-                                    |> Component.getConsumptions requirements
+                                    |> Generic.updateProduct (Just charcuterie)
+                                    |> Generic.addConsumption requirements ovenCooking
+                                    |> Generic.getConsumptions requirements
                                     |> List.map .processId
                                     |> Expect.equal (List.map .processId charcuterie.consumptions ++ [ ovenCooking.id ])
                             )
@@ -3241,28 +3241,28 @@ suite =
                             (findProcessByLabel requirements "Réfrigération")
                             (\charcuterie refrigeration ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just charcuterie)
-                                    |> Component.updateConsumptionAmount requirements 0 (Amount.fromFloat 3)
+                                    |> Generic.updateProduct (Just charcuterie)
+                                    |> Generic.updateConsumptionAmount requirements 0 (Amount.fromFloat 3)
                                     |> .consumptions
-                                    |> Expect.equal (Just [ Component.consumption Nothing refrigeration.id ])
+                                    |> Expect.equal (Just [ Generic.consumption Nothing refrigeration.id ])
                             )
                         , itFromResult "should update a non-productmassdependent consumption amount"
                             (findProcessByLabel requirements "Sachet en plastique (PE) flow pack et étui carton pour pizza, réfrigérée - 380g")
                             (\packaging ->
                                 { emptyQuery
-                                    | consumptions = Just [ Component.consumption (Just (Amount.fromFloat 1)) packaging.id ]
+                                    | consumptions = Just [ Generic.consumption (Just (Amount.fromFloat 1)) packaging.id ]
                                 }
-                                    |> Component.updateConsumptionAmount requirements 0 (Amount.fromFloat 3)
+                                    |> Generic.updateConsumptionAmount requirements 0 (Amount.fromFloat 3)
                                     |> .consumptions
-                                    |> Expect.equal (Just [ Component.consumption (Just (Amount.fromFloat 3)) packaging.id ])
+                                    |> Expect.equal (Just [ Generic.consumption (Just (Amount.fromFloat 3)) packaging.id ])
                             )
                         , itFromResult2 "should apply category default assembly operations when selecting a product"
                             (findProductCategoryByLabel requirements "VAEs de moins de 100kg")
                             (findProcessByLabel requirements "Assemblage")
                             (\categoryProduct assemblage ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just categoryProduct)
-                                    |> Component.getAssemblyOperations requirements
+                                    |> Generic.updateProduct (Just categoryProduct)
+                                    |> Generic.getAssemblyOperations requirements
                                     |> Expect.equal [ assemblage.id ]
                             )
                         , itFromResult2 "should replace resolved assembly operations when selecting another product category"
@@ -3270,22 +3270,22 @@ suite =
                             (findProductCategoryByLabel requirements "Charcuterie")
                             (\bikes charcuterie ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just bikes)
-                                    |> Component.updateProduct (Just charcuterie)
+                                    |> Generic.updateProduct (Just bikes)
+                                    |> Generic.updateProduct (Just charcuterie)
                                     |> Expect.all
                                         [ .assembly >> .operations >> Expect.equal Nothing
-                                        , Component.getAssemblyOperations requirements >> Expect.equal []
+                                        , Generic.getAssemblyOperations requirements >> Expect.equal []
                                         ]
                             )
                         , itFromResult "should not reset explicit assembly operations when re-selecting the same product"
                             (findProductCategoryByLabel requirements "VAEs de moins de 100kg")
                             (\categoryProduct ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just categoryProduct)
+                                    |> Generic.updateProduct (Just categoryProduct)
                                     |> (\({ assembly } as query) ->
                                             { query | assembly = { assembly | operations = Just [] } }
                                        )
-                                    |> Component.updateProduct (Just categoryProduct)
+                                    |> Generic.updateProduct (Just categoryProduct)
                                     |> .assembly
                                     |> .operations
                                     |> Expect.equal (Just [])
@@ -3298,7 +3298,7 @@ suite =
                                     | assembly = { emptyAssembly | operations = Just [ regulatoryAssemblage.id ] }
                                     , product = Just bikes.id
                                 }
-                                    |> Component.getAssemblyOperations requirements
+                                    |> Generic.getAssemblyOperations requirements
                                     |> Expect.equal [ regulatoryAssemblage.id ]
                             )
                         , itFromResult "should let an explicit empty assembly operations list take precedence over the category"
@@ -3308,23 +3308,23 @@ suite =
                                     | assembly = { emptyAssembly | operations = Just [] }
                                     , product = Just bikes.id
                                 }
-                                    |> Component.getAssemblyOperations requirements
+                                    |> Generic.getAssemblyOperations requirements
                                     |> Expect.equal []
                             )
                         , it "should resolve no assembly operations when product and query are unspecified" <|
                             (emptyQuery
-                                |> Component.getAssemblyOperations requirements
+                                |> Generic.getAssemblyOperations requirements
                                 |> Expect.equal []
                             )
                         , itFromResult "should preserve explicit assembly operations so deleting them all does not leverage category defaults"
                             (findProductCategoryByLabel requirements "VAEs de moins de 100kg")
                             (\bikes ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just bikes)
-                                    |> Component.removeAssemblyOperation requirements 0
+                                    |> Generic.updateProduct (Just bikes)
+                                    |> Generic.removeAssemblyOperation requirements 0
                                     |> Expect.all
                                         [ .assembly >> .operations >> Expect.equal (Just [])
-                                        , Component.getAssemblyOperations requirements >> Expect.equal []
+                                        , Generic.getAssemblyOperations requirements >> Expect.equal []
                                         ]
                             )
                         , itFromResult2 "should preserve category assembly operations when adding one"
@@ -3332,42 +3332,42 @@ suite =
                             (findProcessByLabel requirements "Assemblage - calcul réglementaire Score Environnemental VE")
                             (\bikes regulatoryAssemblage ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just bikes)
-                                    |> Component.addAssemblyOperation requirements regulatoryAssemblage
-                                    |> Component.getAssemblyOperations requirements
+                                    |> Generic.updateProduct (Just bikes)
+                                    |> Generic.addAssemblyOperation requirements regulatoryAssemblage
+                                    |> Generic.getAssemblyOperations requirements
                                     |> Expect.equal (bikes.assembly ++ [ regulatoryAssemblage.id ])
                             )
                         , itFromResult "should use product category cooling when the query doesn't set it"
                             (findProductCategoryByLabel requirements "Charcuterie")
                             (\charcuterie ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just charcuterie)
-                                    |> Component.getTransportCooling requirements
+                                    |> Generic.updateProduct (Just charcuterie)
+                                    |> Generic.getTransportCooling requirements
                                     |> Expect.equal True
                             )
                         , itFromResult "should let an explicit cooling value have precedence over product category defaults"
                             (findProductCategoryByLabel requirements "Charcuterie")
                             (\charcuterie ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just charcuterie)
-                                    |> Component.setTransportCooling False
-                                    |> Component.getTransportCooling requirements
+                                    |> Generic.updateProduct (Just charcuterie)
+                                    |> Generic.setTransportCooling False
+                                    |> Generic.getTransportCooling requirements
                                     |> Expect.equal False
                             )
                         , itFromResult "should disable product category cooling when the query doesn't set it"
                             (findProductCategoryByLabel requirements "Céréales brutes")
                             (\cereals ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just cereals)
-                                    |> Component.getTransportCooling requirements
+                                    |> Generic.updateProduct (Just cereals)
+                                    |> Generic.getTransportCooling requirements
                                     |> Expect.equal False
                             )
                         , itFromResult "should resolve product category distribution when the query doesn't set it"
                             (findProductCategoryByLabel requirements "Charcuterie")
                             (\charcuterie ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just charcuterie)
-                                    |> Component.getDistributionProcessId { requirements | sector = Sector.Generic Sector.Food2 }
+                                    |> Generic.updateProduct (Just charcuterie)
+                                    |> Generic.getDistributionProcessId { requirements | sector = Sector.Generic Sector.Food2 }
                                     |> Expect.equal charcuterie.distribution
                             )
                         , itFromResult2 "should let explicit distribution taking precedence over product category value"
@@ -3375,9 +3375,9 @@ suite =
                             (findProductCategoryByLabel requirements "Produits congelés")
                             (\charcuterie frozen ->
                                 emptyQuery
-                                    |> Component.updateProduct (Just charcuterie)
-                                    |> Component.updateDistribution frozen.distribution
-                                    |> Component.getDistributionProcessId { requirements | sector = Sector.Generic Sector.Food2 }
+                                    |> Generic.updateProduct (Just charcuterie)
+                                    |> Generic.updateDistribution frozen.distribution
+                                    |> Generic.getDistributionProcessId { requirements | sector = Sector.Generic Sector.Food2 }
                                     |> Expect.equal frozen.distribution
                             )
                         , it "should reject a query carrying an unknown product id" <|
@@ -3385,18 +3385,18 @@ suite =
                                 |> Result.andThen
                                     (\id ->
                                         { emptyQuery | product = Just id }
-                                            |> Component.validateQuery requirements
+                                            |> Generic.validateQuery requirements
                                     )
                                 |> expectResultErrorContains "Catégorie de produit introuvable"
                             )
                         , it "should reject a query with an invalid product uuid" <|
                             ("""{"components":[],"product":"not-a-uuid"}"""
-                                |> decodeJson (Component.decodeQuery db.processes)
+                                |> decodeJson (Generic.decodeQuery db.processes)
                                 |> Expect.err
                             )
                         , it "should fall back to the sectored default distribution process when product is unset" <|
                             (emptyQuery
-                                |> Component.getDistributionProcessId { requirements | sector = Sector.Generic Sector.Food2 }
+                                |> Generic.getDistributionProcessId { requirements | sector = Sector.Generic Sector.Food2 }
                                 |> Expect.equal
                                     (requirements.config.distribution.defaultProcess
                                         |> Sector.dictGetMaybe (Sector.Generic Sector.Food2)
@@ -3405,7 +3405,7 @@ suite =
                             )
                         , it "should not fall back to a sectored default distribution process from another sector" <|
                             (emptyQuery
-                                |> Component.getDistributionProcessId requirements
+                                |> Generic.getDistributionProcessId requirements
                                 |> Expect.equal Nothing
                             )
                         ]
@@ -3428,7 +3428,7 @@ unitMassTestSuite requirements fixtures =
                        }
                      ]
                    }"""
-                |> decodeJson Component.decodeItem
+                |> decodeJson Generic.decodeItem
 
         -- 1kg of steel with its unit mass overridden to 0.247kg
         steelWithCustomUnitMass =
@@ -3438,7 +3438,7 @@ unitMassTestSuite requirements fixtures =
                        { "amount": 1, "material": "6527710e-2434-5347-9bef-2205e0aa4f66" }
                      ]
                    }"""
-                |> decodeJson Component.decodeItem
+                |> decodeJson Generic.decodeItem
 
         -- Helpers
         applyToItem update item =
@@ -3447,23 +3447,23 @@ unitMassTestSuite requirements fixtures =
 
         updateFirstElementAmount amount =
             Amount.fromFloat amount
-                |> Component.updateElementAmount requirements.db ( ( Component.emptyComponent, 0 ), 0 )
+                |> Generic.updateElementAmount requirements.db ( ( Generic.emptyComponent, 0 ), 0 )
                 |> applyToItem
 
         finalElementAmountFromFloat float item =
             Amount.fromFloat float
-                |> Component.finalElementAmount requirements.db Component.emptyComponent item
+                |> Generic.finalElementAmount requirements.db Generic.emptyComponent item
                 |> Result.map Amount.toFloat
 
         incomingAmount results =
             results
-                |> Component.extractItems
+                |> Generic.extractItems
                 |> List.head
                 |> Maybe.andThen
-                    (Component.extractItems
-                        >> LE.find (Component.extractStage >> (==) (Just Component.MaterialStage))
+                    (Generic.extractItems
+                        >> LE.find (Generic.extractStage >> (==) (Just Generic.MaterialStage))
                     )
-                |> Maybe.map (Component.extractAmount >> Amount.toFloat)
+                |> Maybe.map (Generic.extractAmount >> Amount.toFloat)
                 |> Result.fromMaybe "missing incoming material amount"
 
         storedAmount item =
@@ -3475,10 +3475,10 @@ unitMassTestSuite requirements fixtures =
                     Err "one stored amount was expected"
 
         computeItem =
-            Component.computeItemResults requirements defaultTransportOptions []
+            Generic.computeItemResults requirements defaultTransportOptions []
 
         toComputedResults =
-            decodeJsonThen Component.decodeItem computeItem
+            decodeJsonThen Generic.decodeItem computeItem
 
         twoKilogramElements maybeUnitMass quantity =
             let
@@ -3510,19 +3510,19 @@ unitMassTestSuite requirements fixtures =
         (\unscaled scaled ->
             let
                 elementMasses results =
-                    Component.extractItems results
-                        |> List.map (Component.extractMass >> Mass.inKilograms)
+                    Generic.extractItems results
+                        |> List.map (Generic.extractMass >> Mass.inKilograms)
 
                 shares results =
-                    Component.extractItems results
+                    Generic.extractItems results
                         |> List.map
                             (\elementResults ->
-                                Component.extractUnitMass results
-                                    |> Component.elementMassShare (Component.extractMass elementResults)
+                                Generic.extractUnitMass results
+                                    |> Generic.elementMassShare (Generic.extractMass elementResults)
                             )
             in
             expectAllSucceed
-                [ Component.extractUnitMass scaled
+                [ Generic.extractUnitMass scaled
                     |> Mass.inKilograms
                     |> expectFloatMostlyEqual 0.5
                 , case elementMasses scaled of
@@ -3536,13 +3536,13 @@ unitMassTestSuite requirements fixtures =
                         Expect.fail "two element masses were expected"
                 , shares scaled
                     |> Expect.equal [ Split.half, Split.half ]
-                , Component.extractMass scaled
+                , Generic.extractMass scaled
                     |> Mass.inKilograms
-                    |> expectFloatMostlyEqual (Component.extractUnitMass scaled |> Mass.inKilograms)
+                    |> expectFloatMostlyEqual (Generic.extractUnitMass scaled |> Mass.inKilograms)
                 , extractEcsImpact scaled
                     |> expectFloatMostlyEqual (extractEcsImpact unscaled * 0.25)
                 , twoKilogramElements (Just 0.5) 1
-                    |> decodeJson Component.decodeItem
+                    |> decodeJson Generic.decodeItem
                     |> Result.map
                         (\item ->
                             ( item.unitMass |> Maybe.map Mass.inKilograms
@@ -3557,10 +3557,10 @@ unitMassTestSuite requirements fixtures =
         (twoKilogramElements (Just 0.5) 2 |> toComputedResults)
         (\results ->
             expectAllSucceed
-                [ Component.extractUnitMass results
+                [ Generic.extractUnitMass results
                     |> Mass.inKilograms
                     |> expectFloatMostlyEqual 0.5
-                , Component.extractMass results
+                , Generic.extractMass results
                     |> Mass.inKilograms
                     |> expectFloatMostlyEqual 1
                 ]
@@ -3574,25 +3574,25 @@ unitMassTestSuite requirements fixtures =
                      }
                   ]
                 }"""
-            |> decodeJsonThen Component.decodeItem
+            |> decodeJsonThen Generic.decodeItem
                 (\item ->
                     item
-                        |> Component.computeItemResults requirements defaultTransportOptions []
+                        |> Generic.computeItemResults requirements defaultTransportOptions []
                         |> Result.andThen
                             (\unscaled ->
                                 let
                                     half =
-                                        Mass.inKilograms (Component.extractMass unscaled) / 2
+                                        Mass.inKilograms (Generic.extractMass unscaled) / 2
                                 in
                                 { item | unitMass = Just (Mass.kilograms half) }
-                                    |> Component.computeItemResults requirements defaultTransportOptions []
+                                    |> Generic.computeItemResults requirements defaultTransportOptions []
                                     |> Result.map
                                         (\halved ->
-                                            ( Mass.inKilograms (Component.extractMass unscaled)
-                                            , Mass.inKilograms (Component.extractUnitMass halved)
-                                            , Component.extractItems halved
+                                            ( Mass.inKilograms (Generic.extractMass unscaled)
+                                            , Mass.inKilograms (Generic.extractUnitMass halved)
+                                            , Generic.extractItems halved
                                                 |> List.head
-                                                |> Maybe.map (Component.extractAmount >> Amount.toFloat)
+                                                |> Maybe.map (Generic.extractAmount >> Amount.toFloat)
                                             )
                                         )
                             )
@@ -3611,12 +3611,12 @@ unitMassTestSuite requirements fixtures =
         )
     , it "should reject a zero unitMass"
         ("""{"quantity": 1, "unitMass": 0}"""
-            |> decodeJson Component.decodeItem
+            |> decodeJson Generic.decodeItem
             |> expectResultErrorContains "strictement positive"
         )
     , it "should reject a negative unitMass"
         ("""{"quantity": 1, "unitMass": -1}"""
-            |> decodeJson Component.decodeItem
+            |> decodeJson Generic.decodeItem
             |> expectResultErrorContains "strictement positive"
         )
     , it "should fail to apply unitMass when element mass is zero"
@@ -3626,12 +3626,12 @@ unitMassTestSuite requirements fixtures =
                     { "amount": 1, "material": "17431e06-2973-516e-b043-be9ad405e4fb" }
                   ]
                 }"""
-            |> decodeJsonThen Component.decodeItem
+            |> decodeJsonThen Generic.decodeItem
                 (\item ->
                     case fixtures.wood of
                         Ok woodProcess ->
                             item
-                                |> Component.computeItemResults
+                                |> Generic.computeItemResults
                                     (requirements
                                         |> updateRequirementsProcess woodProcess
                                             (\process -> { process | massPerUnit = Nothing })
@@ -3649,10 +3649,10 @@ unitMassTestSuite requirements fixtures =
         (expectFloatMostlyEqual 0.247)
     , itFromResult "should keep the stored amount when unitMass is absent"
         (twoKilogramElements Nothing 1
-            |> decodeJsonThen Component.decodeItem
+            |> decodeJsonThen Generic.decodeItem
                 (\item ->
                     Amount.fromFloat 1
-                        |> Component.finalElementAmount requirements.db Component.emptyComponent item
+                        |> Generic.finalElementAmount requirements.db Generic.emptyComponent item
                 )
         )
         (Amount.toFloat >> expectFloatMostlyEqual 1)
@@ -3666,7 +3666,7 @@ unitMassTestSuite requirements fixtures =
                             (\results ->
                                 { item
                                     | unitMass =
-                                        Just <| Quantity.multiplyBy 0.5 (Component.extractUnitMass results)
+                                        Just <| Quantity.multiplyBy 0.5 (Generic.extractUnitMass results)
                                 }
                             )
                 )
@@ -3697,7 +3697,7 @@ unitMassTestSuite requirements fixtures =
             expectAllSucceed
                 [ updated.unitMass |> Expect.equal Nothing
                 , storedAmount updated |> expectOk (expectFloatMostlyEqual 1)
-                , Component.extractUnitMass results
+                , Generic.extractUnitMass results
                     |> Mass.inKilograms
                     |> expectFloatMostlyEqual 1
                 , incomingAmount results |> expectOk (expectFloatMostlyEqual 1)
@@ -3705,7 +3705,7 @@ unitMassTestSuite requirements fixtures =
         )
     , itFromResult "should update final amounts and clear unitMass when an element amount changes"
         (twoKilogramElements (Just 0.5) 1
-            |> decodeJsonThen Component.decodeItem
+            |> decodeJsonThen Generic.decodeItem
                 (\item ->
                     item
                         |> updateFirstElementAmount 0.4
@@ -3732,7 +3732,7 @@ unitMassTestSuite requirements fixtures =
 
                     _ ->
                         Expect.fail "two updated amounts were expected"
-                , Component.extractUnitMass results
+                , Generic.extractUnitMass results
                     |> Mass.inKilograms
                     |> expectFloatMostlyEqual 0.65
                 ]
@@ -3748,10 +3748,10 @@ unitMassTestSuite requirements fixtures =
                                { "amount": 1, "material": "6527710e-2434-5347-9bef-2205e0aa4f66" }
                              ]
                            }"""
-                        |> decodeJsonThen Component.decodeItem
+                        |> decodeJsonThen Generic.decodeItem
                             (\item ->
                                 item
-                                    |> applyToItem (Component.addElement ( Component.emptyComponent, 0 ) addedMaterial)
+                                    |> applyToItem (Generic.addElement ( Generic.emptyComponent, 0 ) addedMaterial)
                                     |> Result.andThen
                                         (\withExtra ->
                                             computeItem withExtra
@@ -3765,22 +3765,22 @@ unitMassTestSuite requirements fixtures =
                 [ withExtra.unitMass
                     |> Maybe.map Mass.inKilograms
                     |> Expect.equal (Just 1)
-                , Component.extractUnitMass results
+                , Generic.extractUnitMass results
                     |> Mass.inKilograms
                     |> expectFloatMostlyEqual 1
-                , Component.extractItems results
-                    |> List.map (Component.extractMass >> Mass.inKilograms)
+                , Generic.extractItems results
+                    |> List.map (Generic.extractMass >> Mass.inKilograms)
                     |> List.sum
                     |> expectFloatMostlyEqual 1
                 ]
         )
     , itFromResult "should omit unitMass when absent"
         ("""{"quantity": 1}"""
-            |> decodeJsonThen Component.decodeItem
+            |> decodeJsonThen Generic.decodeItem
                 (\item ->
                     Ok
                         ( item.unitMass
-                        , Component.encodeItem item |> Encode.encode 0
+                        , Generic.encodeItem item |> Encode.encode 0
                         )
                 )
         )
@@ -3792,8 +3792,8 @@ unitMassTestSuite requirements fixtures =
         )
     , itFromResult "should encode unitMass in kilograms when set"
         ("""{"quantity": 1, "unitMass": 0.5}"""
-            |> decodeJsonThen Component.decodeItem
-                (Component.encodeItem >> Encode.encode 0 >> Ok)
+            |> decodeJsonThen Generic.decodeItem
+                (Generic.encodeItem >> Encode.encode 0 >> Ok)
         )
         (String.contains "\"unitMass\":0.5" >> Expect.equal True)
     ]
@@ -3843,15 +3843,15 @@ nonExistentUuid =
 
 computeAssemblyEcsImpact : Requirements db -> String -> Result String Float
 computeAssemblyEcsImpact requirements =
-    decodeJsonThen (Component.decodeQuery requirements.db.processes) (Component.compute requirements)
-        >> Result.map (.assembly >> Component.extractImpacts >> getEcsImpact)
+    decodeJsonThen (Generic.decodeQuery requirements.db.processes) (Generic.compute requirements)
+        >> Result.map (.assembly >> Generic.extractImpacts >> getEcsImpact)
 
 
 computeItemsWithRequirements : Requirements db -> List Item -> Result String LifeCycle
 computeItemsWithRequirements requirements items =
     emptyQuery
-        |> Component.setQueryItems items
-        |> Component.compute requirements
+        |> Generic.setQueryItems items
+        |> Generic.compute requirements
 
 
 createTestRequirements : Db -> Result String (Requirements Db)
@@ -3866,14 +3866,14 @@ createTestRequirements db =
             )
 
 
-extractEcsImpact : Component.Results -> Float
+extractEcsImpact : Generic.Results -> Float
 extractEcsImpact =
-    Component.extractImpacts >> getEcsImpact
+    Generic.extractImpacts >> getEcsImpact
 
 
-extractComplementEcsImpact : Component.Results -> Float
+extractComplementEcsImpact : Generic.Results -> Float
 extractComplementEcsImpact =
-    Component.extractComplementsImpacts >> Complement.mergeComplementsResultsImpacts >> getEcsImpact
+    Generic.extractComplementsImpacts >> Complement.mergeComplementsResultsImpacts >> getEcsImpact
 
 
 findComponentById : Db -> String -> Result String Component
@@ -3882,7 +3882,7 @@ findComponentById db rawId =
         |> List.filter
             (\component ->
                 component.id
-                    |> Maybe.map Component.idToString
+                    |> Maybe.map Generic.idToString
                     |> (==) (Just rawId)
             )
         |> List.head
@@ -3927,8 +3927,8 @@ getEcsImpact =
 decodeAndComputeQueryThen : Requirements db -> String -> Result String LifeCycle
 decodeAndComputeQueryThen ({ db } as requirements) =
     decodeJsonThen
-        (Component.decodeQuery db.processes)
-        (Component.compute requirements)
+        (Generic.decodeQuery db.processes)
+        (Generic.compute requirements)
 
 
 decodeJson : Decoder a -> String -> Result String a
@@ -3984,7 +3984,7 @@ updateRequirementsProcess { id } fn ({ db } as requirements) =
 
 chair : Result String (List Item)
 chair =
-    decodeJson (Decode.list Component.decodeItem) <|
+    decodeJson (Decode.list Generic.decodeItem) <|
         """ [ { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 4 }
             , { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 }
             , { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
