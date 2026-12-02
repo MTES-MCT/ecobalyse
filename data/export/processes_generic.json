@@ -31110,6 +31110,26 @@
     "visible": true
   },
   {
+    "activityName": "Photovoltaic cell, 1kg",
+    "alias": null,
+    "categories": ["material", "material_type:other"],
+    "comment": "This inventory aims to model PV systems in domestic or mobility devices. Glass or frame must be modelled separately if relevant. It is assumed that other components of the PV system can be neglected. Cell power is 250Wc/m². A 100% efficiency improvement is assumed compare to BAFU data (2004).",
+    "displayName": "Cellule photovoltaïque",
+    "elecKwh": 0,
+    "heatMJ": 0,
+    "id": "a80dba1a-404d-4f21-bdde-d3c61c3fcfc4",
+    "impacts": { "ecs": 4372.0 },
+    "landOccupation": null,
+    "location": null,
+    "massPerUnit": null,
+    "metadata": { "defaultOrigin": null },
+    "qtyVariationRatio": 1.0,
+    "scopes": ["object", "veli"],
+    "source": "Ecobalyse_custom_lci",
+    "unit": "kg",
+    "visible": true
+  },
+  {
     "activityName": "Pineapple, pulp raw, variant 1, CMAPS {GLO} U",
     "alias": "pineapple-pulp-raw-fr",
     "categories": [
