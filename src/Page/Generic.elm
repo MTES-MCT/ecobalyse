@@ -1593,7 +1593,7 @@ productWeightView model =
         ]
 
 
-durabilityView : Generic.Config -> Sector -> Maybe Unit.Ratio -> Html Msg
+durabilityView : Config.Config -> Sector -> Maybe Unit.Ratio -> Html Msg
 durabilityView componentConfig sector maybeDurability =
     if componentConfig.durability |> Config.sectorEnabled sector |> not then
         text ""
@@ -1612,7 +1612,7 @@ durabilityView componentConfig sector maybeDurability =
             [ div [ class "card-header d-flex justify-content-between align-items-center" ]
                 [ h2 [ class "h5 mb-1 text-truncate" ] [ text "Durabilité" ]
                 , div [ class "d-flex align-items-center gap-2" ]
-                    [ case Generic.getDocLink componentConfig sector "durability" of
+                    [ case Config.getDocLink componentConfig sector "durability" of
                         Just docUrl ->
                             Button.docsPillLink
                                 [ class "bg-secondary"

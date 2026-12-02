@@ -15,8 +15,8 @@ import Data.Food.Ingredient as Ingredient
 import Data.Food.Origin as Origin
 import Data.Food.Query as FoodQuery
 import Data.Food.Recipe as Recipe
-import Data.Generic as Generic
 import Data.Generic.Component as Component exposing (Component)
+import Data.Generic.Config as Config
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.ProductCategory as ProductCategory
 import Data.Generic.Query as GenericQuery
@@ -68,7 +68,7 @@ processes file. Caching by that payload keeps the two datasets from mixing.
 
 -}
 type alias CachedDb =
-    { config : Generic.Config
+    { config : Config.Config
     , db : Db
     , processes : String
     }
@@ -79,7 +79,7 @@ type alias JsonResponse =
 
 
 type alias GenericRequirements =
-    { config : Generic.Config
+    { config : Config.Config
     , db : Db
     , genericSector : GenericSector
     }
@@ -208,7 +208,7 @@ executeGenericQuery { config, db, genericSector } request query =
         |> toResponse request
 
 
-executeTextileQuery : Request -> Db -> Generic.Config -> (Simulator -> Encode.Value) -> TextileQuery.Query -> JsonResponse
+executeTextileQuery : Request -> Db -> Config.Config -> (Simulator -> Encode.Value) -> TextileQuery.Query -> JsonResponse
 executeTextileQuery request db config encoder =
     Simulator.compute db config
         >> Result.mapError Validation.fromErrorString
@@ -337,7 +337,7 @@ respondWith =
 
 handleRequest : String -> Db -> Request -> JsonResponse
 handleRequest componentConfigJson db request =
-    case Generic.parseConfig db componentConfigJson of
+    case Config.parse db componentConfigJson of
         Err error ->
             ( 500, invalidServerConfigurationError error )
 
@@ -345,7 +345,7 @@ handleRequest componentConfigJson db request =
             handleConfiguredRequest db config request
 
 
-handleConfiguredRequest : Db -> Generic.Config -> Request -> JsonResponse
+handleConfiguredRequest : Db -> Config.Config -> Request -> JsonResponse
 handleConfiguredRequest db config request =
     case Route.endpoint db config request of
         -- GET routes
@@ -534,7 +534,7 @@ loadAndCacheDb dbFromProcesses componentConfigJson model request =
             )
 
         Ok db ->
-            case Generic.parseConfig db componentConfigJson of
+            case Config.parse db componentConfigJson of
                 Err error ->
                     ( model
                     , invalidServerConfigurationError error |> sendResponse 500 request

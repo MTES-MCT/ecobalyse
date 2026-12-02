@@ -10,7 +10,7 @@ import Data.Bookmark as Bookmark exposing (Bookmark)
 import Data.Complement as Complement
 import Data.Db exposing (Db)
 import Data.Food.Recipe as Recipe
-import Data.Generic as Generic
+import Data.Generic.Config as Config
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Results as Results
 import Data.Generic.Simulator as GenericSimulator
@@ -71,7 +71,7 @@ type alias ChartEntry =
 
 
 type alias Requirements =
-    { componentConfig : Generic.Config
+    { componentConfig : Config.Config
     , db : Db
     }
 

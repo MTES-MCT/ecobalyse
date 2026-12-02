@@ -166,7 +166,7 @@ elementSummaryRow config itemResults { material, transforms } elementResults =
             , unitMass =
                 div [ class "d-flex flex-column align-items-end" ]
                     [ Results.extractUnitMass itemResults
-                        |> Generic.elementMassShare elementMass
+                        |> Component.elementMassShare elementMass
                         |> RichFormat.splitAsPercentage 1
                     , amountInfo
                     ]

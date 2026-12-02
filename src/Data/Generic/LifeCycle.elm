@@ -31,7 +31,7 @@ import Data.Common.EncodeUtils as EU
 import Data.Complement as Complement exposing (ComplementsImpacts, ComplementsResultsImpacts)
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
-import Data.Generic as Generic exposing (Config, Requirements)
+import Data.Generic exposing (Requirements)
 import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Generic.Component as Component
     exposing
@@ -592,7 +592,7 @@ computeMaterialResults amount process =
                 |> Maybe.withDefault Complement.emptyComplementsResultsImpacts
 
         mass =
-            Generic.massFromProcess amount process
+            Component.massFromProcess amount process
 
         materialType =
             Process.getMaterialTypes process
@@ -1214,7 +1214,7 @@ getEndOfLifeImpacts ({ config, sector } as requirements) recyclable lifeCycle =
         ImpactSet.empty
 
 
-getEndOfLifeSectorCollectionRate : Config -> Bool -> Sector -> Split
+getEndOfLifeSectorCollectionRate : Config.Config -> Bool -> Sector -> Split
 getEndOfLifeSectorCollectionRate { endOfLife } recyclable sector =
     if recyclable then
         endOfLife.sectorCollectionRates
@@ -1265,7 +1265,7 @@ getTotalTransportImpacts transports =
         ]
 
 
-loadEnergyMixes : Config -> Maybe Country -> Result String EnergyMixes
+loadEnergyMixes : Config.Config -> Maybe Country -> Result String EnergyMixes
 loadEnergyMixes config =
     Maybe.map
         (\{ electricityProcess, heatProcess } -> Ok <| EnergyMixes electricityProcess heatProcess)

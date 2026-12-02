@@ -47,7 +47,7 @@ import Views.Transport as TransportView
 
 
 type alias Config db msg =
-    { componentConfig : Generic.Config
+    { componentConfig : Config.Config
     , context : Context
     , db : Generic.DataContainer db
     , debug : Bool
@@ -342,7 +342,7 @@ lifeCycleView ({ impact, query, sector } as config) lifeCycle =
 
 documentationLink : Config db msg -> String -> Html msg
 documentationLink { componentConfig, sector } section =
-    case Generic.getDocLink componentConfig sector section of
+    case Config.getDocLink componentConfig sector section of
         Just docUrl ->
             Button.docsPillLink
                 [ class "bg-secondary"
@@ -359,7 +359,7 @@ documentationLink { componentConfig, sector } section =
 
 smallDocumentationLink : Config db msg -> String -> Html msg
 smallDocumentationLink { componentConfig, sector } section =
-    case Generic.getDocLink componentConfig sector section of
+    case Config.getDocLink componentConfig sector section of
         Just docUrl ->
             Button.smallPillLink
                 [ class "text-muted"

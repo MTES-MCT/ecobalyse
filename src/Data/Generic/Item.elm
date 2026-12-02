@@ -40,7 +40,7 @@ module Data.Generic.Item exposing
 import Data.Common.DecodeUtils as DU
 import Data.Common.EncodeUtils as EU
 import Data.Country.Code as CountryCode
-import Data.Generic as Generic exposing (DataContainer)
+import Data.Generic exposing (DataContainer)
 import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Generic.Component as Component
     exposing
@@ -235,7 +235,7 @@ decode =
         |> Decode.custom decodeItemCustom
         |> DU.strictOptional "id" (Decode.map Id Uuid.decoder)
         |> Decode.required "quantity" decodeQuantity
-        |> DU.strictOptional "unitMass" Generic.decodeUnitMass
+        |> DU.strictOptional "unitMass" Component.decodeUnitMass
 
 
 decodeCustom : Decoder Custom
@@ -565,7 +565,7 @@ unitMassRatio db elements maybeUnitMass =
     case maybeUnitMass of
         Just unitMass ->
             elements
-                |> List.map (Generic.getElementMass db)
+                |> List.map (Component.getElementMass db)
                 |> RE.combine
                 |> Result.map (List.foldl Quantity.plus Quantity.zero)
                 |> Result.andThen

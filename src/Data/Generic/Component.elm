@@ -9,6 +9,8 @@ module Data.Generic.Component exposing
     , decode
     , decodeElement
     , decodeListFromJsonString
+    , decodeUnitMass
+    , elementMassShare
     , elementToString
     , empty
     , encodeElement
@@ -16,10 +18,12 @@ module Data.Generic.Component exposing
     , expandElement
     , expandElements
     , findById
+    , getElementMass
     , getFinalElementCountry
     , idFromString
     , idToString
     , isEmpty
+    , massFromProcess
     , nonLocalizedExpandedProcess
     , nonLocalizedProcess
     , toSearchableString
@@ -34,11 +38,14 @@ import Data.Format as DataFormat
 import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Process as Process exposing (Process)
 import Data.Sector as Sector exposing (Sector)
+import Data.Split as Split exposing (Split)
 import Data.Uuid as Uuid exposing (Uuid)
 import Json.Decode as Decode exposing (Decoder)
 import Json.Decode.Pipeline as Decode
 import Json.Encode as Encode
 import List.Extra as LE
+import Mass exposing (Mass)
+import Quantity
 import Result.Extra as RE
 
 
@@ -215,6 +222,37 @@ decodeTransforms =
         ]
 
 
+decodeUnitMass : Decoder Mass
+decodeUnitMass =
+    Decode.float
+        |> Decode.andThen
+            (\kilograms ->
+                if kilograms > 0 then
+                    Decode.succeed (Mass.kilograms kilograms)
+
+                else
+                    Decode.fail "La masse unitaire doit être strictement positive"
+            )
+
+
+{-| Share of an element's mass in a component's unit mass.
+
+When the unit mass is 0, the share is 0.
+
+-}
+elementMassShare : Mass -> Mass -> Split
+elementMassShare elementMass unitMass =
+    if unitMass == Quantity.zero then
+        Split.zero
+
+    else
+        Mass.inKilograms elementMass
+            / Mass.inKilograms unitMass
+            |> clamp 0 1
+            |> Split.fromFloat
+            |> Result.withDefault Split.zero
+
+
 elementToString : List Process -> Element -> Result String String
 elementToString processes element =
     processes
@@ -319,6 +357,14 @@ findById id =
         >> Result.fromMaybe ("Aucun composant avec id=" ++ idToString id)
 
 
+{-| Compute the mass of an element, as implied by its amount and process
+-}
+getElementMass : Context db -> Element -> Result String Mass
+getElementMass db element =
+    expandElement db element
+        |> Result.map (\{ amount, material } -> massFromProcess amount material.process)
+
+
 {-| Get an element's country last transform if any, or the country of its material otherwise.
 -}
 getFinalElementCountry : ExpandedElement -> Maybe Country
@@ -341,6 +387,22 @@ idToString (Id uuid) =
 isEmpty : Component -> Bool
 isEmpty component =
     List.isEmpty component.elements
+
+
+{-| Converts a process amount to a mass in kilograms.
+
+  - Kilogram processes: the amount is already a mass
+  - Other units: amount × massPerUnit (density). Missing density yields 0 kg.
+
+-}
+massFromProcess : Amount -> Process -> Mass
+massFromProcess amount process =
+    Mass.kilograms <|
+        if process.unit == Process.Kilogram then
+            Amount.toFloat amount
+
+        else
+            Amount.toFloat amount * Maybe.withDefault 0 process.massPerUnit
 
 
 nonLocalizedExpandedProcess : Process -> ExpandedLocalizedProcess
