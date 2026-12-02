@@ -37,7 +37,6 @@ import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Format as DataFormat
 import Data.Generic.Amount as Amount exposing (Amount)
-import Data.Generic.Context exposing (Context)
 import Data.Process as Process exposing (Process)
 import Data.Sector as Sector exposing (Sector)
 import Data.Split as Split exposing (Split)
@@ -60,6 +59,18 @@ type alias Component =
     , name : String
     , published : Bool
     , sectors : List Sector
+    }
+
+
+{-| A Db-like interface holding countries and processes.
+
+Note: `Data.Generic.Requirements.DataContainer` can't be used here to prevent circular imports.
+
+-}
+type alias DataContainer db =
+    { db
+        | countries : List Country
+        , processes : List Process
     }
 
 
@@ -260,7 +271,7 @@ elementToString processes element =
         |> Result.map (amountProcessToString element.amount)
 
 
-elementsToString : Context db -> Component -> Result String String
+elementsToString : DataContainer db -> Component -> Result String String
 elementsToString db component =
     component.elements
         |> RE.combineMap (elementToString db.processes)
@@ -318,7 +329,7 @@ encodeTransform transform =
 
 {-| Turn an Element to an ExpandedElement
 -}
-expandElement : Context db -> Element -> Result String ExpandedElement
+expandElement : DataContainer db -> Element -> Result String ExpandedElement
 expandElement ({ countries, processes } as db) { amount, material, transforms } =
     Ok (ExpandedElement amount)
         |> RE.andMap
@@ -331,14 +342,14 @@ expandElement ({ countries, processes } as db) { amount, material, transforms } 
 
 {-| Take a list of elements and resolve them with fully qualified processes
 -}
-expandElements : Context db -> List Element -> Result String (List ExpandedElement)
+expandElements : DataContainer db -> List Element -> Result String (List ExpandedElement)
 expandElements db =
     RE.combineMap (expandElement db)
 
 
 {-| Turn a list of localized processes into expanded localized processes
 -}
-expandTransforms : Context db -> List LocalizedProcess -> Result String (List ExpandedLocalizedProcess)
+expandTransforms : DataContainer db -> List LocalizedProcess -> Result String (List ExpandedLocalizedProcess)
 expandTransforms { countries, processes } =
     List.map
         (\{ country, id } ->
@@ -359,7 +370,7 @@ findById id =
 
 {-| Compute the mass of an element, as implied by its amount and process
 -}
-getElementMass : Context db -> Element -> Result String Mass
+getElementMass : DataContainer db -> Element -> Result String Mass
 getElementMass db element =
     expandElement db element
         |> Result.map (\{ amount, material } -> massFromProcess amount material.process)
@@ -415,7 +426,7 @@ nonLocalizedProcess id =
     { country = Nothing, id = id }
 
 
-toSearchableString : Context db -> Component -> String
+toSearchableString : DataContainer db -> Component -> String
 toSearchableString db component =
     String.join " "
         [ component.id |> Maybe.map idToString |> Maybe.withDefault ""

@@ -15,12 +15,12 @@ import Data.Food.Ingredient as Ingredient
 import Data.Food.Origin as Origin
 import Data.Food.Query as FoodQuery
 import Data.Food.Recipe as Recipe
+import Data.Generic as Generic
 import Data.Generic.Component as Component exposing (Component)
 import Data.Generic.Config as Config exposing (Config)
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.ProductCategory as ProductCategory
 import Data.Generic.Query as GenericQuery
-import Data.Generic.Simulator as GenericSimulator
 import Data.Impact.Definition as Definition
 import Data.ImpactSet as ImpactSet
 import Data.Process as Process exposing (Process)
@@ -198,7 +198,7 @@ executeFoodQuery request db encoder =
 executeGenericQuery : GenericRequirements -> Request -> GenericQuery.Query -> JsonResponse
 executeGenericQuery { config, db, genericSector } request query =
     query
-        |> GenericSimulator.compute
+        |> Generic.compute
             { config = config
             , db = db
             , sector = Sector.Generic genericSector

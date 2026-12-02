@@ -28,8 +28,8 @@ import Data.Generic.Item as Item exposing (Index, TargetElement, TargetItem)
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.ProductCategory as Product
 import Data.Generic.Query as Query exposing (Query)
+import Data.Generic.Requirements exposing (Requirements)
 import Data.Generic.Results as Results
-import Data.Generic.Simulator as Simulator
 import Data.Impact.Definition as Definition exposing (Definition)
 import Data.Key as Key
 import Data.Plausible as Plausible
@@ -205,7 +205,7 @@ init genericSector trigram maybeUrlQuery session =
     , modals = []
     , lifeCycle =
         initialQuery
-            |> Simulator.compute
+            |> Generic.compute
                 { config = session.componentConfig
                 , db = session.db
                 , sector = Sector.Generic genericSector
@@ -265,7 +265,7 @@ initFromExample session genericSector uuid =
     , modals = []
     , lifeCycle =
         exampleQuery
-            |> Simulator.compute
+            |> Generic.compute
                 { config = session.componentConfig
                 , db = session.db
                 , sector = sector
@@ -330,7 +330,7 @@ refreshResults session model =
         | lifeCycle =
             session
                 |> Session.genericQuery model.genericSector
-                |> Simulator.compute
+                |> Generic.compute
                     { config = session.componentConfig
                     , db = session.db
                     , sector = Sector.Generic model.genericSector
@@ -378,7 +378,7 @@ updateQuery query ({ model, session } as pageUpdate) =
                 , bookmarkName = query |> suggestBookmarkName session model.genericSector model.examples
                 , lifeCycle =
                     query
-                        |> Simulator.compute
+                        |> Generic.compute
                             { config = session.componentConfig
                             , db = session.db
                             , sector = sector
@@ -1099,7 +1099,7 @@ selectProductionItem query autocompleteState ({ model, session } as pageUpdate) 
             pageUpdate |> App.notifyWarning "Aucun composant sélectionné"
 
 
-selectAssemblyOperation : Generic.Requirements Db -> Query -> Autocomplete Process -> PageUpdate Model Msg -> PageUpdate Model Msg
+selectAssemblyOperation : Requirements Db -> Query -> Autocomplete Process -> PageUpdate Model Msg -> PageUpdate Model Msg
 selectAssemblyOperation requirements query autocompleteState pageUpdate =
     case Autocomplete.selectedValue autocompleteState of
         Just process ->
@@ -1112,7 +1112,7 @@ selectAssemblyOperation requirements query autocompleteState pageUpdate =
 
 
 selectConsumption :
-    Generic.Requirements db
+    Requirements db
     -> Query
     -> Autocomplete Process
     -> PageUpdate Model Msg

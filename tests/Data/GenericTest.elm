@@ -1,11 +1,11 @@
 module Data.GenericTest exposing (..)
 
 import Data.Country.Code as CountryCode
-import Data.Generic exposing (Requirements)
 import Data.Generic.Component as Component exposing (Component)
 import Data.Generic.Config as Config
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Query as Query
+import Data.Generic.Requirements exposing (Requirements)
 import Data.Process as Process
 import Data.Sector as Sector
 import Data.Split as Split

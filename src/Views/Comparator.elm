@@ -10,10 +10,10 @@ import Data.Bookmark as Bookmark exposing (Bookmark)
 import Data.Complement as Complement
 import Data.Db exposing (Db)
 import Data.Food.Recipe as Recipe
+import Data.Generic as Generic
 import Data.Generic.Config as GenericConfig
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Results as Results
-import Data.Generic.Simulator as GenericSimulator
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition, Definitions)
 import Data.ImpactSet as ImpactSet
@@ -158,7 +158,7 @@ addToComparison { componentConfig, db } { name, query } =
 
         Bookmark.Generic genericSector genericQuery ->
             genericQuery
-                |> GenericSimulator.compute
+                |> Generic.compute
                     { config = componentConfig
                     , db = db
                     , sector = Sector.Generic genericSector
@@ -173,7 +173,7 @@ addToComparison { componentConfig, db } { name, query } =
                         , label = name
                         , stagesImpacts =
                             lifeCycle
-                                |> GenericSimulator.toStagesImpacts Definition.Ecs
+                                |> Generic.toStagesImpacts Definition.Ecs
                         }
                     )
 

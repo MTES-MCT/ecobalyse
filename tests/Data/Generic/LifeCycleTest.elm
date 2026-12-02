@@ -3,12 +3,12 @@ module Data.Generic.LifeCycleTest exposing (..)
 import Data.Complement as Complement
 import Data.Country as Country
 import Data.Country.Code as CountryCode
-import Data.Generic exposing (Requirements)
 import Data.Generic.Amount as Amount
 import Data.Generic.Component as Component
 import Data.Generic.Item as Item exposing (Item)
 import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
 import Data.Generic.Query as Query exposing (defaultTransportOptions, empty, emptyAssembly)
+import Data.Generic.Requirements exposing (Requirements)
 import Data.Generic.Results as Results
 import Data.Impact as Impact exposing (Impact)
 import Data.Impact.Definition as Definition

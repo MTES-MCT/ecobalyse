@@ -2,12 +2,12 @@ module Data.Generic.ItemTest exposing (..)
 
 import Data.Common.EncodeUtils as EU
 import Data.Country.Code as CountryCode
-import Data.Generic exposing (Requirements)
 import Data.Generic.Amount as Amount
 import Data.Generic.Component as Component
 import Data.Generic.Item as Item
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Query exposing (defaultTransportOptions)
+import Data.Generic.Requirements exposing (Requirements)
 import Data.Generic.Results as Results
 import Data.Process as Process exposing (Process)
 import Data.Process.Category as Category
