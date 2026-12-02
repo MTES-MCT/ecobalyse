@@ -24,6 +24,7 @@ import Data.Generic as Generic
         )
 import Data.Generic.Config as Config
 import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
+import Data.Generic.Results as Results
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition)
 import Data.ImpactSet as ImpactSet exposing (Impacts)
@@ -638,7 +639,7 @@ assemblyView ({ db, impact, query, sector } as config) lifeCycle =
                 [ text "Assemblage" ]
             , div [ class "d-flex flex-fill justify-content-end align-items-center gap-2" ]
                 [ lifeCycle.assembly
-                    |> Generic.extractImpacts
+                    |> Results.extractImpacts
                     |> RichFormat.impact impact
                 ]
             , documentationLink config "assembly"
@@ -699,9 +700,9 @@ assemblyView ({ db, impact, query, sector } as config) lifeCycle =
                                             let
                                                 operationResult =
                                                     lifeCycle.assembly
-                                                        |> Generic.extractItems
+                                                        |> Results.extractItems
                                                         |> LE.getAt index
-                                                        |> Maybe.withDefault Generic.emptyResults
+                                                        |> Maybe.withDefault Results.emptyResults
                                             in
                                             tr []
                                                 [ td [ class "ps-3 align-middle w-100" ]
@@ -711,12 +712,12 @@ assemblyView ({ db, impact, query, sector } as config) lifeCycle =
                                                     ]
                                                 , td [ class "align-middle text-end text-nowrap" ]
                                                     [ operationResult
-                                                        |> Generic.extractMass
+                                                        |> Results.extractMass
                                                         |> RichFormat.kilograms
                                                     ]
                                                 , td [ class "align-middle text-end text-nowrap" ]
                                                     [ operationResult
-                                                        |> Generic.extractImpacts
+                                                        |> Results.extractImpacts
                                                         |> RichFormat.impact impact
                                                     ]
                                                 , td [ class "align-middle pe-3 text-end" ]

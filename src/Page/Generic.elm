@@ -24,6 +24,7 @@ import Data.Generic as Generic exposing (Index, Query, TargetElement, TargetItem
 import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Generic.Config as Config
 import Data.Generic.ProductCategory as Product
+import Data.Generic.Results as Results
 import Data.Generic.Simulator as Simulator
 import Data.Impact.Definition as Definition exposing (Definition)
 import Data.Key as Key
@@ -423,8 +424,8 @@ applyItemUnitMass session model query itemIndex mass =
     let
         currentUnitMassAllowsEdit =
             Result.toMaybe model.lifeCycle
-                |> Maybe.andThen (.production >> Generic.extractItems >> LE.getAt itemIndex)
-                |> Maybe.map (\itemResults -> Mass.inKilograms (Generic.extractUnitMass itemResults) > 0)
+                |> Maybe.andThen (.production >> Results.extractItems >> LE.getAt itemIndex)
+                |> Maybe.map (\itemResults -> Mass.inKilograms (Results.extractUnitMass itemResults) > 0)
                 |> Maybe.withDefault True
 
         hasMass =

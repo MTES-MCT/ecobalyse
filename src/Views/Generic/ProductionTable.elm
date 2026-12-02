@@ -12,10 +12,10 @@ import Data.Generic as Generic
         , ProductionItem(..)
         , Quantity
         , Query
-        , Results
         , TargetItem
         )
 import Data.Generic.Amount as Amount
+import Data.Generic.Results as Results exposing (Results)
 import Data.Impact.Definition exposing (Definition)
 import Data.Process as Process
 import Data.Process.Category as Category
@@ -114,7 +114,7 @@ elementSummaryRow : Config db msg -> Results -> ExpandedElement -> Results -> Ht
 elementSummaryRow config itemResults { material, transforms } elementResults =
     let
         elementMass =
-            Generic.extractMass elementResults
+            Results.extractMass elementResults
 
         materialLabel { country, process } =
             String.join " "
@@ -123,7 +123,7 @@ elementSummaryRow config itemResults { material, transforms } elementResults =
                 ]
 
         outputAmount =
-            Generic.extractAmount elementResults
+            Results.extractAmount elementResults
 
         amountInfo =
             span [ class "d-flex text-muted fs-8" ]
@@ -140,7 +140,7 @@ elementSummaryRow config itemResults { material, transforms } elementResults =
     ItemRow.view [ class "fs-7 border-top" ]
         { emptyItemRow
             | impacts =
-                Generic.getTotalImpacts elementResults
+                Results.getTotalImpacts elementResults
                     |> RichFormat.impact config.impact
             , label =
                 div [ class "d-flex flex-column" ]
@@ -160,7 +160,7 @@ elementSummaryRow config itemResults { material, transforms } elementResults =
                     ]
             , unitMass =
                 div [ class "d-flex flex-column align-items-end" ]
-                    [ Generic.extractUnitMass itemResults
+                    [ Results.extractUnitMass itemResults
                         |> Generic.elementMassShare elementMass
                         |> RichFormat.splitAsPercentage 1
                     , amountInfo
@@ -248,7 +248,7 @@ itemDetailedRows config elements itemResults =
         List.map2
             (elementSummaryRow config itemResults)
             elements
-            (Generic.extractItems itemResults)
+            (Results.extractItems itemResults)
 
 
 itemDetailsId : Index -> String
@@ -302,17 +302,17 @@ itemView config itemIndex { component, elements, quantity } itemResults =
                 else
                     expandToggler config itemIndex collapsed
             , impacts =
-                Generic.getTotalImpacts itemResults
+                Results.getTotalImpacts itemResults
                     |> RichFormat.impact config.impact
             , label = span [ title component.name ] [ text component.name ]
             , quantity = quantity |> quantityInput config itemIndex
             , totalMass =
-                Generic.extractMass itemResults
+                Results.extractMass itemResults
                     |> Generic.assembledMass config.requirements config.query
                     |> RichFormat.kilograms
             , unitMass =
                 if config.context == Context.TextileTrims then
-                    Generic.extractUnitMass itemResults
+                    Results.extractUnitMass itemResults
                         |> Generic.assembledMass config.requirements config.query
                         |> RichFormat.kilograms
 
@@ -334,7 +334,7 @@ unitMassInput config itemIndex elements itemResults =
                 |> LE.getAt itemIndex
                 |> Maybe.andThen .unitMass
                 |> Maybe.withDefault
-                    (Generic.extractUnitMass itemResults
+                    (Results.extractUnitMass itemResults
                         |> Generic.assembledMass config.requirements config.query
                     )
 
@@ -477,7 +477,7 @@ view ({ docsUrl, explorerRoute, query } as config) productionResults =
             , div [ class "d-flex flex-fill justify-content-end align-items-center gap-2" ]
                 [ span [ class "cursor-help", Attr.title "Hors transports" ]
                     [ productionResults
-                        |> Generic.getTotalImpacts
+                        |> Results.getTotalImpacts
                         |> RichFormat.impact config.impact
                     ]
                 , case docsUrl of
@@ -511,7 +511,7 @@ view ({ docsUrl, explorerRoute, query } as config) productionResults =
                                     (List.map3 (itemView config)
                                         (List.range 0 (List.length query.items - 1))
                                         expandedItems
-                                        (Generic.extractItems productionResults)
+                                        (Results.extractItems productionResults)
                                     )
                             )
                         ]
