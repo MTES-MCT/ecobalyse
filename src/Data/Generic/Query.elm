@@ -162,37 +162,57 @@ addConsumption requirements process query =
     }
 
 
-decodeBase64 : String -> Result String Query
-decodeBase64 =
-    Base64.decode
-        >> Result.andThen
-            (Decode.decodeString (decode [])
-                >> Result.mapError Decode.errorToString
-            )
+assemblyToString : DataContainer db -> Assembly -> Result String (Maybe String)
+assemblyToString db { country, operations } =
+    Result.map2
+        (\maybeCountry maybeOperations ->
+            case ( maybeCountry, maybeOperations ) of
+                ( Nothing, Nothing ) ->
+                    Nothing
+
+                ( Just name, Nothing ) ->
+                    Just ("Assemblage (" ++ name ++ ")")
+
+                ( Nothing, Just ops ) ->
+                    Just ("Assemblage\u{00A0}: " ++ ops)
+
+                ( Just name, Just ops ) ->
+                    Just ("Assemblage (" ++ name ++ ")\u{00A0}: " ++ ops)
+        )
+        (case country of
+            Just code ->
+                Country.findByCode code db.countries
+                    |> Result.map (.name >> Just)
+
+            Nothing ->
+                Ok Nothing
+        )
+        (case operations of
+            Just [] ->
+                Ok (Just "aucun")
+
+            Just ids ->
+                ids
+                    |> RE.combineMap (\id -> Process.findById id db.processes |> Result.map Process.getDisplayName)
+                    |> Result.map (String.join ", " >> Just)
+
+            Nothing ->
+                Ok Nothing
+        )
 
 
-{-| Decodes and validates a consumption from a list of processes.
--}
-decodeConsumption : List Process -> Decoder Consumption
-decodeConsumption processes =
-    if List.isEmpty processes then
-        Consumption.decode
+consumptionsToString : DataContainer db -> Maybe (List Consumption) -> Result String (Maybe String)
+consumptionsToString db maybeConsumptions =
+    case maybeConsumptions of
+        Just [] ->
+            Ok Nothing
 
-    else
-        Consumption.decodeAndValidate processes
+        Just consumptions ->
+            expandConsumptions db.processes consumptions
+                |> Result.map (quantifiedProcessesToString "Consommation" >> Just)
 
-
-decodePackaging : Decoder Packaging
-decodePackaging =
-    decodeQuantifiedProcess
-        |> Decode.map Packaging
-
-
-decodeQuantifiedProcess : Decoder QuantifiedProcess
-decodeQuantifiedProcess =
-    Decode.succeed QuantifiedProcess
-        |> Decode.required "amount" Amount.decode
-        |> Decode.required "processId" Process.decodeId
+        Nothing ->
+            Ok Nothing
 
 
 decode : List Process -> Decoder Query
@@ -228,6 +248,39 @@ decodeAssembly =
         ]
 
 
+decodeBase64 : String -> Result String Query
+decodeBase64 =
+    Base64.decode
+        >> Result.andThen
+            (Decode.decodeString (decode [])
+                >> Result.mapError Decode.errorToString
+            )
+
+
+{-| Decodes and validates a consumption from a list of processes.
+-}
+decodeConsumption : List Process -> Decoder Consumption
+decodeConsumption processes =
+    if List.isEmpty processes then
+        Consumption.decode
+
+    else
+        Consumption.decodeAndValidate processes
+
+
+decodePackaging : Decoder Packaging
+decodePackaging =
+    decodeQuantifiedProcess
+        |> Decode.map Packaging
+
+
+decodeQuantifiedProcess : Decoder QuantifiedProcess
+decodeQuantifiedProcess =
+    Decode.succeed QuantifiedProcess
+        |> Decode.required "amount" Amount.decode
+        |> Decode.required "processId" Process.decodeId
+
+
 decodeTransportOptions : Decoder TransportOptions
 decodeTransportOptions =
     Decode.succeed TransportOptions
@@ -245,6 +298,17 @@ defaultTransportOptions =
     { byAir = Split.zero
     , cooling = Nothing
     }
+
+
+distributionToString : DataContainer db -> Maybe Process.Id -> Result String (Maybe String)
+distributionToString db maybeProcessId =
+    case maybeProcessId of
+        Just processId ->
+            Process.findById processId db.processes
+                |> Result.map (\process -> Just ("Distribution\u{00A0}: " ++ Process.getDisplayName process))
+
+        Nothing ->
+            Ok Nothing
 
 
 empty : Query
@@ -445,6 +509,22 @@ getDeadstocks { db } query =
         |> Maybe.withDefault Split.zero
 
 
+{-| Retrieves a distribution process for a query, using an explicit distribution id
+when provided, falling back to the selected product category default, then to the
+sectored default from config.
+-}
+getDistributionProcess : Requirements db -> Query -> Result DistributionProcessError Process
+getDistributionProcess ({ db, sector } as requirements) query =
+    case getDistributionProcessId requirements query of
+        Just processId ->
+            getAvailableDistributionProcesses db sector
+                |> Process.findById processId
+                |> Result.mapError DistributionGenericError
+
+        Nothing ->
+            Err DistributionNothingAvailable
+
+
 {-| Get the distribution process:
 
   - from the query itself when set
@@ -467,22 +547,6 @@ getDistributionProcessId { config, db, sector } query =
                     config.distribution.defaultProcess
                         |> Sector.dictGetMaybe sector
                         |> Maybe.map .id
-
-
-{-| Retrieves a distribution process for a query, using an explicit distribution id
-when provided, falling back to the selected product category default, then to the
-sectored default from config.
--}
-getDistributionProcess : Requirements db -> Query -> Result DistributionProcessError Process
-getDistributionProcess ({ db, sector } as requirements) query =
-    case getDistributionProcessId requirements query of
-        Just processId ->
-            getAvailableDistributionProcesses db sector
-                |> Process.findById processId
-                |> Result.mapError DistributionGenericError
-
-        Nothing ->
-            Err DistributionNothingAvailable
 
 
 getPackagingProcessId : Packaging -> Process.Id
@@ -518,96 +582,6 @@ getTransportCooling { db } query =
                 |> Maybe.withDefault False
 
 
-mapItems : (List Item -> List Item) -> Query -> Query
-mapItems fn query =
-    setItems (fn query.items) query
-
-
-packaging : Amount -> Process.Id -> Packaging
-packaging amount =
-    QuantifiedProcess amount >> Packaging
-
-
-parseBase64 : Parser (Maybe Query -> a) a
-parseBase64 =
-    Parser.custom "QUERY" <|
-        decodeBase64
-            >> Result.toMaybe
-            >> Just
-
-
-quantifiedProcessesToString : String -> List ExpandedQuantifiedProcess -> String
-quantifiedProcessesToString label processes =
-    processes
-        |> List.map (\{ amount, process } -> Component.amountProcessToString amount process)
-        |> String.join ", "
-        |> (++) (label ++ "\u{00A0}: ")
-
-
-assemblyToString : DataContainer db -> Assembly -> Result String (Maybe String)
-assemblyToString db { country, operations } =
-    Result.map2
-        (\maybeCountry maybeOperations ->
-            case ( maybeCountry, maybeOperations ) of
-                ( Nothing, Nothing ) ->
-                    Nothing
-
-                ( Just name, Nothing ) ->
-                    Just ("Assemblage (" ++ name ++ ")")
-
-                ( Nothing, Just ops ) ->
-                    Just ("Assemblage\u{00A0}: " ++ ops)
-
-                ( Just name, Just ops ) ->
-                    Just ("Assemblage (" ++ name ++ ")\u{00A0}: " ++ ops)
-        )
-        (case country of
-            Just code ->
-                Country.findByCode code db.countries
-                    |> Result.map (.name >> Just)
-
-            Nothing ->
-                Ok Nothing
-        )
-        (case operations of
-            Just [] ->
-                Ok (Just "aucun")
-
-            Just ids ->
-                ids
-                    |> RE.combineMap (\id -> Process.findById id db.processes |> Result.map Process.getDisplayName)
-                    |> Result.map (String.join ", " >> Just)
-
-            Nothing ->
-                Ok Nothing
-        )
-
-
-consumptionsToString : DataContainer db -> Maybe (List Consumption) -> Result String (Maybe String)
-consumptionsToString db maybeConsumptions =
-    case maybeConsumptions of
-        Just [] ->
-            Ok Nothing
-
-        Just consumptions ->
-            expandConsumptions db.processes consumptions
-                |> Result.map (quantifiedProcessesToString "Consommation" >> Just)
-
-        Nothing ->
-            Ok Nothing
-
-
-distributionToString : DataContainer db -> Maybe Process.Id -> Result String (Maybe String)
-distributionToString db maybeProcessId =
-    case maybeProcessId of
-        Just processId ->
-            Process.findById processId db.processes
-                |> Result.map (\process -> Just ("Distribution\u{00A0}: " ++ Process.getDisplayName process))
-
-        Nothing ->
-            Ok Nothing
-
-
 itemsToString : DataContainer db -> List Item -> Result String (Maybe String)
 itemsToString db items =
     if List.isEmpty items then
@@ -616,6 +590,16 @@ itemsToString db items =
     else
         Item.itemsToString db items
             |> Result.map Just
+
+
+mapItems : (List Item -> List Item) -> Query -> Query
+mapItems fn query =
+    setItems (fn query.items) query
+
+
+packaging : Amount -> Process.Id -> Packaging
+packaging amount =
+    QuantifiedProcess amount >> Packaging
 
 
 packagingsToString : DataContainer db -> List Packaging -> Result String (Maybe String)
@@ -628,6 +612,14 @@ packagingsToString db packagings =
             |> Result.map (quantifiedProcessesToString "Emballage" >> Just)
 
 
+parseBase64 : Parser (Maybe Query -> a) a
+parseBase64 =
+    Parser.custom "QUERY" <|
+        decodeBase64
+            >> Result.toMaybe
+            >> Just
+
+
 productToString : DataContainer db -> Maybe ProductCategory.Id -> Result String (Maybe String)
 productToString db maybeProductId =
     case maybeProductId of
@@ -637,6 +629,14 @@ productToString db maybeProductId =
 
         Nothing ->
             Ok Nothing
+
+
+quantifiedProcessesToString : String -> List ExpandedQuantifiedProcess -> String
+quantifiedProcessesToString label processes =
+    processes
+        |> List.map (\{ amount, process } -> Component.amountProcessToString amount process)
+        |> String.join ", "
+        |> (++) (label ++ "\u{00A0}: ")
 
 
 removeAssemblyOperation : Requirements db -> Item.Index -> Query -> Query
@@ -757,6 +757,27 @@ updateDistribution maybeProcessId query =
     { query | distribution = maybeProcessId }
 
 
+updateDurability : Unit.Ratio -> Query -> Query
+updateDurability durability query =
+    { query
+        | durability =
+            if durability == defaultDurability then
+                Nothing
+
+            else
+                Just durability
+    }
+
+
+updatePackagingAmount : Item.Index -> Amount -> Query -> Query
+updatePackagingAmount index amount query =
+    { query
+        | packagings =
+            query.packagings
+                |> LE.updateAt index (\(Packaging p) -> Packaging { p | amount = amount })
+    }
+
+
 {-| Update the product in the query, resetting product-dependent fields along the way
 -}
 updateProduct : Maybe ProductCategory -> Query -> Query
@@ -781,27 +802,6 @@ updateProduct maybeProduct ({ assembly, transportOptions } as query) =
 
         Nothing ->
             reset Nothing
-
-
-updateDurability : Unit.Ratio -> Query -> Query
-updateDurability durability query =
-    { query
-        | durability =
-            if durability == defaultDurability then
-                Nothing
-
-            else
-                Just durability
-    }
-
-
-updatePackagingAmount : Item.Index -> Amount -> Query -> Query
-updatePackagingAmount index amount query =
-    { query
-        | packagings =
-            query.packagings
-                |> LE.updateAt index (\(Packaging p) -> Packaging { p | amount = amount })
-    }
 
 
 updateRecyclable : Bool -> Query -> Query
@@ -945,13 +945,6 @@ validateProcessId { db, sector } processId =
             )
 
 
-validateQuantifiedProcess : Requirements db -> QuantifiedProcess -> Result String QuantifiedProcess
-validateQuantifiedProcess requirements quantifiedProcess =
-    Ok QuantifiedProcess
-        |> RE.andMap (Amount.validate quantifiedProcess.amount)
-        |> RE.andMap (validateProcessId requirements quantifiedProcess.processId)
-
-
 validateProduct : Requirements db -> Maybe ProductCategory.Id -> Result String (Maybe ProductCategory.Id)
 validateProduct requirements maybeProductId =
     case maybeProductId of
@@ -974,3 +967,10 @@ validateProduct requirements maybeProductId =
 
         Nothing ->
             Ok Nothing
+
+
+validateQuantifiedProcess : Requirements db -> QuantifiedProcess -> Result String QuantifiedProcess
+validateQuantifiedProcess requirements quantifiedProcess =
+    Ok QuantifiedProcess
+        |> RE.andMap (Amount.validate quantifiedProcess.amount)
+        |> RE.andMap (validateProcessId requirements quantifiedProcess.processId)

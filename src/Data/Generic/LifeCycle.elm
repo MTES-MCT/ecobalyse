@@ -152,6 +152,18 @@ applyComplementsResultsImpacts amount impacts =
         )
 
 
+applyDeadstockQtyVariation : Requirements db -> Query -> Mass -> Mass
+applyDeadstockQtyVariation requirements query mass =
+    mass |> Unit.applyQtyVariationRatio (deadstockQtyVariation requirements query)
+
+
+applyDeadstockToProductMass : Requirements db -> Query -> LifeCycle -> LifeCycle
+applyDeadstockToProductMass requirements query ({ productMass } as lifeCycle) =
+    { lifeCycle
+        | productMass =
+            productMass |> applyDeadstockQtyVariation requirements query
+    }
+
 applyDurability : Maybe Unit.Ratio -> LifeCycle -> Impacts
 applyDurability maybeDurability =
     sumLifeCycleImpacts
@@ -327,18 +339,6 @@ complementPoints =
         >> ImpactSet.getImpact Definition.Ecs
 
 
-applyDeadstockQtyVariation : Requirements db -> Query -> Mass -> Mass
-applyDeadstockQtyVariation requirements query mass =
-    mass |> Unit.applyQtyVariationRatio (deadstockQtyVariation requirements query)
-
-
-applyDeadstockToProductMass : Requirements db -> Query -> LifeCycle -> LifeCycle
-applyDeadstockToProductMass requirements query ({ productMass } as lifeCycle) =
-    { lifeCycle
-        | productMass =
-            productMass |> applyDeadstockQtyVariation requirements query
-    }
-
 
 {-| Computes impacts from a list of available components, processes and specified component items
 -}
@@ -399,15 +399,6 @@ computeAssemblyImpacts requirements ({ assembly } as query) lifeCycle =
                 )
 
 
-computeVolumeFromMass : Mass -> Volume
-computeVolumeFromMass =
-    -- Note: for now, assume the volume in m3 is the same as the mass in kg/1000
-    -- TODO: this is a temporary solution, we'll eventually need to get the proper volume per unit from the process
-    Quantity.divideBy 1000
-        >> Mass.inKilograms
-        >> Volume.cubicMeters
-
-
 computeDistributionImpacts : Requirements db -> Query -> LifeCycle -> Result String LifeCycle
 computeDistributionImpacts ({ config } as requirements) query ({ distribution, productMass } as lifeCycle) =
     let
@@ -466,6 +457,16 @@ computeEndOfLifeResults requirements query lifeCycle =
     }
 
 
+{-| Compute a single component impact
+-}
+computeImpacts : Requirements db -> TransportOptions -> Component -> Result String Results
+computeImpacts requirements transportOptions =
+    .elements
+        >> List.map (computeElementResults requirements transportOptions)
+        >> RE.combine
+        >> Result.map (List.foldr Results.add Results.empty)
+
+
 {-| Compute an initially required amount from sequentially applied waste ratios
 -}
 computeInitialAmount : List QuantityVariationRatio -> Amount -> Result String Amount
@@ -477,16 +478,6 @@ computeInitialAmount qtyVariationRatios amount =
         qtyVariationRatios
             |> List.foldr (Unit.qtyVariationRatioToFloat >> Amount.divideBy) amount
             |> Ok
-
-
-{-| Compute a single component impact
--}
-computeImpacts : Requirements db -> TransportOptions -> Component -> Result String Results
-computeImpacts requirements transportOptions =
-    .elements
-        >> List.map (computeElementResults requirements transportOptions)
-        >> RE.combine
-        >> Result.map (List.foldr Results.add Results.empty)
 
 
 computeItemResults : Requirements db -> TransportOptions -> List QuantityVariationRatio -> Item -> Result String Results
@@ -870,6 +861,21 @@ computeUseImpacts ({ config, db } as requirements) query lifeCycle =
             )
 
 
+computeVolumeFromMass : Mass -> Volume
+computeVolumeFromMass =
+    -- Note: for now, assume the volume in m3 is the same as the mass in kg/1000
+    -- TODO: this is a temporary solution, we'll eventually need to get the proper volume per unit from the process
+    Quantity.divideBy 1000
+        >> Mass.inKilograms
+        >> Volume.cubicMeters
+
+
+deadstockQtyVariation : Requirements db -> Query -> QuantityVariationRatio
+deadstockQtyVariation requirements query =
+    query
+        |> Query.getDeadstocks requirements
+        |> Unit.wasteToQtyVariation
+
 empty : LifeCycle
 empty =
     { assembly = Results.empty
@@ -1073,30 +1079,6 @@ errors =
     }
 
 
-deadstockQtyVariation : Requirements db -> Query -> QuantityVariationRatio
-deadstockQtyVariation requirements query =
-    query
-        |> Query.getDeadstocks requirements
-        |> Unit.wasteToQtyVariation
-
-
-{-| The sequence of assembly and deastock quantity variations for a given simulation.
-
-Note: "Unsold" goods are already assembled, so deadstock is inflated before the
-assembly losses.
-
--}
-getQueryQtyVariations : Requirements db -> Query -> Result String (List QuantityVariationRatio)
-getQueryQtyVariations ({ db } as requirements) query =
-    query
-        |> Query.getAssemblyOperations requirements
-        |> Query.expandAssembly db.processes
-        |> Result.map
-            (\operations ->
-                (operations |> List.map .qtyVariationRatio)
-                    -- deadstock is the last quantity variation: unsold goods are already assembled
-                    ++ [ deadstockQtyVariation requirements query ]
-            )
 
 
 {-| Get an element's results at a given location in the results tree.
@@ -1217,6 +1199,24 @@ getEndOfLifeTotalMass requirements =
             )
         >> List.sum
 
+
+{-| The sequence of assembly and deastock quantity variations for a given simulation.
+
+Note: "Unsold" goods are already assembled, so deadstock is inflated before the
+assembly losses.
+
+-}
+getQueryQtyVariations : Requirements db -> Query -> Result String (List QuantityVariationRatio)
+getQueryQtyVariations ({ db } as requirements) query =
+    query
+        |> Query.getAssemblyOperations requirements
+        |> Query.expandAssembly db.processes
+        |> Result.map
+            (\operations ->
+                (operations |> List.map .qtyVariationRatio)
+                    -- deadstock is the last quantity variation: unsold goods are already assembled
+                    ++ [ deadstockQtyVariation requirements query ]
+            )
 
 {-| Create a list of expanded elements with their associated results and parent item quantity.
 -}
