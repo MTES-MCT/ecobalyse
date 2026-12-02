@@ -281,7 +281,7 @@ def compute_processes_for_activities(
             impacts["ecs"] = calculate_aggregate("ecs", impacts, factors)
             process = activity_to_process_with_impacts(
                 eco_activity=eco_activity,
-                impacts=Impacts(**impacts),
+                impacts=Impacts(impacts),
                 computed_by=ComputedBy.brightway,
                 bw_activity=bw_activity,
             )
@@ -316,7 +316,7 @@ def compute_impacts(
         if with_aggregated:
             impacts["ecs"] = calculate_aggregate("ecs", impacts, normalization_factors)
 
-        return (computed_by, Impacts(**impacts))
+        return (computed_by, Impacts(impacts))
 
     except bw2calc.errors.BW2CalcError as e:
         logger.error(f"-> Impossible to compute impacts in Brightway for {bw_activity}")

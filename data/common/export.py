@@ -4,7 +4,6 @@ import os
 from pathlib import Path
 
 from ecobalyse.json import export_json
-from frozendict import deepfreeze
 from rich.console import Console
 from rich.table import Table
 
@@ -26,10 +25,6 @@ def export_json_with_sort_and_precision(data, path):
 
 def export_json_with_precision(data, path):
     export_json(data, path, number_precision=settings.number_precision)
-
-
-with open(DATA_ROOT_DIR / settings.impacts_file) as f:
-    IMPACTS_JSON = deepfreeze(json.load(f))
 
 
 def validate_id(id: str) -> str:
