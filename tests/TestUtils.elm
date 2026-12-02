@@ -2,6 +2,8 @@ module TestUtils exposing
     ( asTest
     , componentConfig
     , createServerRequest
+    , decodeJson
+    , decodeJsonThen
     , expectAllSucceed
     , expectFloatDifferent
     , expectFloatMostlyEqual
@@ -35,6 +37,7 @@ import Data.Textile.Material as Material
 import Data.Textile.Product as Product
 import Data.Textile.Query as TextileQuery
 import Expect exposing (Expectation)
+import Json.Decode as Decode exposing (Decoder)
 import Json.Encode as Encode
 import Mass
 import Server.Request exposing (Request)
@@ -51,6 +54,18 @@ asTest =
 componentConfig : Db -> Result String Generic.Config
 componentConfig db =
     Generic.parseConfig db TestJson.componentConfigJson
+
+
+decodeJson : Decoder a -> String -> Result String a
+decodeJson decoder =
+    Decode.decodeString decoder
+        >> Result.mapError Decode.errorToString
+
+
+decodeJsonThen : Decoder a -> (a -> Result String b) -> String -> Result String b
+decodeJsonThen decoder fn =
+    decodeJson decoder
+        >> Result.andThen fn
 
 
 expectAllSucceed : List Expectation -> Expectation
