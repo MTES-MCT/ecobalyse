@@ -15,7 +15,8 @@ import Data.Food.Ingredient as Ingredient
 import Data.Food.Origin as Origin
 import Data.Food.Query as FoodQuery
 import Data.Food.Recipe as Recipe
-import Data.Generic as Generic exposing (Component)
+import Data.Generic as Generic
+import Data.Generic.Component as Component exposing (Component)
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.ProductCategory as ProductCategory
 import Data.Generic.Query as GenericQuery
@@ -250,7 +251,7 @@ encodeProcess process =
 encodeComponent : Component -> Encode.Value
 encodeComponent { id, name } =
     EU.optionalPropertiesObject
-        [ ( "id", id |> Maybe.map Generic.encodeId )
+        [ ( "id", id |> Maybe.map Component.encodeId )
         , ( "name", Encode.string name |> Just )
         ]
 
@@ -380,7 +381,7 @@ handleConfiguredRequest db config request =
 
         Just (Route.GenericGetCatalogList genericSector) ->
             db.components
-                |> List.filter (not << Generic.isEmpty)
+                |> List.filter (not << Component.isEmpty)
                 |> List.filter (.sectors >> List.member (Sector.Generic genericSector))
                 |> Encode.list encodeComponent
                 |> respondWith 200

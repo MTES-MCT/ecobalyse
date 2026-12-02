@@ -31,16 +31,15 @@ import Data.Common.EncodeUtils as EU
 import Data.Complement as Complement exposing (ComplementsImpacts, ComplementsResultsImpacts)
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
-import Data.Generic as Generic
+import Data.Generic as Generic exposing (Config, Requirements)
+import Data.Generic.Amount as Amount exposing (Amount)
+import Data.Generic.Component as Component
     exposing
         ( Component
-        , Config
         , Element
         , ExpandedElement
         , ExpandedLocalizedProcess
-        , Requirements
         )
-import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Generic.Config as Config exposing (EndOfLifeStrategies, EndOfLifeStrategy)
 import Data.Generic.Item as Item
     exposing
@@ -460,7 +459,7 @@ computeDistributionImpacts ({ config } as requirements) query ({ distribution, p
 
 computeElementResults : Requirements db -> TransportOptions -> Element -> Result String Results
 computeElementResults requirements transportOptions =
-    Generic.expandElement requirements.db
+    Component.expandElement requirements.db
         >> Result.andThen
             (\{ amount, material, transforms } ->
                 amount
@@ -517,10 +516,10 @@ computeItemResults requirements transportOptions assemblyQtyVariationRatios { cu
         component_ =
             case id of
                 Just id_ ->
-                    Generic.findById id_ requirements.db.components
+                    Component.findById id_ requirements.db.components
 
                 Nothing ->
-                    Ok Generic.empty
+                    Ok Component.empty
     in
     component_
         |> Result.andThen
@@ -850,7 +849,7 @@ computeTransports ({ config, db } as requirements) ({ assembly, transportOptions
                                         | byAir = Split.zero
                                         , cooling = Just (Process.isTransportedCooled expandedElement.material.process)
                                     }
-                                    (Generic.getFinalElementCountry expandedElement)
+                                    (Component.getFinalElementCountry expandedElement)
                                     maybeAssemblyCountry
                     )
                     -- toDistribution
@@ -960,7 +959,7 @@ encodeApiCompositionItem maybeDurability item (Results results) =
                 |> applyDurabilityToComplements maybeDurability
     in
     EU.optionalPropertiesObject
-        [ ( "id", item.id |> Maybe.map Generic.encodeId )
+        [ ( "id", item.id |> Maybe.map Component.encodeId )
         , ( "name", results.label |> Maybe.map Encode.string )
         , ( "quantity", results.quantity |> Encode.int |> Just )
         , ( "mass", results.mass |> Mass.inKilograms |> Encode.float |> Just )

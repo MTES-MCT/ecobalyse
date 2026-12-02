@@ -51,12 +51,9 @@ import Data.Common.DecodeUtils as DU
 import Data.Common.EncodeUtils as EU
 import Data.Country as Country
 import Data.Country.Code as CountryCode
-import Data.Generic as Generic
-    exposing
-        ( DataContainer
-        , Requirements
-        )
+import Data.Generic exposing (DataContainer, Requirements)
 import Data.Generic.Amount as Amount exposing (Amount)
+import Data.Generic.Component as Component
 import Data.Generic.Config as Config
 import Data.Generic.Consumption as Consumption exposing (Consumption)
 import Data.Generic.Item as Item
@@ -546,7 +543,7 @@ parseBase64 =
 quantifiedProcessesToString : String -> List ExpandedQuantifiedProcess -> String
 quantifiedProcessesToString label processes =
     processes
-        |> List.map (\{ amount, process } -> Generic.amountProcessToString amount process)
+        |> List.map (\{ amount, process } -> Component.amountProcessToString amount process)
         |> String.join ", "
         |> (++) (label ++ "\u{00A0}: ")
 

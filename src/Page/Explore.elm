@@ -21,7 +21,7 @@ import Data.Example as Example exposing (Example)
 import Data.Food.Ingredient as Ingredient exposing (Ingredient)
 import Data.Food.Query as FoodQuery
 import Data.Food.Recipe as Recipe
-import Data.Generic as Generic exposing (Component)
+import Data.Generic.Component as Component exposing (Component)
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Generic.Query as Query
@@ -481,7 +481,7 @@ componentsExplorer :
     -> Sector
     -> Table.Config Component Msg
     -> SortableTable.State
-    -> Maybe Generic.Id
+    -> Maybe Component.Id
     -> List (Html Msg)
 componentsExplorer session sector tableConfig tableState maybeId =
     let
@@ -492,7 +492,7 @@ componentsExplorer session sector tableConfig tableState maybeId =
         |> List.sortBy .name
         |> Table.viewList
             -- @FIXME: the need for a Maybe.withDefault here looks bad
-            (.id >> Maybe.map Generic.idToString >> Maybe.withDefault "" >> OpenDetail)
+            (.id >> Maybe.map Component.idToString >> Maybe.withDefault "" >> OpenDetail)
             tableConfig
             tableState
             sector
@@ -500,7 +500,7 @@ componentsExplorer session sector tableConfig tableState maybeId =
     , case maybeId of
         Just id ->
             detailsModal
-                (case Generic.findById id sectoredComponents of
+                (case Component.findById id sectoredComponents of
                     Err error ->
                         alert error
 

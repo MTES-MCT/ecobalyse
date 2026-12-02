@@ -5,6 +5,7 @@ import Data.Country as Country
 import Data.Country.Code as CountryCode
 import Data.Generic as Generic exposing (Requirements)
 import Data.Generic.Amount as Amount
+import Data.Generic.Component as Component
 import Data.Generic.Item as Item exposing (Item)
 import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
 import Data.Generic.Query as Query exposing (defaultTransportOptions, empty, emptyAssembly)
@@ -82,7 +83,7 @@ suite =
                                         defaultTransportOptions
                                         Nothing
                                         Process.Kilogram
-                                        (List.map Generic.nonLocalizedExpandedProcess transforms)
+                                        (List.map Component.nonLocalizedExpandedProcess transforms)
                                     |> Result.withDefault Results.empty
                                     |> Results.extractMass
                                     |> Mass.inKilograms
@@ -125,7 +126,7 @@ suite =
                                         defaultTransportOptions
                                         Nothing
                                         Process.Kilogram
-                                        (List.map Generic.nonLocalizedExpandedProcess transforms)
+                                        (List.map Component.nonLocalizedExpandedProcess transforms)
                                     |> Result.withDefault Results.empty
                                     |> GTU.extractEcsImpact
                           in
@@ -187,7 +188,7 @@ suite =
                                                 |> GTU.extractEcsImpact
 
                                         ( defaultImpact, localizedImpact ) =
-                                            ( getImpact [ Generic.nonLocalizedExpandedProcess fading ]
+                                            ( getImpact [ Component.nonLocalizedExpandedProcess fading ]
                                             , getImpact [ { country = Just country, process = fading } ]
                                             )
                                     in
@@ -227,7 +228,7 @@ suite =
                                             defaultTransportOptions
                                             Nothing
                                             Process.CubicMeter
-                                            [ Generic.nonLocalizedExpandedProcess transformInKg ]
+                                            [ Component.nonLocalizedExpandedProcess transformInKg ]
                                         |> Expect.equal (Err "Les procédés de transformation ne partagent pas la même unité que la matière source (m3)\u{00A0}: Moulage par injection (kg)")
                                     )
                                 ]
@@ -249,7 +250,7 @@ suite =
                                         defaultTransportOptions
                                         Nothing
                                         Process.Kilogram
-                                        (List.map Generic.nonLocalizedExpandedProcess transforms)
+                                        (List.map Component.nonLocalizedExpandedProcess transforms)
                                     |> Result.withDefault Results.empty
                           in
                           describe "impacts & qtyVariationRatio"
@@ -342,8 +343,8 @@ suite =
                             in
                             [ it "should add one transport stage per transform step"
                                 (getResults defaultTransportOptions
-                                    [ Generic.nonLocalizedExpandedProcess fading
-                                    , Generic.nonLocalizedExpandedProcess fading
+                                    [ Component.nonLocalizedExpandedProcess fading
+                                    , Component.nonLocalizedExpandedProcess fading
                                     ]
                                     |> extractTransportStagesCount Results.TransportStage
                                     |> Expect.equal 2
@@ -355,8 +356,8 @@ suite =
                                 )
                             , it "should insert transport before each transform stage"
                                 (getResults defaultTransportOptions
-                                    [ Generic.nonLocalizedExpandedProcess fading
-                                    , Generic.nonLocalizedExpandedProcess fading
+                                    [ Component.nonLocalizedExpandedProcess fading
+                                    , Component.nonLocalizedExpandedProcess fading
                                     ]
                                     |> extractStages
                                     |> Expect.equal
@@ -611,8 +612,8 @@ suite =
 
                                             -- Note: weaving waste: 0.06253, fading: 0
                                             , transforms =
-                                                [ Generic.nonLocalizedProcess weaving.id
-                                                , Generic.nonLocalizedProcess fading.id
+                                                [ Component.nonLocalizedProcess weaving.id
+                                                , Component.nonLocalizedProcess fading.id
                                                 ]
                                             }
                                     )
@@ -640,7 +641,7 @@ suite =
                                     results =
                                         { amount = Amount.fromFloat 1
                                         , material = { country = Nothing, id = materialInCubicMeters.id }
-                                        , transforms = [ Generic.nonLocalizedProcess transformInCubicMeters.id ]
+                                        , transforms = [ Component.nonLocalizedProcess transformInCubicMeters.id ]
                                         }
                                             |> LifeCycle.computeElementResults requirements defaultTransportOptions
                                 in
@@ -688,7 +689,7 @@ suite =
                                     results =
                                         { amount = Amount.fromFloat 1
                                         , material = { country = Nothing, id = materialInCubicMeters.id }
-                                        , transforms = [ Generic.nonLocalizedProcess transformInCubicMeters.id ]
+                                        , transforms = [ Component.nonLocalizedProcess transformInCubicMeters.id ]
                                         }
                                             |> LifeCycle.computeElementResults requirements defaultTransportOptions
                                 in
