@@ -67,11 +67,11 @@ import Views.Button as Button
 import Views.CardTabs as CardTabs
 import Views.Comparator as ComparatorView
 import Views.Container as Container
+import Views.DownArrow as DownArrow
 import Views.Example as ExampleView
 import Views.Format as RichFormat
 import Views.Generic as GenericView
 import Views.Generic.Context as Context
-import Views.Generic.DownArrow as DownArrow
 import Views.Icon as Icon
 import Views.ImpactTabs as ImpactTabs
 import Views.Markdown as Markdown

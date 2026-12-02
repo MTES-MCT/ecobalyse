@@ -25,7 +25,7 @@ import Html.Attributes exposing (..)
 import Html.Events exposing (..)
 import Route
 import Views.CardTabs as CardTabs
-import Views.Generic.StagesBorder as StagesBorder
+import Views.StagesBorder as StagesBorder
 import Views.Table as Table
 
 
