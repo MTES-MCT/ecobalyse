@@ -3,11 +3,12 @@ module Data.Generic.Component exposing
     , Element
     , ExpandedElement
     , ExpandedLocalizedProcess
-    , Id(..)
+    , Id
     , amountProcessToString
     , applyDefaultOrigins
     , decode
     , decodeElement
+    , decodeId
     , decodeListFromJsonString
     , decodeUnitMass
     , elementMassShare
@@ -150,7 +151,7 @@ decode =
     Decode.succeed Component
         |> DU.strictOptional "comment" Decode.string
         |> Decode.required "elements" (Decode.list decodeElement)
-        |> DU.strictOptional "id" (Decode.map Id Uuid.decoder)
+        |> DU.strictOptional "id" decodeId
         |> Decode.required "name" Decode.string
         -- If there is no published field provided, we’re reading the values from
         -- static files and by default, all components in the static files should
@@ -176,6 +177,11 @@ decodeElement =
         |> Decode.required "amount" Amount.decode
         |> Decode.required "material" decodeMaterial
         |> Decode.optional "transforms" decodeTransforms []
+
+
+decodeId : Decoder Id
+decodeId =
+    Decode.map Id Uuid.decoder
 
 
 decodeList : Decoder (List Component)
