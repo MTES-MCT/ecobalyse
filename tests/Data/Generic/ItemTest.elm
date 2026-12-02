@@ -4,6 +4,7 @@ import Data.Common.EncodeUtils as EU
 import Data.Country.Code as CountryCode
 import Data.Generic as Generic exposing (Requirements)
 import Data.Generic.Amount as Amount
+import Data.Generic.Component as Component
 import Data.Generic.Item as Item
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Query exposing (defaultTransportOptions)
@@ -82,15 +83,15 @@ suite =
                                 (Expect.equal Nothing)
                             , itFromResult "should preserve an existing custom name when adding an element"
                                 ([ Item.createItem Nothing ]
-                                    |> Item.addElement ( Generic.empty, 0 ) validMaterial
-                                    |> Result.map (Item.updateItemCustomName ( Generic.empty, 0 ) "custom label")
-                                    |> Result.andThen (Item.addElement ( Generic.empty, 0 ) validMaterial)
+                                    |> Item.addElement ( Component.empty, 0 ) validMaterial
+                                    |> Result.map (Item.updateItemCustomName ( Component.empty, 0 ) "custom label")
+                                    |> Result.andThen (Item.addElement ( Component.empty, 0 ) validMaterial)
                                     |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
                                 )
                                 (Expect.equal (Just "custom label"))
                             , itFromResult "should use raw material name when adding the first element to an item"
                                 ([ Item.createItem Nothing ]
-                                    |> Item.addElement ( Generic.empty, 0 ) validMaterial
+                                    |> Item.addElement ( Component.empty, 0 ) validMaterial
                                     |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
                                 )
                                 (Expect.equal validMaterial.displayName)
@@ -124,7 +125,7 @@ suite =
                                                 |> Maybe.map .transforms
                                         )
                                 )
-                                (Expect.equal (Just [ Generic.nonLocalizedProcess validTransformProcess.id ]))
+                                (Expect.equal (Just [ Component.nonLocalizedProcess validTransformProcess.id ]))
                             , it "should reject an invalid transformation process"
                                 (chair
                                     |> Result.andThen (Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing invalidTransformProcess)
@@ -538,7 +539,7 @@ suite =
                                 |> expectResultErrorContains "La quantité doit être un nombre entier positif"
                             )
                         , it "should reject an item referencing a missing component" <|
-                            (Generic.idFromString "64fa65b3-c2df-4fd0-958b-83965bd6aa09"
+                            (Component.idFromString "64fa65b3-c2df-4fd0-958b-83965bd6aa09"
                                 |> Result.map (\badId -> Item.createItem (Just badId))
                                 |> Result.andThen (Item.validate db.components)
                                 |> expectResultErrorContains "Aucun composant avec id="
@@ -582,12 +583,12 @@ unitMassTestSuite requirements fixtures =
 
         updateFirstElementAmount amount =
             Amount.fromFloat amount
-                |> Item.updateElementAmount requirements.db ( ( Generic.empty, 0 ), 0 )
+                |> Item.updateElementAmount requirements.db ( ( Component.empty, 0 ), 0 )
                 |> applyToItem
 
         finalElementAmountFromFloat float item =
             Amount.fromFloat float
-                |> Item.finalElementAmount requirements.db Generic.empty item
+                |> Item.finalElementAmount requirements.db Component.empty item
                 |> Result.map Amount.toFloat
 
         incomingAmount results =
@@ -787,7 +788,7 @@ unitMassTestSuite requirements fixtures =
             |> decodeJsonThen Item.decode
                 (\item ->
                     Amount.fromFloat 1
-                        |> Item.finalElementAmount requirements.db Generic.empty item
+                        |> Item.finalElementAmount requirements.db Component.empty item
                 )
         )
         (Amount.toFloat >> expectFloatMostlyEqual 1)
@@ -886,7 +887,7 @@ unitMassTestSuite requirements fixtures =
                         |> decodeJsonThen Item.decode
                             (\item ->
                                 item
-                                    |> applyToItem (Item.addElement ( Generic.empty, 0 ) addedMaterial)
+                                    |> applyToItem (Item.addElement ( Component.empty, 0 ) addedMaterial)
                                     |> Result.andThen
                                         (\withExtra ->
                                             computeItem withExtra

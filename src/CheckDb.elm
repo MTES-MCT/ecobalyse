@@ -2,7 +2,7 @@ port module CheckDb exposing (main)
 
 import Data.Db exposing (Db)
 import Data.Example as Example exposing (Example)
-import Data.Generic as Generic exposing (Component)
+import Data.Generic.Component as Component exposing (Component)
 import Data.Generic.Config as GenericConfig
 import Data.Generic.Consumption as Consumption exposing (Consumption)
 import Data.Generic.Item as Item
@@ -108,7 +108,7 @@ checkComponentItemId : Set String -> Item.Item -> List String
 checkComponentItemId knownComponentStringIds item =
     item.id
         |> Maybe.map
-            (Generic.idToString
+            (Component.idToString
                 >> (\stringId ->
                         if Set.member stringId knownComponentStringIds then
                             []
@@ -242,7 +242,7 @@ checkExampleConsumption processes example consumption =
 checkExampleComponentItem : Dict String Process -> Dict String Component -> Example query -> Item.Item -> List Error
 checkExampleComponentItem processes components example =
     .id
-        >> Maybe.map Generic.idToString
+        >> Maybe.map Component.idToString
         >> Maybe.andThen (\id -> Dict.get id components)
         >> Maybe.map (checkComponentSectorMismatch processes example)
         >> Maybe.withDefault []
@@ -484,7 +484,7 @@ componentLabel component =
         ++ backtick (component.sectors |> List.map Sector.toString |> String.join ", ")
         ++ ", "
         ++ (component.id
-                |> Maybe.map Generic.idToString
+                |> Maybe.map Component.idToString
                 |> Maybe.withDefault "N/A"
            )
         ++ ")"
@@ -497,7 +497,7 @@ componentById =
     List.filterMap
         (\component ->
             component.id
-                |> Maybe.map (\componentId -> ( Generic.idToString componentId, component ))
+                |> Maybe.map (\componentId -> ( Component.idToString componentId, component ))
         )
         >> Dict.fromList
 
@@ -535,7 +535,7 @@ knownComponentIds : Db -> Set String
 knownComponentIds =
     .components
         >> List.filterMap .id
-        >> List.map Generic.idToString
+        >> List.map Component.idToString
         >> Set.fromList
 
 

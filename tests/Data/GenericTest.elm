@@ -1,7 +1,8 @@
 module Data.GenericTest exposing (..)
 
 import Data.Country.Code as CountryCode
-import Data.Generic as Generic exposing (Component, Requirements)
+import Data.Generic as Generic exposing (Requirements)
+import Data.Generic.Component as Component exposing (Component)
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Query as Query
 import Data.Process as Process
@@ -66,7 +67,7 @@ suite =
                                         |> Expect.equal (Just Nothing)
                                     )
                                 , itFromResult "should expose that origin once the component is expanded"
-                                    (Generic.expandElements requirements.db mashedTomato.elements)
+                                    (Component.expandElements requirements.db mashedTomato.elements)
                                     (List.head
                                         >> Maybe.andThen (.material >> .country)
                                         >> Maybe.map (\country -> ( country.code, country.name ))
@@ -111,13 +112,13 @@ suite =
                                 )
                                 |> RE.andMap (GTU.findProcessByLabel requirements "Tomate FR")
                                 |> RE.andMap (GTU.findProcessByLabel requirements "Cuisson des fruits et légumes frais")
-                                |> Result.andThen (decodeJson Generic.decode)
+                                |> Result.andThen (decodeJson Component.decode)
                             )
                             (\fixture ->
                                 let
                                     countryAt elementIndex selector =
                                         fixture
-                                            |> Generic.applyDefaultOrigins requirements.db.processes
+                                            |> Component.applyDefaultOrigins requirements.db.processes
                                             |> .elements
                                             |> LE.getAt elementIndex
                                             |> Maybe.andThen selector

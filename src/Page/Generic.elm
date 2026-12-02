@@ -22,6 +22,7 @@ import Data.Example as Example exposing (Example)
 import Data.Format as DataFormat
 import Data.Generic as Generic
 import Data.Generic.Amount as Amount exposing (Amount)
+import Data.Generic.Component as Component
 import Data.Generic.Config as Config
 import Data.Generic.Item as Item exposing (Index, TargetElement, TargetItem)
 import Data.Generic.LifeCycle as LifeCycle
@@ -1078,7 +1079,7 @@ selectProductionItem query autocompleteState ({ model, session } as pageUpdate) 
                     }
 
                 targetItem =
-                    ( Generic.empty, newItemIndex )
+                    ( Component.empty, newItemIndex )
             in
             case
                 { query | items = query.items ++ [ newItem ] }

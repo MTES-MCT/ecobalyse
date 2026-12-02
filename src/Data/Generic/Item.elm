@@ -40,15 +40,15 @@ module Data.Generic.Item exposing
 import Data.Common.DecodeUtils as DU
 import Data.Common.EncodeUtils as EU
 import Data.Country.Code as CountryCode
-import Data.Generic as Generic
+import Data.Generic as Generic exposing (DataContainer)
+import Data.Generic.Amount as Amount exposing (Amount)
+import Data.Generic.Component as Component
     exposing
         ( Component
-        , DataContainer
         , Element
         , ExpandedElement
         , Id(..)
         )
-import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Process as Process exposing (Process)
 import Data.Process.Category as Category exposing (Category)
 import Data.Unit as Unit
@@ -202,7 +202,7 @@ componentFromCustom : Maybe Component -> Maybe Custom -> Component
 componentFromCustom maybeComponent maybeCustom =
     let
         component =
-            maybeComponent |> Maybe.withDefault Generic.empty
+            maybeComponent |> Maybe.withDefault Component.empty
     in
     case maybeCustom of
         Just { elements, name } ->
@@ -241,7 +241,7 @@ decode =
 decodeCustom : Decoder Custom
 decodeCustom =
     Decode.succeed Custom
-        |> Decode.required "elements" (Decode.list Generic.decodeElement)
+        |> Decode.required "elements" (Decode.list Component.decodeElement)
         |> DU.strictOptional "name" Decode.string
 
 
@@ -299,7 +299,7 @@ elementTransforms ( targetItem, elementIndex ) =
 encode : Item -> Encode.Value
 encode item =
     EU.optionalPropertiesObject
-        ([ ( "id", item.id |> Maybe.map (Generic.idToString >> Encode.string) )
+        ([ ( "id", item.id |> Maybe.map (Component.idToString >> Encode.string) )
          , ( "quantity", item.quantity |> quantityToInt |> Encode.int |> Just )
          , ( "unitMass", item.unitMass |> Maybe.map (Mass.inKilograms >> Encode.float) )
          ]
@@ -318,7 +318,7 @@ encode item =
                                     )
                                 |> Maybe.map Encode.string
                           )
-                        , ( "elements", custom.elements |> Encode.list Generic.encodeElement |> Just )
+                        , ( "elements", custom.elements |> Encode.list Component.encodeElement |> Just )
                         ]
 
                     Nothing ->
@@ -332,7 +332,7 @@ expandItem db { custom, id, quantity } =
     case id of
         Just id_ ->
             db.components
-                |> Generic.findById id_
+                |> Component.findById id_
                 |> Result.andThen (expandExistingItem db custom quantity)
 
         Nothing ->
@@ -343,7 +343,7 @@ expandExistingItem : DataContainer db -> Maybe Custom -> Quantity -> Component -
 expandExistingItem db custom quantity component =
     custom
         |> customElements component
-        |> Generic.expandElements db
+        |> Component.expandElements db
         |> Result.map
             (\expandedElements ->
                 { component = custom |> componentFromCustom (Just component)
@@ -364,7 +364,7 @@ expandNewItem db custom quantity =
         |> RE.andMap
             (custom
                 |> customElements newComponent
-                |> Generic.expandElements db
+                |> Component.expandElements db
             )
         |> RE.andMap (Ok quantity)
 
@@ -439,7 +439,7 @@ itemToComponent : DataContainer db -> Item -> Result String Component
 itemToComponent { components } { custom, id } =
     case id of
         Just id_ ->
-            Generic.findById id_ components
+            Component.findById id_ components
                 |> Result.map (\component -> custom |> componentFromCustom (Just component))
 
         Nothing ->
@@ -594,7 +594,7 @@ toString db { custom, id, quantity } =
         formatComponent component =
             custom
                 |> customElements component
-                |> RE.combineMap (Generic.elementToString db.processes)
+                |> RE.combineMap (Component.elementToString db.processes)
                 |> Result.map (String.join " | ")
                 |> Result.map
                     (\processesString ->
@@ -608,7 +608,7 @@ toString db { custom, id, quantity } =
     in
     case id of
         Just id_ ->
-            Generic.findById id_ db.components
+            Component.findById id_ db.components
                 |> Result.andThen formatComponent
 
         Nothing ->
@@ -755,7 +755,7 @@ validate components item =
     else
         case item.id of
             Just id ->
-                case Generic.findById id components of
+                case Component.findById id components of
                     Err err ->
                         Err err
 

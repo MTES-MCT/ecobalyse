@@ -4,11 +4,12 @@ import Autocomplete exposing (Autocomplete)
 import Data.AutocompleteSelector as AutocompleteSelector
 import Data.Format as DataFormat
 import Data.Generic as Generic
+import Data.Generic.Amount as Amount
+import Data.Generic.Component as Component
     exposing
         ( Component
         , ExpandedElement
         )
-import Data.Generic.Amount as Amount
 import Data.Generic.Item as Item
     exposing
         ( ExpandedItem
@@ -75,7 +76,7 @@ addProductionItemButton ({ requirements } as config) =
     let
         availableComponents =
             requirements.db.components
-                |> List.filter (not << Generic.isEmpty)
+                |> List.filter (not << Component.isEmpty)
                 |> List.filter (.sectors >> List.member requirements.sector)
                 |> List.map ComponentItem
 
@@ -153,13 +154,13 @@ elementSummaryRow config itemResults { material, transforms } elementResults =
                         ]
                     , div
                         [ class "d-flex align-items-center gap-1 text-muted"
-                        , title <| Generic.transformListToString transforms
+                        , title <| Component.transformListToString transforms
                         ]
                         [ if List.isEmpty transforms then
                             text "Aucune transformation"
 
                           else
-                            text <| Generic.transformListToString transforms
+                            text <| Component.transformListToString transforms
                         ]
                     ]
             , unitMass =
@@ -330,7 +331,7 @@ itemView config itemIndex { component, elements, quantity } itemResults =
     ]
 
 
-unitMassInput : Config db msg -> Index -> List Generic.ExpandedElement -> Results -> Html msg
+unitMassInput : Config db msg -> Index -> List Component.ExpandedElement -> Results -> Html msg
 unitMassInput config itemIndex elements itemResults =
     let
         mass =

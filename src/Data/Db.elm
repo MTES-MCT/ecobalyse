@@ -11,7 +11,7 @@ module Data.Db exposing
 
 import Data.Country as Country exposing (Country)
 import Data.Food.Db as FoodDb
-import Data.Generic as Generic exposing (Component)
+import Data.Generic.Component as Component exposing (Component)
 import Data.Generic.Db as GenericDb
 import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Impact.Definition as Definition exposing (Definitions)
@@ -85,13 +85,13 @@ build json =
                     |> RE.andMap
                         (Sector.all
                             |> List.filterMap (sectorComponents json)
-                            |> List.map (extractJsonString >> Generic.decodeListFromJsonString)
+                            |> List.map (extractJsonString >> Component.decodeListFromJsonString)
                             |> RE.combine
                             -- A missing country inherits the process default origin. Resolve it once here at build
                             -- time so component elements always carries an explicit country. A later "unknown" choice
                             -- stays Nothing on the query item and is not filled again. Also a one-time processing
                             -- is more efficient than a per-query one.
-                            |> Result.map (List.concat >> List.map (Generic.applyDefaultOrigins processes))
+                            |> Result.map (List.concat >> List.map (Component.applyDefaultOrigins processes))
                         )
                     |> RE.andMap
                         (extractJsonString json.countries

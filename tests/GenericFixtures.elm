@@ -5,7 +5,7 @@ module GenericFixtures exposing
     )
 
 import Data.Db exposing (Db)
-import Data.Generic as Generic exposing (Component)
+import Data.Generic.Component as Component exposing (Component)
 import Data.Generic.Item as Item exposing (Item)
 import Data.Process as Process exposing (Process)
 import Json.Decode as Decode
@@ -42,7 +42,7 @@ findComponentById db rawId =
         |> List.filter
             (\component ->
                 component.id
-                    |> Maybe.map Generic.idToString
+                    |> Maybe.map Component.idToString
                     |> (==) (Just rawId)
             )
         |> List.head

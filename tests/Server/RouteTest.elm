@@ -5,7 +5,7 @@ import Data.Db exposing (Db)
 import Data.Example as Example
 import Data.Food.Preparation as Preparation
 import Data.Food.Query as FoodQuery exposing (PackagingAmount(..))
-import Data.Generic as Generic
+import Data.Generic.Component as Component
 import Data.Generic.Item as Item
 import Data.Generic.Query as Query
 import Data.Process.Category as ProcessCategory
@@ -346,7 +346,7 @@ textileEndpoints db =
             (\query ->
                 [ asTest "validate that a trim item id is valid" <|
                     -- Note: this component UUID doesn't exist
-                    case Generic.idFromString "ed3db03c-f56e-48a8-879c-df522c74d410" of
+                    case Component.idFromString "ed3db03c-f56e-48a8-879c-df522c74d410" of
                         Ok nonExistentId ->
                             TextileQuery.encode
                                 { query
@@ -370,7 +370,7 @@ textileEndpoints db =
             tShirtCotonFrance
             (\query ->
                 [ asTest "validate that a trim item quantity is a positive integer" <|
-                    case Generic.idFromString "0e8ea799-9b06-490c-a925-37564746c454" of
+                    case Component.idFromString "0e8ea799-9b06-490c-a925-37564746c454" of
                         Ok id ->
                             TextileQuery.encode
                                 { query

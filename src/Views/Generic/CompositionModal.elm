@@ -6,11 +6,12 @@ import Data.Complement as Complement
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Generic as Generic
+import Data.Generic.Amount exposing (Amount)
+import Data.Generic.Component as Component
     exposing
         ( ExpandedElement
         , ExpandedLocalizedProcess
         )
-import Data.Generic.Amount exposing (Amount)
 import Data.Generic.Item as Item
     exposing
         ( ExpandedItem
@@ -343,7 +344,7 @@ elementCompositionRows config targetElement expandedElement itemResults elementR
                     ++ (LE.last transformsResults
                             |> Maybe.map Results.extractMass
                             |> Maybe.withDefault (Results.extractMass materialResults)
-                            |> finalElementTransportView config elementCooling (Generic.getFinalElementCountry expandedElement)
+                            |> finalElementTransportView config elementCooling (Component.getFinalElementCountry expandedElement)
                        )
     in
     elementHeader config targetElement
