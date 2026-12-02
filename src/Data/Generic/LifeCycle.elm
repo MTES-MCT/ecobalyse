@@ -35,7 +35,6 @@ import Data.Generic
     exposing
         ( Component
         , Config
-        , DistributionProcessError(..)
         , Element
         , ExpandedElement
         , ExpandedItem
@@ -43,30 +42,34 @@ import Data.Generic
         , Index
         , Item
         , Quantity
-        , Query
         , Requirements
-        , TransportOptions
         , customElements
         , emptyComponent
         , encodeId
-        , expandAssembly
-        , expandConsumptions
         , expandElement
         , expandItems
-        , expandPackagings
         , findById
-        , getAssemblyOperations
-        , getConsumptions
-        , getDeadstocks
-        , getDistributionProcess
         , getFinalElementCountry
-        , getTransportCooling
         , massFromProcess
         , quantityToInt
         , scaleElementsToUnitMass
         )
 import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Generic.Config as Config exposing (EndOfLifeStrategies, EndOfLifeStrategy)
+import Data.Generic.Query
+    exposing
+        ( DistributionProcessError(..)
+        , Query
+        , TransportOptions
+        , expandAssembly
+        , expandConsumptions
+        , expandPackagings
+        , getAssemblyOperations
+        , getConsumptions
+        , getDeadstocks
+        , getDistributionProcess
+        , getTransportCooling
+        )
 import Data.Generic.Results
     exposing
         ( Results(..)

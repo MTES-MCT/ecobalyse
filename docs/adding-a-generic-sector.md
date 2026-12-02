@@ -102,11 +102,11 @@ allGeneric =
 
 ### Session
 
-Dans le module [`Data.Session`](../src/Data/Session.elm), ajouter le champ `flowers : Generic.Query` au type `Queries` :
+Dans le module [`Data.Session`](../src/Data/Session.elm), ajouter le champ `flowers : Query.Query` au type `Queries`, via `import Data.Generic.Query as Query` :
 
 ```elm
 type alias Queries =
-    { flowers : Generic.Query
+    { flowers : Query.Query
     , food : FoodQuery.Query
     …
 ```
@@ -115,7 +115,7 @@ Le compilateur signalera également tous les enregistrements `Queries` à compl�
 
 ```elm
     , queries =
-        { flowers = Generic.emptyQuery
+        { flowers = Query.emptyQuery
         , food = FoodQuery.empty
         …
 ```

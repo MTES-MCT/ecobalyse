@@ -20,11 +20,12 @@ import Data.Dataset as Dataset
 import Data.Db exposing (Db)
 import Data.Example as Example exposing (Example)
 import Data.Format as DataFormat
-import Data.Generic as Generic exposing (Index, Query, TargetElement, TargetItem)
+import Data.Generic as Generic exposing (Index, TargetElement, TargetItem)
 import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Generic.Config as Config
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.ProductCategory as Product
+import Data.Generic.Query as Query exposing (Query)
 import Data.Generic.Results as Results
 import Data.Generic.Simulator as Simulator
 import Data.Impact.Definition as Definition exposing (Definition)
@@ -241,7 +242,7 @@ initFromExample session genericSector uuid =
         exampleQuery =
             example
                 |> Result.map .query
-                |> Result.withDefault Generic.emptyQuery
+                |> Result.withDefault Query.emptyQuery
     in
     { activeImpactsTab = ImpactTabs.StagesImpactsTab
     , bookmarkName = exampleQuery |> suggestBookmarkName session genericSector examples
@@ -298,7 +299,7 @@ initQuery session genericSector =
                             |> Result.toMaybe
                             |> Maybe.map .query
                     )
-                |> Maybe.withDefault Generic.emptyQuery
+                |> Maybe.withDefault Query.emptyQuery
 
         else
             sessionQuery
@@ -313,10 +314,10 @@ selectProductCategory session query maybeProductId =
                     App.notifyError "Catégorie de produit introuvable" error
 
                 Ok product ->
-                    updateQuery (query |> Generic.updateProduct (Just product))
+                    updateQuery (query |> Query.updateProduct (Just product))
 
         Nothing ->
-            updateQuery (query |> Generic.updateProduct Nothing)
+            updateQuery (query |> Query.updateProduct Nothing)
 
 
 {-| Recomputes results after detailed processes have been loaded and session updated
@@ -408,7 +409,7 @@ applyElementAmount session model query targetElement amount =
 
         Ok items ->
             createPageUpdate session model
-                |> updateQuery (Generic.setQueryItems items query)
+                |> updateQuery (Query.setQueryItems items query)
 
 
 applyFloatInputState : FloatInput.State -> Model -> Model
@@ -436,7 +437,7 @@ applyItemUnitMass session model query itemIndex mass =
         createPageUpdate session model
             |> updateQuery
                 (query
-                    |> Generic.mapItems
+                    |> Query.mapItems
                         (Generic.updateItem itemIndex
                             (\item -> { item | unitMass = Just mass })
                         )
@@ -718,7 +719,7 @@ update ({ navKey } as session) msg model =
 
         RemoveAssemblyOperation index ->
             createPageUpdate session model
-                |> updateQuery (query |> Generic.removeAssemblyOperation requirements index)
+                |> updateQuery (query |> Query.removeAssemblyOperation requirements index)
 
         RemoveComponentItem itemIndex ->
             { model
@@ -728,30 +729,30 @@ update ({ navKey } as session) msg model =
                         |> LE.updateIf (\x -> x > itemIndex) (\x -> x - 1)
             }
                 |> createPageUpdate session
-                |> updateQuery (query |> Generic.mapItems (LE.removeAt itemIndex))
+                |> updateQuery (query |> Query.mapItems (LE.removeAt itemIndex))
                 |> App.withCmds [ Plausible.send session <| Plausible.ComponentUpdated globalSector ]
 
         RemoveConsumption index ->
             createPageUpdate session model
-                |> updateQuery (query |> Generic.removeConsumption requirements index)
+                |> updateQuery (query |> Query.removeConsumption requirements index)
 
         RemoveElement targetElement ->
             createPageUpdate session model
-                |> updateQuery (query |> Generic.mapItems (Generic.removeElement targetElement))
+                |> updateQuery (query |> Query.mapItems (Generic.removeElement targetElement))
                 |> App.withCmds [ Plausible.send session <| Plausible.ComponentUpdated globalSector ]
 
         RemoveElementTransform targetElement transformIndex ->
             createPageUpdate session model
                 |> updateQuery
                     (query
-                        |> Generic.mapItems
+                        |> Query.mapItems
                             (Generic.removeElementTransform targetElement transformIndex)
                     )
                 |> App.withCmds [ Plausible.send session <| Plausible.ComponentUpdated globalSector ]
 
         RemovePackaging index ->
             createPageUpdate session model
-                |> updateQuery (query |> Generic.removePackaging index)
+                |> updateQuery (query |> Query.removePackaging index)
 
         RenameBookmark ->
             case model.bookmarkBeingRenamed of
@@ -851,15 +852,15 @@ update ({ navKey } as session) msg model =
 
         ToggleTransportByAir byAir ->
             createPageUpdate session model
-                |> updateQuery (query |> Generic.setTransportByAir byAir)
+                |> updateQuery (query |> Query.setTransportByAir byAir)
 
         ToggleTransportCooling cooling ->
             createPageUpdate session model
-                |> updateQuery (query |> Generic.setTransportCooling cooling)
+                |> updateQuery (query |> Query.setTransportCooling cooling)
 
         UpdateAssemblyCountry maybeCountry ->
             createPageUpdate session model
-                |> updateQuery (query |> Generic.updateAssemblyCountry maybeCountry)
+                |> updateQuery (query |> Query.updateAssemblyCountry maybeCountry)
 
         UpdateBookmarkName newName ->
             { model | bookmarkName = newName }
@@ -869,14 +870,14 @@ update ({ navKey } as session) msg model =
             createPageUpdate session model
                 |> updateQuery
                     (query
-                        |> Generic.mapItems (Generic.updateItemCustomName targetItem name)
+                        |> Query.mapItems (Generic.updateItemCustomName targetItem name)
                     )
 
         UpdateComponentItemQuantity itemIndex quantity ->
             createPageUpdate session model
                 |> updateQuery
                     (query
-                        |> Generic.mapItems (Generic.updateItem itemIndex (\item -> { item | quantity = quantity }))
+                        |> Query.mapItems (Generic.updateItem itemIndex (\item -> { item | quantity = quantity }))
                     )
                 |> App.withCmds [ Plausible.send session <| Plausible.ComponentUpdated globalSector ]
 
@@ -885,7 +886,7 @@ update ({ navKey } as session) msg model =
                 |> applyAmountInputState state
                     (\newModel amount ->
                         createPageUpdate session newModel
-                            |> updateQuery (query |> Generic.updateConsumptionAmount requirements index amount)
+                            |> updateQuery (query |> Query.updateConsumptionAmount requirements index amount)
                     )
 
         UpdateContributionDescription description ->
@@ -898,7 +899,7 @@ update ({ navKey } as session) msg model =
 
         UpdateDistribution (Ok distributionProcessId) ->
             createPageUpdate session model
-                |> updateQuery (query |> Generic.updateDistribution (Just distributionProcessId))
+                |> updateQuery (query |> Query.updateDistribution (Just distributionProcessId))
 
         UpdateDistribution (Err error) ->
             createPageUpdate session model
@@ -906,7 +907,7 @@ update ({ navKey } as session) msg model =
 
         UpdateDurability (Ok durability) ->
             createPageUpdate session model
-                |> updateQuery (query |> Generic.updateDurability durability)
+                |> updateQuery (query |> Query.updateDurability durability)
 
         UpdateDurability (Err error) ->
             createPageUpdate session model
@@ -921,7 +922,7 @@ update ({ navKey } as session) msg model =
             createPageUpdate session model
                 |> updateQuery
                     (query
-                        |> Generic.mapItems
+                        |> Query.mapItems
                             (Generic.updateElementMaterialCountry targetElement maybeCountryCode)
                     )
                 |> App.withCmds [ Plausible.send session <| Plausible.ComponentUpdated globalSector ]
@@ -930,7 +931,7 @@ update ({ navKey } as session) msg model =
             createPageUpdate session model
                 |> updateQuery
                     (query
-                        |> Generic.mapItems
+                        |> Query.mapItems
                             (Generic.updateElementTransformCountry targetElement transformIndex maybeCountryCode)
                     )
                 |> App.withCmds [ Plausible.send session <| Plausible.ComponentUpdated globalSector ]
@@ -943,7 +944,7 @@ update ({ navKey } as session) msg model =
                 |> applyAmountInputState state
                     (\newModel amount ->
                         createPageUpdate session newModel
-                            |> updateQuery (query |> Generic.updatePackagingAmount index amount)
+                            |> updateQuery (query |> Query.updatePackagingAmount index amount)
                     )
 
         UpdateProduct maybeProductId ->
@@ -957,7 +958,7 @@ update ({ navKey } as session) msg model =
 
         UpdateRecyclability recyclable ->
             createPageUpdate session model
-                |> updateQuery (query |> Generic.updateRecyclable recyclable)
+                |> updateQuery (query |> Query.updateRecyclable recyclable)
 
         UpdateRenamedBookmarkName bookmark name ->
             { model | bookmarkBeingRenamed = Just { bookmark | name = name } }
@@ -1042,7 +1043,7 @@ selectExample autocompleteState ({ model } as pageUpdate) =
     let
         exampleQuery =
             Autocomplete.selectedValue autocompleteState
-                |> Maybe.withDefault Generic.emptyQuery
+                |> Maybe.withDefault Query.emptyQuery
     in
     pageUpdate
         |> updateQuery exampleQuery
@@ -1059,7 +1060,7 @@ selectProductionItem query autocompleteState ({ model, session } as pageUpdate) 
     case Autocomplete.selectedValue autocompleteState of
         Just (Generic.ComponentItem component) ->
             pageUpdate
-                |> updateQuery (query |> Generic.mapItems (Generic.addItem component.id))
+                |> updateQuery (query |> Query.mapItems (Generic.addItem component.id))
                 |> App.apply update (SetModals [])
                 |> App.withCmds [ plausibleCommand ]
 
@@ -1080,7 +1081,7 @@ selectProductionItem query autocompleteState ({ model, session } as pageUpdate) 
             in
             case
                 { query | items = query.items ++ [ newItem ] }
-                    |> Generic.tryMapItems
+                    |> Query.tryMapItems
                         (Generic.addOrSetProcess session.db Category.Material targetItem Nothing process)
             of
                 Err error ->
@@ -1101,7 +1102,7 @@ selectAssemblyOperation requirements query autocompleteState pageUpdate =
     case Autocomplete.selectedValue autocompleteState of
         Just process ->
             pageUpdate
-                |> updateQuery (query |> Generic.addAssemblyOperation requirements process)
+                |> updateQuery (query |> Query.addAssemblyOperation requirements process)
                 |> App.apply update (SetModals [])
 
         Nothing ->
@@ -1118,7 +1119,7 @@ selectConsumption requirements query autocompleteState ({ model } as pageUpdate)
     case Autocomplete.selectedValue autocompleteState of
         Just process ->
             pageUpdate
-                |> updateQuery (query |> Generic.addConsumption requirements process)
+                |> updateQuery (query |> Query.addConsumption requirements process)
                 |> App.apply update (SetModals [])
                 |> App.withCmds [ Plausible.send pageUpdate.session <| Plausible.ConsumptionAdded (Sector.Generic model.genericSector) ]
 
@@ -1135,7 +1136,7 @@ addPackaging query autocompleteState pageUpdate =
                     { query
                         | packagings =
                             query.packagings
-                                ++ [ Generic.packaging (Amount.fromFloat 1) process.id ]
+                                ++ [ Query.packaging (Amount.fromFloat 1) process.id ]
                     }
                 |> App.apply update (SetModals [])
 
@@ -1156,7 +1157,7 @@ selectProcess category targetItem maybeElementIndex autocompleteState query ({ m
         Just process ->
             case
                 query
-                    |> Generic.tryMapItems
+                    |> Query.tryMapItems
                         (Generic.addOrSetProcess session.db category targetItem maybeElementIndex process)
             of
                 Err err ->
@@ -1433,7 +1434,7 @@ simulatorView ({ componentConfig } as session) ({ genericSector } as model) =
             , div [ class "sticky-md-top bg-white pb-3" ]
                 [ ExampleView.view
                     { currentQuery = currentQuery
-                    , emptyQuery = Generic.emptyQuery
+                    , emptyQuery = Query.emptyQuery
                     , examples = model.examples
                     , helpUrl = Nothing
                     , onOpen = SelectExampleModal >> AppendModal
@@ -1521,7 +1522,7 @@ deadstocksView session genericSector query =
     let
         deadstocks =
             query
-                |> Component.getDeadstocks
+                |> Query.getDeadstocks
                     { config = session.componentConfig
                     , db = session.db
                     , sector = Sector.Generic genericSector
@@ -1603,7 +1604,7 @@ durabilityView componentConfig sector maybeDurability =
 
             currentDurability =
                 maybeDurability
-                    |> Maybe.withDefault Generic.defaultDurability
+                    |> Maybe.withDefault Query.defaultDurability
         in
         div [ class "card shadow-sm pb-2 mb-3" ]
             [ div [ class "card-header d-flex justify-content-between align-items-center" ]
@@ -1653,9 +1654,9 @@ durabilityView componentConfig sector maybeDurability =
                     , button
                         [ type_ "button"
                         , class "btn text-primary p-0 border-0"
-                        , onClick (UpdateDurability (Ok Generic.defaultDurability))
+                        , onClick (UpdateDurability (Ok Query.defaultDurability))
                         , title "Réinitialiser la durabilité"
-                        , disabled (maybeDurability == Nothing || maybeDurability == Just Generic.defaultDurability)
+                        , disabled (maybeDurability == Nothing || maybeDurability == Just Query.defaultDurability)
                         ]
                         [ Icon.crossRounded ]
                     ]

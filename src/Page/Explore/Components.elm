@@ -4,6 +4,7 @@ import Data.Dataset as Dataset
 import Data.Generic as Generic exposing (Component)
 import Data.Generic.Amount as Amount
 import Data.Generic.LifeCycle as LifeCycle
+import Data.Generic.Query as Query
 import Data.Generic.Results as Results
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition
@@ -113,7 +114,7 @@ getComponentEcoscore { componentConfig, db } sector =
         , db = db
         , sector = sector
         }
-        Generic.defaultTransportOptions
+        Query.defaultTransportOptions
         >> Result.map
             (Results.extractImpacts
                 >> ImpactSet.getImpact Definition.Ecs

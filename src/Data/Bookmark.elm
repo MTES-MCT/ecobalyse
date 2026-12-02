@@ -21,6 +21,7 @@ import Data.Db exposing (Db)
 import Data.Food.Query as FoodQuery
 import Data.Food.Recipe as Recipe
 import Data.Generic as Generic
+import Data.Generic.Query as Query
 import Data.Sector as Sector exposing (GenericSector, Sector)
 import Data.Textile.Inputs as Inputs
 import Data.Textile.Query as TextileQuery
@@ -41,7 +42,7 @@ type alias Bookmark =
 
 type Query
     = Food FoodQuery.Query
-    | Generic GenericSector Generic.Query
+    | Generic GenericSector Query.Query
     | Textile TextileQuery.Query
 
 
@@ -90,7 +91,7 @@ decodeQuery : Decoder Query
 decodeQuery =
     Decode.oneOf
         [ Decode.map Food FoodQuery.decode
-        , Decode.map (Generic Sector.Object) (Generic.decodeQuery [])
+        , Decode.map (Generic Sector.Object) (Query.decodeQuery [])
         , Decode.map Textile TextileQuery.decode
         ]
 
@@ -128,7 +129,7 @@ encodeQuery v =
 
         -- Note: generic sector is encoded at the parent bookmark record level
         Generic _ query ->
-            Generic.encodeQuery query
+            Query.encodeQuery query
 
         Textile query ->
             TextileQuery.encode query
@@ -174,7 +175,7 @@ findByFoodQuery foodQuery =
     findByQuery (Food foodQuery)
 
 
-findByGenericQuery : GenericSector -> Generic.Query -> List Bookmark -> Maybe Bookmark
+findByGenericQuery : GenericSector -> Query.Query -> List Bookmark -> Maybe Bookmark
 findByGenericQuery genericSector =
     Generic genericSector >> findByQuery
 

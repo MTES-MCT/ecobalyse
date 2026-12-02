@@ -1,5 +1,6 @@
 module Data.Generic.Consumption exposing
     ( Consumption
+    , consumption
     , decode
     , decodeAndValidate
     , encode
@@ -26,6 +27,11 @@ type alias Consumption =
     }
 
 
+consumption : Maybe Amount -> Process.Id -> Consumption
+consumption amount processId =
+    { amount = amount, processId = processId }
+
+
 decode : Decoder Consumption
 decode =
     Decode.oneOf
@@ -47,16 +53,16 @@ decodeAndValidate processes =
 
 
 encode : Consumption -> Encode.Value
-encode consumption =
-    case consumption.amount of
+encode entry =
+    case entry.amount of
         Just amount ->
             Encode.object
                 [ ( "amount", Amount.encode amount )
-                , ( "processId", Process.encodeId consumption.processId )
+                , ( "processId", Process.encodeId entry.processId )
                 ]
 
         Nothing ->
-            Process.encodeId consumption.processId
+            Process.encodeId entry.processId
 
 
 fromProcess : Process -> Consumption
@@ -73,12 +79,12 @@ fromProcess process =
 
 
 validate : List Process -> Consumption -> Result String Consumption
-validate processes consumption =
+validate processes entry =
     processes
-        |> Process.findById consumption.processId
+        |> Process.findById entry.processId
         |> Result.andThen
             (\process ->
-                case ( consumption.amount, Process.isMassDependent process ) of
+                case ( entry.amount, Process.isMassDependent process ) of
                     ( Just _, True ) ->
                         """Le procédé "{processName}" étant productmassdependent, le champ amount n'est pas accepté"""
                             |> String.replace "{processName}" (Process.getDisplayName process)
@@ -86,10 +92,10 @@ validate processes consumption =
 
                     ( Just amount, False ) ->
                         Amount.validate amount
-                            |> Result.map (\validAmount -> { consumption | amount = Just validAmount })
+                            |> Result.map (\validAmount -> { entry | amount = Just validAmount })
 
                     ( Nothing, True ) ->
-                        Ok consumption
+                        Ok entry
 
                     ( Nothing, False ) ->
                         """Le procédé "{processName}" n’etant pas productmassdependent, le champ amount est requis"""

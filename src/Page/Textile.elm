@@ -24,6 +24,7 @@ import Data.Example as Example
 import Data.Format as DataFormat
 import Data.Generic as Generic exposing (Index)
 import Data.Generic.LifeCycle as GenericLifeCycle
+import Data.Generic.Query as GenericQuery
 import Data.Gitbook as Gitbook
 import Data.Impact.Definition as Definition exposing (Definition)
 import Data.ImpactSet as ImpactSet
@@ -1045,8 +1046,8 @@ simulatorFormView session model ({ inputs } as simulator) =
         , impact = model.impact
         , labels = GenericView.sectorLabels Context.TextileTrims Sector.Textile
         , lifeCycle =
-            Generic.emptyQuery
-                |> Generic.setQueryItems inputs.trims
+            GenericQuery.emptyQuery
+                |> GenericQuery.setQueryItems inputs.trims
                 |> GenericLifeCycle.compute
                     { config = session.componentConfig
                     , db = session.db
@@ -1060,7 +1061,7 @@ simulatorFormView session model ({ inputs } as simulator) =
         , openSelectProcessModal = \_ _ _ _ -> SetModal NoModal
         , openSelectProductionItem = AddTrimModal >> SetModal
         , productWeight = Nothing
-        , query = Generic.emptyQuery |> Generic.setQueryItems inputs.trims
+        , query = GenericQuery.emptyQuery |> GenericQuery.setQueryItems inputs.trims
         , removeAssemblyOperation = \_ -> NoOp
         , removeConsumption = \_ -> NoOp
         , removePackaging = \_ -> NoOp

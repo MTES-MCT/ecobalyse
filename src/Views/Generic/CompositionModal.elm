@@ -11,12 +11,12 @@ import Data.Generic as Generic
         , ExpandedItem
         , ExpandedLocalizedProcess
         , Index
-        , Query
         , TargetElement
         , TargetItem
         )
 import Data.Generic.Amount exposing (Amount)
 import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
+import Data.Generic.Query as Query exposing (Query)
 import Data.Generic.Results as Results exposing (Results)
 import Data.Impact.Definition exposing (Definition)
 import Data.ImpactSet as ImpactSet exposing (Impacts)
@@ -132,8 +132,8 @@ assemblyLossRows : Config db msg -> Mass -> List (Html msg)
 assemblyLossRows config elementMass =
     case
         config.query
-            |> Generic.getAssemblyOperations config.requirements
-            |> Generic.expandAssembly config.requirements.db.processes
+            |> Query.getAssemblyOperations config.requirements
+            |> Query.expandAssembly config.requirements.db.processes
     of
         Err error ->
             [ ("Erreur de récupération des opérations d’assemblage\u{00A0}: " ++ error)
@@ -144,7 +144,7 @@ assemblyLossRows config elementMass =
             let
                 deadstocks =
                     config.query
-                        |> Component.getDeadstocks config.requirements
+                        |> Query.getDeadstocks config.requirements
 
                 postAssemblyMass =
                     operations

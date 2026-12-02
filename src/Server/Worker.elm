@@ -18,6 +18,7 @@ import Data.Food.Recipe as Recipe
 import Data.Generic as Generic exposing (Component)
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.ProductCategory as ProductCategory
+import Data.Generic.Query as Query
 import Data.Generic.Simulator as GenericSimulator
 import Data.Impact.Definition as Definition
 import Data.ImpactSet as ImpactSet
@@ -193,7 +194,7 @@ executeFoodQuery request db encoder =
         >> toResponse request
 
 
-executeGenericQuery : GenericRequirements -> Request -> Generic.Query -> JsonResponse
+executeGenericQuery : GenericRequirements -> Request -> Query.Query -> JsonResponse
 executeGenericQuery { config, db, genericSector } request query =
     query
         |> GenericSimulator.compute
@@ -297,12 +298,12 @@ genericProcessesResponse db genericSector filters =
         |> respondWith 200
 
 
-toGenericResults : Request -> Db -> GenericSector -> Generic.Query -> LifeCycle.LifeCycle -> Encode.Value
+toGenericResults : Request -> Db -> GenericSector -> Query.Query -> LifeCycle.LifeCycle -> Encode.Value
 toGenericResults request db genericSector query lifeCycle =
     EU.optionalPropertiesObject
         ([ ( "webUrl", toGenericWebUrl request genericSector query |> Encode.string |> Just )
-         , ( "description", Generic.queryToString db query |> Result.toMaybe |> Maybe.map Encode.string )
-         , ( "query", Generic.encodeQuery query |> Just )
+         , ( "description", Query.queryToString db query |> Result.toMaybe |> Maybe.map Encode.string )
+         , ( "query", Query.encodeQuery query |> Just )
          ]
             ++ (lifeCycle
                     |> LifeCycle.encodeApiResponse db.definitions query
@@ -311,7 +312,7 @@ toGenericResults request db genericSector query lifeCycle =
         )
 
 
-toGenericWebUrl : Request -> GenericSector -> Generic.Query -> String
+toGenericWebUrl : Request -> GenericSector -> Query.Query -> String
 toGenericWebUrl request genericSector query =
     Just query
         |> WebRoute.GenericSimulator genericSector ImpactSet.default

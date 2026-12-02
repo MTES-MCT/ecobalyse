@@ -8,6 +8,7 @@ import Data.Db exposing (Db)
 import Data.Food.Query as FoodQuery
 import Data.Food.Validation as FoodValidation
 import Data.Generic as Generic
+import Data.Generic.Query as Query
 import Data.Impact.Definition as Definition
 import Data.ImpactSet as ImpactSet
 import Data.Process exposing (Process)
@@ -56,7 +57,7 @@ type Route
     | GenericGetPackagingList GenericSector
     | GenericGetTransformList GenericSector (Result String ProcessCategory.Material)
       --   POST
-    | GenericPostSimulator GenericSector (Result Validation.Errors Generic.Query)
+    | GenericPostSimulator GenericSector (Result Validation.Errors Query.Query)
       --
       -- Textile Routes
       --   GET
@@ -84,23 +85,23 @@ decodeFoodQueryBody db =
         >> Result.andThen (FoodValidation.validate db)
 
 
-decodeGenericQuery : List Process -> Encode.Value -> Result Validation.Errors Generic.Query
+decodeGenericQuery : List Process -> Encode.Value -> Result Validation.Errors Query.Query
 decodeGenericQuery processes body =
     if DecodeUtils.isEmptyObject body then
         -- If the json body is an empty object, return an empty query
-        Ok Generic.emptyQuery
+        Ok Query.emptyQuery
 
     else
         body
-            |> Decode.decodeValue (Generic.decodeQuery processes)
+            |> Decode.decodeValue (Query.decodeQuery processes)
             |> Result.mapError Validation.fromDecodingError
 
 
-decodeGenericQueryBody : Generic.Config -> Db -> GenericSector -> Encode.Value -> Result Validation.Errors Generic.Query
+decodeGenericQueryBody : Generic.Config -> Db -> GenericSector -> Encode.Value -> Result Validation.Errors Query.Query
 decodeGenericQueryBody config db genericSector body =
     decodeGenericQuery db.processes body
         |> Result.andThen
-            (Generic.validateQuery
+            (Query.validateQuery
                 { config = config
                 , db = db
                 , sector = Sector.Generic genericSector
