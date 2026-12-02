@@ -899,19 +899,6 @@
     "scopes": ["veli", "furniture", "object"]
   },
   {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 1.26,
-        "material": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b",
-        "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
-      }
-    ],
-    "id": "10e199b6-7e5f-47d9-bc85-9959c4e9ee62",
-    "name": "Boite plastique PP 45L (55 * 45 * 39)",
-    "scopes": ["furniture", "object"]
-  },
-  {
     "comment": "pile alcaline AAA de 11g, hors emballage",
     "elements": [
       {
@@ -943,8 +930,39 @@
       }
     ],
     "id": "10779a79-f0fc-4f05-9f4d-6a7f2b8d9cc4",
-    "name": "Câble électrique, 2phases+terre, 1.5mm², 1 mètre",
-    "scopes": ["veli"]
+    "name": "Câble électrique domestique, 2phases+terre, 1.5mm², 1 mètre",
+    "scopes": ["object", "veli"]
+  },
+  {
+    "comment": "Câble électrique de type H05VVF 3G1.5mm², section 7.4mm, 110g/m (isolant PVC). Adapté pour une puissance jusqu'à 2.5kW pour 20m max",
+    "elements": [
+      {
+        "amount": 0.36,
+        "material": { "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+        "transforms": [
+          { "country": "FR", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+        ]
+      },
+      {
+        "amount": 0.64,
+        "material": { "country": "FR", "id": "169294d5-93d5-4856-b3f0-13ccb5e261b6" },
+        "transforms": [
+          { "country": "FR", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+        ]
+      }
+    ],
+    "id": "10779a79-f0fc-4f05-9f4d-6a7f2b8d9cc5",
+    "name": "Câble électrique, 1 kg",
+    "scopes": ["object", "veli"]
+  },
+  {
+    "comment": "Cellule photovoltaïque pour équipement domestique ou véhicule. Le système de fixation doit être comptabilisé séparément.",
+    "elements": [
+      { "amount": 0.018, "material": { "id": "a80dba1a-404d-4f21-bdde-d3c61c3fcfc4" } }
+    ],
+    "id": "c33f0309-95b1-4da8-9b1e-bc6845fcf88b",
+    "name": "Cellule photovoltaïque, 10 Wc",
+    "scopes": ["object", "veli"]
   },
   {
     "comment": "Composition moyenne pour l'ensemble des composants non détaillés",
@@ -966,15 +984,6 @@
     "scopes": ["veli"]
   },
   {
-    "comment": null,
-    "elements": [
-      { "amount": 1.0, "material": "e1631a47-95b0-46e8-bde3-0f77850fa1d1" }
-    ],
-    "id": "3955d88b-4c39-4e1e-9af1-0a0908ea7d5f",
-    "name": "Emballage carton (1 kg)",
-    "scopes": ["furniture", "object"]
-  },
-  {
     "comment": "",
     "elements": [
       {
@@ -989,26 +998,8 @@
       }
     ],
     "id": "82f868be-ac18-4d96-b6bb-6bed7a65e737",
-    "name": "Fibre de carbone (plastique renforcé fibre de carbone)",
+    "name": "Plastique renforcé fibre de carbone",
     "scopes": ["furniture", "object", "veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      { "amount": 1.0, "material": "c5e8e39e-276f-4a31-8289-1265af9c9a9e" }
-    ],
-    "id": "a5d0097f-1121-407b-acb1-35065d4f9fda",
-    "name": "Emballage plastique (1 kg)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      { "amount": 15.0, "material": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
-    ],
-    "id": "330c2ce9-f91b-42f3-bcdd-335da7f1d141",
-    "name": "Mousse polyurethane (canapé 3p)",
-    "scopes": ["furniture", "object"]
   },
   {
     "comment": null,
@@ -1340,7 +1331,7 @@
       }
     ],
     "id": "c1c8cc20-4e0b-4e80-abcd-17fb7acffde4",
-    "name": "Pièce en bois de feuillus (1kg)",
+    "name": "Bois de feuillus",
     "scopes": ["furniture", "object"]
   },
   {
@@ -1353,47 +1344,7 @@
       }
     ],
     "id": "f27f7f37-5165-49b8-9f41-36d4f15a9170",
-    "name": "Pièce en bois de résineux (1kg)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.016,
-        "material": "dc58fc13-b036-46ed-ab5f-fd0a112e8b78",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      }
-    ],
-    "id": "c1400dbc-61a5-4919-8197-02fead63781a",
-    "name": "Planche bois chêne (200 x 40 x 2 cm) ",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.016,
-        "material": "dc58fc13-b036-46ed-ab5f-fd0a112e8b78",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      },
-      { "amount": 0.1, "material": "76fa04fe-e6ab-46a7-91c9-28589035d4f2" }
-    ],
-    "id": "466908f9-a278-4666-b9af-1bd31e73d35d",
-    "name": "Planche bois chêne verni (200 x 40 x 2 cm)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.016,
-        "material": "fba45d5f-64fc-44ae-ac75-9301c95c4657",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      }
-    ],
-    "id": "9b38745b-f3d5-49b6-9102-822add63a1fe",
-    "name": "Planche bois pin (200 x 40 x 2 cm)",
+    "name": "Bois de résineux",
     "scopes": ["furniture", "object"]
   },
   {
@@ -1475,33 +1426,6 @@
     "scopes": ["furniture", "object", "veli"]
   },
   {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.138,
-        "material": "dc58fc13-b036-46ed-ab5f-fd0a112e8b78",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      }
-    ],
-    "id": "05e11d8d-39be-4593-b8fa-fd5bd3de82c1",
-    "name": "Plateau chêne (250 * 110 * 5)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.138,
-        "material": "dc58fc13-b036-46ed-ab5f-fd0a112e8b78",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      },
-      { "amount": 0.4, "material": "76fa04fe-e6ab-46a7-91c9-28589035d4f2" }
-    ],
-    "id": "260bdfe2-1bef-4fd6-bf68-6e6174686d0d",
-    "name": "Plateau chêne verni (250 * 110 * 5)",
-    "scopes": ["furniture", "object"]
-  },
-  {
     "comment": "50% caoutchouc (40% synthétique, 10% naturel), 30% noir de carbone, 12% PET, 7% acier inoxydable, 1% laiton",
     "elements": [
       { "amount": 0.4, "material": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a" },
@@ -1523,23 +1447,6 @@
     "comment": null,
     "elements": [
       {
-        "amount": 29.0,
-        "material": "7cd80a58-6d07-4abc-ab41-624c0d1487c7",
-        "transforms": [
-          "ea284007-49a8-4be1-95fc-452ea180285a",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
-        ]
-      }
-    ],
-    "id": "b09809e2-9616-49d0-a039-f26d4806d141",
-    "name": "Structure acier (canapé 3p)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
         "amount": 1.0,
         "material": "62a4d6fb-3276-4ba5-93a3-889ecd3bff84",
         "transforms": [
@@ -1551,8 +1458,8 @@
       }
     ],
     "id": "76409804-bb92-4bb0-9e87-6d91cfce63ae",
-    "name": "Tissu 1kg (100% coton)",
-    "scopes": ["furniture", "object"]
+    "name": "Tissu 100% coton",
+    "scopes": ["furniture", "object", "veli"]
   },
   {
     "comment": null,
@@ -1569,8 +1476,8 @@
       }
     ],
     "id": "5e0e8932-6183-4912-9a7c-8a282b889a60",
-    "name": "Tissu 1kg (100% polyester) ",
-    "scopes": ["furniture", "object"]
+    "name": "Tissu 100% polyester",
+    "scopes": ["furniture", "object", "veli"]
   },
   {
     "comment": null,
@@ -1597,7 +1504,7 @@
       }
     ],
     "id": "b99b2141-12c8-4a33-bd16-4f9fa10eb3ae",
-    "name": "Tissu 1kg (50%coton 50%polyester)",
-    "scopes": ["furniture", "object"]
+    "name": "Tissu 50% coton + 50% polyester",
+    "scopes": ["furniture", "object", "veli"]
   }
 ]

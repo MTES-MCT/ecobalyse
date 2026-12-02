@@ -9727,5 +9727,39 @@
       { "amount": 0.1582, "name": "Stretch blow moulding {RER} U" }
     ],
     "newName": "EV other materials, RoW"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "concrete",
+    "comment": "Adapted from BAFU 'Concrete, normal, at plant', 2380 kg/m3",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 0.00042, "name": "Concrete, normal, at plant {CH} U" }
+    ],
+    "newName": "Concrete, 1kg, adapted from BAFU"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "water-use",
+    "comment": "Water use, including consumption and treatment, for 1 liter",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 1, "name": "Tap water, at user {RER} U" },
+      {
+        "amount": 0.001,
+        "name": "Treatment, sewage, to wastewater treatment, class 3 {CH} U"
+      }
+    ],
+    "newName": "Water use, RER"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "pv-cell",
+    "comment": "This inventory aims to model PV systems in domestic or mobility devices. Glass or frame must be modelled separately if relevant. It is assumed that other components of the PV system can be neglected. Cell power is 250Wc/m². A 100% efficiency improvement is assumed compare to BAFU data (2004).",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 2.2, "name": "Photovoltaic cell, single-Si, at plant {CN} U" }
+    ],
+    "newName": "Photovoltaic cell, 1kg"
   }
 ]

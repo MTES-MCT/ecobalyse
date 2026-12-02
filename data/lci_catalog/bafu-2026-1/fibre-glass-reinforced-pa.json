@@ -1,0 +1,19 @@
+{
+  "activityName": "Glass fibre reinforced plastic, polyamide, injection moulding, at plant {RER} U",
+  "categories": ["material", "material_type:composites"],
+  "comment": "",
+  "displayName": "Plastique renforcé fibre de verre, polyamide",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "94df9919-a0d6-4d5d-aa61-4af015c42316",
+  "metadata": [
+    {
+      "id": "bfc8143e-caa3-48f2-ba69-cb73ef6022c7",
+      "scopes": ["furniture", "object", "veli"]
+    }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object", "veli"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}
