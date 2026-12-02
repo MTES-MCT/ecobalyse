@@ -324,7 +324,7 @@ suite =
                                 ]
                             )
                         ]
-                    , suiteFromResult "itemToComponent"
+                    , suiteFromResult "toComponent"
                         ("""{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
                               "quantity": 1,
                               "custom": {
@@ -341,7 +341,7 @@ suite =
                             |> Result.andThen
                                 (\item ->
                                     item
-                                        |> Item.itemToComponent db
+                                        |> Item.toComponent db
                                         |> Result.map (\component -> ( item.custom, component ))
                                 )
                         )

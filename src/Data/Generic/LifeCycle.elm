@@ -828,7 +828,7 @@ computeTransports ({ config, db } as requirements) ({ assembly, transportOptions
                         Err "Une liste de composants vide ne peut être assemblée"
 
                     Nothing ->
-                        Ok { lifeCycle | transports = emptyLifeCycleTransports }
+                        Ok { lifeCycle | transports = emptyTransports }
 
             else
                 Result.map2
@@ -899,7 +899,7 @@ empty =
     , packaging = []
     , productMass = Quantity.zero
     , production = Results.empty
-    , transports = emptyLifeCycleTransports
+    , transports = emptyTransports
     , use = []
     }
 
@@ -912,8 +912,8 @@ emptyDistributionResults =
     }
 
 
-emptyLifeCycleTransports : LifeCycleTransport
-emptyLifeCycleTransports =
+emptyTransports : LifeCycleTransport
+emptyTransports =
     { toAssembly = Transport.default ImpactSet.empty
     , toDistribution = Transport.default ImpactSet.empty
     }
@@ -932,9 +932,9 @@ encode maybeTrigram lifeCycle =
                 Nothing ->
                     ImpactSet.encode lifeCycle.endOfLife
           )
-        , ( "distribution", encodeLifeCycleDistribution lifeCycle.distribution )
+        , ( "distribution", encodeDistribution lifeCycle.distribution )
         , ( "production", Results.encode maybeTrigram lifeCycle.production )
-        , ( "transport", encodeLifeCycleTransport lifeCycle.transports )
+        , ( "transport", encodeTransport lifeCycle.transports )
         , ( "use", Encode.list ImpactSet.encode lifeCycle.use )
         ]
 
@@ -1065,8 +1065,8 @@ encodeApiSubscores definitions maybeDurability lifeCycleImpacts lifeCycle =
         ]
 
 
-encodeLifeCycleDistribution : DistributionResults -> Encode.Value
-encodeLifeCycleDistribution distribution =
+encodeDistribution : DistributionResults -> Encode.Value
+encodeDistribution distribution =
     EU.optionalPropertiesObject
         [ ( "impacts", distribution.impacts |> ImpactSet.encode |> Just )
         , ( "process", distribution.process |> Maybe.map (.id >> Process.encodeId) )
@@ -1074,8 +1074,8 @@ encodeLifeCycleDistribution distribution =
         ]
 
 
-encodeLifeCycleTransport : LifeCycleTransport -> Encode.Value
-encodeLifeCycleTransport v =
+encodeTransport : LifeCycleTransport -> Encode.Value
+encodeTransport v =
     Encode.object
         [ ( "toAssembly", Transport.encode v.toAssembly )
         , ( "toDistribution", Transport.encode v.toDistribution )

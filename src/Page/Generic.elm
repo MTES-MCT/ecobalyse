@@ -411,7 +411,7 @@ applyElementAmount session model query targetElement amount =
 
         Ok items ->
             createPageUpdate session model
-                |> updateQuery (Query.setQueryItems items query)
+                |> updateQuery (Query.setItems items query)
 
 
 applyFloatInputState : FloatInput.State -> Model -> Model

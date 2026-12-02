@@ -18,7 +18,6 @@ module Data.Generic.Item exposing
     , encode
     , expandItems
     , finalElementAmount
-    , itemToComponent
     , itemsToString
     , productionItemToLabel
     , quantityFromInt
@@ -28,6 +27,7 @@ module Data.Generic.Item exposing
     , scaleElementsToUnitMass
     , setElementMaterial
     , targetElementToString
+    , toComponent
     , toString
     , updateElementAmount
     , updateElementMaterialCountry
@@ -434,8 +434,8 @@ itemElements ( component, itemIndex ) =
         >> customElements component
 
 
-itemToComponent : DataContainer db -> Item -> Result String Component
-itemToComponent { components } { custom, id } =
+toComponent : DataContainer db -> Item -> Result String Component
+toComponent { components } { custom, id } =
     case id of
         Just id_ ->
             Component.findById id_ components

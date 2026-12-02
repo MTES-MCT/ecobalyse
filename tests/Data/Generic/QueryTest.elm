@@ -145,30 +145,30 @@ suite =
                                     }
                             }
                       in
-                      describe "setQueryItems"
+                      describe "setItems"
                         [ it "should preserve the assembly country for a single item"
                             (query
-                                |> Query.setQueryItems [ Item.createItem Nothing ]
+                                |> Query.setItems [ Item.createItem Nothing ]
                                 |> .assembly
                                 |> .country
                                 |> Expect.equal (Just CountryCode.france)
                             )
                         , it "should preserve the assembly country for multiple items"
                             (query
-                                |> Query.setQueryItems [ Item.createItem Nothing, Item.createItem Nothing ]
+                                |> Query.setItems [ Item.createItem Nothing, Item.createItem Nothing ]
                                 |> .assembly
                                 |> .country
                                 |> Expect.equal (Just CountryCode.france)
                             )
                         , it "should reset the assembly country when the list becomes empty"
                             (query
-                                |> Query.setQueryItems []
+                                |> Query.setItems []
                                 |> .assembly
                                 |> .country
                                 |> Expect.equal Nothing
                             )
                         ]
-                    , suiteFromResult4 "validateQuery"
+                    , suiteFromResult4 "validate"
                         -- Non-existing process
                         (Process.idFromString GTU.nonExistentUuid)
                         -- Steel process
