@@ -1,9 +1,9 @@
 module Data.Generic.Results exposing
     ( Results(..)
     , Stage(..)
-    , addResults
-    , emptyResults
-    , encodeResults
+    , add
+    , empty
+    , encode
     , extractAmount
     , extractComplementsImpacts
     , extractImpacts
@@ -55,8 +55,8 @@ type Stage
 
 {-| Add two results together
 -}
-addResults : Results -> Results -> Results
-addResults (Results results) (Results acc) =
+add : Results -> Results -> Results
+add (Results results) (Results acc) =
     Results
         { acc
             | complementsImpacts = Complement.sumComplementsResultsImpacts [ results.complementsImpacts, acc.complementsImpacts ]
@@ -67,8 +67,8 @@ addResults (Results results) (Results acc) =
         }
 
 
-emptyResults : Results
-emptyResults =
+empty : Results
+empty =
     Results
         { amount = Amount.fromFloat 0
         , complementsImpacts = Complement.emptyComplementsResultsImpacts
@@ -80,6 +80,32 @@ emptyResults =
         , quantity = 1
         , stage = Nothing
         }
+
+
+encode : Maybe Trigram -> Results -> Encode.Value
+encode maybeTrigram (Results results) =
+    EU.optionalPropertiesObject
+        [ ( "label", results.label |> Maybe.map Encode.string )
+        , ( "stage", results.stage |> Maybe.map (stageToString >> Encode.string) )
+        , ( "mass", results.mass |> Mass.inKilograms |> Encode.float |> Just )
+        , ( "materialType", results.materialType |> Maybe.map (Category.materialTypeToString >> Encode.string) )
+        , ( "quantity", results.quantity |> Encode.int |> Just )
+        , ( "complementsImpacts"
+          , results.complementsImpacts |> encodeComplementsResultsImpacts maybeTrigram |> Just
+          )
+        , ( "impacts"
+          , Just <|
+                case maybeTrigram of
+                    Just trigram ->
+                        results.impacts
+                            |> ImpactSet.getImpact trigram
+                            |> Impact.encode
+
+                    Nothing ->
+                        ImpactSet.encode results.impacts
+          )
+        , ( "items", results.items |> Encode.list (encode maybeTrigram) |> Just )
+        ]
 
 
 encodeComplementsResultsImpacts : Maybe Trigram -> ComplementsResultsImpacts -> Encode.Value
@@ -103,32 +129,6 @@ encodeComplementsResultsImpacts maybeTrigram complementsResultsImpacts =
         , ( "outOfEuropeEOL", complementsResultsImpacts.outOfEuropeEOL |> Maybe.map encodeComplement )
         , ( "permanentPasture", complementsResultsImpacts.permanentPasture |> Maybe.map encodeComplement )
         , ( "plotSize", complementsResultsImpacts.plotSize |> Maybe.map encodeComplement )
-        ]
-
-
-encodeResults : Maybe Trigram -> Results -> Encode.Value
-encodeResults maybeTrigram (Results results) =
-    EU.optionalPropertiesObject
-        [ ( "label", results.label |> Maybe.map Encode.string )
-        , ( "stage", results.stage |> Maybe.map (stageToString >> Encode.string) )
-        , ( "mass", results.mass |> Mass.inKilograms |> Encode.float |> Just )
-        , ( "materialType", results.materialType |> Maybe.map (Category.materialTypeToString >> Encode.string) )
-        , ( "quantity", results.quantity |> Encode.int |> Just )
-        , ( "complementsImpacts"
-          , results.complementsImpacts |> encodeComplementsResultsImpacts maybeTrigram |> Just
-          )
-        , ( "impacts"
-          , Just <|
-                case maybeTrigram of
-                    Just trigram ->
-                        results.impacts
-                            |> ImpactSet.getImpact trigram
-                            |> Impact.encode
-
-                    Nothing ->
-                        ImpactSet.encode results.impacts
-          )
-        , ( "items", results.items |> Encode.list (encodeResults maybeTrigram) |> Just )
         ]
 
 

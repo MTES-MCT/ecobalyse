@@ -83,7 +83,7 @@ suite =
                                         Nothing
                                         Process.Kilogram
                                         (List.map Generic.nonLocalizedExpandedProcess transforms)
-                                    |> Result.withDefault Results.emptyResults
+                                    |> Result.withDefault Results.empty
                                     |> Results.extractMass
                                     |> Mass.inKilograms
                           in
@@ -126,7 +126,7 @@ suite =
                                         Nothing
                                         Process.Kilogram
                                         (List.map Generic.nonLocalizedExpandedProcess transforms)
-                                    |> Result.withDefault Results.emptyResults
+                                    |> Result.withDefault Results.empty
                                     |> GTU.extractEcsImpact
                           in
                           describe "impacts"
@@ -183,7 +183,7 @@ suite =
                                                     Nothing
                                                     Process.Kilogram
                                                     steps
-                                                |> Result.withDefault Results.emptyResults
+                                                |> Result.withDefault Results.empty
                                                 |> GTU.extractEcsImpact
 
                                         ( defaultImpact, localizedImpact ) =
@@ -250,7 +250,7 @@ suite =
                                         Nothing
                                         Process.Kilogram
                                         (List.map Generic.nonLocalizedExpandedProcess transforms)
-                                    |> Result.withDefault Results.emptyResults
+                                    |> Result.withDefault Results.empty
                           in
                           describe "impacts & qtyVariationRatio"
                             [ let
@@ -338,7 +338,7 @@ suite =
                                             Nothing
                                             Process.Kilogram
                                             localizedTransforms
-                                        |> Result.withDefault Results.emptyResults
+                                        |> Result.withDefault Results.empty
                             in
                             [ it "should add one transport stage per transform step"
                                 (getResults defaultTransportOptions
@@ -440,7 +440,7 @@ suite =
                                     , { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 }
                                     , { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
                                 ]"""
-                                |> decodeJsonThen (Decode.list Item.decodeItem) (computeItemsWithRequirements requirements)
+                                |> decodeJsonThen (Decode.list Item.decode) (computeItemsWithRequirements requirements)
                                 |> Result.map (.production >> GTU.extractEcsImpact)
                                 |> TestUtils.expectResultMostlyEqual 282.4819824
                             )
@@ -722,7 +722,7 @@ suite =
                     , describe "computeItemResults"
                         (let
                             toComputedResults =
-                                decodeJsonThen Item.decodeItem
+                                decodeJsonThen Item.decode
                                     (LifeCycle.computeItemResults requirements defaultTransportOptions [])
 
                             combineMapBoth_ fn =
@@ -891,7 +891,7 @@ suite =
                     , describe "computePackagingImpacts"
                         (let
                             computePackagingEcsImpacts packagings =
-                                LifeCycle.emptyLifeCycle
+                                LifeCycle.empty
                                     |> LifeCycle.computePackagingImpacts requirements
                                         (empty |> (\query -> { query | packagings = packagings }))
                                     |> Result.map (.packaging >> List.map GTU.getEcsImpact)
@@ -1211,12 +1211,12 @@ suite =
                         [ suiteFromResult2 "unknown locations"
                             -- setup
                             ("""[{ "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 }]"""
-                                |> decodeJsonThen (Decode.list Item.decodeItem) (computeItemsWithRequirements requirements)
+                                |> decodeJsonThen (Decode.list Item.decode) (computeItemsWithRequirements requirements)
                             )
                             ("""[ { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 }
                                 , { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
                                 ]"""
-                                |> decodeJsonThen (Decode.list Item.decodeItem) (computeItemsWithRequirements requirements)
+                                |> decodeJsonThen (Decode.list Item.decode) (computeItemsWithRequirements requirements)
                             )
                             -- tests
                             (\singleItem multipleItems ->

@@ -15,9 +15,9 @@ module Data.Generic.LifeCycle exposing
     , computeTransportDistance
     , computeTransportedMassImpacts
     , computeVolumeFromMass
-    , emptyLifeCycle
+    , empty
+    , encode
     , encodeApiResponse
-    , encodeLifeCycle
     , getEndOfLifeDetailedImpacts
     , getEndOfLifeSectorCollectionRate
     , getEndOfLifeTotalMass
@@ -31,7 +31,7 @@ import Data.Common.EncodeUtils as EU
 import Data.Complement as Complement exposing (ComplementsImpacts, ComplementsResultsImpacts)
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
-import Data.Generic
+import Data.Generic as Generic
     exposing
         ( Component
         , Config
@@ -39,53 +39,26 @@ import Data.Generic
         , ExpandedElement
         , ExpandedLocalizedProcess
         , Requirements
-        , emptyComponent
-        , encodeId
-        , expandElement
-        , findById
-        , getFinalElementCountry
-        , massFromProcess
         )
 import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Generic.Config as Config exposing (EndOfLifeStrategies, EndOfLifeStrategy)
-import Data.Generic.Item
+import Data.Generic.Item as Item
     exposing
         ( ExpandedItem
         , Index
         , Item
         , Quantity
-        , customElements
-        , expandItems
-        , quantityToInt
-        , scaleElementsToUnitMass
         )
-import Data.Generic.Query
+import Data.Generic.Query as Query
     exposing
         ( DistributionProcessError(..)
         , Query
         , TransportOptions
-        , expandAssembly
-        , expandConsumptions
-        , expandPackagings
-        , getAssemblyOperations
-        , getConsumptions
-        , getDeadstocks
-        , getDistributionProcess
-        , getTransportCooling
         )
-import Data.Generic.Results
+import Data.Generic.Results as Results
     exposing
         ( Results(..)
         , Stage(..)
-        , addResults
-        , emptyResults
-        , encodeResults
-        , extractComplementsImpacts
-        , extractImpacts
-        , extractItems
-        , extractMass
-        , getMaterialDistribution
-        , getTotalImpacts
         )
 import Data.Impact as Impact exposing (Impact)
 import Data.Impact.Definition as Definition exposing (Definitions, Trigram)
@@ -303,7 +276,7 @@ applyTransforms requirements transportOptions initialCountry unit transforms mat
                                     |> applyTransportedMassImpacts requirements
                                         -- no intermediary transport to transformation can ever feature air transport
                                         { transportOptions | byAir = Split.zero }
-                                        (extractMass results)
+                                        (Results.extractMass results)
                                         previousCountry
                                         country
                                     |> Result.map (\results_ -> ( country, applyProcessStep TransformStage process mixes results_ ))
@@ -348,8 +321,8 @@ applyTransportedMassImpacts requirements transportOptions mass maybeFrom maybeTo
 assembledMass : Requirements db -> Query -> Mass -> Mass
 assembledMass requirements query mass =
     query
-        |> getAssemblyOperations requirements
-        |> expandAssembly requirements.db.processes
+        |> Query.getAssemblyOperations requirements
+        |> Query.expandAssembly requirements.db.processes
         |> Result.map (List.foldl (.qtyVariationRatio >> Unit.applyQtyVariationRatio) mass)
         |> Result.withDefault mass
         |> applyDeadstockQtyVariation requirements query
@@ -399,8 +372,8 @@ compute requirements query =
                 query.items
                     |> List.map (computeItemResults requirements query.transportOptions queryQtyVariations)
                     |> RE.combine
-                    |> Result.map (List.foldr addResults emptyResults)
-                    |> Result.map (\(Results results) -> { emptyLifeCycle | production = Results { results | label = Just "Production" } })
+                    |> Result.map (List.foldr Results.add Results.empty)
+                    |> Result.map (\(Results results) -> { empty | production = Results { results | label = Just "Production" } })
                     |> Result.andThen (computeAssemblyImpacts requirements query)
                     |> Result.map (applyDeadstockToProductMass requirements query)
                     |> Result.andThen (computePackagingImpacts requirements query)
@@ -417,15 +390,15 @@ computeAssemblyImpacts : Requirements db -> Query -> LifeCycle -> Result String 
 computeAssemblyImpacts requirements ({ assembly } as query) lifeCycle =
     let
         productionMass =
-            extractMass lifeCycle.production
+            Results.extractMass lifeCycle.production
 
         operations =
-            getAssemblyOperations requirements query
+            Query.getAssemblyOperations requirements query
     in
     if List.isEmpty operations then
         Ok
             { lifeCycle
-                | assembly = emptyResults
+                | assembly = Results.empty
 
                 -- No assembly, no waste: end product mass is the same as the production mass
                 , productMass = productionMass
@@ -433,7 +406,7 @@ computeAssemblyImpacts requirements ({ assembly } as query) lifeCycle =
 
     else
         operations
-            |> expandAssembly requirements.db.processes
+            |> Query.expandAssembly requirements.db.processes
             |> Result.andThen
                 (\expandedProcesses ->
                     assemblyResultsFromMass productionMass
@@ -442,7 +415,7 @@ computeAssemblyImpacts requirements ({ assembly } as query) lifeCycle =
                             (\assemblyResults ->
                                 { lifeCycle
                                     | assembly = assemblyResults
-                                    , productMass = extractMass assemblyResults
+                                    , productMass = Results.extractMass assemblyResults
                                 }
                             )
                 )
@@ -463,7 +436,7 @@ computeDistributionImpacts ({ config } as requirements) query ({ distribution, p
         finalProductVolume =
             computeVolumeFromMass productMass
     in
-    case getDistributionProcess requirements query of
+    case Query.getDistributionProcess requirements query of
         Err (DistributionGenericError errorMessage) ->
             Err errorMessage
 
@@ -487,7 +460,7 @@ computeDistributionImpacts ({ config } as requirements) query ({ distribution, p
 
 computeElementResults : Requirements db -> TransportOptions -> Element -> Result String Results
 computeElementResults requirements transportOptions =
-    expandElement requirements.db
+    Generic.expandElement requirements.db
         >> Result.andThen
             (\{ amount, material, transforms } ->
                 amount
@@ -535,7 +508,7 @@ computeImpacts requirements transportOptions =
     .elements
         >> List.map (computeElementResults requirements transportOptions)
         >> RE.combine
-        >> Result.map (List.foldr addResults emptyResults)
+        >> Result.map (List.foldr Results.add Results.empty)
 
 
 computeItemResults : Requirements db -> TransportOptions -> List QuantityVariationRatio -> Item -> Result String Results
@@ -544,17 +517,17 @@ computeItemResults requirements transportOptions assemblyQtyVariationRatios { cu
         component_ =
             case id of
                 Just id_ ->
-                    findById id_ requirements.db.components
+                    Generic.findById id_ requirements.db.components
 
                 Nothing ->
-                    Ok emptyComponent
+                    Ok Generic.empty
     in
     component_
         |> Result.andThen
             (\component ->
                 custom
-                    |> customElements component
-                    |> scaleElementsToUnitMass requirements.db unitMass
+                    |> Item.customElements component
+                    |> Item.scaleElementsToUnitMass requirements.db unitMass
                     -- amount input is the *post-assembly* component amount; assembly losses increase
                     -- what must be produced *before* that stage, the same way transform losses do
                     |> Result.andThen
@@ -571,18 +544,18 @@ computeItemResults requirements transportOptions assemblyQtyVariationRatios { cu
                             >> RE.combine
                         )
             )
-        |> Result.map (List.foldr addResults emptyResults)
+        |> Result.map (List.foldr Results.add Results.empty)
         |> Result.map
             (\(Results { complementsImpacts, impacts, mass, materialType, items }) ->
                 Results
                     { amount = Amount.fromFloat 0
                     , complementsImpacts =
                         complementsImpacts
-                            |> List.repeat (quantityToInt quantity)
+                            |> List.repeat (Item.quantityToInt quantity)
                             |> Complement.sumComplementsResultsImpacts
                     , impacts =
                         impacts
-                            |> List.repeat (quantityToInt quantity)
+                            |> List.repeat (Item.quantityToInt quantity)
                             |> ImpactSet.sumImpacts
                     , items = items
                     , label =
@@ -596,10 +569,10 @@ computeItemResults requirements transportOptions assemblyQtyVariationRatios { cu
                                     |> Result.withDefault Nothing
                     , mass =
                         mass
-                            |> List.repeat (quantityToInt quantity)
+                            |> List.repeat (Item.quantityToInt quantity)
                             |> Quantity.sum
                     , materialType = materialType
-                    , quantity = quantityToInt quantity
+                    , quantity = Item.quantityToInt quantity
                     , stage = Nothing
                     }
             )
@@ -620,7 +593,7 @@ computeMaterialResults amount process =
                 |> Maybe.withDefault Complement.emptyComplementsResultsImpacts
 
         mass =
-            massFromProcess amount process
+            Generic.massFromProcess amount process
 
         materialType =
             Process.getMaterialTypes process
@@ -664,7 +637,7 @@ we don't apply energy mixes or compute transports from their output mass here.
 computePackagingImpacts : Requirements db -> Query -> LifeCycle -> Result String LifeCycle
 computePackagingImpacts { db } { packagings } lifeCycle =
     packagings
-        |> expandPackagings db.processes
+        |> Query.expandPackagings db.processes
         |> Result.map
             (\expandedQuantifiedProcesses ->
                 { lifeCycle
@@ -683,11 +656,11 @@ computeScoring : Definitions -> LifeCycle -> Scoring
 computeScoring definitions lifeCycle =
     let
         ( totalImpacts, totalMass, complementImpacts ) =
-            ( extractImpacts lifeCycle.production
+            ( Results.extractImpacts lifeCycle.production
             , lifeCycle.productMass
               -- New metadata complements should always be added and not substracted as before, that’s why we negate it
               -- here to stay compatible with the current implementations for Ecosystemic Services
-            , extractComplementsImpacts lifeCycle.production
+            , Results.extractComplementsImpacts lifeCycle.production
                 |> Complement.mergeComplementsResultsImpacts
                 |> ImpactSet.getImpact Definition.Ecs
             )
@@ -867,8 +840,8 @@ computeTransports ({ config, db } as requirements) ({ assembly, transportOptions
                     (transportElements <|
                         \( quantity, expandedElement, elementResults ) ->
                             -- element masses are per unit; scale by the parent item quantity
-                            extractMass elementResults
-                                |> Quantity.multiplyBy (toFloat (quantityToInt quantity))
+                            Results.extractMass elementResults
+                                |> Quantity.multiplyBy (toFloat (Item.quantityToInt quantity))
                                 |> computeTransportedMassImpacts requirements
                                     -- Notes:
                                     --   - air transport is always disabled before assembly
@@ -877,26 +850,26 @@ computeTransports ({ config, db } as requirements) ({ assembly, transportOptions
                                         | byAir = Split.zero
                                         , cooling = Just (Process.isTransportedCooled expandedElement.material.process)
                                     }
-                                    (getFinalElementCountry expandedElement)
+                                    (Generic.getFinalElementCountry expandedElement)
                                     maybeAssemblyCountry
                     )
                     -- toDistribution
                     (lifeCycle.productMass
                         |> computeTransportedMassImpacts requirements
-                            { transportOptions | cooling = Just (getTransportCooling requirements query) }
+                            { transportOptions | cooling = Just (Query.getTransportCooling requirements query) }
                             maybeAssemblyCountry
                             (Just config.distribution.country)
                     )
         )
-        (query.items |> expandItems db |> Result.andThen (getResultedElementList lifeCycle.production))
+        (query.items |> Item.expandItems db |> Result.andThen (getResultedElementList lifeCycle.production))
         (Country.resolveMaybe assembly.country db.countries)
         |> RE.join
 
 
 computeUseImpacts : Requirements db -> Query -> LifeCycle -> Result String LifeCycle
 computeUseImpacts ({ config, db } as requirements) query lifeCycle =
-    getConsumptions requirements query
-        |> expandConsumptions db.processes
+    Query.getConsumptions requirements query
+        |> Query.expandConsumptions db.processes
         |> Result.map
             (\expandedQuantifiedProcesses ->
                 { lifeCycle
@@ -919,24 +892,24 @@ computeUseImpacts ({ config, db } as requirements) query lifeCycle =
             )
 
 
+empty : LifeCycle
+empty =
+    { assembly = Results.empty
+    , distribution = emptyDistributionResults
+    , endOfLife = ImpactSet.empty
+    , packaging = []
+    , productMass = Quantity.zero
+    , production = Results.empty
+    , transports = emptyLifeCycleTransports
+    , use = []
+    }
+
+
 emptyDistributionResults : DistributionResults
 emptyDistributionResults =
     { impacts = ImpactSet.empty
     , process = Nothing
     , volume = Quantity.zero
-    }
-
-
-emptyLifeCycle : LifeCycle
-emptyLifeCycle =
-    { assembly = emptyResults
-    , distribution = emptyDistributionResults
-    , endOfLife = ImpactSet.empty
-    , packaging = []
-    , productMass = Quantity.zero
-    , production = emptyResults
-    , transports = emptyLifeCycleTransports
-    , use = []
     }
 
 
@@ -947,11 +920,31 @@ emptyLifeCycleTransports =
     }
 
 
+encode : Maybe Trigram -> LifeCycle -> Encode.Value
+encode maybeTrigram lifeCycle =
+    Encode.object
+        [ ( "endOfLife"
+          , case maybeTrigram of
+                Just trigram ->
+                    lifeCycle.endOfLife
+                        |> ImpactSet.getImpact trigram
+                        |> Impact.encode
+
+                Nothing ->
+                    ImpactSet.encode lifeCycle.endOfLife
+          )
+        , ( "distribution", encodeLifeCycleDistribution lifeCycle.distribution )
+        , ( "production", Results.encode maybeTrigram lifeCycle.production )
+        , ( "transport", encodeLifeCycleTransport lifeCycle.transports )
+        , ( "use", Encode.list ImpactSet.encode lifeCycle.use )
+        ]
+
+
 encodeApiComposition : Maybe Unit.Ratio -> Query -> LifeCycle -> Encode.Value
 encodeApiComposition maybeDurability query lifeCycle =
     List.map2 (encodeApiCompositionItem maybeDurability)
         query.items
-        (extractItems lifeCycle.production)
+        (Results.extractItems lifeCycle.production)
         |> Encode.list identity
 
 
@@ -959,7 +952,7 @@ encodeApiCompositionItem : Maybe Unit.Ratio -> Item -> Results -> Encode.Value
 encodeApiCompositionItem maybeDurability item (Results results) =
     let
         impacts =
-            getTotalImpacts (Results results)
+            Results.getTotalImpacts (Results results)
                 |> applyDurabilityToImpacts maybeDurability
 
         complements =
@@ -967,7 +960,7 @@ encodeApiCompositionItem maybeDurability item (Results results) =
                 |> applyDurabilityToComplements maybeDurability
     in
     EU.optionalPropertiesObject
-        [ ( "id", item.id |> Maybe.map encodeId )
+        [ ( "id", item.id |> Maybe.map Generic.encodeId )
         , ( "name", results.label |> Maybe.map Encode.string )
         , ( "quantity", results.quantity |> Encode.int |> Just )
         , ( "mass", results.mass |> Mass.inKilograms |> Encode.float |> Just )
@@ -996,7 +989,7 @@ encodeApiResponse definitions query lifeCycle =
                 |> applyDurabilityToImpacts query.durability
 
         complements =
-            extractComplementsImpacts lifeCycle.production
+            Results.extractComplementsImpacts lifeCycle.production
                 |> applyDurabilityToComplements query.durability
     in
     [ ( "productMass"
@@ -1055,7 +1048,7 @@ encodeApiSubscores definitions maybeDurability lifeCycleImpacts lifeCycle =
             ImpactSet.toProtectionAreas definitions lifeCycleImpacts
 
         complements =
-            extractComplementsImpacts lifeCycle.production
+            Results.extractComplementsImpacts lifeCycle.production
                 |> Complement.mergeComplementsResultsImpacts
                 |> ImpactSet.getImpact Definition.Ecs
 
@@ -1070,26 +1063,6 @@ encodeApiSubscores definitions maybeDurability lifeCycleImpacts lifeCycle =
         , ( "health", getEcs areas.health )
         , ( "resources", getEcs areas.resources )
         , ( "complements", getEcs complements )
-        ]
-
-
-encodeLifeCycle : Maybe Trigram -> LifeCycle -> Encode.Value
-encodeLifeCycle maybeTrigram lifeCycle =
-    Encode.object
-        [ ( "endOfLife"
-          , case maybeTrigram of
-                Just trigram ->
-                    lifeCycle.endOfLife
-                        |> ImpactSet.getImpact trigram
-                        |> Impact.encode
-
-                Nothing ->
-                    ImpactSet.encode lifeCycle.endOfLife
-          )
-        , ( "distribution", encodeLifeCycleDistribution lifeCycle.distribution )
-        , ( "production", encodeResults maybeTrigram lifeCycle.production )
-        , ( "transport", encodeLifeCycleTransport lifeCycle.transports )
-        , ( "use", Encode.list ImpactSet.encode lifeCycle.use )
         ]
 
 
@@ -1125,7 +1098,7 @@ errors =
 deadstockQtyVariation : Requirements db -> Query -> QuantityVariationRatio
 deadstockQtyVariation requirements query =
     query
-        |> getDeadstocks requirements
+        |> Query.getDeadstocks requirements
         |> Unit.wasteToQtyVariation
 
 
@@ -1138,8 +1111,8 @@ assembly losses.
 getQueryQtyVariations : Requirements db -> Query -> Result String (List QuantityVariationRatio)
 getQueryQtyVariations ({ db } as requirements) query =
     query
-        |> getAssemblyOperations requirements
-        |> expandAssembly db.processes
+        |> Query.getAssemblyOperations requirements
+        |> Query.expandAssembly db.processes
         |> Result.map
             (\operations ->
                 (operations |> List.map .qtyVariationRatio)
@@ -1152,17 +1125,17 @@ getQueryQtyVariations ({ db } as requirements) query =
 -}
 getElementResult : ( Index, Index ) -> Results -> Result String Results
 getElementResult ( itemIndex, elementIndex ) productionResults =
-    extractItems productionResults
+    Results.extractItems productionResults
         |> LE.getAt itemIndex
         |> Result.fromMaybe errors.itemNotFound
-        |> Result.andThen (extractItems >> LE.getAt elementIndex >> Result.fromMaybe errors.elementNotFound)
+        |> Result.andThen (Results.extractItems >> LE.getAt elementIndex >> Result.fromMaybe errors.elementNotFound)
 
 
 getEndOfLifeDetailedImpacts : Requirements db -> Bool -> LifeCycle -> DetailedEndOfLifeImpacts
 getEndOfLifeDetailedImpacts { config, sector } recyclable lifeCycle =
     let
         productionMass =
-            extractMass lifeCycle.production
+            Results.extractMass lifeCycle.production
 
         -- Note: Assembly losses and dead stock increase each element's incoming mass, so
         -- `productionMass` is the mass before those losses. End-of-life impacts are per material
@@ -1190,7 +1163,7 @@ getEndOfLifeDetailedImpacts { config, sector } recyclable lifeCycle =
             )
     in
     lifeCycle.production
-        |> getMaterialDistribution
+        |> Results.getMaterialDistribution
         |> AnyDict.map
             (\materialCategory mass ->
                 let
@@ -1308,11 +1281,11 @@ loadEnergyMixes config =
 stagesImpacts : LifeCycle -> Stages (Maybe Impacts)
 stagesImpacts lifeCycle =
     lifeCycle.production
-        |> extractItems
+        |> Results.extractItems
         -- component level
-        |> List.concatMap extractItems
+        |> List.concatMap Results.extractItems
         -- element level
-        |> List.concatMap extractItems
+        |> List.concatMap Results.extractItems
         |> List.foldl
             (\(Results { impacts, stage }) acc ->
                 case stage of
@@ -1333,7 +1306,7 @@ stagesImpacts lifeCycle =
             )
             { assembly =
                 lifeCycle.assembly
-                    |> extractImpacts
+                    |> Results.extractImpacts
                     |> (\impacts ->
                             if impacts == ImpactSet.empty then
                                 Nothing
@@ -1355,9 +1328,9 @@ stagesImpacts lifeCycle =
 sumLifeCycleImpacts : LifeCycle -> Impacts
 sumLifeCycleImpacts lifeCycle =
     ImpactSet.sumImpacts
-        [ extractImpacts lifeCycle.production
-        , extractComplementsImpacts lifeCycle.production |> Complement.mergeComplementsResultsImpacts
-        , extractImpacts lifeCycle.assembly
+        [ Results.extractImpacts lifeCycle.production
+        , Results.extractComplementsImpacts lifeCycle.production |> Complement.mergeComplementsResultsImpacts
+        , Results.extractImpacts lifeCycle.assembly
         , lifeCycle.distribution.impacts
         , lifeCycle.endOfLife
         , lifeCycle.packaging |> ImpactSet.sumImpacts

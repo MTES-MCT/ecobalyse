@@ -302,7 +302,7 @@ toGenericResults : Request -> Db -> GenericSector -> GenericQuery.Query -> LifeC
 toGenericResults request db genericSector query lifeCycle =
     EU.optionalPropertiesObject
         ([ ( "webUrl", toGenericWebUrl request genericSector query |> Encode.string |> Just )
-         , ( "description", GenericQuery.queryToString db query |> Result.toMaybe |> Maybe.map Encode.string )
+         , ( "description", GenericQuery.toString db query |> Result.toMaybe |> Maybe.map Encode.string )
          , ( "query", GenericQuery.encode query |> Just )
          ]
             ++ (lifeCycle

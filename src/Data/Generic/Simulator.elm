@@ -14,7 +14,7 @@ import Data.Stages as Stages
 
 compute : Generic.Requirements Db -> Query.Query -> Result String LifeCycle
 compute requirements =
-    Query.validateQuery requirements
+    Query.validate requirements
         >> Result.andThen (LifeCycle.compute requirements)
 
 

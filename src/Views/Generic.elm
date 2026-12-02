@@ -249,7 +249,7 @@ viewDebug config query lifeCycle =
                     [ h5 [] [ text "Results" ]
                     , pre [ class "p-2 bg-light" ]
                         [ lifeCycle
-                            |> LifeCycle.encodeLifeCycle (Just Definition.Ecs)
+                            |> LifeCycle.encode (Just Definition.Ecs)
                             |> Encode.encode 2
                             |> text
                         ]
@@ -693,7 +693,7 @@ assemblyView ({ db, impact, query, sector } as config) lifeCycle =
                                                     lifeCycle.assembly
                                                         |> Results.extractItems
                                                         |> LE.getAt index
-                                                        |> Maybe.withDefault Results.emptyResults
+                                                        |> Maybe.withDefault Results.empty
                                             in
                                             tr []
                                                 [ td [ class "ps-3 align-middle w-100" ]

@@ -13,7 +13,7 @@ module Data.Generic.Query exposing
     , empty
     , emptyAssembly
     , encode
-    , encodeBase64Query
+    , encodeBase64
     , expandAssembly
     , expandConsumptions
     , expandPackagings
@@ -27,14 +27,14 @@ module Data.Generic.Query exposing
     , getTransportCooling
     , mapItems
     , packaging
-    , parseBase64Query
-    , queryToString
+    , parseBase64
     , removeAssemblyOperation
     , removeConsumption
     , removePackaging
     , setQueryItems
     , setTransportByAir
     , setTransportCooling
+    , toString
     , tryMapItems
     , updateAssemblyCountry
     , updateConsumptionAmount
@@ -43,7 +43,7 @@ module Data.Generic.Query exposing
     , updatePackagingAmount
     , updateProduct
     , updateRecyclable
-    , validateQuery
+    , validate
     )
 
 import Base64
@@ -51,23 +51,18 @@ import Data.Common.DecodeUtils as DU
 import Data.Common.EncodeUtils as EU
 import Data.Country as Country
 import Data.Country.Code as CountryCode
-import Data.Generic
+import Data.Generic as Generic
     exposing
         ( DataContainer
         , Requirements
-        , amountProcessToString
         )
 import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Generic.Config as Config
 import Data.Generic.Consumption as Consumption exposing (Consumption)
-import Data.Generic.Item
+import Data.Generic.Item as Item
     exposing
         ( Index
         , Item
-        , decodeItem
-        , encodeItem
-        , itemsToString
-        , validateItem
         )
 import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Process as Process exposing (Process)
@@ -216,7 +211,7 @@ decode processes =
                     |> DU.strictOptional "consumptions" (Decode.list (decodeConsumption processes))
                     |> DU.strictOptional "distribution" Process.decodeId
                     |> DU.strictOptional "durability" Unit.decodeRatio
-                    |> Decode.required "components" (Decode.list decodeItem)
+                    |> Decode.required "components" (Decode.list Item.decode)
                     |> Decode.optional "packagings" (Decode.list decodePackaging) []
                     |> DU.strictOptional "product" ProductCategory.decodeId
                     |> Decode.optional "recyclable" Decode.bool True
@@ -290,7 +285,7 @@ encode query =
             else
                 encodeAssembly query.assembly |> Just
           )
-        , ( "components", query.items |> Encode.list encodeItem |> Just )
+        , ( "components", query.items |> Encode.list Item.encode |> Just )
         , ( "consumptions", query.consumptions |> Maybe.map (Encode.list Consumption.encode) )
         , ( "distribution", query.distribution |> Maybe.map Process.encodeId )
         , ( "durability", query.durability |> Maybe.map Unit.encodeRatio )
@@ -319,8 +314,8 @@ encodeAssembly assembly =
             ]
 
 
-encodeBase64Query : Query -> String
-encodeBase64Query =
+encodeBase64 : Query -> String
+encodeBase64 =
     encode >> Encode.encode 0 >> Base64.encode
 
 
@@ -540,8 +535,8 @@ packaging amount =
     QuantifiedProcess amount >> Packaging
 
 
-parseBase64Query : Parser (Maybe Query -> a) a
-parseBase64Query =
+parseBase64 : Parser (Maybe Query -> a) a
+parseBase64 =
     Parser.custom "QUERY" <|
         decodeBase64Query
             >> Result.toMaybe
@@ -551,7 +546,7 @@ parseBase64Query =
 quantifiedProcessesToString : String -> List ExpandedQuantifiedProcess -> String
 quantifiedProcessesToString label processes =
     processes
-        |> List.map (\{ amount, process } -> amountProcessToString amount process)
+        |> List.map (\{ amount, process } -> Generic.amountProcessToString amount process)
         |> String.join ", "
         |> (++) (label ++ "\u{00A0}: ")
 
@@ -626,7 +621,7 @@ queryItemsToString db items =
         Ok Nothing
 
     else
-        itemsToString db items
+        Item.itemsToString db items
             |> Result.map Just
 
 
@@ -649,19 +644,6 @@ queryProductToString db maybeProductId =
 
         Nothing ->
             Ok Nothing
-
-
-queryToString : DataContainer db -> Query -> Result String String
-queryToString db query =
-    [ queryProductToString db query.product
-    , queryItemsToString db query.items
-    , queryAssemblyToString db query.assembly
-    , queryPackagingsToString db query.packagings
-    , queryDistributionToString db query.distribution
-    , queryConsumptionsToString db query.consumptions
-    ]
-        |> RE.combine
-        |> Result.map (List.filterMap identity >> String.join ", ")
 
 
 removeAssemblyOperation : Requirements db -> Index -> Query -> Query
@@ -730,6 +712,19 @@ setTransportByAir byAir ({ transportOptions } as query) =
 setTransportCooling : Bool -> Query -> Query
 setTransportCooling cooling ({ transportOptions } as query) =
     { query | transportOptions = { transportOptions | cooling = Just cooling } }
+
+
+toString : DataContainer db -> Query -> Result String String
+toString db query =
+    [ queryProductToString db query.product
+    , queryItemsToString db query.items
+    , queryAssemblyToString db query.assembly
+    , queryPackagingsToString db query.packagings
+    , queryDistributionToString db query.distribution
+    , queryConsumptionsToString db query.consumptions
+    ]
+        |> RE.combine
+        |> Result.map (List.filterMap identity >> String.join ", ")
 
 
 {-| Update a list of component items that may fail
@@ -819,6 +814,25 @@ updatePackagingAmount index amount query =
 updateRecyclable : Bool -> Query -> Query
 updateRecyclable recyclable query =
     { query | recyclable = recyclable }
+
+
+validate : Requirements db -> Query -> Result String Query
+validate ({ db } as requirements) query =
+    Ok Query
+        |> RE.andMap (validateAssembly requirements query)
+        |> RE.andMap
+            (getConsumptions requirements query
+                |> RE.combineMap (validateConsumption requirements)
+                |> Result.map (always query.consumptions)
+            )
+        |> RE.andMap (validateDistribution requirements (getDistributionProcessId requirements query))
+        |> RE.andMap (validateDurability requirements query.durability)
+        |> RE.andMap (query.items |> RE.combineMap (Item.validate db.components))
+        |> RE.andMap (query.packagings |> RE.combineMap (validatePackaging requirements))
+        |> RE.andMap (validateProduct requirements query.product)
+        |> RE.andMap (Ok query.recyclable)
+        |> RE.andMap (Ok query.transportOptions)
+        |> Result.mapError (\s -> "Requête invalide\u{202F}: " ++ s)
 
 
 validateAssembly : Requirements db -> Query -> Result String Assembly
@@ -943,25 +957,6 @@ validateQuantifiedProcess requirements quantifiedProcess =
     Ok QuantifiedProcess
         |> RE.andMap (Amount.validate quantifiedProcess.amount)
         |> RE.andMap (validateProcessId requirements quantifiedProcess.processId)
-
-
-validateQuery : Requirements db -> Query -> Result String Query
-validateQuery ({ db } as requirements) query =
-    Ok Query
-        |> RE.andMap (validateAssembly requirements query)
-        |> RE.andMap
-            (getConsumptions requirements query
-                |> RE.combineMap (validateConsumption requirements)
-                |> Result.map (always query.consumptions)
-            )
-        |> RE.andMap (validateDistribution requirements (getDistributionProcessId requirements query))
-        |> RE.andMap (validateDurability requirements query.durability)
-        |> RE.andMap (query.items |> RE.combineMap (validateItem db.components))
-        |> RE.andMap (query.packagings |> RE.combineMap (validatePackaging requirements))
-        |> RE.andMap (validateProduct requirements query.product)
-        |> RE.andMap (Ok query.recyclable)
-        |> RE.andMap (Ok query.transportOptions)
-        |> Result.mapError (\s -> "Requête invalide\u{202F}: " ++ s)
 
 
 validateProduct : Requirements db -> Maybe ProductCategory.Id -> Result String (Maybe ProductCategory.Id)

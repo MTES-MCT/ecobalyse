@@ -267,7 +267,7 @@ elementCompositionRows config targetElement expandedElement itemResults elementR
         materialResults =
             stageItems
                 |> LE.find (Results.extractStage >> (==) (Just Results.MaterialStage))
-                |> Maybe.withDefault Results.emptyResults
+                |> Maybe.withDefault Results.empty
 
         transformsResults =
             stageItems
@@ -675,7 +675,7 @@ transformProcessRows config cooling targetElement transformsResults transforms =
                     transformResult =
                         transformsResults
                             |> LE.getAt transformIndex
-                            |> Maybe.withDefault Results.emptyResults
+                            |> Maybe.withDefault Results.empty
 
                     -- note: outbound transport from the raw material step is rendered in the material section
                     inboundTransport =
@@ -688,7 +688,7 @@ transformProcessRows config cooling targetElement transformsResults transforms =
                                     previousMass =
                                         transformsResults
                                             |> LE.getAt (index - 1)
-                                            |> Maybe.withDefault Results.emptyResults
+                                            |> Maybe.withDefault Results.empty
                                             |> Results.extractMass
 
                                     previousCountry =
@@ -777,7 +777,7 @@ view ({ lifeCycle, query } as config) ( _, itemIndex ) =
                 Just expandedItem ->
                     Results.extractItems lifeCycle.production
                         |> LE.getAt itemIndex
-                        |> Maybe.withDefault Results.emptyResults
+                        |> Maybe.withDefault Results.empty
                         |> itemCompositionModalBody config ( expandedItem.component, itemIndex ) expandedItem
 
                 Nothing ->
