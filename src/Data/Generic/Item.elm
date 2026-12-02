@@ -47,12 +47,11 @@ import Data.Generic.Component as Component
         ( Component
         , Element
         , ExpandedElement
-        , Id(..)
+        , Id
         )
 import Data.Process as Process exposing (Process)
 import Data.Process.Category as Category exposing (Category)
 import Data.Unit as Unit
-import Data.Uuid as Uuid
 import Json.Decode as Decode exposing (Decoder)
 import Json.Decode.Extra as DE
 import Json.Decode.Pipeline as Decode
@@ -233,7 +232,7 @@ decode : Decoder Item
 decode =
     Decode.succeed Item
         |> Decode.custom decodeItemCustom
-        |> DU.strictOptional "id" (Decode.map Id Uuid.decoder)
+        |> DU.strictOptional "id" Component.decodeId
         |> Decode.required "quantity" decodeQuantity
         |> DU.strictOptional "unitMass" Component.decodeUnitMass
 
