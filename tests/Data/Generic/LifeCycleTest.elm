@@ -557,14 +557,14 @@ suite =
                             )
                         , suiteFromResult3 "should apply dead stock after assembly losses"
                             -- fixtures
-                            ("T-shirt/Polo" |> findProductCategoryByLabel requirements)
+                            ("T-shirt/Polo" |> GTU.findProductCategoryByLabel requirements)
                             ("Pied 70 cm (plein bois)" |> findComponentByName requirements)
-                            ("Fake assembly process with 50% waste" |> findProcessByLabel requirements)
+                            ("Fake assembly process with 50% waste" |> GTU.findProcessByLabel requirements)
                             -- tests
                             (\deadstockCategory component halfWaste ->
                                 [ suiteFromResult "should compute the lifecycle"
                                     (LifeCycle.compute requirements
-                                        { emptyQuery
+                                        { empty
                                             | assembly = { emptyAssembly | operations = Just [ halfWaste.id, halfWaste.id ] }
                                             , items = [ Item.createItem component.id ]
                                             , product = Just deadstockCategory.id

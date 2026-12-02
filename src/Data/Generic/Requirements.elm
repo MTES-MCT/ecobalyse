@@ -13,7 +13,7 @@ import Data.Sector exposing (Sector)
 import Data.Transport as Transport
 
 
-{-| A Db-like interface holding components and processes
+{-| A Db-like interface.
 -}
 type alias DataContainer db =
     { db

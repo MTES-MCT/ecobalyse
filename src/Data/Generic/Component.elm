@@ -63,11 +63,8 @@ type alias Component =
 
 
 {-| A Db-like interface holding countries and processes.
-
-Note: `Data.Generic.Requirements.DataContainer` can't be used here to prevent circular imports.
-
 -}
-type alias DataContainer db =
+type alias Db db =
     { db
         | countries : List Country
         , processes : List Process
@@ -271,7 +268,7 @@ elementToString processes element =
         |> Result.map (amountProcessToString element.amount)
 
 
-elementsToString : DataContainer db -> Component -> Result String String
+elementsToString : Db db -> Component -> Result String String
 elementsToString db component =
     component.elements
         |> RE.combineMap (elementToString db.processes)
@@ -329,7 +326,7 @@ encodeTransform transform =
 
 {-| Turn an Element to an ExpandedElement
 -}
-expandElement : DataContainer db -> Element -> Result String ExpandedElement
+expandElement : Db db -> Element -> Result String ExpandedElement
 expandElement ({ countries, processes } as db) { amount, material, transforms } =
     Ok (ExpandedElement amount)
         |> RE.andMap
@@ -342,14 +339,14 @@ expandElement ({ countries, processes } as db) { amount, material, transforms } 
 
 {-| Take a list of elements and resolve them with fully qualified processes
 -}
-expandElements : DataContainer db -> List Element -> Result String (List ExpandedElement)
+expandElements : Db db -> List Element -> Result String (List ExpandedElement)
 expandElements db =
     RE.combineMap (expandElement db)
 
 
 {-| Turn a list of localized processes into expanded localized processes
 -}
-expandTransforms : DataContainer db -> List LocalizedProcess -> Result String (List ExpandedLocalizedProcess)
+expandTransforms : Db db -> List LocalizedProcess -> Result String (List ExpandedLocalizedProcess)
 expandTransforms { countries, processes } =
     List.map
         (\{ country, id } ->
@@ -370,7 +367,7 @@ findById id =
 
 {-| Compute the mass of an element, as implied by its amount and process
 -}
-getElementMass : DataContainer db -> Element -> Result String Mass
+getElementMass : Db db -> Element -> Result String Mass
 getElementMass db element =
     expandElement db element
         |> Result.map (\{ amount, material } -> massFromProcess amount material.process)
@@ -426,7 +423,7 @@ nonLocalizedProcess id =
     { country = Nothing, id = id }
 
 
-toSearchableString : DataContainer db -> Component -> String
+toSearchableString : Db db -> Component -> String
 toSearchableString db component =
     String.join " "
         [ component.id |> Maybe.map idToString |> Maybe.withDefault ""
