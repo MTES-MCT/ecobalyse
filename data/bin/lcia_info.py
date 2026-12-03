@@ -10,13 +10,12 @@ from bw2data.project import projects
 
 from common import get_normalization_weighting_factors
 from common.export import (
-    IMPACTS_JSON,
     display_changes,
     display_changes_table,
     get_changes,
 )
+from common.impacts import IMPACTS_JSON, main_method
 from common.impacts import impacts as impacts_py
-from common.impacts import main_method
 from config import settings
 from ecobalyse_data.bw.analyzer import print_recursive_calculation
 from ecobalyse_data.bw.search import search_one

@@ -4,12 +4,11 @@ from common import (
     get_normalization_weighting_factors,
 )
 from common.export import (
-    IMPACTS_JSON,
     display_changes_from_json,
     export_processes_to_dir,
 )
+from common.impacts import IMPACTS_JSON, main_method
 from common.impacts import impacts as impacts_py
-from common.impacts import main_method
 from ecobalyse_data.computation import compute_processes_for_activities
 from ecobalyse_data.logging import logger
 from models.process import Process, Scope

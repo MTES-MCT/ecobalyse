@@ -1,6 +1,51 @@
-from config import settings
+"""Environmental impacts definitions.
+
+The single source of truth is `public/data/impacts.json`, the file served to the
+frontend: trigrams, corrections and normalization/weighting factors all come
+from it. To add an impact, declare it in that JSON file; the only thing left to
+do here is to map it to a Brightway method category (`impacts` below) if it is
+computed by Brightway.
+"""
+
+import json
+
+from frozendict import deepfreeze
+
+from config import DATA_ROOT_DIR, settings
+
+IMPACTS_FILE = DATA_ROOT_DIR / settings.frontend_data_dir / settings.impacts_file
+
+with open(IMPACTS_FILE) as f:
+    IMPACTS_JSON = deepfreeze(json.load(f))
+
+# Every exposed impact, in the JSON file order
+IMPACT_TRIGRAMS: tuple[str, ...] = tuple(IMPACTS_JSON)
+
+# Aggregated impacts, computed from the other ones with `calculate_aggregate`
+AGGREGATED_IMPACTS: frozenset[str] = frozenset({"ecs"})
+
+# Corrected impacts, computed from sub-impacts with `correct_process_impacts`
+CORRECTIONS = {
+    trigram: definition["correction"]
+    for trigram, definition in IMPACTS_JSON.items()
+    if "correction" in definition
+}
+
+# Sub-impacts only exist while computing the corrected impacts
+SUB_IMPACTS: frozenset[str] = frozenset(
+    item["sub-impact"] for correction in CORRECTIONS.values() for item in correction
+)
+
+# Impacts Brightway has to compute: the ones that are neither aggregated nor
+# corrected, plus the sub-impacts needed by the corrections
+COMPUTED_IMPACTS: frozenset[str] = (
+    frozenset(IMPACT_TRIGRAMS) - AGGREGATED_IMPACTS - frozenset(CORRECTIONS)
+) | SUB_IMPACTS
 
 main_method = settings.bw.method
+
+# Mapping between computed impacts and Brightway method categories. Its keys
+# must be exactly `COMPUTED_IMPACTS`, see `data/tests/test_impacts.py`.
 impacts = {
     "acd": (main_method, "Acidification"),
     "ozd": (main_method, "Ozone depletion"),

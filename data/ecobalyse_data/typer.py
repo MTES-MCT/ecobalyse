@@ -1,9 +1,8 @@
 import bw2data
 import typer
 
-from common.export import IMPACTS_JSON
+from common.impacts import IMPACTS_JSON, main_method
 from common.impacts import impacts as impacts_py
-from common.impacts import main_method
 
 
 def bw_databases_validation(values: list[str] | None):

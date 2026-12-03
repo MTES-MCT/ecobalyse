@@ -35,8 +35,7 @@ from common import (
     correct_process_impacts,
     get_normalization_weighting_factors,
 )
-from common.export import IMPACTS_JSON
-from common.impacts import impacts
+from common.impacts import CORRECTIONS, IMPACTS_JSON, impacts
 from config import DATA_ROOT_DIR, settings
 from ecobalyse_data import s3
 from ecobalyse_data.bw.migration import (
@@ -102,7 +101,6 @@ UnitTable = dict[str, tuple[str, float]]
 # what a phase says of itself, before it starts and once it is over
 Phase = Callable[[str], None]
 TRIGRAMS = {category: trigram for trigram, (_, category) in impacts.items()}
-CORRECTIONS = {k: v["correction"] for k, v in IMPACTS_JSON.items() if "correction" in v}
 FACTORS = get_normalization_weighting_factors(IMPACTS_JSON)
 PROCESSES = (
     DATA_ROOT_DIR / settings.frontend_data_dir / settings.processes_merged_impacts_file

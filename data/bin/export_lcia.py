@@ -12,9 +12,8 @@ from bw2data.project import projects
 from common import (
     get_normalization_weighting_factors,
 )
-from common.export import IMPACTS_JSON
+from common.impacts import IMPACTS_JSON, main_method
 from common.impacts import impacts as impacts_py
-from common.impacts import main_method
 from config import settings
 from ecobalyse_data.computation import compute_process_for_bw_activity
 from ecobalyse_data.logging import logger
