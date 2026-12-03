@@ -1,11 +1,14 @@
 [
   {
     "category": "",
-    "id": "1af770f9-eae4-4140-ba15-225f068fed8e",
+    "id": "25546d29-2a47-445c-87bd-6560d142e8c7",
     "name": "Lave-linge hublot 7kg, ClasseEE : D, réparabilité : 3/10 - Asie",
     "query": {
       "assembly": {
-        "country": "RAS"
+        "country": "RAS",
+        "operations": [
+          "c51ab87d-f368-4704-a5ec-7ea17ba87d46"
+        ]
       },
       "components": [
         {
