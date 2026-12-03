@@ -15153,6 +15153,22 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
+    "categories": ["material", "material_type:synthetic_fibers"],
+    "comment": "Upcycled material. Manufacturing impact is null. See usage modalities at this link : https://fabrique-numerique.gitbook.io/ecobalyse/methodes-tous-secteurs/surcyclage-upcycling",
+    "displayName": "Pièce remanufacturée",
+    "elecKwh": 0,
+    "heatMJ": 0,
+    "id": "d05cf6c9-93f8-4cc4-9959-77b712f2ba9f",
+    "impacts": { "ecs": 0 },
+    "location": null,
+    "massPerUnit": null,
+    "qtyVariationRatio": 1.0,
+    "scopes": ["textile"],
+    "source": "Ecobalyse_manual_lcia",
+    "unit": "kg"
+  },
+  {
+    "activityName": "This process is not linked to a Brightway activity",
     "categories": ["material", "textile_material", "material_type:organic_fibers"],
     "comment": "corr1: Données Base Impacts 2.01 uuid_bi=2b24abb0-c1ec-4298-9b58-350904a26104 auquel a été retranché l'impact de la filature\nAncien identifiant (12/2024): 9c6ab710-4a08-c720-cede-24428a013fda.",
     "displayName": "Production de coton recyclé (déchets de production)",
