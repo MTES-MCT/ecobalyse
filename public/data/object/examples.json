@@ -4,6 +4,7 @@
     "id": "25546d29-2a47-445c-87bd-6560d142e8c6",
     "name": "Lave-linge hublot 7kg, ClasseEE : A, réparabilité : 8/10 - France",
     "query": {
+      "assembly": { "country": "FR", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
       "components": [
         {
           "id": "2ca21a17-7090-4ad0-ab7f-e83e9f48020b",
