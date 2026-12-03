@@ -930,8 +930,39 @@
       }
     ],
     "id": "10779a79-f0fc-4f05-9f4d-6a7f2b8d9cc4",
-    "name": "Câble électrique, 2phases+terre, 1.5mm², 1 mètre",
-    "scopes": ["veli"]
+    "name": "Câble électrique domestique, 2phases+terre, 1.5mm², 1 mètre",
+    "scopes": ["object", "veli"]
+  },
+  {
+    "comment": "Câble électrique de type H05VVF 3G1.5mm², section 7.4mm, 110g/m (isolant PVC). Adapté pour une puissance jusqu'à 2.5kW pour 20m max",
+    "elements": [
+      {
+        "amount": 0.36,
+        "material": { "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+        "transforms": [
+          { "country": "FR", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+        ]
+      },
+      {
+        "amount": 0.64,
+        "material": { "country": "FR", "id": "169294d5-93d5-4856-b3f0-13ccb5e261b6" },
+        "transforms": [
+          { "country": "FR", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+        ]
+      }
+    ],
+    "id": "10779a79-f0fc-4f05-9f4d-6a7f2b8d9cc5",
+    "name": "Câble électrique, 1 kg",
+    "scopes": ["object", "veli"]
+  },
+  {
+    "comment": "Cellule photovoltaïque pour équipement domestique ou véhicule. Le système de fixation doit être comptabilisé séparément.",
+    "elements": [
+      { "amount": 0.018, "material": { "id": "a80dba1a-404d-4f21-bdde-d3c61c3fcfc4" } }
+    ],
+    "id": "c33f0309-95b1-4da8-9b1e-bc6845fcf88b",
+    "name": "Cellule photovoltaïque, 10 Wc",
+    "scopes": ["object", "veli"]
   },
   {
     "comment": "Composition moyenne pour l'ensemble des composants non détaillés",
@@ -967,7 +998,7 @@
       }
     ],
     "id": "82f868be-ac18-4d96-b6bb-6bed7a65e737",
-    "name": "Fibre de carbone (plastique renforcé fibre de carbone)",
+    "name": "Plastique renforcé fibre de carbone",
     "scopes": ["furniture", "object", "veli"]
   },
   {

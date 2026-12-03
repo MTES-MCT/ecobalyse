@@ -1,0 +1,16 @@
+{
+  "activityName": "Photovoltaic cell, 1kg",
+  "categories": ["material", "material_type:other"],
+  "comment": "This inventory aims to model PV systems in domestic or mobility devices. Glass or frame must be modelled separately if relevant. It is assumed that other components of the PV system can be neglected. Cell power is 250Wc/m². A 100% efficiency improvement is assumed compare to BAFU data (2004).",
+  "displayName": "Cellule photovoltaïque",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "a6e50337-f3d4-4e57-b856-b0674e734934",
+  "metadata": [
+    { "id": "a80dba1a-404d-4f21-bdde-d3c61c3fcfc4", "scopes": ["object", "veli"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["object", "veli"],
+  "source": "Ecobalyse_custom_lci",
+  "unit": "kg"
+}
