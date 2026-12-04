@@ -168,7 +168,8 @@
       ],
       "consumptions": [
         { "amount": 880, "processId": "eec31f13-d00a-4741-a84f-85d887026f8c" },
-        { "amount": 100000, "processId": "1dd8e393-d6ef-4ba3-9bba-0e424018444a" }
+        { "amount": 100000, "processId": "1dd8e393-d6ef-4ba3-9bba-0e424018444a" },
+        { "amount": 165, "processId": "f41cb50b-b08c-4edf-b628-4a2c4d359ee0" }
       ],
       "durability": 1.3,
       "packagings": [
