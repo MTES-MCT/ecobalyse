@@ -29,7 +29,7 @@
   "metadata": [
     { "id": "9203eb44-1f44-4904-8998-227eb038224f", "scopes": ["object"] }
   ],
-  "scopes": ["veli"],
+  "scopes": ["object"],
   "source": "Ecobalyse_manual_lcia",
   "unit": "kWh"
 }
