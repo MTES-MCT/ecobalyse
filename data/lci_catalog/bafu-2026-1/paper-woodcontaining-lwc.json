@@ -1,0 +1,15 @@
+{
+  "activityName": "Paper, woodcontaining, LWC, at plant {RER} U",
+  "categories": ["material", "material_type:paper"],
+  "displayName": "Papier couché léger",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "ba2c1bc1-799e-41bb-9534-4bfcb571f3f5",
+  "metadata": [
+    { "id": "149cdb88-f3de-4114-8908-95f3305fac56", "scopes": ["object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}
