@@ -1,0 +1,35 @@
+{
+  "categories": ["use"],
+  "comment": "Consumption during life cycle, for 1kWh/100cycles and 2500 cycles",
+  "displayName": "Electricité, électroménager, pour 100 cycles - durée de vie de 2500 cycles",
+  "elecKwh": 25,
+  "heatMJ": 0,
+  "id": "5394c158-0ada-4c8e-9394-45302abdb1e3",
+  "impacts": {
+    "acd": 0,
+    "cch": 0,
+    "etf": 0,
+    "etf-c": 0,
+    "fru": 0,
+    "fwe": 0,
+    "htc": 0,
+    "htc-c": 0,
+    "htn": 0,
+    "htn-c": 0,
+    "ior": 0,
+    "ldu": 0,
+    "mru": 0,
+    "ozd": 0,
+    "pco": 0,
+    "pma": 0,
+    "swe": 0,
+    "tre": 0,
+    "wtu": 0
+  },
+  "metadata": [
+    { "id": "9203eb44-1f44-4904-8998-227eb038224f", "scopes": ["object"] }
+  ],
+  "scopes": ["veli"],
+  "source": "Ecobalyse_manual_lcia",
+  "unit": "kWh"
+}

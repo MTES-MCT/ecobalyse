@@ -9754,6 +9754,26 @@
   },
   {
     "activityCreationType": "from_scratch",
+    "alias": "water-use-per-cycle",
+    "comment": "Water, household, use during life cycle, for 1L/cycle and 2500 cycles",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 2500, "name": "Water use, RER" }
+    ],
+    "newName": "Water use, household, per cycle, 2500 cycles"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "detergent-use-per-cycle",
+    "comment": "Detergent, household, use during life cycle, for g/cycle and 2500 cycles",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 2.5, "name": "Soap, at plant {RER} U" }
+    ],
+    "newName": "Detergent use, household, per cycle, 2500 cycles"
+  },
+  {
+    "activityCreationType": "from_scratch",
     "alias": "pv-cell",
     "comment": "This inventory aims to model PV systems in domestic or mobility devices. Glass or frame must be modelled separately if relevant. It is assumed that other components of the PV system can be neglected. Cell power is 250Wc/m². A 100% efficiency improvement is assumed compare to BAFU data (2004).",
     "database": "BAFU 2025v2",
