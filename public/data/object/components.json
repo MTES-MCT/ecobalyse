@@ -701,6 +701,18 @@
     "scopes": ["veli"]
   },
   {
+    "comment": "Batterie pour objet à usage domestique.",
+    "elements": [
+      {
+        "amount": 0.0032,
+        "material": { "country": "CN", "id": "6a1d18fa-f0fd-483a-ac7f-546b15476627" }
+      }
+    ],
+    "id": "67583189-facc-4ee3-844f-3c7e359dee8a",
+    "name": "Batterie Li-ion, 1Wh (cellules seules)",
+    "scopes": ["object"]
+  },
+  {
     "comment": null,
     "elements": [
       {
