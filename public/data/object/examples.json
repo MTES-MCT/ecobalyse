@@ -1,6 +1,190 @@
 [
   {
     "category": "",
+    "id": "25546d29-2a47-445c-87bd-6560d142e8c6",
+    "name": "Lave-linge hublot 7kg, ClasseEE : A, réparabilité : 8/10 - France",
+    "query": {
+      "assembly": { "country": "FR", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
+      "components": [
+        {
+          "id": "2ca21a17-7090-4ad0-ab7f-e83e9f48020b",
+          "name": "Acier inoxydable",
+          "quantity": 1,
+          "unitMass": 18
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "57dc0965-c25c-49b5-8328-563dd8e9d610" }
+            }
+          ],
+          "name": "Béton",
+          "quantity": 1,
+          "unitMass": 20.2
+        },
+        {
+          "id": "2285d4ab-9fc6-4aa1-a2b7-2db38fa4e2d1",
+          "name": "Acier (tôle)",
+          "quantity": 1,
+          "unitMass": 7.9
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "bfc8143e-caa3-48f2-ba69-cb73ef6022c7" }
+            }
+          ],
+          "name": "Plastique renforcé fibre de verre, polyamide",
+          "quantity": 1,
+          "unitMass": 6.1
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a" },
+              "transforms": [
+                { "country": "FR", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
+                { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
+            }
+          ],
+          "name": "Aluminium",
+          "quantity": 1,
+          "unitMass": 2.3
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b" },
+              "transforms": [
+                { "country": "FR", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+              ]
+            }
+          ],
+          "id": "190276e9-5b90-42d6-8fbd-bc7ddfd4c960",
+          "name": "Plastique PP",
+          "quantity": 1,
+          "unitMass": 2
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "29b1a0f9-4887-49f7-910f-e50ad9e1b572" },
+              "transforms": [
+                { "country": "FR", "id": "27a35f6d-acfa-4a44-8d96-2bc8f4658033" }
+              ]
+            }
+          ],
+          "name": "Verre (hublot)",
+          "quantity": 1,
+          "unitMass": 1.9
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" }
+            }
+          ],
+          "name": "Fonte",
+          "quantity": 1,
+          "unitMass": 1.8
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "096588a4-036b-4d66-a5d0-f5073b363a44" }
+            }
+          ],
+          "name": "Plastique ABS, rigide",
+          "quantity": 1,
+          "unitMass": 1.7
+        },
+        {
+          "elements": [
+            { "amount": 1, "material": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a" }
+          ],
+          "name": "EPDM (Caoutchouc)",
+          "quantity": 1,
+          "unitMass": 1.5
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+              "transforms": [
+                { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
+            }
+          ],
+          "name": "Cuivre",
+          "quantity": 1,
+          "unitMass": 1.7
+        },
+        { "id": "10779a79-f0fc-4f05-9f4d-6a7f2b8d9cc4", "quantity": 1 },
+        {
+          "elements": [
+            {
+              "amount": 0.9,
+              "material": { "country": "FR", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" },
+              "transforms": [
+                { "country": "FR", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+                { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
+            }
+          ],
+          "name": "Acier",
+          "quantity": 1
+        },
+        {
+          "elements": [
+            { "amount": 1, "material": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
+          ],
+          "name": "Composants électroniques",
+          "quantity": 1,
+          "unitMass": 0.2
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+              "transforms": [
+                { "country": "FR", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+              ]
+            }
+          ],
+          "name": "Plastique divers",
+          "quantity": 1,
+          "unitMass": 0.4
+        }
+      ],
+      "consumptions": [
+        { "amount": 880, "processId": "eec31f13-d00a-4741-a84f-85d887026f8c" },
+        { "amount": 100000, "processId": "1dd8e393-d6ef-4ba3-9bba-0e424018444a" },
+        { "amount": 165, "processId": "f41cb50b-b08c-4edf-b628-4a2c4d359ee0" }
+      ],
+      "durability": 1.3,
+      "packagings": [
+        { "amount": 2, "processId": "fc6ffb83-9ad5-443c-864c-bfb32c5acd02" },
+        { "amount": 0.5, "processId": "889409d5-bae3-4a65-9a4c-ec5d9d0ed7e8" },
+        { "amount": 0.2, "processId": "1421dfdc-0168-4e6c-bbb4-c724785d61d6" },
+        { "amount": 0.1, "processId": "ea5ac009-651b-4228-a655-9e903cf0b09a" },
+        { "amount": 0.1, "processId": "de82faa9-0d87-48fe-8ddc-b0a5254be3d8" }
+      ],
+      "recyclable": true
+    },
+    "scope": "object"
+  },
+  {
+    "category": "",
     "id": "3caed878-2825-43cc-8f59-84ba39dc1206",
     "name": "Caisse de rangement en bois (40 x 30 x 20)",
     "query": { "components": [
