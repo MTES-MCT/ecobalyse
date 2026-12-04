@@ -17,6 +17,7 @@ import Data.Common.EncodeUtils as EU
 import Data.Component.Consumption as Consumption exposing (Consumption)
 import Data.Process as Process
 import Data.Sector as Sector
+import Data.Split as Split exposing (Split)
 import Data.Uuid as Uuid exposing (Uuid)
 import Json.Decode as Decode exposing (Decoder)
 import Json.Decode.Pipeline as Pipe
@@ -29,12 +30,13 @@ type Id
 
 
 {-| A generic product category, providing sensible defaults for common characteristics
-like assembly processes, transport cooling, distribution process and use-stage consumptions.
+like assembly processes, dead stock, transport cooling, distribution process and use-stage consumptions.
 -}
 type alias ProductCategory =
     { assembly : List Process.Id
     , consumptions : List Consumption
     , cooling : Bool
+    , deadstocks : Split
     , distribution : Maybe Process.Id
     , id : Id
     , label : String
@@ -48,6 +50,7 @@ decode =
         |> DU.strictOptionalWithDefault "assembly" (Decode.list Process.decodeId) []
         |> DU.strictOptionalWithDefault "consumptions" (Decode.list Consumption.decode) []
         |> Pipe.required "cooling" Decode.bool
+        |> DU.strictOptionalWithDefault "deadstocks" Split.decodePercent defaultDeadstocks
         |> DU.strictOptional "distribution" Process.decodeId
         |> Pipe.required "id" decodeId
         |> Pipe.required "label" Decode.string
@@ -70,6 +73,11 @@ decodeListFromJsonString =
         >> Result.mapError Decode.errorToString
 
 
+defaultDeadstocks : Split
+defaultDeadstocks =
+    Split.zero
+
+
 encode : ProductCategory -> Encode.Value
 encode product =
     EU.optionalPropertiesObject
@@ -90,6 +98,13 @@ encode product =
                 Encode.list Consumption.encode product.consumptions |> Just
           )
         , ( "cooling", Encode.bool product.cooling |> Just )
+        , ( "deadstocks"
+          , if product.deadstocks == defaultDeadstocks then
+                Nothing
+
+            else
+                Split.encodePercent product.deadstocks |> Just
+          )
         , ( "distribution", product.distribution |> Maybe.map Process.encodeId )
         ]
 

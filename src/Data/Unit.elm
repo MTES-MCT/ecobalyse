@@ -8,7 +8,7 @@ module Data.Unit exposing
     , SurfaceMass
     , ThreadDensity(..)
     , YarnSize
-    , applyQtyVariationRatioToMass
+    , applyQtyVariationRatio
     , decodePhysicalDurability
     , decodeQuantityVariationRatio
     , decodeRatio
@@ -111,8 +111,8 @@ type QuantityVariationRatio
     = QuantityVariationRatio Float
 
 
-applyQtyVariationRatioToMass : QuantityVariationRatio -> Mass -> Mass
-applyQtyVariationRatioToMass qtyRatio mass =
+applyQtyVariationRatio : QuantityVariationRatio -> Quantity Float unit -> Quantity Float unit
+applyQtyVariationRatio qtyRatio mass =
     mass |> Quantity.multiplyBy (qtyVariationRatioToFloat qtyRatio)
 
 

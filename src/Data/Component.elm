@@ -83,6 +83,7 @@ module Data.Component exposing
     , getAssemblyOperations
     , getAvailableDistributionProcesses
     , getConsumptions
+    , getDeadstocks
     , getDistributionProcessId
     , getDocLink
     , getEndOfLifeDetailedImpacts
@@ -485,6 +486,19 @@ addConsumption requirements process query =
     }
 
 
+applyDeadstockQtyVariation : Requirements db -> Query -> Mass -> Mass
+applyDeadstockQtyVariation requirements query mass =
+    mass |> Unit.applyQtyVariationRatio (deadstockQtyVariation requirements query)
+
+
+applyDeadstockToProductMass : Requirements db -> Query -> LifeCycle -> LifeCycle
+applyDeadstockToProductMass requirements query ({ productMass } as lifeCycle) =
+    { lifeCycle
+        | productMass =
+            productMass |> applyDeadstockQtyVariation requirements query
+    }
+
+
 {-| Add a new element, defined by a required material process, to an item.
 -}
 addElement : TargetItem -> Process -> List Item -> Result String (List Item)
@@ -708,7 +722,7 @@ applyProcessStep stage process { elec, heat } (Results { amount, label, impacts,
             amount |> Amount.multiplyBy (Unit.qtyVariationRatioToFloat process.qtyVariationRatio)
 
         outputMass =
-            mass |> Unit.applyQtyVariationRatioToMass process.qtyVariationRatio
+            mass |> Unit.applyQtyVariationRatio process.qtyVariationRatio
     in
     Results
         { amount = outputAmount
@@ -795,15 +809,16 @@ applyTransportedMassImpacts requirements transportOptions mass maybeFrom maybeTo
             )
 
 
-{-| Given a pre-assembly stage mass, computes a post-assembly one with assembly operations losses applied.
+{-| Computes the final product mass once assembly losses and dead stock are applied
 -}
 assembledMass : Requirements db -> Query -> Mass -> Mass
 assembledMass requirements query mass =
     query
         |> getAssemblyOperations requirements
         |> expandAssembly requirements.db.processes
-        |> Result.map (List.foldl (.qtyVariationRatio >> Unit.applyQtyVariationRatioToMass) mass)
+        |> Result.map (List.foldl (.qtyVariationRatio >> Unit.applyQtyVariationRatio) mass)
         |> Result.withDefault mass
+        |> applyDeadstockQtyVariation requirements query
 
 
 assemblyResultsFromMass : Mass -> Results
@@ -846,21 +861,20 @@ componentFromCustom maybeComponent maybeCustom =
             component
 
 
-{-| Computes impacts from a list of available components, processes and specified component items
+{-| Computes a `LifeCycle` from a `Query`.
 -}
 compute : Requirements db -> Query -> Result String LifeCycle
 compute requirements query =
-    getAssemblyOperations requirements query
-        |> expandAssembly requirements.db.processes
-        |> Result.map (List.map .qtyVariationRatio)
+    getQueryQtyVariations requirements query
         |> Result.andThen
-            (\assemblyQtyVariationRatios ->
+            (\queryQtyVariations ->
                 query.items
-                    |> List.map (computeItemResults requirements query.transportOptions assemblyQtyVariationRatios)
+                    |> List.map (computeItemResults requirements query.transportOptions queryQtyVariations)
                     |> RE.combine
                     |> Result.map (List.foldr addResults emptyResults)
                     |> Result.map (\(Results results) -> { emptyLifeCycle | production = Results { results | label = Just "Production" } })
                     |> Result.andThen (computeAssemblyImpacts requirements query)
+                    |> Result.map (applyDeadstockToProductMass requirements query)
                     |> Result.andThen (computePackagingImpacts requirements query)
                     |> Result.andThen (computeDistributionImpacts requirements query)
                     |> Result.map (computeEndOfLifeResults requirements query)
@@ -869,7 +883,7 @@ compute requirements query =
             )
 
 
-{-| Compute assembly stage impacts
+{-| Compute assembly stage impacts. `productMass` is the mass leaving assembly, before dead stock.
 -}
 computeAssemblyImpacts : Requirements db -> Query -> LifeCycle -> Result String LifeCycle
 computeAssemblyImpacts requirements ({ assembly } as query) lifeCycle =
@@ -877,20 +891,18 @@ computeAssemblyImpacts requirements ({ assembly } as query) lifeCycle =
         productionMass =
             extractMass lifeCycle.production
 
-        operations =
+        assemblyOperations =
             getAssemblyOperations requirements query
     in
-    if List.isEmpty operations then
+    if List.isEmpty assemblyOperations then
         Ok
             { lifeCycle
                 | assembly = emptyResults
-
-                -- No assembly, no waste: end product mass is the same as the production mass
                 , productMass = productionMass
             }
 
     else
-        operations
+        assemblyOperations
             |> expandAssembly requirements.db.processes
             |> Result.andThen
                 (\expandedProcesses ->
@@ -978,7 +990,8 @@ computeEndOfLifeResults requirements query lifeCycle =
     }
 
 
-{-| Compute an initially required amount from sequentially applied waste ratios
+{-| Compute an initially required amount from sequentially applied assembly and dead stock
+quantity variation ratios.
 -}
 computeInitialAmount : List QuantityVariationRatio -> Amount -> Result String Amount
 computeInitialAmount qtyVariationRatios amount =
@@ -1002,7 +1015,7 @@ computeImpacts requirements transportOptions =
 
 
 computeItemResults : Requirements db -> TransportOptions -> List QuantityVariationRatio -> Item -> Result String Results
-computeItemResults requirements transportOptions assemblyQtyVariationRatios { custom, id, quantity, unitMass } =
+computeItemResults requirements transportOptions qtyVariationRatios { custom, id, quantity, unitMass } =
     let
         component_ =
             case id of
@@ -1024,7 +1037,7 @@ computeItemResults requirements transportOptions assemblyQtyVariationRatios { cu
                         (List.map
                             (\element ->
                                 element.amount
-                                    |> computeInitialAmount assemblyQtyVariationRatios
+                                    |> computeInitialAmount qtyVariationRatios
                                     |> Result.map (\amount -> { element | amount = amount })
                             )
                             >> RE.combine
@@ -1394,6 +1407,13 @@ createItem maybeId =
 customElements : Component -> Maybe Custom -> List Element
 customElements { elements } =
     Maybe.map .elements >> Maybe.withDefault elements
+
+
+deadstockQtyVariation : Requirements db -> Query -> QuantityVariationRatio
+deadstockQtyVariation requirements query =
+    query
+        |> getDeadstocks requirements
+        |> Unit.wasteToQtyVariation
 
 
 decode : Decoder Component
@@ -2312,14 +2332,9 @@ getAssemblyOperations { db } query =
             operations
 
         Nothing ->
-            query.product
-                |> Maybe.andThen
-                    (\productId ->
-                        db.products
-                            |> ProductCategory.findById productId
-                            |> Result.toMaybe
-                            |> Maybe.map .assembly
-                    )
+            query
+                |> getProductCategory db.products
+                |> Maybe.map .assembly
                 |> Maybe.withDefault []
 
 
@@ -2345,15 +2360,20 @@ getConsumptions { db } query =
             consumptions
 
         Nothing ->
-            query.product
-                |> Maybe.andThen
-                    (\productId ->
-                        db.products
-                            |> ProductCategory.findById productId
-                            |> Result.toMaybe
-                            |> Maybe.map .consumptions
-                    )
+            query
+                |> getProductCategory db.products
+                |> Maybe.map .consumptions
                 |> Maybe.withDefault []
+
+
+{-| Get the deadstock rate of query product category if any, or 0% by default.
+-}
+getDeadstocks : Requirements db -> Query -> Split
+getDeadstocks { db } query =
+    query
+        |> getProductCategory db.products
+        |> Maybe.map .deadstocks
+        |> Maybe.withDefault Split.zero
 
 
 {-| Get the distribution process:
@@ -2370,16 +2390,7 @@ getDistributionProcessId { config, db, sector } query =
             Just processId
 
         Nothing ->
-            case
-                query.product
-                    |> Maybe.andThen
-                        (\productId ->
-                            db.products
-                                |> ProductCategory.findById productId
-                                |> Result.toMaybe
-                                |> Maybe.andThen .distribution
-                        )
-            of
+            case query |> getProductCategory db.products |> Maybe.andThen .distribution of
                 Just processId ->
                     Just processId
 
@@ -2437,9 +2448,9 @@ getEndOfLifeDetailedImpacts { config, sector } recyclable lifeCycle =
         productionMass =
             extractMass lifeCycle.production
 
-        -- Note: Assembly losses increase each element's incoming mass, so `productionMass` is the
-        -- pre-assembly mass. End-of-life impacts are per material category, so scale every category
-        -- by the same factor to bring those masses back to `productMass`
+        -- Note: Assembly losses and dead stock increase each element's incoming mass, so
+        -- `productionMass` is the mass before those losses. End-of-life impacts are per material
+        -- category, so scale every category by the same factor to bring those masses back to `productMass`
         massScaleRatio =
             if lifeCycle.productMass == Quantity.zero then
                 1
@@ -2590,6 +2601,33 @@ getMaterialDistribution (Results results) =
             (AnyDict.empty Category.materialTypeToString)
 
 
+getProductCategory : List ProductCategory -> Query -> Maybe ProductCategory
+getProductCategory products { product } =
+    product
+        |> resolveProductCategory products
+        |> Result.toMaybe
+        |> Maybe.withDefault Nothing
+
+
+{-| The sequence of assembly and deastock quantity variations for a given simulation.
+
+Note: "Unsold" goods are already assembled, so deadstock is inflated before the
+assembly losses.
+
+-}
+getQueryQtyVariations : Requirements db -> Query -> Result String (List QuantityVariationRatio)
+getQueryQtyVariations ({ db } as requirements) query =
+    query
+        |> getAssemblyOperations requirements
+        |> expandAssembly db.processes
+        |> Result.map
+            (\operations ->
+                (operations |> List.map .qtyVariationRatio)
+                    -- deadstock is the last quantity variation: unsold goods are already assembled
+                    ++ [ deadstockQtyVariation requirements query ]
+            )
+
+
 {-| Create a list of expanded elements with their associated results and parent item quantity.
 -}
 getResultedElementList : Results -> List ExpandedItem -> Result String (List ResultedElement)
@@ -2664,14 +2702,9 @@ getTransportCooling { db } query =
             cooling
 
         Nothing ->
-            query.product
-                |> Maybe.andThen
-                    (\productId ->
-                        db.products
-                            |> ProductCategory.findById productId
-                            |> Result.toMaybe
-                            |> Maybe.map .cooling
-                    )
+            query
+                |> getProductCategory db.products
+                |> Maybe.map .cooling
                 |> Maybe.withDefault False
 
 
@@ -2933,14 +2966,10 @@ queryPackagingsToString db packagings =
 
 
 queryProductToString : DataContainer db -> Maybe ProductCategory.Id -> Result String (Maybe String)
-queryProductToString db maybeProductId =
-    case maybeProductId of
-        Just productId ->
-            ProductCategory.findById productId db.products
-                |> Result.map (.label >> Just)
-
-        Nothing ->
-            Ok Nothing
+queryProductToString { products } maybeProductId =
+    maybeProductId
+        |> resolveProductCategory products
+        |> Result.map (Maybe.map .label)
 
 
 queryToString : DataContainer db -> Query -> Result String String
@@ -2993,6 +3022,24 @@ removeElementTransform targetElement transformIndex =
 removePackaging : Index -> Query -> Query
 removePackaging index query =
     { query | packagings = query.packagings |> LE.removeAt index }
+
+
+{-| Resolve and expand an optional product category id against the database:
+
+  - `Ok Nothing` when no id is set
+  - `Err` when the id is unknown
+
+-}
+resolveProductCategory : List ProductCategory -> Maybe ProductCategory.Id -> Result String (Maybe ProductCategory)
+resolveProductCategory products maybeProductId =
+    case maybeProductId of
+        Just productId ->
+            products
+                |> ProductCategory.findById productId
+                |> Result.map Just
+
+        Nothing ->
+            Ok Nothing
 
 
 {-| Scale the amounts of a list of elements against a ratio
@@ -3638,14 +3685,14 @@ validateQuery ({ db } as requirements) query =
 
 validateProduct : Requirements db -> Maybe ProductCategory.Id -> Result String (Maybe ProductCategory.Id)
 validateProduct requirements maybeProductId =
-    case maybeProductId of
-        Just productId ->
-            requirements.db.products
-                |> ProductCategory.findById productId
-                |> Result.andThen
-                    (\product ->
+    maybeProductId
+        |> resolveProductCategory requirements.db.products
+        |> Result.andThen
+            (\maybeProduct ->
+                case maybeProduct of
+                    Just product ->
                         if requirements.sector == Sector.Generic product.sector then
-                            Ok productId
+                            Ok (Just product.id)
 
                         else
                             Err <|
@@ -3653,11 +3700,10 @@ validateProduct requirements maybeProductId =
                                     ++ product.label
                                     ++ " n’est pas disponible pour le périmètre "
                                     ++ Sector.toLabel requirements.sector
-                    )
-                |> Result.map Just
 
-        Nothing ->
-            Ok Nothing
+                    Nothing ->
+                        Ok Nothing
+            )
 
 
 validateTransformProcessesUnit : Process.Unit -> List ExpandedLocalizedProcess -> Result String (List ExpandedLocalizedProcess)
