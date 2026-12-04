@@ -1,0 +1,15 @@
+{
+  "activityName": "Paper, woodfree, uncoated, at regional storage {RER} U",
+  "categories": ["material", "material_type:paper"],
+  "displayName": "Papier, 100% pâte de cellulose",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "72527fe1-d66c-4c00-90de-74d6e5a81135",
+  "metadata": [
+    { "id": "2880ffe1-6bbc-469d-8e62-5d13456ea4cc", "scopes": ["object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}
