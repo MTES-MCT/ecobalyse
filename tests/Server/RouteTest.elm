@@ -1,11 +1,13 @@
 module Server.RouteTest exposing (..)
 
-import Data.Component as Component
 import Data.Country.Code as CountryCode
 import Data.Db exposing (Db)
 import Data.Example as Example
 import Data.Food.Preparation as Preparation
 import Data.Food.Query as FoodQuery exposing (PackagingAmount(..))
+import Data.Generic.Component as Component
+import Data.Generic.Item as Item
+import Data.Generic.Query as Query
 import Data.Process.Category as ProcessCategory
 import Data.Sector as Sector
 import Data.Split as Split
@@ -165,17 +167,17 @@ genericEndpoints db =
                     |> asTest "reject GET /object/processes/transform without materialType"
                 ]
             , describe "POST endpoints"
-                [ Component.encodeQuery query
+                [ Query.encode query
                     |> testGenericEndpoint db "/object/simulator"
                     |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok query)))
                     |> asTest "map POST /object/simulator"
                 , Encode.object []
                     |> testGenericEndpoint db "/object/simulator"
-                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Component.emptyQuery)))
+                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Query.empty)))
                     |> asTest "accept an empty JSON object"
                 , Encode.object [ ( "components", Encode.list Encode.string [] ) ]
                     |> testGenericEndpoint db "/object/simulator"
-                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Component.emptyQuery)))
+                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Query.empty)))
                     |> asTest "accept an empty components list"
                 , Encode.null
                     |> testGenericEndpoint db "/object/simulator"
@@ -352,7 +354,7 @@ textileEndpoints db =
                                         Just
                                             [ { custom = Nothing
                                               , id = Just nonExistentId
-                                              , quantity = Component.quantityFromInt 1
+                                              , quantity = Item.quantityFromInt 1
                                               , unitMass = Nothing
                                               }
                                             ]
@@ -376,7 +378,7 @@ textileEndpoints db =
                                         Just
                                             [ { custom = Nothing
                                               , id = Just id
-                                              , quantity = Component.quantityFromInt -1
+                                              , quantity = Item.quantityFromInt -1
                                               , unitMass = Nothing
                                               }
                                             ]

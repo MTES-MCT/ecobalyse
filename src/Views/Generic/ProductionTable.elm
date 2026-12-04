@@ -1,21 +1,26 @@
-module Views.Component.ProductionTable exposing (view)
+module Views.Generic.ProductionTable exposing (view)
 
 import Autocomplete exposing (Autocomplete)
 import Data.AutocompleteSelector as AutocompleteSelector
-import Data.Component as Component
+import Data.Format as DataFormat
+import Data.Generic.Amount as Amount
+import Data.Generic.Component as Component
     exposing
         ( Component
         , ExpandedElement
-        , ExpandedItem
+        )
+import Data.Generic.Item as Item
+    exposing
+        ( ExpandedItem
         , Index
         , ProductionItem(..)
         , Quantity
-        , Query
-        , Results
         , TargetItem
         )
-import Data.Component.Amount as Amount
-import Data.Format as DataFormat
+import Data.Generic.LifeCycle as LifeCycle
+import Data.Generic.Query exposing (Query)
+import Data.Generic.Requirements exposing (Requirements)
+import Data.Generic.Results as Results exposing (Results)
 import Data.Impact.Definition exposing (Definition)
 import Data.Process as Process
 import Data.Process.Category as Category
@@ -28,11 +33,11 @@ import Quantity
 import Route exposing (Route)
 import Views.Alert as Alert
 import Views.Button as Button
-import Views.Component.AmountInput as AmountInput
-import Views.Component.Context as Context exposing (Context)
-import Views.Component.ItemRow as ItemRow exposing (emptyItemRow)
 import Views.FloatInput as FloatInput
 import Views.Format as RichFormat
+import Views.Generic.AmountInput as AmountInput
+import Views.Generic.Context as Context exposing (Context)
+import Views.Generic.ItemRow as ItemRow exposing (emptyItemRow)
 import Views.Icon as Icon
 import Views.Link as Link
 
@@ -58,7 +63,7 @@ type alias Config db msg =
     , productWeight : Maybe Mass
     , query : Query
     , removeItem : Index -> msg
-    , requirements : Component.Requirements db
+    , requirements : Requirements db
     , setDetailed : List Index -> msg
     , unitMassLocked : Bool
     , updateItemQuantity : Index -> Quantity -> msg
@@ -92,8 +97,8 @@ addProductionItemButton ({ requirements } as config) =
 
         autocompleteState =
             availableProductionItems
-                |> List.sortBy Component.productionItemToLabel
-                |> AutocompleteSelector.init Component.productionItemToLabel
+                |> List.sortBy Item.productionItemToLabel
+                |> AutocompleteSelector.init Item.productionItemToLabel
     in
     button
         [ type_ "button"
@@ -114,7 +119,7 @@ elementSummaryRow : Config db msg -> Results -> ExpandedElement -> Results -> Ht
 elementSummaryRow config itemResults { material, transforms } elementResults =
     let
         elementMass =
-            Component.extractMass elementResults
+            Results.extractMass elementResults
 
         materialLabel { country, process } =
             String.join " "
@@ -123,7 +128,7 @@ elementSummaryRow config itemResults { material, transforms } elementResults =
                 ]
 
         outputAmount =
-            Component.extractAmount elementResults
+            Results.extractAmount elementResults
 
         amountInfo =
             span [ class "d-flex text-muted fs-8" ]
@@ -133,14 +138,14 @@ elementSummaryRow config itemResults { material, transforms } elementResults =
                   else
                     text ""
                 , elementMass
-                    |> Component.assembledMass config.requirements config.query
+                    |> LifeCycle.assembledMass config.requirements config.query
                     |> RichFormat.kilograms
                 ]
     in
     ItemRow.view [ class "fs-7 border-top" ]
         { emptyItemRow
             | impacts =
-                Component.getTotalImpacts elementResults
+                Results.getTotalImpacts elementResults
                     |> RichFormat.impact config.impact
             , label =
                 div [ class "d-flex flex-column" ]
@@ -160,7 +165,7 @@ elementSummaryRow config itemResults { material, transforms } elementResults =
                     ]
             , unitMass =
                 div [ class "d-flex flex-column align-items-end" ]
-                    [ Component.extractUnitMass itemResults
+                    [ Results.extractUnitMass itemResults
                         |> Component.elementMassShare elementMass
                         |> RichFormat.splitAsPercentage 1
                     , amountInfo
@@ -248,7 +253,7 @@ itemDetailedRows config elements itemResults =
         List.map2
             (elementSummaryRow config itemResults)
             elements
-            (Component.extractItems itemResults)
+            (Results.extractItems itemResults)
 
 
 itemDetailsId : Index -> String
@@ -302,18 +307,18 @@ itemView config itemIndex { component, elements, quantity } itemResults =
                 else
                     expandToggler config itemIndex collapsed
             , impacts =
-                Component.getTotalImpacts itemResults
+                Results.getTotalImpacts itemResults
                     |> RichFormat.impact config.impact
             , label = span [ title component.name ] [ text component.name ]
             , quantity = quantity |> quantityInput config itemIndex
             , totalMass =
-                Component.extractMass itemResults
-                    |> Component.assembledMass config.requirements config.query
+                Results.extractMass itemResults
+                    |> LifeCycle.assembledMass config.requirements config.query
                     |> RichFormat.kilograms
             , unitMass =
                 if config.context == Context.TextileTrims then
-                    Component.extractUnitMass itemResults
-                        |> Component.assembledMass config.requirements config.query
+                    Results.extractUnitMass itemResults
+                        |> LifeCycle.assembledMass config.requirements config.query
                         |> RichFormat.kilograms
 
                 else
@@ -334,8 +339,8 @@ unitMassInput config itemIndex elements itemResults =
                 |> LE.getAt itemIndex
                 |> Maybe.andThen .unitMass
                 |> Maybe.withDefault
-                    (Component.extractUnitMass itemResults
-                        |> Component.assembledMass config.requirements config.query
+                    (Results.extractUnitMass itemResults
+                        |> LifeCycle.assembledMass config.requirements config.query
                     )
 
         writeAccess =
@@ -371,7 +376,7 @@ quantityInput config itemIndex quantity =
         [ input
             [ type_ "number"
             , class "form-control form-control-sm text-end"
-            , quantity |> Component.quantityToInt |> String.fromInt |> value
+            , quantity |> Item.quantityToInt |> String.fromInt |> value
             , step "1"
             , Attr.min "1"
             , onInput <|
@@ -385,7 +390,7 @@ quantityInput config itemIndex quantity =
                                 else
                                     Nothing
                             )
-                        |> Maybe.map (Component.quantityFromInt >> config.updateItemQuantity itemIndex)
+                        |> Maybe.map (Item.quantityFromInt >> config.updateItemQuantity itemIndex)
                         |> Maybe.withDefault config.noOp
             ]
             []
@@ -477,7 +482,7 @@ view ({ docsUrl, explorerRoute, query } as config) productionResults =
             , div [ class "d-flex flex-fill justify-content-end align-items-center gap-2" ]
                 [ span [ class "cursor-help", Attr.title "Hors transports" ]
                     [ productionResults
-                        |> Component.getTotalImpacts
+                        |> Results.getTotalImpacts
                         |> RichFormat.impact config.impact
                     ]
                 , case docsUrl of
@@ -498,7 +503,7 @@ view ({ docsUrl, explorerRoute, query } as config) productionResults =
                 ]
 
           else
-            case Component.expandItems config.requirements.db query.items of
+            case Item.expandItems config.requirements.db query.items of
                 Err error ->
                     error |> Alert.simpleError (Just "Erreur")
 
@@ -511,7 +516,7 @@ view ({ docsUrl, explorerRoute, query } as config) productionResults =
                                     (List.map3 (itemView config)
                                         (List.range 0 (List.length query.items - 1))
                                         expandedItems
-                                        (Component.extractItems productionResults)
+                                        (Results.extractItems productionResults)
                                     )
                             )
                         ]

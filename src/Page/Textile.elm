@@ -17,12 +17,14 @@ import Browser.Events
 import Browser.Navigation as Navigation
 import Data.AutocompleteSelector as AutocompleteSelector
 import Data.Bookmark as Bookmark exposing (Bookmark)
-import Data.Component as Component exposing (Index)
 import Data.Country.Code as CountryCode
 import Data.Dataset as Dataset
 import Data.Db exposing (Db)
 import Data.Example as Example
 import Data.Format as DataFormat
+import Data.Generic.Item as Item exposing (Index)
+import Data.Generic.LifeCycle as GenericLifeCycle
+import Data.Generic.Query as GenericQuery
 import Data.Gitbook as Gitbook
 import Data.Impact.Definition as Definition exposing (Definition)
 import Data.ImpactSet as ImpactSet
@@ -64,12 +66,12 @@ import Views.Bookmark as BookmarkView
 import Views.Button as Button
 import Views.CardTabs as CardTabs
 import Views.Comparator as ComparatorView
-import Views.Component as ComponentView
-import Views.Component.Context as Context
-import Views.Component.DownArrow as DownArrow
 import Views.Container as Container
+import Views.DownArrow as DownArrow
 import Views.Example as ExampleView
 import Views.Format as RichFormat
+import Views.Generic as GenericView
+import Views.Generic.Context as Context
 import Views.Icon as Icon
 import Views.ImpactTabs as ImpactTabs
 import Views.Markdown as Markdown
@@ -97,7 +99,7 @@ type alias Model =
 
 type Modal
     = AddMaterialModal (Maybe Inputs.MaterialInput) (Autocomplete Material)
-    | AddTrimModal (Autocomplete Component.ProductionItem)
+    | AddTrimModal (Autocomplete Item.ProductionItem)
     | ComparatorModal
     | ConfirmSwitchToRegulatoryModal
     | ExplorerDetailsTab Material
@@ -122,7 +124,7 @@ type Msg
     | OnAutocompleteMaterial (Autocomplete.Msg Material)
     | OnAutocompleteProduct (Autocomplete.Msg Product)
     | OnAutocompleteSelect
-    | OnAutocompleteTrim (Autocomplete.Msg Component.ProductionItem)
+    | OnAutocompleteTrim (Autocomplete.Msg Item.ProductionItem)
     | OnDragLeaveBookmark
     | OnDragOverBookmark Bookmark
     | OnDragStartBookmark Bookmark
@@ -164,7 +166,7 @@ type Msg
     | UpdateRenamedBookmarkName Bookmark String
     | UpdateStageCountry Label CountryCode.Code
     | UpdateSurfaceMass (Maybe Unit.SurfaceMass)
-    | UpdateTrimQuantity Index Component.Quantity
+    | UpdateTrimQuantity Index Item.Quantity
     | UpdateUpcycled Bool
     | UpdateYarnSize (Maybe Unit.YarnSize)
 
@@ -664,7 +666,7 @@ update ({ db, queries, navKey } as session) msg model =
                 |> updateQuery
                     (query
                         |> Query.updateTrims db.textile.products
-                            (Component.updateItem trimIndex (\item -> { item | quantity = quantity }))
+                            (Item.updateItem trimIndex (\item -> { item | quantity = quantity }))
                     )
 
         UpdateUpcycled upcycled ->
@@ -771,20 +773,20 @@ selectExample autocompleteState { model, session } =
         |> App.withCmds [ Plausible.send session <| Plausible.ExampleSelected Sector.Textile ]
 
 
-selectTrim : Autocomplete Component.ProductionItem -> PageUpdate Model Msg -> PageUpdate Model Msg
+selectTrim : Autocomplete Item.ProductionItem -> PageUpdate Model Msg -> PageUpdate Model Msg
 selectTrim autocompleteState ({ session } as pageUpdate) =
     case Autocomplete.selectedValue autocompleteState of
-        Just (Component.ComponentItem trim) ->
+        Just (Item.ComponentItem trim) ->
             pageUpdate
                 |> App.apply update (SetModal NoModal)
                 |> updateQuery
                     (session.queries.textile
-                        |> Query.updateTrims session.db.textile.products (Component.addItem trim.id)
+                        |> Query.updateTrims session.db.textile.products (Item.addItem trim.id)
                     )
 
         -- Note: raw materials are not offered in the Textile trims context, so
         -- only components are selectable here.
-        Just (Component.MaterialItem _) ->
+        Just (Item.MaterialItem _) ->
             pageUpdate |> App.notifyError "Erreur" "Un matériau brut ne peut pas être ajouté comme accessoire"
 
         Nothing ->
@@ -1032,7 +1034,7 @@ simulatorFormView session model ({ inputs } as simulator) =
                 ]
             ]
         ]
-    , ComponentView.editorView
+    , GenericView.editorView
         { componentConfig = session.componentConfig
         , context = Context.TextileTrims
         , db = session.db
@@ -1042,11 +1044,11 @@ simulatorFormView session model ({ inputs } as simulator) =
         , explorerRoute = Just (Route.Explore Sector.Textile (Dataset.Components Sector.Textile Nothing))
         , floatInputState = Nothing
         , impact = model.impact
-        , labels = ComponentView.sectorLabels Context.TextileTrims Sector.Textile
+        , labels = GenericView.sectorLabels Context.TextileTrims Sector.Textile
         , lifeCycle =
-            Component.emptyQuery
-                |> Component.setQueryItems inputs.trims
-                |> Component.compute
+            GenericQuery.empty
+                |> GenericQuery.setItems inputs.trims
+                |> GenericLifeCycle.compute
                     { config = session.componentConfig
                     , db = session.db
                     , sector = Sector.Textile
@@ -1059,7 +1061,7 @@ simulatorFormView session model ({ inputs } as simulator) =
         , openSelectProcessModal = \_ _ _ _ -> SetModal NoModal
         , openSelectProductionItem = AddTrimModal >> SetModal
         , productWeight = Nothing
-        , query = Component.emptyQuery |> Component.setQueryItems inputs.trims
+        , query = GenericQuery.empty |> GenericQuery.setItems inputs.trims
         , removeAssemblyOperation = \_ -> NoOp
         , removeConsumption = \_ -> NoOp
         , removePackaging = \_ -> NoOp
@@ -1498,7 +1500,7 @@ view session model =
                                 , onAutocompleteSelect = OnAutocompleteSelect
                                 , placeholderText = "tapez ici un nom d'accesoire pour le rechercher"
                                 , title = "Sélectionnez un accessoire"
-                                , toLabel = Component.productionItemToLabel
+                                , toLabel = Item.productionItemToLabel
                                 , toCategory = always ""
                                 }
 

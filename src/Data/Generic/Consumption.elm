@@ -1,5 +1,6 @@
-module Data.Component.Consumption exposing
+module Data.Generic.Consumption exposing
     ( Consumption
+    , consumption
     , decode
     , decodeAndValidate
     , encode
@@ -8,7 +9,7 @@ module Data.Component.Consumption exposing
     )
 
 import Data.Common.DecodeUtils as DU
-import Data.Component.Amount as Amount exposing (Amount)
+import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Process as Process exposing (Process)
 import Data.Process.Category as Category
 import Json.Decode as Decode exposing (Decoder)
@@ -24,6 +25,11 @@ type alias Consumption =
     { amount : Maybe Amount
     , processId : Process.Id
     }
+
+
+consumption : Maybe Amount -> Process.Id -> Consumption
+consumption amount processId =
+    { amount = amount, processId = processId }
 
 
 decode : Decoder Consumption
@@ -47,16 +53,16 @@ decodeAndValidate processes =
 
 
 encode : Consumption -> Encode.Value
-encode consumption =
-    case consumption.amount of
+encode entry =
+    case entry.amount of
         Just amount ->
             Encode.object
                 [ ( "amount", Amount.encode amount )
-                , ( "processId", Process.encodeId consumption.processId )
+                , ( "processId", Process.encodeId entry.processId )
                 ]
 
         Nothing ->
-            Process.encodeId consumption.processId
+            Process.encodeId entry.processId
 
 
 fromProcess : Process -> Consumption
@@ -73,12 +79,12 @@ fromProcess process =
 
 
 validate : List Process -> Consumption -> Result String Consumption
-validate processes consumption =
+validate processes entry =
     processes
-        |> Process.findById consumption.processId
+        |> Process.findById entry.processId
         |> Result.andThen
             (\process ->
-                case ( consumption.amount, Process.isMassDependent process ) of
+                case ( entry.amount, Process.isMassDependent process ) of
                     ( Just _, True ) ->
                         """Le procédé "{processName}" étant productmassdependent, le champ amount n'est pas accepté"""
                             |> String.replace "{processName}" (Process.getDisplayName process)
@@ -86,10 +92,10 @@ validate processes consumption =
 
                     ( Just amount, False ) ->
                         Amount.validate amount
-                            |> Result.map (\validAmount -> { consumption | amount = Just validAmount })
+                            |> Result.map (\validAmount -> { entry | amount = Just validAmount })
 
                     ( Nothing, True ) ->
-                        Ok consumption
+                        Ok entry
 
                     ( Nothing, False ) ->
                         """Le procédé "{processName}" n’etant pas productmassdependent, le champ amount est requis"""

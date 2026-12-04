@@ -42,13 +42,13 @@ import Route
 import Views.BaseElement as BaseElement
 import Views.Button as Button
 import Views.ComplementsDetails as ComplementsDetails
-import Views.Component.SplitInput as SplitInput
-import Views.Component.StagesBorder as StagesBorder
 import Views.CountrySelect as CountrySelect
 import Views.Format as RichFormat
 import Views.Icon as Icon
 import Views.Link as Link
 import Views.RangeSlider as RangeSlider
+import Views.SplitInput as SplitInput
+import Views.StagesBorder as StagesBorder
 import Views.Transport as TransportView
 
 
