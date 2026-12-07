@@ -20,7 +20,6 @@ import TestUtils
     exposing
         ( db
         , decodeJson
-        , itFromResult2
         , suiteFromResult
         )
 
@@ -74,19 +73,22 @@ suite =
                                                 >> Expect.equal (Just ( CountryCode.france, "France" ))
                                             )
                                         |> TestUtils.resultToExpectation
-                            , itFromResult2 "should include that origin in the component score"
-                                (mashedTomato
-                                    |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
-                                    |> Result.map GTU.extractEcsImpact
-                                )
-                                (withoutMaterialCountry
-                                    |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
-                                    |> Result.map GTU.extractEcsImpact
-                                )
-                                (\withDefaultOrigin withoutOrigin ->
-                                    withoutOrigin
-                                        |> Expect.greaterThan withDefaultOrigin
-                                )
+                            , test "should include that origin in the component score" <|
+                                \() ->
+                                    Result.map2
+                                        (\withDefaultOrigin withoutOrigin ->
+                                            withoutOrigin
+                                                |> Expect.greaterThan withDefaultOrigin
+                                        )
+                                        (mashedTomato
+                                            |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
+                                            |> Result.map GTU.extractEcsImpact
+                                        )
+                                        (withoutMaterialCountry
+                                            |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
+                                            |> Result.map GTU.extractEcsImpact
+                                        )
+                                        |> TestUtils.resultToExpectation
                             ]
                         )
                     , suiteFromResult "explicit countries and missing defaults"
