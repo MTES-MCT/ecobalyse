@@ -115,7 +115,10 @@
         { "id": "f134b3fd-0439-4b25-a06e-f1b8fd6e201c", "quantity": 1, "unitMass": 9 }
       ],
       "consumptions": [
-        { "amount": 2.5, "processId": "9357c6da-88b3-4a71-b1f9-1ffb13efee2e" }
+        { "amount": 2.5, "processId": "9357c6da-88b3-4a71-b1f9-1ffb13efee2e" },
+        { "amount": 6.4, "processId": "1a9a2489-53a0-4ec3-a1b2-7a23687318a7" },
+        { "amount": 12.8, "processId": "5f837a69-839d-4a49-9a30-19e1501ad51e" },
+        { "amount": 1, "processId": "9f8db218-f778-426f-87dc-5184a03ebdfe" }
       ],
       "product": "7109cf4a-a81c-4b7b-a6fb-1e0ffdc20af1",
       "recyclable": true
@@ -255,7 +258,10 @@
         { "id": "f134b3fd-0439-4b25-a06e-f1b8fd6e201c", "quantity": 1, "unitMass": 12.5 }
       ],
       "consumptions": [
-        { "amount": 4, "processId": "92ba1245-5c8e-49ad-9336-fdd465c6f822" }
+        { "amount": 4, "processId": "92ba1245-5c8e-49ad-9336-fdd465c6f822" },
+        { "amount": 6.4, "processId": "1a9a2489-53a0-4ec3-a1b2-7a23687318a7" },
+        { "amount": 14.4, "processId": "5f837a69-839d-4a49-9a30-19e1501ad51e" },
+        { "amount": 1, "processId": "f137fab7-6d81-477a-9d66-f532682a3c6a" }
       ],
       "product": "ed3b8835-7d3d-422a-a7af-4478a2938766",
       "recyclable": true
@@ -369,9 +375,10 @@
         { "id": "f134b3fd-0439-4b25-a06e-f1b8fd6e201c", "quantity": 1, "unitMass": 36 }
       ],
       "consumptions": [
-        { "amount": 5, "processId": "856c13fc-372b-4c21-a171-8b79e6225e8a" }
+        { "amount": 5, "processId": "856c13fc-372b-4c21-a171-8b79e6225e8a" },
+        { "amount": 96, "processId": "5f837a69-839d-4a49-9a30-19e1501ad51e" }
       ],
-      "product": "7109cf4a-a81c-4b7b-a6fb-1e0ffdc20af1",
+      "product": "9aa6dc3a-5b0a-4721-8825-2dadab8706ab",
       "recyclable": true
     },
     "scope": "veli"
@@ -483,9 +490,10 @@
         { "id": "f134b3fd-0439-4b25-a06e-f1b8fd6e201c", "quantity": 1, "unitMass": 36 }
       ],
       "consumptions": [
-        { "amount": 5, "processId": "856c13fc-372b-4c21-a171-8b79e6225e8a" }
+        { "amount": 5, "processId": "856c13fc-372b-4c21-a171-8b79e6225e8a" },
+        { "amount": 96, "processId": "5f837a69-839d-4a49-9a30-19e1501ad51e" }
       ],
-      "product": "7109cf4a-a81c-4b7b-a6fb-1e0ffdc20af1",
+      "product": "9aa6dc3a-5b0a-4721-8825-2dadab8706ab",
       "recyclable": true
     },
     "scope": "veli"
@@ -597,9 +605,10 @@
         { "id": "f134b3fd-0439-4b25-a06e-f1b8fd6e201c", "quantity": 1, "unitMass": 36 }
       ],
       "consumptions": [
-        { "amount": 6, "processId": "f90da3e9-3a58-46b3-93e5-af389217bfc8" }
+        { "amount": 6, "processId": "f90da3e9-3a58-46b3-93e5-af389217bfc8" },
+        { "amount": 128, "processId": "5f837a69-839d-4a49-9a30-19e1501ad51e" }
       ],
-      "product": "7109cf4a-a81c-4b7b-a6fb-1e0ffdc20af1",
+      "product": "bacd59a6-fdfe-4480-a6df-69f14b323857",
       "recyclable": true
     },
     "scope": "veli"
@@ -755,7 +764,9 @@
         { "id": "f134b3fd-0439-4b25-a06e-f1b8fd6e201c", "quantity": 1, "unitMass": 9 }
       ],
       "consumptions": [
-        { "amount": 4, "processId": "9357c6da-88b3-4a71-b1f9-1ffb13efee2e" }
+        { "amount": 4, "processId": "9357c6da-88b3-4a71-b1f9-1ffb13efee2e" },
+        { "amount": 96, "processId": "5f837a69-839d-4a49-9a30-19e1501ad51e" },
+        { "amount": 4, "processId": "9f8db218-f778-426f-87dc-5184a03ebdfe" }
       ],
       "product": "7109cf4a-a81c-4b7b-a6fb-1e0ffdc20af1",
       "recyclable": true

@@ -771,9 +771,28 @@ describe("API", () => {
       });
     });
 
+    describe("/apparel/categories", () => {
+      it("should respond with apparel product categories, featuring deadstocks", async () => {
+        await expectListResponseWithObjectKeys("/api/apparel/categories", [
+          "id",
+          "label",
+          "deadstocks",
+        ]);
+      });
+    });
+
     describe("/food2/categories", () => {
       it("should respond with food2 product categories", async () => {
         await expectListResponseWithObjectKeys("/api/food2/categories", ["id", "label"]);
+      });
+
+      it("should not expose a deadstocks key", async () => {
+        const response = await request(app)
+          .get("/api/food2/categories")
+          .set("Authorization", "Bearer 1234567890");
+
+        expect(response.body).not.toHaveLength(0);
+        expect(response.body[0]).not.toHaveProperty("deadstocks");
       });
     });
 

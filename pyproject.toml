@@ -58,6 +58,7 @@ backend = "app.__main__:run_cli"
 
 [dependency-groups]
 dev = [
+    "lxml-stubs>=0.5.1",
     "pre-commit>=4.6.2",
     "pytest~=9.1",
     "ruff~=0.16",
