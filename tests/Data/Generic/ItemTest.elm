@@ -30,7 +30,6 @@ import TestUtils
         , expectFloatMostlyEqual
         , expectOk
         , expectResultErrorContains
-        , itFromResult2
         , suiteFromResult
         , suiteFromResult2
         , suiteFromResult3
@@ -664,55 +663,58 @@ unitMassTestSuite requirements fixtures =
                 ]
                 |> Encode.encode 0
     in
-    [ itFromResult2 "should scale element masses to unitMass without rewriting stored amounts"
-        (twoKilogramElements Nothing 1 |> toComputedResults)
-        (twoKilogramElements (Just 0.5) 1 |> toComputedResults)
-        (\unscaled scaled ->
-            let
-                elementMasses results =
-                    Results.extractItems results
-                        |> List.map (Results.extractMass >> Mass.inKilograms)
+    [ test "should scale element masses to unitMass without rewriting stored amounts" <|
+        \() ->
+            Result.map2
+                (\unscaled scaled ->
+                    let
+                        elementMasses results =
+                            Results.extractItems results
+                                |> List.map (Results.extractMass >> Mass.inKilograms)
 
-                shares results =
-                    Results.extractItems results
-                        |> List.map
-                            (\elementResults ->
-                                Results.extractUnitMass results
-                                    |> Component.elementMassShare (Results.extractMass elementResults)
-                            )
-            in
-            expectAllSucceed
-                [ Results.extractUnitMass scaled
-                    |> Mass.inKilograms
-                    |> expectFloatMostlyEqual 0.5
-                , case elementMasses scaled of
-                    [ first, second ] ->
-                        expectAllSucceed
-                            [ first |> expectFloatMostlyEqual 0.25
-                            , second |> expectFloatMostlyEqual 0.25
-                            ]
+                        shares results =
+                            Results.extractItems results
+                                |> List.map
+                                    (\elementResults ->
+                                        Results.extractUnitMass results
+                                            |> Component.elementMassShare (Results.extractMass elementResults)
+                                    )
+                    in
+                    expectAllSucceed
+                        [ Results.extractUnitMass scaled
+                            |> Mass.inKilograms
+                            |> expectFloatMostlyEqual 0.5
+                        , case elementMasses scaled of
+                            [ first, second ] ->
+                                expectAllSucceed
+                                    [ first |> expectFloatMostlyEqual 0.25
+                                    , second |> expectFloatMostlyEqual 0.25
+                                    ]
 
-                    _ ->
-                        Expect.fail "two element masses were expected"
-                , shares scaled
-                    |> Expect.equal [ Split.half, Split.half ]
-                , Results.extractMass scaled
-                    |> Mass.inKilograms
-                    |> expectFloatMostlyEqual (Results.extractUnitMass scaled |> Mass.inKilograms)
-                , GTU.extractEcsImpact scaled
-                    |> expectFloatMostlyEqual (GTU.extractEcsImpact unscaled * 0.25)
-                , twoKilogramElements (Just 0.5) 1
-                    |> decodeJson Item.decode
-                    |> Result.map
-                        (\item ->
-                            ( item.unitMass |> Maybe.map Mass.inKilograms
-                            , item.custom
-                                |> Maybe.map (.elements >> List.map (.amount >> Amount.toFloat))
-                            )
-                        )
-                    |> Expect.equal (Ok ( Just 0.5, Just [ 1, 1 ] ))
-                ]
-        )
+                            _ ->
+                                Expect.fail "two element masses were expected"
+                        , shares scaled
+                            |> Expect.equal [ Split.half, Split.half ]
+                        , Results.extractMass scaled
+                            |> Mass.inKilograms
+                            |> expectFloatMostlyEqual (Results.extractUnitMass scaled |> Mass.inKilograms)
+                        , GTU.extractEcsImpact scaled
+                            |> expectFloatMostlyEqual (GTU.extractEcsImpact unscaled * 0.25)
+                        , twoKilogramElements (Just 0.5) 1
+                            |> decodeJson Item.decode
+                            |> Result.map
+                                (\item ->
+                                    ( item.unitMass |> Maybe.map Mass.inKilograms
+                                    , item.custom
+                                        |> Maybe.map (.elements >> List.map (.amount >> Amount.toFloat))
+                                    )
+                                )
+                            |> Expect.equal (Ok ( Just 0.5, Just [ 1, 1 ] ))
+                        ]
+                )
+                (twoKilogramElements Nothing 1 |> toComputedResults)
+                (twoKilogramElements (Just 0.5) 1 |> toComputedResults)
+                |> TestUtils.resultToExpectation
     , test "should multiply total mass by quantity while keeping unitMass" <|
         \() ->
             twoKilogramElements (Just 0.5) 2

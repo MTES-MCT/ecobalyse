@@ -12,7 +12,6 @@ module TestUtils exposing
     , expectResultErrorContains
     , expectResultMostlyEqual
     , expectStringContains
-    , itFromResult2
     , jupeCotonAsie
     , resultToExpectation
     , suiteFromResult
@@ -96,16 +95,6 @@ resultToExpectation result =
 
         Err error ->
             Expect.fail ("Test ended up with an Err:\n\n" ++ error)
-
-
-itFromResult2 : String -> Result String a -> Result String b -> (a -> b -> Expectation) -> Test
-itFromResult2 label result1 result2 fn =
-    case Result.map2 fn result1 result2 of
-        Ok expectation ->
-            test label <| \() -> expectation
-
-        Err error ->
-            test label <| \() -> Expect.fail ("Failed to set up test:\n\n" ++ error)
 
 
 suiteFromResult : String -> Result String a -> (a -> List Test) -> Test
