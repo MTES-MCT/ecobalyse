@@ -220,20 +220,22 @@ suite =
                                 ]
                                 |> Expect.within (Expect.Absolute 1) 1021
                     ]
-                , suiteFromResult "unit mismatch"
-                    fixtures.injectionMoulding
-                    (\transformInKg ->
-                        [ test "should reject when the unit of the material and the transforms do not match" <|
-                            \() ->
-                                oneKilogramResults
-                                    |> LifeCycle.applyTransforms requirements
-                                        defaultTransportOptions
-                                        Nothing
-                                        Process.CubicMeter
-                                        [ Component.nonLocalizedExpandedProcess transformInKg ]
-                                    |> Expect.equal (Err "Les procédés de transformation ne partagent pas la même unité que la matière source (m3)\u{00A0}: Moulage par injection (kg)")
-                        ]
-                    )
+                , describe "unit mismatch"
+                    [ test "should reject when the unit of the material and the transforms do not match" <|
+                        \() ->
+                            let
+                                transformInKg =
+                                    fixtures.injectionMoulding
+                                        |> TestUtils.orCrash "transformInKg"
+                            in
+                            oneKilogramResults
+                                |> LifeCycle.applyTransforms requirements
+                                    defaultTransportOptions
+                                    Nothing
+                                    Process.CubicMeter
+                                    [ Component.nonLocalizedExpandedProcess transformInKg ]
+                                |> Expect.equal (Err "Les procédés de transformation ne partagent pas la même unité que la matière source (m3)\u{00A0}: Moulage par injection (kg)")
+                    ]
                 , let
                     getTestResults transforms =
                         oneKilogramResults
