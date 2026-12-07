@@ -1,0 +1,16 @@
+{
+  "activityName": "Natural stone plate, polished, at regional storage {CH} U",
+  "categories": ["material", "material_type:other"],
+  "comment": "Covers natural stone, marble and travertine from the furniture experiment. All three pointed at this polished plate.",
+  "displayName": "Pierre naturelle, dalle polie",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "f4e61335-2ac5-4f5a-97ea-ccca4cf7853d",
+  "metadata": [
+    { "id": "27b0d389-08ff-4d47-aa15-caa9d7a775e3", "scopes": ["furniture", "object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

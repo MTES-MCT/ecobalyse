@@ -1,0 +1,16 @@
+{
+  "activityName": "Nylon 66, glass-filled, at plant {RER} U",
+  "categories": ["material", "material_type:composites"],
+  "comment": "Glass-filled PA6 compound from the furniture experiment. Distinct from glass-fibre reinforced polyamide injection moulding.",
+  "displayName": "PA6 chargé verre",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "46e32543-14a9-4370-aaca-632f50e64165",
+  "metadata": [
+    { "id": "173c1e15-35c5-4e1c-8927-b23bc827edc0", "scopes": ["furniture", "object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

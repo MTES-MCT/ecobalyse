@@ -1,0 +1,16 @@
+{
+  "activityName": "Latex, at plant {RER} U",
+  "categories": ["material", "material_type:rubber"],
+  "comment": "Natural latex from the furniture experiment. Distinct from the organic-chemicals proxy used for natural rubber in mobility.",
+  "displayName": "Latex",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "d83cf2ba-0ac1-42c1-8415-517000aabb73",
+  "metadata": [
+    { "id": "67c1a167-636e-4f8e-a30d-a5d819e72893", "scopes": ["furniture", "object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

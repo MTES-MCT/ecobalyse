@@ -1,0 +1,16 @@
+{
+  "activityName": "Polyurethane, flexible foam, at plant {RER} U",
+  "categories": ["material", "material_type:pur_foam"],
+  "comment": "Flexible PUR foam from the furniture experiment. Distinct from rigid PUR foam.",
+  "displayName": "Mousse souple, PUR",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "87ab5a7f-61a9-438e-ae52-c260281098da",
+  "metadata": [
+    { "id": "227a5a84-9981-4872-bf28-f547beb19b5d", "scopes": ["furniture", "object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

@@ -1,0 +1,16 @@
+{
+  "activityName": "Cement, unspecified, at plant {CH} U",
+  "categories": ["material", "material_type:other"],
+  "comment": "",
+  "displayName": "Ciment",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "990d0aee-6868-4ad6-99f5-644d7a6abee0",
+  "metadata": [
+    { "id": "8f49412b-ee8a-4e07-ae37-dfd78c1df075", "scopes": ["furniture", "object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

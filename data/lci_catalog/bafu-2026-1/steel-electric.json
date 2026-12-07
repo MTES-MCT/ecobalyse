@@ -1,0 +1,16 @@
+{
+  "activityName": "Steel, electric, unalloyed, at plant {CH} U",
+  "categories": ["material", "material_type:ferrous_metals"],
+  "comment": "Electric-arc unalloyed steel, Switzerland. Distinct from converter unalloyed steel and from electric un- and low-alloyed steel, RER.",
+  "displayName": "Acier non allié, four à arc",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "082e494f-8b93-4ace-8cf4-b5dc372a042b",
+  "metadata": [
+    { "id": "d9398ab4-8eac-4623-b87c-057d09f1ee88", "scopes": ["furniture", "object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}
