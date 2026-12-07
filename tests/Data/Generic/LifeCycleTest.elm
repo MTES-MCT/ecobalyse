@@ -668,30 +668,29 @@ suite =
                                 |> Result.map (Results.extractMass >> Mass.inKilograms)
                                 |> Result.withDefault 0
                                 |> Expect.within (Expect.Absolute 1) 660
-                     ]
-                    )
-                , suiteFromResult "missing massPerUnit defaults to 0"
-                    (fixtures.wood
-                        |> Result.andThen
-                            (\woodProcess ->
-                                { amount = Amount.fromFloat 1
-                                , material = { country = Nothing, id = woodProcess.id }
-                                , transforms = []
-                                }
-                                    |> LifeCycle.computeElementResults
-                                        (GTU.updateRequirementsProcess woodProcess (\p -> { p | massPerUnit = Nothing }) requirements)
-                                        defaultTransportOptions
-                            )
-                    )
-                    (\results ->
-                        [ test "should compute mass as 0 when a non-kg process features an unknown massPerUnit" <|
-                            \() ->
-                                results
-                                    |> Results.extractMass
-                                    |> Mass.inKilograms
-                                    |> Expect.equal 0
-                        ]
-                    )
+                    ]
+                , describe "missing massPerUnit defaults to 0"
+                    [ test "should compute mass as 0 when a non-kg process features an unknown massPerUnit" <|
+                        \() ->
+                            fixtures.wood
+                                |> Result.andThen
+                                    (\woodProcess ->
+                                        { amount = Amount.fromFloat 1
+                                        , material = { country = Nothing, id = woodProcess.id }
+                                        , transforms = []
+                                        }
+                                            |> LifeCycle.computeElementResults
+                                                (GTU.updateRequirementsProcess woodProcess (\p -> { p | massPerUnit = Nothing }) requirements)
+                                                defaultTransportOptions
+                                    )
+                                |> TestUtils.expectOk
+                                    (\results ->
+                                        results
+                                            |> Results.extractMass
+                                            |> Mass.inKilograms
+                                            |> Expect.equal 0
+                                    )
+                    ]
                 , suiteFromResult2 "compute metadata complements"
                     fixtures.wood
                     fixtures.sawing
