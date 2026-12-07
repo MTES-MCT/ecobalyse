@@ -4,16 +4,30 @@
     "id": "25546d29-2a47-445c-87bd-6560d142e8c7",
     "name": "Lave-linge hublot 7kg, ClasseEE : D, réparabilité : 3/10 - Asie",
     "query": {
-      "assembly": { "country": "RAS", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
+      "assembly": {
+        "country": "RAS",
+        "operations": [
+          "c51ab87d-f368-4704-a5ec-7ea17ba87d46"
+        ]
+      },
       "components": [
         {
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+              "material": {
+                "country": "RAS",
+                "id": "30212fbf-5912-40eb-b2ab-87837361c462"
+              },
               "transforms": [
-                { "country": "RAS", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
-                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+                {
+                  "country": "RAS",
+                  "id": "ea284007-49a8-4be1-95fc-452ea180285a"
+                },
+                {
+                  "country": "RAS",
+                  "id": "7319ac9c-5796-412f-a1eb-58e01afa7708"
+                }
               ]
             }
           ],
@@ -26,7 +40,10 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "57dc0965-c25c-49b5-8328-563dd8e9d610" }
+              "material": {
+                "country": "RAS",
+                "id": "57dc0965-c25c-49b5-8328-563dd8e9d610"
+              }
             }
           ],
           "name": "Béton",
@@ -37,11 +54,23 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
+              "material": {
+                "country": "RAS",
+                "id": "3e514eac-185c-449e-bdc2-e1082ca0576d"
+              },
               "transforms": [
-                { "country": "RAS", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
-                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
-                { "country": "RAS", "id": "0d8c7dc1-83a8-4459-adb7-184dfa832b86" }
+                {
+                  "country": "RAS",
+                  "id": "ea284007-49a8-4be1-95fc-452ea180285a"
+                },
+                {
+                  "country": "RAS",
+                  "id": "7319ac9c-5796-412f-a1eb-58e01afa7708"
+                },
+                {
+                  "country": "RAS",
+                  "id": "0d8c7dc1-83a8-4459-adb7-184dfa832b86"
+                }
               ]
             }
           ],
@@ -54,7 +83,10 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "bfc8143e-caa3-48f2-ba69-cb73ef6022c7" }
+              "material": {
+                "country": "RAS",
+                "id": "bfc8143e-caa3-48f2-ba69-cb73ef6022c7"
+              }
             }
           ],
           "name": "Plastique renforcé fibre de verre, polyamide",
@@ -65,9 +97,15 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
+              "material": {
+                "country": "RAS",
+                "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84"
+              },
               "transforms": [
-                { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" }
+                {
+                  "country": "RAS",
+                  "id": "d693bd0d-88d4-4370-81ee-597956bb58f0"
+                }
               ]
             }
           ],
@@ -79,9 +117,15 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b" },
+              "material": {
+                "country": "RAS",
+                "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b"
+              },
               "transforms": [
-                { "country": "RAS", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+                {
+                  "country": "RAS",
+                  "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"
+                }
               ]
             }
           ],
@@ -94,9 +138,15 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "29b1a0f9-4887-49f7-910f-e50ad9e1b572" },
+              "material": {
+                "country": "RAS",
+                "id": "29b1a0f9-4887-49f7-910f-e50ad9e1b572"
+              },
               "transforms": [
-                { "country": "RAS", "id": "27a35f6d-acfa-4a44-8d96-2bc8f4658033" }
+                {
+                  "country": "RAS",
+                  "id": "27a35f6d-acfa-4a44-8d96-2bc8f4658033"
+                }
               ]
             }
           ],
@@ -108,7 +158,10 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" }
+              "material": {
+                "country": "RAS",
+                "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618"
+              }
             }
           ],
           "name": "Fonte",
@@ -119,7 +172,10 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "096588a4-036b-4d66-a5d0-f5073b363a44" }
+              "material": {
+                "country": "RAS",
+                "id": "096588a4-036b-4d66-a5d0-f5073b363a44"
+              }
             }
           ],
           "name": "Plastique ABS, rigide",
@@ -130,7 +186,10 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a" }
+              "material": {
+                "country": "RAS",
+                "id": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a"
+              }
             }
           ],
           "name": "EPDM (Caoutchouc)",
@@ -141,9 +200,15 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+              "material": {
+                "country": "RAS",
+                "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3"
+              },
               "transforms": [
-                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+                {
+                  "country": "RAS",
+                  "id": "7319ac9c-5796-412f-a1eb-58e01afa7708"
+                }
               ]
             }
           ],
@@ -155,16 +220,28 @@
           "elements": [
             {
               "amount": 0.04,
-              "material": { "country": "RAS", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+              "material": {
+                "country": "RAS",
+                "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3"
+              },
               "transforms": [
-                { "country": "RAS", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+                {
+                  "country": "RAS",
+                  "id": "d077f06e-4ae9-48b7-8019-64523e577b95"
+                }
               ]
             },
             {
               "amount": 0.07,
-              "material": { "country": "RAS", "id": "169294d5-93d5-4856-b3f0-13ccb5e261b6" },
+              "material": {
+                "country": "RAS",
+                "id": "169294d5-93d5-4856-b3f0-13ccb5e261b6"
+              },
               "transforms": [
-                { "country": "RAS", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+                {
+                  "country": "RAS",
+                  "id": "4a08bcab-5c25-4dec-961a-0f7208f40084"
+                }
               ]
             }
           ],
@@ -175,10 +252,19 @@
           "elements": [
             {
               "amount": 0.9,
-              "material": { "country": "RAS", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
+              "material": {
+                "country": "RAS",
+                "id": "3e514eac-185c-449e-bdc2-e1082ca0576d"
+              },
               "transforms": [
-                { "country": "RAS", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
-                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+                {
+                  "country": "RAS",
+                  "id": "ea284007-49a8-4be1-95fc-452ea180285a"
+                },
+                {
+                  "country": "RAS",
+                  "id": "7319ac9c-5796-412f-a1eb-58e01afa7708"
+                }
               ]
             }
           ],
@@ -189,7 +275,10 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
+              "material": {
+                "country": "RAS",
+                "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38"
+              }
             }
           ],
           "name": "Composants électroniques",
@@ -200,9 +289,15 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "RAS", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+              "material": {
+                "country": "RAS",
+                "id": "c5295f47-0307-48a6-8552-3705063af767"
+              },
               "transforms": [
-                { "country": "RAS", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+                {
+                  "country": "RAS",
+                  "id": "4a08bcab-5c25-4dec-961a-0f7208f40084"
+                }
               ]
             }
           ],
@@ -212,17 +307,41 @@
         }
       ],
       "consumptions": [
-        { "amount": 1520, "processId": "eec31f13-d00a-4741-a84f-85d887026f8c" },
-        { "amount": 100000, "processId": "1dd8e393-d6ef-4ba3-9bba-0e424018444a" },
-        { "amount": 165, "processId": "f41cb50b-b08c-4edf-b628-4a2c4d359ee0" }
+        {
+          "amount": 1520,
+          "processId": "eec31f13-d00a-4741-a84f-85d887026f8c"
+        },
+        {
+          "amount": 100000,
+          "processId": "1dd8e393-d6ef-4ba3-9bba-0e424018444a"
+        },
+        {
+          "amount": 165,
+          "processId": "f41cb50b-b08c-4edf-b628-4a2c4d359ee0"
+        }
       ],
       "durability": 0.8,
       "packagings": [
-        { "amount": 2, "processId": "fc6ffb83-9ad5-443c-864c-bfb32c5acd02" },
-        { "amount": 0.5, "processId": "889409d5-bae3-4a65-9a4c-ec5d9d0ed7e8" },
-        { "amount": 0.2, "processId": "1421dfdc-0168-4e6c-bbb4-c724785d61d6" },
-        { "amount": 0.1, "processId": "ea5ac009-651b-4228-a655-9e903cf0b09a" },
-        { "amount": 0.1, "processId": "de82faa9-0d87-48fe-8ddc-b0a5254be3d8" }
+        {
+          "amount": 2,
+          "processId": "fc6ffb83-9ad5-443c-864c-bfb32c5acd02"
+        },
+        {
+          "amount": 0.5,
+          "processId": "889409d5-bae3-4a65-9a4c-ec5d9d0ed7e8"
+        },
+        {
+          "amount": 0.2,
+          "processId": "1421dfdc-0168-4e6c-bbb4-c724785d61d6"
+        },
+        {
+          "amount": 0.1,
+          "processId": "ea5ac009-651b-4228-a655-9e903cf0b09a"
+        },
+        {
+          "amount": 0.1,
+          "processId": "de82faa9-0d87-48fe-8ddc-b0a5254be3d8"
+        }
       ],
       "recyclable": true
     },
@@ -232,18 +351,28 @@
     "category": "",
     "id": "3caed878-2825-43cc-8f59-84ba39dc1206",
     "name": "Caisse de rangement en bois (40 x 30 x 20)",
-    "query": { "components": [
-      { "id": "f27f7f37-5165-49b8-9f41-36d4f15a9170", "quantity": 2 }
-    ] },
+    "query": {
+      "components": [
+        {
+          "id": "f27f7f37-5165-49b8-9f41-36d4f15a9170",
+          "quantity": 2
+        }
+      ]
+    },
     "scope": "object"
   },
   {
     "category": "",
     "id": "51e7c972-1cb9-46bc-af3e-900a708fc51d",
     "name": "Pile AAA",
-    "query": { "components": [
-      { "id": "329b27b1-9f4b-47fd-a009-52ee4ed1e8d1", "quantity": 1 }
-    ] },
+    "query": {
+      "components": [
+        {
+          "id": "329b27b1-9f4b-47fd-a009-52ee4ed1e8d1",
+          "quantity": 1
+        }
+      ]
+    },
     "scope": "object"
   },
   {
@@ -251,15 +380,23 @@
     "id": "6ab8769d-24d9-4990-8f00-ae1b5823946e",
     "name": "Boite plastique 45L - France",
     "query": {
-      "assembly": { "country": "FR" },
+      "assembly": {
+        "country": "FR"
+      },
       "components": [
         {
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "FR", "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b" },
+              "material": {
+                "country": "FR",
+                "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b"
+              },
               "transforms": [
-                { "country": "FR", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+                {
+                  "country": "FR",
+                  "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"
+                }
               ]
             }
           ],
@@ -276,56 +413,97 @@
     "id": "783bf689-f513-4920-b402-272dceee5491",
     "name": "Batterie pour outil électroportatif, 8Wh",
     "query": {
-      "assembly": { "country": "DE" },
+      "assembly": {
+        "country": "DE"
+      },
       "components": [
         {
           "elements": [
             {
               "amount": 0.46,
-              "material": { "country": "CN", "id": "6a1d18fa-f0fd-483a-ac7f-546b15476627" },
+              "material": {
+                "country": "CN",
+                "id": "6a1d18fa-f0fd-483a-ac7f-546b15476627"
+              },
               "transforms": [
-                { "country": "CN", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
+                {
+                  "country": "CN",
+                  "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9"
+                }
               ]
             },
             {
               "amount": 0.07,
-              "material": { "country": "CN", "id": "cc8e1090-e90a-4dcb-89a2-4b45daac88af" },
+              "material": {
+                "country": "CN",
+                "id": "cc8e1090-e90a-4dcb-89a2-4b45daac88af"
+              },
               "transforms": [
-                { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
+                {
+                  "country": "CN",
+                  "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c"
+                }
               ]
             },
             {
               "amount": 0.01,
-              "material": { "country": "CN", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+              "material": {
+                "country": "CN",
+                "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3"
+              },
               "transforms": [
-                { "country": "CN", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+                {
+                  "country": "CN",
+                  "id": "d077f06e-4ae9-48b7-8019-64523e577b95"
+                }
               ]
             },
             {
               "amount": 0.03,
-              "material": { "country": "CN", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+              "material": {
+                "country": "CN",
+                "id": "30212fbf-5912-40eb-b2ab-87837361c462"
+              },
               "transforms": [
-                { "country": "CN", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
+                {
+                  "country": "CN",
+                  "id": "981e74ea-ef7d-40d1-b25e-c5534446474e"
+                }
               ]
             },
             {
               "amount": 0.06,
-              "material": { "country": "CN", "id": "90844e0a-42b3-4748-8cf0-4abf3fd62977" },
+              "material": {
+                "country": "CN",
+                "id": "90844e0a-42b3-4748-8cf0-4abf3fd62977"
+              },
               "transforms": [
-                { "country": "CN", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+                {
+                  "country": "CN",
+                  "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"
+                }
               ]
             },
             {
               "amount": 0.21,
-              "material": { "country": "CN", "id": "6445c1fa-13a6-4058-8978-bcf2be63cd56" }
+              "material": {
+                "country": "CN",
+                "id": "6445c1fa-13a6-4058-8978-bcf2be63cd56"
+              }
             },
             {
               "amount": 0.07,
-              "material": { "country": "CN", "id": "096588a4-036b-4d66-a5d0-f5073b363a44" }
+              "material": {
+                "country": "CN",
+                "id": "096588a4-036b-4d66-a5d0-f5073b363a44"
+              }
             },
             {
               "amount": 0.05,
-              "material": { "country": "CN", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
+              "material": {
+                "country": "CN",
+                "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38"
+              }
             }
           ],
           "name": "Batterie Li-ion 144Wh, NMC622, casing plastique, Chine",
@@ -340,17 +518,31 @@
     "id": "95e6ec8b-7e54-4ac6-b83a-2f4e87fec41c",
     "name": "Tondeuse à gazon, autotractée, moteur thermique 190cm3, fabrication en France",
     "query": {
-      "assembly": { "country": "FR" },
+      "assembly": {
+        "country": "FR"
+      },
       "components": [
         {
           "elements": [
             {
               "amount": 14,
-              "material": { "country": "FR", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" },
+              "material": {
+                "country": "FR",
+                "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618"
+              },
               "transforms": [
-                { "country": "FR", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
-                { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
-                { "country": "FR", "id": "1011f3e6-cc7c-4683-89c5-fe48fb59a6a8" }
+                {
+                  "country": "FR",
+                  "id": "ea284007-49a8-4be1-95fc-452ea180285a"
+                },
+                {
+                  "country": "FR",
+                  "id": "7319ac9c-5796-412f-a1eb-58e01afa7708"
+                },
+                {
+                  "country": "FR",
+                  "id": "1011f3e6-cc7c-4683-89c5-fe48fb59a6a8"
+                }
               ]
             }
           ],
@@ -361,9 +553,15 @@
           "elements": [
             {
               "amount": 5,
-              "material": { "country": "FR", "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b" },
+              "material": {
+                "country": "FR",
+                "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b"
+              },
               "transforms": [
-                { "country": "FR", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+                {
+                  "country": "FR",
+                  "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"
+                }
               ]
             }
           ],
@@ -375,10 +573,19 @@
           "elements": [
             {
               "amount": 6,
-              "material": { "country": "FR", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" },
+              "material": {
+                "country": "FR",
+                "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618"
+              },
               "transforms": [
-                { "country": "FR", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
-                { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+                {
+                  "country": "FR",
+                  "id": "ea284007-49a8-4be1-95fc-452ea180285a"
+                },
+                {
+                  "country": "FR",
+                  "id": "7319ac9c-5796-412f-a1eb-58e01afa7708"
+                }
               ]
             }
           ],
@@ -389,7 +596,10 @@
           "elements": [
             {
               "amount": 10,
-              "material": { "country": "FR", "id": "97a70d45-d7d5-4ee5-86b4-ee506300cdaa" }
+              "material": {
+                "country": "FR",
+                "id": "97a70d45-d7d5-4ee5-86b4-ee506300cdaa"
+              }
             }
           ],
           "name": "Motorisation",
@@ -399,10 +609,19 @@
           "elements": [
             {
               "amount": 3,
-              "material": { "country": "FR", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+              "material": {
+                "country": "FR",
+                "id": "30212fbf-5912-40eb-b2ab-87837361c462"
+              },
               "transforms": [
-                { "country": "FR", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" },
-                { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+                {
+                  "country": "FR",
+                  "id": "981e74ea-ef7d-40d1-b25e-c5534446474e"
+                },
+                {
+                  "country": "FR",
+                  "id": "7319ac9c-5796-412f-a1eb-58e01afa7708"
+                }
               ]
             }
           ],
@@ -413,14 +632,23 @@
           "elements": [
             {
               "amount": 0.2,
-              "material": { "country": "RAS", "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b" },
+              "material": {
+                "country": "RAS",
+                "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b"
+              },
               "transforms": [
-                { "country": "RAS", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+                {
+                  "country": "RAS",
+                  "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"
+                }
               ]
             },
             {
               "amount": 0.2,
-              "material": { "country": "RAS", "id": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a" }
+              "material": {
+                "country": "RAS",
+                "id": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a"
+              }
             }
           ],
           "id": "190276e9-5b90-42d6-8fbd-bc7ddfd4c960",
@@ -431,10 +659,19 @@
           "elements": [
             {
               "amount": 0.5,
-              "material": { "country": "FR", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+              "material": {
+                "country": "FR",
+                "id": "30212fbf-5912-40eb-b2ab-87837361c462"
+              },
               "transforms": [
-                { "country": "FR", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" },
-                { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+                {
+                  "country": "FR",
+                  "id": "981e74ea-ef7d-40d1-b25e-c5534446474e"
+                },
+                {
+                  "country": "FR",
+                  "id": "7319ac9c-5796-412f-a1eb-58e01afa7708"
+                }
               ]
             }
           ],
@@ -445,9 +682,15 @@
           "elements": [
             {
               "amount": 3,
-              "material": { "country": "FR", "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b" },
+              "material": {
+                "country": "FR",
+                "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b"
+              },
               "transforms": [
-                { "country": "FR", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+                {
+                  "country": "FR",
+                  "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"
+                }
               ]
             }
           ],
@@ -457,12 +700,24 @@
         }
       ],
       "consumptions": [
-        { "amount": 500, "processId": "ac222134-a50b-4313-b780-24eea29af4c9" },
-        { "amount": 500, "processId": "eeb57cd3-9ff6-48e0-a27d-199543fdc5ba" }
+        {
+          "amount": 500,
+          "processId": "ac222134-a50b-4313-b780-24eea29af4c9"
+        },
+        {
+          "amount": 500,
+          "processId": "eeb57cd3-9ff6-48e0-a27d-199543fdc5ba"
+        }
       ],
       "packagings": [
-        { "amount": 5.5, "processId": "1421dfdc-0168-4e6c-bbb4-c724785d61d6" },
-        { "amount": 0.2, "processId": "de82faa9-0d87-48fe-8ddc-b0a5254be3d8" }
+        {
+          "amount": 5.5,
+          "processId": "1421dfdc-0168-4e6c-bbb4-c724785d61d6"
+        },
+        {
+          "amount": 0.2,
+          "processId": "de82faa9-0d87-48fe-8ddc-b0a5254be3d8"
+        }
       ],
       "recyclable": true
     },
@@ -473,15 +728,23 @@
     "id": "a2b7e249-6323-46e6-82c9-d9ae29fe9936",
     "name": "Petit train type Brio, avec deux rails, locomotive sans wagon",
     "query": {
-      "assembly": { "country": "REE" },
+      "assembly": {
+        "country": "REE"
+      },
       "components": [
         {
           "elements": [
             {
               "amount": 0.00013,
-              "material": { "country": "PL", "id": "a638fe22-3050-4fc2-817d-0fb3be0730ad" },
+              "material": {
+                "country": "PL",
+                "id": "a638fe22-3050-4fc2-817d-0fb3be0730ad"
+              },
               "transforms": [
-                { "country": "PL", "id": "e232270f-3a08-4536-8d8d-dcb4a2031e7b" }
+                {
+                  "country": "PL",
+                  "id": "e232270f-3a08-4536-8d8d-dcb4a2031e7b"
+                }
               ]
             }
           ],
@@ -492,10 +755,19 @@
           "elements": [
             {
               "amount": 0.029,
-              "material": { "country": "REE", "id": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a" },
+              "material": {
+                "country": "REE",
+                "id": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a"
+              },
               "transforms": [
-                { "country": "REE", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" },
-                { "country": "REE", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+                {
+                  "country": "REE",
+                  "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c"
+                },
+                {
+                  "country": "REE",
+                  "id": "7319ac9c-5796-412f-a1eb-58e01afa7708"
+                }
               ]
             }
           ],
@@ -506,10 +778,19 @@
           "elements": [
             {
               "amount": 0.002,
-              "material": { "country": "REE", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" },
+              "material": {
+                "country": "REE",
+                "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618"
+              },
               "transforms": [
-                { "country": "REE", "id": "7da5ea9a-8b04-462d-bd02-19ce266dd265" },
-                { "country": "REE", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+                {
+                  "country": "REE",
+                  "id": "7da5ea9a-8b04-462d-bd02-19ce266dd265"
+                },
+                {
+                  "country": "REE",
+                  "id": "7319ac9c-5796-412f-a1eb-58e01afa7708"
+                }
               ]
             }
           ],
@@ -520,9 +801,15 @@
           "elements": [
             {
               "amount": 0.025,
-              "material": { "country": "REE", "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b" },
+              "material": {
+                "country": "REE",
+                "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b"
+              },
               "transforms": [
-                { "country": "REE", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+                {
+                  "country": "REE",
+                  "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"
+                }
               ]
             }
           ],
@@ -534,9 +821,15 @@
           "elements": [
             {
               "amount": 0.005,
-              "material": { "country": "REE", "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b" },
+              "material": {
+                "country": "REE",
+                "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b"
+              },
               "transforms": [
-                { "country": "REE", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+                {
+                  "country": "REE",
+                  "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"
+                }
               ]
             }
           ],
@@ -548,10 +841,19 @@
           "elements": [
             {
               "amount": 0.006,
-              "material": { "country": "REE", "id": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a" },
+              "material": {
+                "country": "REE",
+                "id": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a"
+              },
               "transforms": [
-                { "country": "REE", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
-                { "country": "REE", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+                {
+                  "country": "REE",
+                  "id": "d693bd0d-88d4-4370-81ee-597956bb58f0"
+                },
+                {
+                  "country": "REE",
+                  "id": "7319ac9c-5796-412f-a1eb-58e01afa7708"
+                }
               ]
             }
           ],
@@ -562,26 +864,41 @@
           "elements": [
             {
               "amount": 0.003,
-              "material": { "country": "REE", "id": "b87b7c27-6d51-4890-bc41-604586feda5e" },
+              "material": {
+                "country": "REE",
+                "id": "b87b7c27-6d51-4890-bc41-604586feda5e"
+              },
               "transforms": [
-                { "country": "REE", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+                {
+                  "country": "REE",
+                  "id": "7319ac9c-5796-412f-a1eb-58e01afa7708"
+                }
               ]
             }
           ],
           "name": "Engrenage essieu - Laiton",
           "quantity": 1
         },
-        { "id": "329b27b1-9f4b-47fd-a009-52ee4ed1e8d1", "quantity": 1 },
+        {
+          "id": "329b27b1-9f4b-47fd-a009-52ee4ed1e8d1",
+          "quantity": 1
+        },
         {
           "elements": [
-            { "amount": 0.024, "material": "97a70d45-d7d5-4ee5-86b4-ee506300cdaa" }
+            {
+              "amount": 0.024,
+              "material": "97a70d45-d7d5-4ee5-86b4-ee506300cdaa"
+            }
           ],
           "name": "Moteur électrique",
           "quantity": 1
         }
       ],
       "packagings": [
-        { "amount": 0.02, "processId": "1421dfdc-0168-4e6c-bbb4-c724785d61d6" }
+        {
+          "amount": 0.02,
+          "processId": "1421dfdc-0168-4e6c-bbb4-c724785d61d6"
+        }
       ],
       "recyclable": true
     },
@@ -592,13 +909,21 @@
     "id": "c182cb3f-f846-4531-9dc2-3e8c3af15167",
     "name": "Aspirateur traineau, Classe EE: A, réparabilité : 8/10 - France",
     "query": {
-      "assembly": { "country": "FR", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
+      "assembly": {
+        "country": "FR",
+        "operations": [
+          "c51ab87d-f368-4704-a5ec-7ea17ba87d46"
+        ]
+      },
       "components": [
         {
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "FR", "id": "096588a4-036b-4d66-a5d0-f5073b363a44" }
+              "material": {
+                "country": "FR",
+                "id": "096588a4-036b-4d66-a5d0-f5073b363a44"
+              }
             }
           ],
           "name": "Plastique ABS (carcasse)",
@@ -609,7 +934,10 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "FR", "id": "97a70d45-d7d5-4ee5-86b4-ee506300cdaa" }
+              "material": {
+                "country": "FR",
+                "id": "97a70d45-d7d5-4ee5-86b4-ee506300cdaa"
+              }
             }
           ],
           "name": "Moteur électrique",
@@ -620,7 +948,10 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "FR", "id": "096588a4-036b-4d66-a5d0-f5073b363a44" }
+              "material": {
+                "country": "FR",
+                "id": "096588a4-036b-4d66-a5d0-f5073b363a44"
+              }
             }
           ],
           "name": "Plastique ABS (flexible + suceur)",
@@ -631,9 +962,15 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "FR", "id": "0e4122f6-f1ce-4d80-afbb-5e366402d8e6" },
+              "material": {
+                "country": "FR",
+                "id": "0e4122f6-f1ce-4d80-afbb-5e366402d8e6"
+              },
               "transforms": [
-                { "country": "FR", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+                {
+                  "country": "FR",
+                  "id": "4a08bcab-5c25-4dec-961a-0f7208f40084"
+                }
               ]
             }
           ],
@@ -646,9 +983,15 @@
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "FR", "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b" },
+              "material": {
+                "country": "FR",
+                "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b"
+              },
               "transforms": [
-                { "country": "FR", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+                {
+                  "country": "FR",
+                  "id": "4a08bcab-5c25-4dec-961a-0f7208f40084"
+                }
               ]
             }
           ],
@@ -662,7 +1005,9 @@
             {
               "amount": 1,
               "material": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b",
-              "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
+              "transforms": [
+                "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"
+              ]
             }
           ],
           "id": "190276e9-5b90-42d6-8fbd-bc7ddfd4c960",
@@ -670,30 +1015,54 @@
           "quantity": 1,
           "unitMass": 0.2
         },
-        { "id": "10779a79-f0fc-4f05-9f4d-6a7f2b8d9cc4", "quantity": 5 },
+        {
+          "id": "10779a79-f0fc-4f05-9f4d-6a7f2b8d9cc4",
+          "quantity": 5
+        },
         {
           "elements": [
             {
               "amount": 0.01,
-              "material": { "country": "RAS", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
+              "material": {
+                "country": "RAS",
+                "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38"
+              }
             },
             {
               "amount": 0.01,
-              "material": { "country": "FR", "id": "b87b7c27-6d51-4890-bc41-604586feda5e" }
+              "material": {
+                "country": "FR",
+                "id": "b87b7c27-6d51-4890-bc41-604586feda5e"
+              }
             },
             {
               "amount": 0.1,
-              "material": { "country": "FR", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+              "material": {
+                "country": "FR",
+                "id": "c5295f47-0307-48a6-8552-3705063af767"
+              },
               "transforms": [
-                { "country": "FR", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+                {
+                  "country": "FR",
+                  "id": "4a08bcab-5c25-4dec-961a-0f7208f40084"
+                }
               ]
             },
             {
               "amount": 0.1,
-              "material": { "country": "FR", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+              "material": {
+                "country": "FR",
+                "id": "30212fbf-5912-40eb-b2ab-87837361c462"
+              },
               "transforms": [
-                { "country": "FR", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" },
-                { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+                {
+                  "country": "FR",
+                  "id": "981e74ea-ef7d-40d1-b25e-c5534446474e"
+                },
+                {
+                  "country": "FR",
+                  "id": "7319ac9c-5796-412f-a1eb-58e01afa7708"
+                }
               ]
             }
           ],
@@ -702,13 +1071,25 @@
         }
       ],
       "consumptions": [
-        { "amount": 100, "processId": "eec31f13-d00a-4741-a84f-85d887026f8c" }
+        {
+          "amount": 100,
+          "processId": "eec31f13-d00a-4741-a84f-85d887026f8c"
+        }
       ],
       "durability": 1.3,
       "packagings": [
-        { "amount": 1.1, "processId": "1421dfdc-0168-4e6c-bbb4-c724785d61d6" },
-        { "amount": 0.1, "processId": "de82faa9-0d87-48fe-8ddc-b0a5254be3d8" },
-        { "amount": 0.1, "processId": "ea5ac009-651b-4228-a655-9e903cf0b09a" }
+        {
+          "amount": 1.1,
+          "processId": "1421dfdc-0168-4e6c-bbb4-c724785d61d6"
+        },
+        {
+          "amount": 0.1,
+          "processId": "de82faa9-0d87-48fe-8ddc-b0a5254be3d8"
+        },
+        {
+          "amount": 0.1,
+          "processId": "ea5ac009-651b-4228-a655-9e903cf0b09a"
+        }
       ],
       "recyclable": true
     },
@@ -719,15 +1100,23 @@
     "id": "ce3c8c63-aef7-4090-bbab-479e826fe4b9",
     "name": "Boite plastique 45L - Chine",
     "query": {
-      "assembly": { "country": "CN" },
+      "assembly": {
+        "country": "CN"
+      },
       "components": [
         {
           "elements": [
             {
               "amount": 1,
-              "material": { "country": "CN", "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b" },
+              "material": {
+                "country": "CN",
+                "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b"
+              },
               "transforms": [
-                { "country": "CN", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+                {
+                  "country": "CN",
+                  "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"
+                }
               ]
             }
           ],
@@ -736,6 +1125,92 @@
           "unitMass": 1.26
         }
       ]
+    },
+    "scope": "object"
+  },
+  {
+    "category": "",
+    "id": "f4b90258-99e1-42f2-a793-cd9080c23474",
+    "name": "Lampe solaire",
+    "query": {
+      "assembly": {
+        "country": "FR",
+        "operations": [
+          "c51ab87d-f368-4704-a5ec-7ea17ba87d46"
+        ]
+      },
+      "components": [
+        {
+          "elements": [
+            {
+              "amount": 0.007,
+              "material": {
+                "country": "RAS",
+                "id": "a80dba1a-404d-4f21-bdde-d3c61c3fcfc4"
+              }
+            }
+          ],
+          "id": "c33f0309-95b1-4da8-9b1e-bc6845fcf88b",
+          "name": "Cellule photovoltaïque, 15*10cm",
+          "quantity": 1
+        },
+        {
+          "id": "67583189-facc-4ee3-844f-3c7e359dee8a",
+          "quantity": 26
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": "b3c02648-269c-49a7-b5a4-9ce1fb045c4c"
+            }
+          ],
+          "name": "Diode électroluminescente (LED), 5mm",
+          "quantity": 1,
+          "unitMass": 0.007
+        },
+        {
+          "id": "2ca21a17-7090-4ad0-ab7f-e83e9f48020b",
+          "quantity": 1
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": {
+                "country": "REO",
+                "id": "65e40baa-1c85-4f85-a139-e5d55bef3961"
+              },
+              "transforms": [
+                {
+                  "country": "REO",
+                  "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"
+                }
+              ]
+            }
+          ],
+          "name": "Plastique PVC, granulé",
+          "quantity": 1,
+          "unitMass": 0.5
+        }
+      ],
+      "consumptions": [],
+      "durability": 1.3,
+      "packagings": [
+        {
+          "amount": 0.2,
+          "processId": "1421dfdc-0168-4e6c-bbb4-c724785d61d6"
+        },
+        {
+          "amount": 0.1,
+          "processId": "de82faa9-0d87-48fe-8ddc-b0a5254be3d8"
+        },
+        {
+          "amount": 0.1,
+          "processId": "ea5ac009-651b-4228-a655-9e903cf0b09a"
+        }
+      ],
+      "recyclable": true
     },
     "scope": "object"
   }
