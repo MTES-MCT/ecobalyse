@@ -533,12 +533,10 @@ def import_simapro_csv(
 def link_and_write(database, external_db=None, biosphere=settings.bw.BIOSPHERE) -> None:
     for other_database in [None, external_db] if external_db else [None]:
         for fields in (["name", "unit", "location"], ["name", "unit"]):
-            database.apply_strategy(
-                functools.partial(
-                    link_technosphere_by_activity_hash_ref_product,
-                    external_db_name=other_database,
-                    fields=fields,
-                )
+            # Not through `apply_strategy`: it prints a failed linking and goes on, and
+            # `add_unlinked_activities` then turns every input it missed into a zero.
+            database.data = link_technosphere_by_activity_hash_ref_product(
+                database.data, external_db_name=other_database, fields=fields
             )
     database.apply_strategy(
         functools.partial(
