@@ -924,5 +924,73 @@
       ]
     },
     "scope": "object"
+  },
+  {
+    "category": "",
+    "id": "f4b90258-99e1-42f2-a793-cd9080c23474",
+    "name": "Lampe solaire",
+    "query": {
+      "assembly": { "country": "FR", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
+      "components": [
+        {
+          "elements": [
+            {
+              "amount": 0.007,
+              "material": { "country": "RAS", "id": "a80dba1a-404d-4f21-bdde-d3c61c3fcfc4" }
+            }
+          ],
+          "id": "c33f0309-95b1-4da8-9b1e-bc6845fcf88b",
+          "name": "Cellule photovoltaïque, 15*10cm",
+          "quantity": 1
+        },
+        { "id": "67583189-facc-4ee3-844f-3c7e359dee8a", "quantity": 26 },
+        {
+          "elements": [
+            { "amount": 1, "material": "b3c02648-269c-49a7-b5a4-9ce1fb045c4c" }
+          ],
+          "name": "Diode électroluminescente (LED), 5mm",
+          "quantity": 1,
+          "unitMass": 0.007
+        },
+        {
+          "elements": [
+            {
+              "amount": 0.5,
+              "material": { "country": "REO", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+              "transforms": [
+                { "country": "REO", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+                { "country": "REO", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
+            }
+          ],
+          "id": "2ca21a17-7090-4ad0-ab7f-e83e9f48020b",
+          "name": "Acier inoxydable",
+          "quantity": 1
+        },
+        {
+          "elements": [
+            {
+              "amount": 0.3,
+              "material": { "country": "REO", "id": "65e40baa-1c85-4f85-a139-e5d55bef3961" },
+              "transforms": [
+                { "country": "REO", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+              ]
+            }
+          ],
+          "name": "Plastique PVC",
+          "quantity": 1,
+          "unitMass": 0.5
+        }
+      ],
+      "consumptions": [],
+      "durability": 1.3,
+      "packagings": [
+        { "amount": 0.2, "processId": "1421dfdc-0168-4e6c-bbb4-c724785d61d6" },
+        { "amount": 0.1, "processId": "de82faa9-0d87-48fe-8ddc-b0a5254be3d8" },
+        { "amount": 0.1, "processId": "ea5ac009-651b-4228-a655-9e903cf0b09a" }
+      ],
+      "recyclable": true
+    },
+    "scope": "object"
   }
 ]
