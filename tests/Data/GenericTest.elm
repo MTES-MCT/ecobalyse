@@ -20,7 +20,6 @@ import TestUtils
     exposing
         ( db
         , decodeJson
-        , itFromResult
         , itFromResult2
         , suiteFromResult
         )
@@ -65,13 +64,16 @@ suite =
                                         |> Maybe.andThen (.transforms >> List.head)
                                         |> Maybe.map .country
                                         |> Expect.equal (Just Nothing)
-                            , itFromResult "should expose that origin once the component is expanded"
-                                (Component.expandElements requirements.db mashedTomato.elements)
-                                (List.head
-                                    >> Maybe.andThen (.material >> .country)
-                                    >> Maybe.map (\country -> ( country.code, country.name ))
-                                    >> Expect.equal (Just ( CountryCode.france, "France" ))
-                                )
+                            , test "should expose that origin once the component is expanded" <|
+                                \() ->
+                                    Component.expandElements requirements.db mashedTomato.elements
+                                        |> Result.map
+                                            (List.head
+                                                >> Maybe.andThen (.material >> .country)
+                                                >> Maybe.map (\country -> ( country.code, country.name ))
+                                                >> Expect.equal (Just ( CountryCode.france, "France" ))
+                                            )
+                                        |> TestUtils.resultToExpectation
                             , itFromResult2 "should include that origin in the component score"
                                 (mashedTomato
                                     |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
