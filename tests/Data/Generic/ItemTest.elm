@@ -69,18 +69,16 @@ suite =
                                                 |> Maybe.andThen (.elements >> LE.getAt 1)
                                                 -- and its material process id
                                                 |> Maybe.map (.material >> .id)
+                                                -- it should be equal to the one we swapped in
+                                                |> Expect.equal (Just validMaterial.id)
                                         )
-                                    |> Result.map
-                                        -- it should be equal to the one we swapped in
-                                        (Expect.equal (Just validMaterial.id))
                                     |> TestUtils.resultToExpectation
                         , test "should not overwrite the item name when adding an element" <|
                             \() ->
                                 chair
                                     |> Result.andThen (Item.addElement ( testComponent, 1 ) validMaterial)
                                     |> Result.map (LE.getAt 1 >> Maybe.andThen .custom >> Maybe.andThen .name)
-                                    |> Result.map
-                                        (Expect.equal Nothing)
+                                    |> Result.map (Expect.equal Nothing)
                                     |> TestUtils.resultToExpectation
                         , test "should preserve an existing custom name when adding an element" <|
                             \() ->
@@ -89,16 +87,14 @@ suite =
                                     |> Result.map (Item.updateItemCustomName ( Component.empty, 0 ) "custom label")
                                     |> Result.andThen (Item.addElement ( Component.empty, 0 ) validMaterial)
                                     |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
-                                    |> Result.map
-                                        (Expect.equal (Just "custom label"))
+                                    |> Result.map (Expect.equal (Just "custom label"))
                                     |> TestUtils.resultToExpectation
                         , test "should use raw material name when adding the first element to an item" <|
                             \() ->
                                 [ Item.createItem Nothing ]
                                     |> Item.addElement ( Component.empty, 0 ) validMaterial
                                     |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
-                                    |> Result.map
-                                        (Expect.equal validMaterial.displayName)
+                                    |> Result.map (Expect.equal validMaterial.displayName)
                                     |> TestUtils.resultToExpectation
                         , test "should reject an invalid element material" <|
                             \() ->
@@ -130,8 +126,7 @@ suite =
                                                 -- and its material process id
                                                 |> Maybe.map .transforms
                                         )
-                                    |> Result.map
-                                        (Expect.equal (Just [ Component.nonLocalizedProcess validTransformProcess.id ]))
+                                    |> Result.map (Expect.equal (Just [ Component.nonLocalizedProcess validTransformProcess.id ]))
                                     |> TestUtils.resultToExpectation
                         , test "should reject an invalid transformation process" <|
                             \() ->
@@ -168,16 +163,14 @@ suite =
                                 itemsWithMaterialCountry
                                     |> Result.andThen (Item.addOrSetProcess requirements.db Category.Transform targetItem (Just 0) firstTransform)
                                     |> Result.map (elementTransformCountryAt 0 0 0)
-                                    |> Result.map
-                                        (Expect.equal (Just CountryCode.france))
+                                    |> Result.map (Expect.equal (Just CountryCode.france))
                                     |> TestUtils.resultToExpectation
                         , test "should default a new transform country to the last transform country" <|
                             \() ->
                                 itemsWithExistingTransform
                                     |> Result.andThen (Item.addOrSetProcess requirements.db Category.Transform targetItem (Just 0) secondTransform)
                                     |> Result.map (elementTransformCountryAt 0 0 1)
-                                    |> Result.map
-                                        (Expect.equal (Just (CountryCode.fromString "DE")))
+                                    |> Result.map (Expect.equal (Just (CountryCode.fromString "DE")))
                                     |> TestUtils.resultToExpectation
                         ]
                     )
@@ -229,8 +222,7 @@ suite =
                                         >> Maybe.map (.material >> .country)
                                         >> Result.fromMaybe "Missing custom element material country"
                                     )
-                                |> Result.map
-                                    (Expect.equal (Just CountryCode.china))
+                                |> Result.map (Expect.equal (Just CountryCode.china))
                                 |> TestUtils.resultToExpectation
                     , test "should decode an item with a custom transform country override" <|
                         \() ->
@@ -258,8 +250,7 @@ suite =
                                         >> Maybe.map .country
                                         >> Result.fromMaybe "Missing custom element transform country"
                                     )
-                                |> Result.map
-                                    (Expect.equal (Just CountryCode.china))
+                                |> Result.map (Expect.equal (Just CountryCode.china))
                                 |> TestUtils.resultToExpectation
                     , test "should decode an item with name and elements at the root" <|
                         \() ->
@@ -278,8 +269,7 @@ suite =
                                         >> Maybe.andThen .name
                                         >> Result.fromMaybe "Missing custom name"
                                     )
-                                |> Result.map
-                                    (Expect.equal "Tomate FR")
+                                |> Result.map (Expect.equal "Tomate FR")
                                 |> TestUtils.resultToExpectation
                     , test "should reject an item with an invalid nested custom object" <|
                         \() ->
@@ -317,8 +307,7 @@ suite =
                                         >> Maybe.andThen .name
                                         >> Result.fromMaybe "Missing custom name"
                                     )
-                                |> Result.map
-                                    (Expect.equal "Nested name")
+                                |> Result.map (Expect.equal "Nested name")
                                 |> TestUtils.resultToExpectation
                     , test "should encode custom fields at the item root" <|
                         \() ->
@@ -467,8 +456,7 @@ suite =
                                                 -- get custom elements length
                                                 |> Maybe.map (.elements >> List.length)
                                         )
-                                    |> Result.map
-                                        (Expect.equal (Just 2))
+                                    |> Result.map (Expect.equal (Just 2))
                                     |> TestUtils.resultToExpectation
                         ]
                     )
@@ -547,8 +535,7 @@ suite =
                                                 |> Maybe.andThen .custom
                                                 |> Maybe.andThen .name
                                         )
-                                    |> Result.map
-                                        (Expect.equal (Just "My custom component"))
+                                    |> Result.map (Expect.equal (Just "My custom component"))
                                     |> TestUtils.resultToExpectation
                         , test "should trim a custom item name when serializing it" <|
                             \() ->
@@ -564,8 +551,7 @@ suite =
                                                 |> Maybe.andThen .custom
                                                 |> Maybe.andThen .name
                                         )
-                                    |> Result.map
-                                        (Expect.equal (Just "My custom component"))
+                                    |> Result.map (Expect.equal (Just "My custom component"))
                                     |> TestUtils.resultToExpectation
                         ]
                     )
