@@ -1,7 +1,7 @@
 {
   "activityName": "Polylactide, granulate, at plant {GLO} U",
   "categories": ["material", "material_type:rigid_plastics"],
-  "comment": "Covers bio-based plastics and recycled PLA from the furniture experiment. The BAFU activity is virgin polylactide granulate.",
+  "comment": "Covers bio-based plastics from the furniture experiment. The BAFU activity is virgin polylactide granulate.",
   "displayName": "PLA, granulés",
   "elecKwh": 0.0,
   "heatMJ": 0,
