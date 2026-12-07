@@ -8,8 +8,6 @@ port module Server.Worker exposing
     )
 
 import Data.Common.EncodeUtils as EU
-import Data.Component as Component exposing (Component)
-import Data.Component.ProductCategory as ProductCategory
 import Data.Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Db exposing (Db)
@@ -17,7 +15,12 @@ import Data.Food.Ingredient as Ingredient
 import Data.Food.Origin as Origin
 import Data.Food.Query as FoodQuery
 import Data.Food.Recipe as Recipe
-import Data.Generic.Simulator as GenericSimulator
+import Data.Generic as Generic
+import Data.Generic.Component as Component exposing (Component)
+import Data.Generic.Config as Config exposing (Config)
+import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
+import Data.Generic.ProductCategory as ProductCategory
+import Data.Generic.Query as GenericQuery
 import Data.Impact.Definition as Definition
 import Data.ImpactSet as ImpactSet
 import Data.Process as Process exposing (Process)
@@ -65,7 +68,7 @@ processes file. Caching by that payload keeps the two datasets from mixing.
 
 -}
 type alias CachedDb =
-    { config : Component.Config
+    { config : Config
     , db : Db
     , processes : String
     }
@@ -76,7 +79,7 @@ type alias JsonResponse =
 
 
 type alias GenericRequirements =
-    { config : Component.Config
+    { config : Config
     , db : Db
     , genericSector : GenericSector
     }
@@ -192,10 +195,10 @@ executeFoodQuery request db encoder =
         >> toResponse request
 
 
-executeGenericQuery : GenericRequirements -> Request -> Component.Query -> JsonResponse
+executeGenericQuery : GenericRequirements -> Request -> GenericQuery.Query -> JsonResponse
 executeGenericQuery { config, db, genericSector } request query =
     query
-        |> GenericSimulator.compute
+        |> Generic.compute
             { config = config
             , db = db
             , sector = Sector.Generic genericSector
@@ -205,7 +208,7 @@ executeGenericQuery { config, db, genericSector } request query =
         |> toResponse request
 
 
-executeTextileQuery : Request -> Db -> Component.Config -> (Simulator -> Encode.Value) -> TextileQuery.Query -> JsonResponse
+executeTextileQuery : Request -> Db -> Config -> (Simulator -> Encode.Value) -> TextileQuery.Query -> JsonResponse
 executeTextileQuery request db config encoder =
     Simulator.compute db config
         >> Result.mapError Validation.fromErrorString
@@ -296,21 +299,21 @@ genericProcessesResponse db genericSector filters =
         |> respondWith 200
 
 
-toGenericResults : Request -> Db -> GenericSector -> Component.Query -> Component.LifeCycle -> Encode.Value
+toGenericResults : Request -> Db -> GenericSector -> GenericQuery.Query -> LifeCycle -> Encode.Value
 toGenericResults request db genericSector query lifeCycle =
     EU.optionalPropertiesObject
         ([ ( "webUrl", toGenericWebUrl request genericSector query |> Encode.string |> Just )
-         , ( "description", Component.queryToString db query |> Result.toMaybe |> Maybe.map Encode.string )
-         , ( "query", Component.encodeQuery query |> Just )
+         , ( "description", GenericQuery.toString db query |> Result.toMaybe |> Maybe.map Encode.string )
+         , ( "query", GenericQuery.encode query |> Just )
          ]
             ++ (lifeCycle
-                    |> Component.encodeApiResponse db.definitions query
+                    |> LifeCycle.encodeApiResponse db.definitions query
                     |> List.map (\( key, value ) -> ( key, Just value ))
                )
         )
 
 
-toGenericWebUrl : Request -> GenericSector -> Component.Query -> String
+toGenericWebUrl : Request -> GenericSector -> GenericQuery.Query -> String
 toGenericWebUrl request genericSector query =
     Just query
         |> WebRoute.GenericSimulator genericSector ImpactSet.default
@@ -334,7 +337,7 @@ respondWith =
 
 handleRequest : String -> Db -> Request -> JsonResponse
 handleRequest componentConfigJson db request =
-    case Component.parseConfig db componentConfigJson of
+    case Config.parse db componentConfigJson of
         Err error ->
             ( 500, invalidServerConfigurationError error )
 
@@ -342,7 +345,7 @@ handleRequest componentConfigJson db request =
             handleConfiguredRequest db config request
 
 
-handleConfiguredRequest : Db -> Component.Config -> Request -> JsonResponse
+handleConfiguredRequest : Db -> Config -> Request -> JsonResponse
 handleConfiguredRequest db config request =
     case Route.endpoint db config request of
         -- GET routes
@@ -531,7 +534,7 @@ loadAndCacheDb dbFromProcesses componentConfigJson model request =
             )
 
         Ok db ->
-            case Component.parseConfig db componentConfigJson of
+            case Config.parse db componentConfigJson of
                 Err error ->
                     ( model
                     , invalidServerConfigurationError error |> sendResponse 500 request

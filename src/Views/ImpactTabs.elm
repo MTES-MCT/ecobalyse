@@ -10,8 +10,9 @@ module Views.ImpactTabs exposing
     )
 
 import Data.Complement as Complement
-import Data.Component as Component
 import Data.Food.Recipe as Recipe
+import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
+import Data.Generic.Results as Results
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition, Definitions)
 import Data.ImpactSet as ImpactSet exposing (Impacts)
@@ -24,7 +25,7 @@ import Html.Attributes exposing (..)
 import Html.Events exposing (..)
 import Route
 import Views.CardTabs as CardTabs
-import Views.Component.StagesBorder as StagesBorder
+import Views.StagesBorder as StagesBorder
 import Views.Table as Table
 
 
@@ -256,19 +257,19 @@ forFood results config =
     }
 
 
-forGeneric : Definitions -> Component.LifeCycle -> Config msg -> Config msg
+forGeneric : Definitions -> LifeCycle -> Config msg -> Config msg
 forGeneric definitions lifeCycle config =
     { config
         | complementsImpact =
             lifeCycle.production
-                |> Component.extractComplementsImpacts
+                |> Results.extractComplementsImpacts
                 |> Complement.mapComplements (Maybe.map (ImpactSet.getImpact config.impactDefinition.trigram))
-        , scoring = Component.computeScoring definitions lifeCycle
+        , scoring = LifeCycle.computeScoring definitions lifeCycle
         , stagesImpacts =
             lifeCycle
-                |> Component.stagesImpacts
+                |> LifeCycle.stagesImpacts
                 |> Stages.map (Maybe.map (ImpactSet.getImpact config.impactDefinition.trigram))
-        , total = Component.sumLifeCycleImpacts lifeCycle
+        , total = LifeCycle.sumLifeCycleImpacts lifeCycle
     }
 
 
