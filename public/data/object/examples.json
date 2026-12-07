@@ -425,6 +425,53 @@
   },
   {
     "category": "",
+    "id": "3db3e875-5733-498c-a8fb-cbaa165c79cf",
+    "name": "Jeu de société petit format, type Skyjo",
+    "query": {
+      "assembly": { "country": "FR" },
+      "components": [
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "REO", "id": "149cdb88-f3de-4114-8908-95f3305fac56" }
+            }
+          ],
+          "name": "Papier couché (cartes x150)",
+          "quantity": 1,
+          "unitMass": 0.255
+        },
+        {
+          "elements": [
+            {
+              "amount": 0.088,
+              "material": { "country": "REO", "id": "e1631a47-95b0-46e8-bde3-0f77850fa1d1" }
+            }
+          ],
+          "name": "Carton (boite + insert)",
+          "quantity": 1
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "REO", "id": "2880ffe1-6bbc-469d-8e62-5d13456ea4cc" }
+            }
+          ],
+          "name": "Papier (notice + bloc-notes)",
+          "quantity": 1,
+          "unitMass": 0.029
+        }
+      ],
+      "packagings": [
+        { "amount": 0.01, "processId": "ea5ac009-651b-4228-a655-9e903cf0b09a" }
+      ],
+      "recyclable": true
+    },
+    "scope": "object"
+  },
+  {
+    "category": "",
     "id": "51e7c972-1cb9-46bc-af3e-900a708fc51d",
     "name": "Pile AAA",
     "query": { "components": [
@@ -460,7 +507,7 @@
   {
     "category": "",
     "id": "783bf689-f513-4920-b402-272dceee5491",
-    "name": "Batterie pour outil électroportatif, 8Wh",
+    "name": "Batterie pour outil électroportatif, 18V 8Ah",
     "query": {
       "assembly": { "country": "DE" },
       "components": [
@@ -475,7 +522,7 @@
             },
             {
               "amount": 0.07,
-              "material": { "country": "CN", "id": "cc8e1090-e90a-4dcb-89a2-4b45daac88af" },
+              "material": { "country": "CN", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
               "transforms": [
                 { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
               ]
@@ -776,7 +823,7 @@
   {
     "category": "",
     "id": "c182cb3f-f846-4531-9dc2-3e8c3af15167",
-    "name": "Aspirateur traineau, Classe EE: A, réparabilité : 8/10 - France",
+    "name": "Aspirateur traineau, haute efficacité, réparabilité : 8/10 - France",
     "query": {
       "assembly": { "country": "FR", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
       "components": [
