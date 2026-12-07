@@ -22,7 +22,7 @@ import List.Extra as LE
 import TestUtils
 
 
-createTestRequirements : Db -> Result String (Requirements Db)
+createTestRequirements : Db -> Requirements Db
 createTestRequirements db =
     TestUtils.componentConfig db
         |> Result.map
@@ -32,6 +32,17 @@ createTestRequirements db =
                 , sector = Sector.Generic Sector.Object
                 }
             )
+        |> orCrash "test requirements"
+
+
+orCrash : String -> Result String a -> a
+orCrash name result =
+    case result of
+        Ok a ->
+            a
+
+        Err error ->
+            Debug.todo ("Failed to set up '" ++ name ++ "':\n\n" ++ error)
 
 
 extractEcsImpact : Results -> Float
