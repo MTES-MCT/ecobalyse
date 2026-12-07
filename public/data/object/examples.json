@@ -1,7 +1,16 @@
 [
   {
     "category": "",
-    "id": "25546d29-2a47-445c-87bd-6560d142e8c6",
+    "id": "3caed878-2825-43cc-8f59-84ba39dc1206",
+    "name": "Caisse de rangement en bois (40 x 30 x 20)",
+    "query": { "components": [
+      { "id": "f27f7f37-5165-49b8-9f41-36d4f15a9170", "quantity": 2 }
+    ] },
+    "scope": "object"
+  },
+  {
+    "category": "",
+    "id": "3d546d29-2a47-445c-87bd-6560d142e8c6",
     "name": "Lave-linge hublot 7kg, ClasseEE : A, réparabilité : 8/10 - France",
     "query": {
       "assembly": { "country": "FR", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
@@ -181,15 +190,6 @@
       ],
       "recyclable": true
     },
-    "scope": "object"
-  },
-  {
-    "category": "",
-    "id": "3caed878-2825-43cc-8f59-84ba39dc1206",
-    "name": "Caisse de rangement en bois (40 x 30 x 20)",
-    "query": { "components": [
-      { "id": "f27f7f37-5165-49b8-9f41-36d4f15a9170", "quantity": 2 }
-    ] },
     "scope": "object"
   },
   {
