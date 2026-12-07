@@ -1,4 +1,4 @@
-module Data.Component.Config exposing
+module Data.Generic.Config exposing
     ( Bounds
     , Config
     , EndOfLifeConfig
@@ -41,9 +41,12 @@ type alias Config =
     }
 
 
-{-| A Db-like interface holding countries and processes
+{-| A Db-like interface holding countries and processes.
+
+Note: `Data.Generic.Requirements.DataContainer` can't be used here to prevent circular imports.
+
 -}
-type alias DataContainer db =
+type alias Db db =
     { db
         | countries : List Country
         , processes : List Process
@@ -126,7 +129,7 @@ type alias UseConfig =
     }
 
 
-decode : { db | countries : List Country, processes : List Process } -> Decoder Config
+decode : Db db -> Decoder Config
 decode { countries, processes } =
     Decode.succeed Config
         |> DU.strictOptionalWithDefault "defaultExamples" (Sector.decodeDict Uuid.decoder) (AnyDict.empty Sector.toString)
@@ -183,14 +186,6 @@ decodeEndOfLifeConfig processes =
         |> Decode.required "strategies" (decodeEndOfLifeStrategiesConfig processes)
 
 
-decodeEndOfLifeStrategiesConfig : List Process -> Decoder EndOfLifeStrategiesConfig
-decodeEndOfLifeStrategiesConfig processes =
-    Decode.succeed EndOfLifeStrategiesConfig
-        |> Decode.required "default" (decodeEndOfLifeStrategies processes)
-        |> Decode.required "collected" (Category.decodeMaterialDict (decodeEndOfLifeStrategies processes))
-        |> Decode.required "nonCollected" (Category.decodeMaterialDict (decodeEndOfLifeStrategies processes))
-
-
 decodeEndOfLifeStrategies : List Process -> Decoder EndOfLifeStrategies
 decodeEndOfLifeStrategies processes =
     let
@@ -204,18 +199,12 @@ decodeEndOfLifeStrategies processes =
         |> Decode.andThen validateEndOfLifeStrategies
 
 
-validateEndOfLifeStrategies : EndOfLifeStrategies -> Decoder EndOfLifeStrategies
-validateEndOfLifeStrategies ({ incinerating, landfilling, recycling } as strategy) =
-    case
-        [ incinerating, landfilling, recycling ]
-            |> List.map .split
-            |> Split.assemble
-    of
-        Err err ->
-            Decode.fail <| "Stratégies de fin de vie invalides\u{00A0}: " ++ err
-
-        Ok _ ->
-            Decode.succeed strategy
+decodeEndOfLifeStrategiesConfig : List Process -> Decoder EndOfLifeStrategiesConfig
+decodeEndOfLifeStrategiesConfig processes =
+    Decode.succeed EndOfLifeStrategiesConfig
+        |> Decode.required "default" (decodeEndOfLifeStrategies processes)
+        |> Decode.required "collected" (Category.decodeMaterialDict (decodeEndOfLifeStrategies processes))
+        |> Decode.required "nonCollected" (Category.decodeMaterialDict (decodeEndOfLifeStrategies processes))
 
 
 decodeEndOfLifeStrategy : List Process -> Decoder EndOfLifeStrategy
@@ -269,7 +258,7 @@ getDocLink { docLinks } sector key =
             docLinks.default |> Dict.get key
 
 
-parse : DataContainer db -> String -> Result String Config
+parse : Db db -> String -> Result String Config
 parse db =
     Decode.decodeString (decode db)
         >> Result.mapError Decode.errorToString
@@ -309,3 +298,17 @@ validateDurabilityBounds ({ min, max } as bounds) =
 
     else
         Decode.succeed bounds
+
+
+validateEndOfLifeStrategies : EndOfLifeStrategies -> Decoder EndOfLifeStrategies
+validateEndOfLifeStrategies ({ incinerating, landfilling, recycling } as strategy) =
+    case
+        [ incinerating, landfilling, recycling ]
+            |> List.map .split
+            |> Split.assemble
+    of
+        Err err ->
+            Decode.fail <| "Stratégies de fin de vie invalides\u{00A0}: " ++ err
+
+        Ok _ ->
+            Decode.succeed strategy

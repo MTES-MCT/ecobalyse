@@ -1,4 +1,4 @@
-module Views.Component.ProcessRow exposing
+module Views.Generic.ProcessRow exposing
     ( Cells
     , columnHeaders
     , emptyProcessRow

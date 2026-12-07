@@ -8,10 +8,12 @@ module Views.Comparator exposing
 
 import Data.Bookmark as Bookmark exposing (Bookmark)
 import Data.Complement as Complement
-import Data.Component as Component
 import Data.Db exposing (Db)
 import Data.Food.Recipe as Recipe
-import Data.Generic.Simulator as GenericSimulator
+import Data.Generic as Generic
+import Data.Generic.Config as GenericConfig exposing (Config)
+import Data.Generic.LifeCycle as LifeCycle
+import Data.Generic.Results as Results
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition, Definitions)
 import Data.ImpactSet as ImpactSet
@@ -69,7 +71,7 @@ type alias ChartEntry =
 
 
 type alias Requirements =
-    { componentConfig : Component.Config
+    { componentConfig : GenericConfig.Config
     , db : Db
     }
 
@@ -156,7 +158,7 @@ addToComparison { componentConfig, db } { name, query } =
 
         Bookmark.Generic genericSector genericQuery ->
             genericQuery
-                |> GenericSimulator.compute
+                |> Generic.compute
                     { config = componentConfig
                     , db = db
                     , sector = Sector.Generic genericSector
@@ -165,13 +167,13 @@ addToComparison { componentConfig, db } { name, query } =
                     (\lifeCycle ->
                         { complementsImpact =
                             lifeCycle.production
-                                |> Component.extractComplementsImpacts
+                                |> Results.extractComplementsImpacts
                                 |> Complement.mapComplements (Maybe.map (ImpactSet.getImpact Definition.Ecs))
-                        , impacts = Component.sumLifeCycleImpacts lifeCycle
+                        , impacts = LifeCycle.sumLifeCycleImpacts lifeCycle
                         , label = name
                         , stagesImpacts =
                             lifeCycle
-                                |> GenericSimulator.toStagesImpacts Definition.Ecs
+                                |> Generic.toStagesImpacts Definition.Ecs
                         }
                     )
 

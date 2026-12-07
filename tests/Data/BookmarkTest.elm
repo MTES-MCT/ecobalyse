@@ -1,7 +1,7 @@
 module Data.BookmarkTest exposing (..)
 
 import Data.Bookmark as Bookmark
-import Data.Component as Component
+import Data.Generic.Query as Query
 import Data.Sector as Sector
 import Data.Session as Session
 import Expect
@@ -52,45 +52,45 @@ suite =
                 ([ { created = Time.millisToPosix 1
                    , genericSector = Just Sector.Food2
                    , name = "food2 bookmark"
-                   , query = Bookmark.Generic Sector.Food2 Component.emptyQuery
+                   , query = Bookmark.Generic Sector.Food2 Query.empty
                    }
                  ]
                     |> Bookmark.encodeJsonList
                     |> Encode.encode 0
-                    |> expectQueryDecoded (Bookmark.Generic Sector.Food2 Component.emptyQuery)
+                    |> expectQueryDecoded (Bookmark.Generic Sector.Food2 Query.empty)
                 )
             , it "should encode and decode generic object bookmarks"
                 ([ { created = Time.millisToPosix 1
                    , genericSector = Just Sector.Object
                    , name = "object bookmark"
-                   , query = Bookmark.Generic Sector.Object Component.emptyQuery
+                   , query = Bookmark.Generic Sector.Object Query.empty
                    }
                  ]
                     |> Bookmark.encodeJsonList
                     |> Encode.encode 0
-                    |> expectQueryDecoded (Bookmark.Generic Sector.Object Component.emptyQuery)
+                    |> expectQueryDecoded (Bookmark.Generic Sector.Object Query.empty)
                 )
             , it "should encode and decode generic veli bookmarks"
                 ([ { created = Time.millisToPosix 1
                    , genericSector = Just Sector.Veli
                    , name = "veli bookmark"
-                   , query = Bookmark.Generic Sector.Veli Component.emptyQuery
+                   , query = Bookmark.Generic Sector.Veli Query.empty
                    }
                  ]
                     |> Bookmark.encodeJsonList
                     |> Encode.encode 0
-                    |> expectQueryDecoded (Bookmark.Generic Sector.Veli Component.emptyQuery)
+                    |> expectQueryDecoded (Bookmark.Generic Sector.Veli Query.empty)
                 )
             , it "should encode and decode generic bookmarks when genericSector field is missing"
                 ([ { created = Time.millisToPosix 1
                    , genericSector = Nothing
                    , name = "food2 bookmark"
-                   , query = Bookmark.Generic Sector.Food2 Component.emptyQuery
+                   , query = Bookmark.Generic Sector.Food2 Query.empty
                    }
                  ]
                     |> Bookmark.encodeJsonList
                     |> Encode.encode 0
-                    |> expectQueryDecoded (Bookmark.Generic Sector.Food2 Component.emptyQuery)
+                    |> expectQueryDecoded (Bookmark.Generic Sector.Food2 Query.empty)
                 )
             , it "should decode a sectored generic bookmark"
                 ("""
@@ -101,7 +101,7 @@ suite =
                      "subScope": "veli"
                  }]
                  """
-                    |> expectQueryDecoded (Bookmark.Generic Sector.Veli Component.emptyQuery)
+                    |> expectQueryDecoded (Bookmark.Generic Sector.Veli Query.empty)
                 )
             ]
         , describe "findByGenericQuery"
@@ -111,28 +111,28 @@ suite =
                         { created = Time.millisToPosix 1
                         , genericSector = Just Sector.Food2
                         , name = "food2 bookmark"
-                        , query = Bookmark.Generic Sector.Food2 Component.emptyQuery
+                        , query = Bookmark.Generic Sector.Food2 Query.empty
                         }
 
                     objectBookmark =
                         { created = Time.millisToPosix 2
                         , genericSector = Just Sector.Object
                         , name = "object bookmark"
-                        , query = Bookmark.Generic Sector.Object Component.emptyQuery
+                        , query = Bookmark.Generic Sector.Object Query.empty
                         }
                  in
                  [ food2Bookmark, objectBookmark ]
-                    |> Bookmark.findByGenericQuery Sector.Food2 Component.emptyQuery
+                    |> Bookmark.findByGenericQuery Sector.Food2 Query.empty
                     |> Expect.equal (Just food2Bookmark)
                 )
             , it "should not match a bookmark from another generic sector"
                 ([ { created = Time.millisToPosix 1
                    , genericSector = Just Sector.Object
                    , name = "object bookmark"
-                   , query = Bookmark.Generic Sector.Object Component.emptyQuery
+                   , query = Bookmark.Generic Sector.Object Query.empty
                    }
                  ]
-                    |> Bookmark.findByGenericQuery Sector.Veli Component.emptyQuery
+                    |> Bookmark.findByGenericQuery Sector.Veli Query.empty
                     |> Expect.equal Nothing
                 )
             ]

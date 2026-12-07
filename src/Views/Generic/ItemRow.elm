@@ -1,4 +1,4 @@
-module Views.Component.ItemRow exposing
+module Views.Generic.ItemRow exposing
     ( Cells
     , emptyItemRow
     , view

@@ -775,6 +775,133 @@
   },
   {
     "category": "",
+    "id": "c182cb3f-f846-4531-9dc2-3e8c3af15167",
+    "name": "Aspirateur traineau, Classe EE: A, réparabilité : 8/10 - France",
+    "query": {
+      "assembly": { "country": "FR", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
+      "components": [
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "096588a4-036b-4d66-a5d0-f5073b363a44" }
+            }
+          ],
+          "name": "Plastique ABS (carcasse)",
+          "quantity": 1,
+          "unitMass": 2
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "97a70d45-d7d5-4ee5-86b4-ee506300cdaa" }
+            }
+          ],
+          "name": "Moteur électrique",
+          "quantity": 1,
+          "unitMass": 1.8
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "096588a4-036b-4d66-a5d0-f5073b363a44" }
+            }
+          ],
+          "name": "Plastique ABS (flexible + suceur)",
+          "quantity": 1,
+          "unitMass": 0.5
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "0e4122f6-f1ce-4d80-afbb-5e366402d8e6" },
+              "transforms": [
+                { "country": "FR", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+              ]
+            }
+          ],
+          "id": "88d9bb2d-db16-4a64-9678-d34c9606d945",
+          "name": "Plastique PE (flexible + suceur)",
+          "quantity": 1,
+          "unitMass": 0.4
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b" },
+              "transforms": [
+                { "country": "FR", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+              ]
+            }
+          ],
+          "id": "d59cdd7a-24cb-406d-936f-35773da209ab",
+          "name": "Plastique PP (suceur)",
+          "quantity": 1,
+          "unitMass": 0.1
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b",
+              "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
+            }
+          ],
+          "id": "190276e9-5b90-42d6-8fbd-bc7ddfd4c960",
+          "name": "Plastique PP (roues)",
+          "quantity": 1,
+          "unitMass": 0.2
+        },
+        { "id": "10779a79-f0fc-4f05-9f4d-6a7f2b8d9cc4", "quantity": 5 },
+        {
+          "elements": [
+            {
+              "amount": 0.01,
+              "material": { "country": "RAS", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
+            },
+            {
+              "amount": 0.01,
+              "material": { "country": "FR", "id": "b87b7c27-6d51-4890-bc41-604586feda5e" }
+            },
+            {
+              "amount": 0.1,
+              "material": { "country": "FR", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+              "transforms": [
+                { "country": "FR", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+              ]
+            },
+            {
+              "amount": 0.1,
+              "material": { "country": "FR", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+              "transforms": [
+                { "country": "FR", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" },
+                { "country": "FR", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
+            }
+          ],
+          "name": "Autres composants",
+          "quantity": 1
+        }
+      ],
+      "consumptions": [
+        { "amount": 100, "processId": "eec31f13-d00a-4741-a84f-85d887026f8c" }
+      ],
+      "durability": 1.3,
+      "packagings": [
+        { "amount": 1.1, "processId": "1421dfdc-0168-4e6c-bbb4-c724785d61d6" },
+        { "amount": 0.1, "processId": "de82faa9-0d87-48fe-8ddc-b0a5254be3d8" },
+        { "amount": 0.1, "processId": "ea5ac009-651b-4228-a655-9e903cf0b09a" }
+      ],
+      "recyclable": true
+    },
+    "scope": "object"
+  },
+  {
+    "category": "",
     "id": "ce3c8c63-aef7-4090-bbab-479e826fe4b9",
     "name": "Boite plastique 45L - Chine",
     "query": {
