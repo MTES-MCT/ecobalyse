@@ -10,12 +10,5 @@
     "id": "df994c62-f3bf-48e4-aaaa-f916da4f54a1",
     "label": "Electroménager",
     "scope": "object"
-  },
-  {
-    "assembly": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"],
-    "cooling": false,
-    "id": "154d6277-92d1-4795-bdde-da3c9005282c",
-    "label": "Autres",
-    "scope": "object"
   }
 ]
