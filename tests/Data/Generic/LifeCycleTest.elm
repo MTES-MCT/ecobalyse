@@ -1053,7 +1053,7 @@ suite =
 
                                 firstMass =
                                     operationMasses
-                                        |> LE.getAt 0
+                                        |> List.head
                                         |> Result.fromMaybe "No first operation mass"
                             in
                             firstMass
