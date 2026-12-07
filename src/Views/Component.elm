@@ -1065,7 +1065,7 @@ productCategorySelectorView { onSelect, products, query, sector } =
                 |> ProductCategory.findBySector sector
                 |> List.sortBy .label
     in
-    if List.isEmpty sectoredProducts || List.isEmpty query.items then
+    if List.isEmpty sectoredProducts then
         text ""
 
     else

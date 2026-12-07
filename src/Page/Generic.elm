@@ -32,7 +32,7 @@ import Data.Process as Process exposing (Process)
 import Data.Process.Category as Category exposing (Category)
 import Data.Sector as Sector exposing (GenericSector, Sector)
 import Data.Session as Session exposing (Session)
-import Data.Split exposing (Split)
+import Data.Split as Split exposing (Split)
 import Data.Unit as Unit
 import Data.Uuid as Uuid exposing (Uuid)
 import Html exposing (..)
@@ -1447,6 +1447,8 @@ simulatorView ({ componentConfig } as session) ({ genericSector } as model) =
                     , query = currentQuery
                     , sector = genericSector
                     }
+                , currentQuery
+                    |> deadstocksView session genericSector
                 , productWeightView model
                 ]
             , durabilityView componentConfig sector currentQuery.durability
@@ -1508,6 +1510,53 @@ simulatorView ({ componentConfig } as session) ({ genericSector } as model) =
                 , updateContribName = UpdateContributionName
                 , updateContribDescription = UpdateContributionDescription
                 }
+            ]
+        ]
+
+
+deadstocksView : Session -> GenericSector -> Query -> Html Msg
+deadstocksView session genericSector query =
+    let
+        deadstocks =
+            query
+                |> Component.getDeadstocks
+                    { config = session.componentConfig
+                    , db = session.db
+                    , sector = Sector.Generic genericSector
+                    }
+                |> Split.toPercent
+    in
+    div [ class "row align-items-center gx-2 gy-0 g-md-2 mt-2" ]
+        [ div [ class "SimulatorFiedlLabel col-12 col-md-auto d-flex justify-content-md-end" ]
+            [ label
+                [ for "deadstocks"
+                , class "col-form-label w-auto text-start fw-bold mb-1 mb-md-0 d-inline-flex align-items-center gap-1"
+                ]
+                [ text "Stocks dormants"
+                , span
+                    [ class "cursor-help"
+                    , [ "Les stocks dormants ou invendus représentent la part des produits qui ne seront jamais achetés par un consommateur."
+                      , "Cette part est modélisée comme une perte à la production."
+                      ]
+                        |> String.join " "
+                        |> title
+                    ]
+                    [ Icon.info ]
+                ]
+            ]
+        , div [ class "col-12 col-md-4 min-w-0" ]
+            [ div [ class "input-group w-100" ]
+                [ FloatInput.view
+                    { id = "deadstocks"
+                    , label = "Stocks dormants"
+                    , noOp = NoOp
+                    , onInput = always NoOp
+                    , state = Nothing
+                    , value = Just deadstocks
+                    , writeAccess = FloatInput.ReadOnly "Le taux de stocks dormants découle de la catégorie de produit et n’est pas éditable."
+                    }
+                , span [ class "input-group-text" ] [ text "%" ]
+                ]
             ]
         ]
 

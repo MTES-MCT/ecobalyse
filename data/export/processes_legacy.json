@@ -15556,6 +15556,38 @@
     "unit": "kg"
   },
   {
+    "activityName": "This process is not linked to a Brightway activity",
+    "categories": ["use"],
+    "comment": "https://github.com/MTES-MCT/ecobalyse/issues/3054",
+    "displayName": "Utilisation : impact hors repassage (tous accessoires textiles)",
+    "elecKwh": 0.225,
+    "heatMJ": 0,
+    "id": "d306280e-27e5-475c-ae4d-6462c43ff684",
+    "impacts": { "ecs": 0 },
+    "location": null,
+    "massPerUnit": null,
+    "qtyVariationRatio": 1.0,
+    "scopes": ["textile"],
+    "source": "Ecobalyse_manual_lcia",
+    "unit": "kg"
+  },
+  {
+    "activityName": "This process is not linked to a Brightway activity",
+    "categories": ["use"],
+    "comment": "https://github.com/MTES-MCT/ecobalyse/issues/3054",
+    "displayName": "Utilisation : impact hors repassage (tous linges de lit, bain, table et nettoyage)",
+    "elecKwh": 0.3528,
+    "heatMJ": 0,
+    "id": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+    "impacts": { "ecs": 0 },
+    "location": null,
+    "massPerUnit": null,
+    "qtyVariationRatio": 1.0,
+    "scopes": ["textile"],
+    "source": "Ecobalyse_manual_lcia",
+    "unit": "kg"
+  },
+  {
     "activityName": "Apple {CN}| apple production | Cut-off, U",
     "categories": ["ingredient", "material"],
     "comment": "This dataset represents the production of 1 kg of apples. The average yield from 2009 - 2012 is 16.783 t/ha. The data are representative for apple production in China used for the export market. Mineral NPK fertiliser input is 30-20-40 kg/ha. No organic fertilisers are applied. Total active ingredients (a.i.) applied as pesticides amount to 11.8 kg a.i./ha.\n\nThe dataset was modelled within the project 'World Food LCA database (WFLDB)'. The aim of this project was to provide inventories of a broad variety of agricultural products and processes and to cover for each product at least 50% of the global export market. The export share of apples produced in China amounts to 14% of the global export (tonnage exported in 2010). The production system regarded in this dataset aimed at representing apples produced in China for the export market.\n\nPEF-Quality: data quality rating (DQR) = 2.7 (i.e. good quality). This dataset refers to an average situation; for specific situations exchanges might differ substantially due to site specific parameters\n\nProduction volume: 3.485720125E10 kg\nIncluded activities start: This activity starts with the nursery producing fruit tree seedlings, i.e. grafted young trees to be planted.\nIncluded activities end: This activity ends with the waste treatment after the clearing of the orchard (rooting up the trees). The dataset includes all activities of a year in a year in the productive phase of the orchard including the establishment phase per year of lifetime (15 years, 2000 trees/ha planted), the clearing of the orchard including waste treatment. \nThe establishment phase of the orchard includes tree nursery, soil cultivation, planting trees, sowing grass, installation of trellis system (posts and wires) and irrigation. Fertiliser and pesticide use in a year of the establishment phase is assumed to be half of the amount of a year in the productive phase.\nThe productive phase of the orchard includes machine operations, corresponding infrastructure, fuel use and sheds. Machine operations in the productive phase are: soil cultivation (mulching, mowing), fertiliser and pesticide application, harvesting and irrigation. Further, direct field emissions and land use change are included. At the end of the productive phase the orchard is cleared by rooting up the trees.\n\nHeavy metal uptake by the crop is considered.\nThe inputs of seedlings, fertilisers and pesticides as well as packaging of fertilisers and pesticides are considered. \nStatistical data from FAO used to assess land use change is incomplete for China. The original land use of 40.9% of annual cropland and 100% of perennial cropland transformed in the last 20 years is unknown. Land use change impacts may therefore be underestimated.\nGeography: The inventory is modelled for China\nTechnology level: Current\nTechnology: Conventional production\nStart date: 01/01/2009\nEnd date: 31/12/2024\nIs data valid for entire period: True\nMacro-economic scenario name: Business-as-Usual\n\nVersion: 10.3.0.0\nCreated: 5/30/16 11:12:22\nLast edited: 11/1/24 9:55:23\nSource: e7955b96-f78d-56e2-9ace-c71163bb9e62_1c819f15-1202-4fa9-8ef9-72196c2dfb85.spold\nUUID: e7955b96-f78d-56e2-9ace-c71163bb9e62",

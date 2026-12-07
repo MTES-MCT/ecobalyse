@@ -818,6 +818,49 @@ suite =
                                     )
                                 ]
                             )
+                        , suiteFromResult3 "should apply dead stock after assembly losses"
+                            -- fixtures
+                            ("T-shirt/Polo" |> findProductCategoryByLabel requirements)
+                            ("Pied 70 cm (plein bois)" |> findComponentByName requirements)
+                            ("Fake assembly process with 50% waste" |> findProcessByLabel requirements)
+                            -- tests
+                            (\deadstockCategory component halfWaste ->
+                                [ suiteFromResult "should compute the lifecycle"
+                                    (Component.compute requirements
+                                        { emptyQuery
+                                            | assembly = { emptyAssembly | operations = Just [ halfWaste.id, halfWaste.id ] }
+                                            , items = [ Component.createItem component.id ]
+                                            , product = Just deadstockCategory.id
+                                        }
+                                    )
+                                    (\{ assembly, productMass, production } ->
+                                        let
+                                            assemblyMass =
+                                                assembly |> Component.extractMass |> Mass.inKilograms
+
+                                            assemblyRatio =
+                                                Unit.qtyVariationRatioToFloat halfWaste.qtyVariationRatio
+
+                                            deadstockRatio =
+                                                Split.fifteen |> Unit.wasteToQtyVariation |> Unit.qtyVariationRatioToFloat
+
+                                            soldMass =
+                                                productMass |> Mass.inKilograms
+                                        in
+                                        [ it "should \"sell\" outgoing assembly mass, minus deadstocks"
+                                            (soldMass
+                                                |> expectFloatMostlyEqual (assemblyMass * deadstockRatio)
+                                            )
+                                        , it "should produce enough to cover both assembly losses and deadstocks"
+                                            (production
+                                                |> Component.extractMass
+                                                |> Mass.inKilograms
+                                                |> expectFloatMostlyEqual (soldMass / assemblyRatio / assemblyRatio / deadstockRatio)
+                                            )
+                                        ]
+                                    )
+                                ]
+                            )
                         ]
                     , describe "computeElementResults"
                         [ suiteFromResult "basic tests"
@@ -2267,7 +2310,7 @@ suite =
                                 )
                             , it "should have the expected assembly description"
                                 (description
-                                    |> expectStringContains "Assemblage (France)\u{00A0}: Fake assembly process"
+                                    |> expectStringContains "Assemblage (France)\u{00A0}: Fake assembly process with 50% waste"
                                 )
                             , it "should have the expected packaging description"
                                 (description
@@ -3062,6 +3105,29 @@ suite =
                                     |> Product.decodeListFromJsonString
                                     |> Result.map (List.head >> Maybe.map .assembly)
                                     |> Expect.equal (Ok (Just [ assemblage.id ]))
+                            )
+                        , it "should default a missing deadstocks key to zero" <|
+                            ("""[{
+                                  "cooling": false,
+                                  "id": "5fad4e70-5736-552d-a686-97e4fb627c37",
+                                  "label": "Test category",
+                                  "scope": "object"
+                                }]"""
+                                |> Product.decodeListFromJsonString
+                                |> Result.map (List.head >> Maybe.map .deadstocks)
+                                |> Expect.equal (Ok (Just Split.zero))
+                            )
+                        , it "should decode a deadstocks percent" <|
+                            ("""[{
+                                  "cooling": false,
+                                  "deadstocks": 15,
+                                  "id": "5fad4e70-5736-552d-a686-97e4fb627c37",
+                                  "label": "Test category",
+                                  "scope": "object"
+                                }]"""
+                                |> Product.decodeListFromJsonString
+                                |> Result.map (List.head >> Maybe.map .deadstocks)
+                                |> Expect.equal (Ok (Just Split.fifteen))
                             )
                         , itFromResult "should clear product, distribution, consumptions, assembly operations, and category cooling when unset"
                             (requirements.db.products |> List.head |> Result.fromMaybe "no product categories in test db")
