@@ -691,26 +691,23 @@ suite =
                                             |> Expect.equal 0
                                     )
                     ]
-                , suiteFromResult2 "compute metadata complements"
-                    fixtures.wood
-                    fixtures.sawing
-                    (\materialInCubicMeters transformInCubicMeters ->
-                        let
-                            results =
-                                { amount = Amount.fromFloat 1
-                                , material = { country = Nothing, id = materialInCubicMeters.id }
-                                , transforms = [ Component.nonLocalizedProcess transformInCubicMeters.id ]
-                                }
-                                    |> LifeCycle.computeElementResults requirements defaultTransportOptions
-                        in
-                        [ test "should compute complements impacts according on material unit" <|
-                            \() ->
-                                results
-                                    |> Result.map extractComplementEcsImpact
-                                    |> Result.withDefault 0
-                                    |> expectFloatMostlyEqual 1.4146
-                        ]
-                    )
+                , describe "compute metadata complements"
+                    [ test "should compute complements impacts according on material unit" <|
+                        \() ->
+                            Result.map2
+                                (\materialInCubicMeters transformInCubicMeters ->
+                                    { amount = Amount.fromFloat 1
+                                    , material = { country = Nothing, id = materialInCubicMeters.id }
+                                    , transforms = [ Component.nonLocalizedProcess transformInCubicMeters.id ]
+                                    }
+                                )
+                                fixtures.wood
+                                fixtures.sawing
+                                |> Result.andThen (LifeCycle.computeElementResults requirements defaultTransportOptions)
+                                |> Result.map extractComplementEcsImpact
+                                |> Result.withDefault 0
+                                |> expectFloatMostlyEqual 1.4146
+                    ]
                 , suiteFromResult "microfibers complement is apparel-only"
                     -- Cotton featuring microfibers
                     (GTU.findProcessByUuidString requirements "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
