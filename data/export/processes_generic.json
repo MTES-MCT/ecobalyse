@@ -9343,6 +9343,40 @@
     "visible": true
   },
   {
+    "activityName": "Ground beef, fresh, case ready, for direct consumption, at plant {FR} U",
+    "alias": "ground-beef-2025",
+    "categories": ["ingredient", "material", "material_type:red_meats", "transported_cooled"],
+    "comment": "AGRIBALYSE v3.2 dataset, 2024. See the complete description of AGRIBALYSE database.",
+    "displayName": "Boeuf haché cru FR (2025)",
+    "elecKwh": 0,
+    "heatMJ": 0,
+    "id": "41d65ed4-230f-4a47-a67c-9a8015f50420",
+    "impacts": { "ecs": 3170.0 },
+    "landOccupation": 52.07,
+    "location": "FR",
+    "massPerUnit": null,
+    "metadata": {
+      "complements": {
+        "cropDiversity": 0,
+        "hedges": -220.0,
+        "permanentPasture": -272.0,
+        "plotSize": -209.0
+      },
+      "defaultOrigin": "FR",
+      "ingredient": {
+        "baseIngredient": "ground-beef",
+        "cropGroup": null,
+        "processId": "149ac87d-7e47-56c6-a39a-e6b5cf8dea56",
+        "scenario": "reference"
+      }
+    },
+    "qtyVariationRatio": 1.0,
+    "scopes": ["food2"],
+    "source": "Agribalyse 3.2",
+    "unit": "kg",
+    "visible": true
+  },
+  {
     "activityName": "Hazelnut oil, crude, at plant {FR} U",
     "alias": "virgin-hazelnut-oil-2025",
     "categories": ["ingredient", "material", "material_type:other_food_items"],
@@ -12224,6 +12258,35 @@
         "baseIngredient": "beef",
         "cropGroup": null,
         "processId": "de11b2d4-2820-5c1c-8a55-bbc6d58b8c27",
+        "scenario": "reference"
+      }
+    },
+    "qtyVariationRatio": 1.0,
+    "scopes": ["food2"],
+    "source": "Agribalyse 3.2",
+    "unit": "kg",
+    "visible": true
+  },
+  {
+    "activityName": "Meat without bone, chicken, for direct consumption {FR} U",
+    "alias": "chicken-breast",
+    "categories": ["ingredient", "material", "material_type:poultry", "transported_cooled"],
+    "comment": "AGRIBALYSE v3.2 dataset, 2024. See the complete description of AGRIBALYSE database.",
+    "displayName": "Blanc de poulet cru FR",
+    "elecKwh": 0,
+    "heatMJ": 0,
+    "id": "a360871c-fc35-4cb3-af2c-5eeb8bd6f984",
+    "impacts": { "ecs": 1248.0 },
+    "landOccupation": 6.156,
+    "location": "FR",
+    "massPerUnit": null,
+    "metadata": {
+      "complements": { "cropDiversity": 0, "hedges": -10.9, "permanentPasture": 0, "plotSize": -14.8 },
+      "defaultOrigin": "FR",
+      "ingredient": {
+        "baseIngredient": "chicken-breast",
+        "cropGroup": null,
+        "processId": "72e94715-bb24-59c1-8917-c4d00489c1fe",
         "scenario": "reference"
       }
     },
@@ -29454,6 +29517,103 @@
     "visible": true
   },
   {
+    "activityName": "Ground beef fresh case ready for direct consumption at plant {{ground-beef-feedlot-2025}}",
+    "alias": "ground-beef-feedlot-2025",
+    "categories": ["ingredient", "material", "material_type:red_meats", "transported_cooled"],
+    "comment": "AGRIBALYSE v3.2 dataset, 2024. See the complete description of AGRIBALYSE database.",
+    "displayName": "Boeuf haché cru par défaut (2025)",
+    "elecKwh": 0,
+    "heatMJ": 0,
+    "id": "ce073919-1aff-4892-a1f5-b25ee94bccd8",
+    "impacts": { "ecs": 7083.0 },
+    "landOccupation": 56.22,
+    "location": "GLO",
+    "massPerUnit": null,
+    "metadata": {
+      "complements": { "cropDiversity": 0, "hedges": -20.0, "permanentPasture": 0, "plotSize": -42.4 },
+      "defaultOrigin": null,
+      "ingredient": {
+        "baseIngredient": "ground-beef",
+        "cropGroup": null,
+        "processId": "62cce1fb-5980-52ff-bb1f-63fa756ca169",
+        "scenario": "import"
+      }
+    },
+    "qtyVariationRatio": 1.0,
+    "scopes": ["food2"],
+    "source": "Ecobalyse_custom_lci",
+    "unit": "kg",
+    "visible": true
+  },
+  {
+    "activityName": "Ground beef fresh case ready for direct consumption at plant {{ground-beef-grass-fed-2025}}",
+    "alias": "ground-beef-grass-fed-2025",
+    "categories": ["ingredient", "material", "material_type:red_meats", "transported_cooled"],
+    "comment": "AGRIBALYSE v3.2 dataset, 2024. See the complete description of AGRIBALYSE database.",
+    "displayName": "Boeuf haché cru - v. de réforme 100% herbe FR (2025)",
+    "elecKwh": 0,
+    "heatMJ": 0,
+    "id": "3fd1b6d5-58d9-40eb-b215-d2e8c2876a5f",
+    "impacts": { "ecs": 1803.0 },
+    "landOccupation": 57.65,
+    "location": "FR",
+    "massPerUnit": null,
+    "metadata": {
+      "complements": {
+        "cropDiversity": 0,
+        "hedges": -246.0,
+        "permanentPasture": -369.0,
+        "plotSize": -225.0
+      },
+      "defaultOrigin": "FR",
+      "ingredient": {
+        "baseIngredient": "ground-beef",
+        "cropGroup": null,
+        "processId": "62dbf767-ba1a-5b4a-bcc9-52c013ce5922",
+        "scenario": "organic"
+      }
+    },
+    "qtyVariationRatio": 1.0,
+    "scopes": ["food2"],
+    "source": "Ecobalyse_custom_lci",
+    "unit": "kg",
+    "visible": true
+  },
+  {
+    "activityName": "Ground beef fresh case ready for direct consumption at plant {{ground-beef-organic-2025}}",
+    "alias": "ground-beef-organic-2025",
+    "categories": ["ingredient", "material", "material_type:red_meats", "transported_cooled"],
+    "comment": "AGRIBALYSE v3.2 dataset, 2024. See the complete description of AGRIBALYSE database.",
+    "displayName": "Boeuf haché cru Bio (2025)",
+    "elecKwh": 0,
+    "heatMJ": 0,
+    "id": "4e3009f3-1b33-41d7-b6f3-dc7230331da0",
+    "impacts": { "ecs": 2527.0 },
+    "landOccupation": 56.79,
+    "location": "FR",
+    "massPerUnit": null,
+    "metadata": {
+      "complements": {
+        "cropDiversity": -17.2,
+        "hedges": -251.0,
+        "permanentPasture": -251.0,
+        "plotSize": -251.0
+      },
+      "defaultOrigin": "FR",
+      "ingredient": {
+        "baseIngredient": "ground-beef",
+        "cropGroup": null,
+        "processId": "ed2f34df-710f-52c8-9bf6-e42ab1d64dbe",
+        "scenario": "organic"
+      }
+    },
+    "qtyVariationRatio": 1.0,
+    "scopes": ["food2"],
+    "source": "Ecobalyse_custom_lci",
+    "unit": "kg",
+    "visible": true
+  },
+  {
     "activityName": "Gruyere cheese, variant 1, CMAPS {GLO} U",
     "alias": "gruyere-cheese-fr",
     "categories": ["ingredient", "material", "material_type:dairy", "transported_cooled"],
@@ -29707,6 +29867,62 @@
     "visible": true
   },
   {
+    "activityName": "Live beef, for direct consumption, consumption mix {FR} U {{beef-with-bone-organic-2025}}",
+    "alias": "beef-organic-2025",
+    "categories": ["ingredient", "material", "material_type:red_meats", "transported_cooled"],
+    "comment": "AGRIBALYSE v3.2 dataset, 2024. See the complete description of AGRIBALYSE database.",
+    "displayName": "Boeuf Bio (2025)",
+    "elecKwh": 0,
+    "heatMJ": 0,
+    "id": "bd3ffa87-e790-51ae-aa9b-10c49b581184",
+    "impacts": { "ecs": 1086.0 },
+    "landOccupation": 24.68,
+    "location": "FR",
+    "massPerUnit": null,
+    "metadata": {
+      "defaultOrigin": "FR",
+      "ingredient": {
+        "baseIngredient": "beef",
+        "cropGroup": null,
+        "processId": "b89c1ad9-ab9a-5c2d-a258-5a53c15be4cd",
+        "scenario": "organic"
+      }
+    },
+    "qtyVariationRatio": 1.0,
+    "scopes": ["food2"],
+    "source": "Ecobalyse_custom_lci",
+    "unit": "kg",
+    "visible": true
+  },
+  {
+    "activityName": "Live lamb, consumption mix {FR} U {{lamb-meat-without-bone-organic-2025}}",
+    "alias": "lamb-organic-2025",
+    "categories": ["ingredient", "material", "material_type:red_meats", "transported_cooled"],
+    "comment": "AGRIBALYSE v3.2 dataset, 2024. See the complete description of AGRIBALYSE database.",
+    "displayName": "Agneau Bio (2025)",
+    "elecKwh": 0,
+    "heatMJ": 0,
+    "id": "40a0b555-9861-5fc0-9403-a1270da13963",
+    "impacts": { "ecs": 1236.0 },
+    "landOccupation": 79.8,
+    "location": "FR",
+    "massPerUnit": null,
+    "metadata": {
+      "defaultOrigin": "FR",
+      "ingredient": {
+        "baseIngredient": "lamb",
+        "cropGroup": null,
+        "processId": "5cd7bf39-6699-59f1-9838-655df48d27da",
+        "scenario": "organic"
+      }
+    },
+    "qtyVariationRatio": 1.0,
+    "scopes": ["food2"],
+    "source": "Ecobalyse_custom_lci",
+    "unit": "kg",
+    "visible": true
+  },
+  {
     "activityName": "Mango, pulp raw, import WFLDB, CMAPS {GLO} U",
     "alias": "mango-pulp-raw-default",
     "categories": [
@@ -29789,6 +30005,40 @@
         "cropGroup": null,
         "processId": "d1d25df6-b039-52ae-b67f-32da12d75e8f",
         "scenario": "import"
+      }
+    },
+    "qtyVariationRatio": 1.0,
+    "scopes": ["food2"],
+    "source": "Ecobalyse_custom_lci",
+    "unit": "kg",
+    "visible": true
+  },
+  {
+    "activityName": "Meat without bone chicken for direct consumption {{chicken-breast-organic-2025}}",
+    "alias": "chicken-breast-organic",
+    "categories": ["ingredient", "material", "material_type:poultry", "transported_cooled"],
+    "comment": "AGRIBALYSE v3.2 dataset, 2024. See the complete description of AGRIBALYSE database.",
+    "displayName": "Blanc de poulet cru Bio",
+    "elecKwh": 0,
+    "heatMJ": 0,
+    "id": "b19b0dc0-3478-46a0-b8a1-3225ea939ff1",
+    "impacts": { "ecs": 1140.0 },
+    "landOccupation": 16.19,
+    "location": "FR",
+    "massPerUnit": null,
+    "metadata": {
+      "complements": {
+        "cropDiversity": -28.4,
+        "hedges": -33.0,
+        "permanentPasture": 0,
+        "plotSize": -39.6
+      },
+      "defaultOrigin": "FR",
+      "ingredient": {
+        "baseIngredient": "chicken-breast",
+        "cropGroup": null,
+        "processId": "dd390137-4fa7-57b4-a0a6-bbda3a6585a8",
+        "scenario": "organic"
       }
     },
     "qtyVariationRatio": 1.0,
@@ -45305,6 +45555,34 @@
         "baseIngredient": "egg",
         "cropGroup": null,
         "processId": "001c68f3-e5ba-5f66-84e4-13594098e02a",
+        "scenario": "import"
+      }
+    },
+    "qtyVariationRatio": 1.0,
+    "scopes": ["food2"],
+    "source": "WFLDB",
+    "unit": "kg",
+    "visible": true
+  },
+  {
+    "activityName": "Chicken, fresh meat, at slaughterhouse (WFLDB)",
+    "alias": "chicken-breast-eu-2025",
+    "categories": ["ingredient", "material", "material_type:poultry", "transported_cooled"],
+    "comment": "The full description of the animal production system is available in the WFLDB documentation report: Bengoa X., Chappuis C., Guignard C., Liernur A., Kounina A., Papadimitriou C., Rossi V. & Bayart J-B.  (2019) World Food LCA Database Documentation. Version 3.5, November 2019. Quantis, Lausanne, Switzerland.\n\nThe inventory includes the processes for chicken slaughtering, namely energy carriers, tap water, packaging film, chemicals, transport from the farm to the slaughterhouse and slaughterhouse infrastructure. \nThe multi-output dataset generates the following co-products: fresh meat, food grade offal, cat. 3 slaughter by-products, feathers, and cat. 1 and 2 materials and waste.\n\nEconomic allocation was applied based on 2014-2015 data from the European Fat Processors and Renderers Association (http://www.efpra.eu/), representative of a large share of European markets.\n\nFunctional unit: 1kg of fresh chicken meat at slaughterhouse\n\nData quality rating (DQR) = 2.7 (i.e. good quality)",
+    "displayName": "Blanc de poulet cru UE (2025)",
+    "elecKwh": 0,
+    "heatMJ": 0,
+    "id": "e57ae0e0-6277-427f-9090-087c97008966",
+    "impacts": { "ecs": 964.1 },
+    "landOccupation": 9.072,
+    "location": "PL",
+    "massPerUnit": null,
+    "metadata": {
+      "defaultOrigin": "REM",
+      "ingredient": {
+        "baseIngredient": "chicken-breast",
+        "cropGroup": null,
+        "processId": "311355dc-d317-565e-8496-48f248fd1b58",
         "scenario": "import"
       }
     },
