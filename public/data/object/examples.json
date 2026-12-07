@@ -767,28 +767,19 @@
           "unitMass": 0.007
         },
         {
-          "id": "2ca21a17-7090-4ad0-ab7f-e83e9f48020b",
-          "quantity": 1,
-          "name": "Acier inoxydable",
           "elements": [
             {
               "amount": 0.5,
-              "material": {
-                "country": "REO",
-                "id": "30212fbf-5912-40eb-b2ab-87837361c462"
-              },
+              "material": { "country": "REO", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
               "transforms": [
-                {
-                  "country": "REO",
-                  "id": "ea284007-49a8-4be1-95fc-452ea180285a"
-                },
-                {
-                  "country": "REO",
-                  "id": "7319ac9c-5796-412f-a1eb-58e01afa7708"
-                }
+                { "country": "REO", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+                { "country": "REO", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
               ]
             }
-          ]
+          ],
+          "id": "2ca21a17-7090-4ad0-ab7f-e83e9f48020b",
+          "name": "Acier inoxydable",
+          "quantity": 1
         },
         {
           "elements": [
