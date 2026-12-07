@@ -1,6 +1,6 @@
 {
   "activityName": "Paper, woodfree, uncoated, at regional storage {RER} U",
-  "categories": ["material", "material_type:paper"],
+  "categories": ["material", "material_type:containerboard"],
   "displayName": "Papier, 100% pâte de cellulose",
   "elecKwh": 0.0,
   "heatMJ": 0,

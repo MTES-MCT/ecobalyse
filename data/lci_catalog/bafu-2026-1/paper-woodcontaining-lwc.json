@@ -1,6 +1,6 @@
 {
   "activityName": "Paper, woodcontaining, LWC, at plant {RER} U",
-  "categories": ["material", "material_type:paper"],
+  "categories": ["material", "material_type:containerboard"],
   "displayName": "Papier couché léger",
   "elecKwh": 0.0,
   "heatMJ": 0,
