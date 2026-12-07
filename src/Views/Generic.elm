@@ -1,4 +1,4 @@
-module Views.Component exposing
+module Views.Generic exposing
     ( Config
     , editorView
     , itemEditorView
@@ -8,22 +8,14 @@ module Views.Component exposing
 
 import Autocomplete exposing (Autocomplete)
 import Data.AutocompleteSelector as AutocompleteSelector
-import Data.Component as Component
-    exposing
-        ( EndOfLifeMaterialImpacts
-        , ExpandedQuantifiedProcess
-        , Index
-        , LifeCycle
-        , ProductionItem
-        , Quantity
-        , Query
-        , Requirements
-        , TargetElement
-        , TargetItem
-        )
-import Data.Component.Config as Config
-import Data.Component.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Country.Code as CountryCode
+import Data.Generic.Config as GenericConfig
+import Data.Generic.Item exposing (Index, ProductionItem, Quantity, TargetElement, TargetItem)
+import Data.Generic.LifeCycle as LifeCycle exposing (EndOfLifeMaterialImpacts, LifeCycle)
+import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
+import Data.Generic.Query as Query exposing (ExpandedQuantifiedProcess, Query)
+import Data.Generic.Requirements exposing (DataContainer, Requirements)
+import Data.Generic.Results as Results
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition)
 import Data.ImpactSet as ImpactSet exposing (Impacts)
@@ -42,22 +34,22 @@ import Mass exposing (Mass)
 import Route exposing (Route)
 import Views.Alert as Alert
 import Views.Button as Button
-import Views.Component.AmountInput as AmountInput
-import Views.Component.CompositionModal as CompositionModal
-import Views.Component.Context as Context exposing (Context)
-import Views.Component.DownArrow as DownArrow
-import Views.Component.ProductionTable as ProductionTable
-import Views.Component.RegionSelector as RegionSelector
+import Views.DownArrow as DownArrow
 import Views.FloatInput as FloatInput
 import Views.Format as RichFormat
+import Views.Generic.AmountInput as AmountInput
+import Views.Generic.CompositionModal as CompositionModal
+import Views.Generic.Context as Context exposing (Context)
+import Views.Generic.ProductionTable as ProductionTable
+import Views.Generic.RegionSelector as RegionSelector
 import Views.Icon as Icon
 import Views.Transport as TransportView
 
 
 type alias Config db msg =
-    { componentConfig : Component.Config
+    { componentConfig : GenericConfig.Config
     , context : Context
-    , db : Component.DataContainer db
+    , db : DataContainer db
     , debug : Bool
     , detailed : List Index
     , docsUrl : Maybe String
@@ -225,7 +217,7 @@ addPackagingButton ({ query } as config) =
                 |> List.filter
                     (\{ id } ->
                         query.packagings
-                            |> List.map Component.getPackagingProcessId
+                            |> List.map Query.getPackagingProcessId
                             |> List.member id
                             |> not
                     )
@@ -257,7 +249,7 @@ viewDebug config query lifeCycle =
                     [ h5 [] [ text "Results" ]
                     , pre [ class "p-2 bg-light" ]
                         [ lifeCycle
-                            |> Component.encodeLifeCycle (Just Definition.Ecs)
+                            |> LifeCycle.encode (Just Definition.Ecs)
                             |> Encode.encode 2
                             |> text
                         ]
@@ -266,7 +258,7 @@ viewDebug config query lifeCycle =
                     [ h5 [] [ text "API response" ]
                     , pre [ class "p-2 bg-light" ]
                         [ lifeCycle
-                            |> Component.encodeApiResponse config.db.definitions query
+                            |> LifeCycle.encodeApiResponse config.db.definitions query
                             |> Encode.object
                             |> Encode.encode 2
                             |> text
@@ -350,7 +342,7 @@ lifeCycleView ({ impact, query, sector } as config) lifeCycle =
 
 documentationLink : Config db msg -> String -> Html msg
 documentationLink { componentConfig, sector } section =
-    case Component.getDocLink componentConfig sector section of
+    case GenericConfig.getDocLink componentConfig sector section of
         Just docUrl ->
             Button.docsPillLink
                 [ class "bg-secondary"
@@ -367,7 +359,7 @@ documentationLink { componentConfig, sector } section =
 
 smallDocumentationLink : Config db msg -> String -> Html msg
 smallDocumentationLink { componentConfig, sector } section =
-    case Component.getDocLink componentConfig sector section of
+    case GenericConfig.getDocLink componentConfig sector section of
         Just docUrl ->
             Button.smallPillLink
                 [ class "text-muted"
@@ -399,7 +391,7 @@ packagingView ({ query } as config) lifeCycle =
                 lifeCycle
                 { deletionLabel = "Supprimer cet emballage"
                 , emptyListLabel = "Aucun emballage"
-                , expandFn = Component.expandPackagings
+                , expandFn = Query.expandPackagings
                 , idPrefix = "packaging"
                 , impactsList = lifeCycle.packaging
                 , removeFn = config.removePackaging
@@ -443,7 +435,7 @@ quantifiedProcessList { db, floatInputState, impact, noOp } lifeCycle listConfig
                                     tr []
                                         [ td [ class "ps-3 align-middle text-nowrap", style "min-width" "160px" ]
                                             [ amount
-                                                |> Component.useProcessAmount lifeCycle process
+                                                |> LifeCycle.useProcessAmount lifeCycle process
                                                 |> AmountInput.view
                                                     { id = listConfig.idPrefix ++ "-" ++ String.fromInt index
                                                     , label = "Quantité"
@@ -586,7 +578,7 @@ airTransportToggler ({ query } as config) =
 cooledTransportToggler : Config db msg -> Html msg
 cooledTransportToggler ({ query } as config) =
     togglerView
-        { checked = query |> Component.getTransportCooling (requirementsFromConfig config)
+        { checked = query |> Query.getTransportCooling (requirementsFromConfig config)
         , id = "transportCoolingSwitch"
         , label = "réfrigéré"
         , onCheck = config.toggleTransportCooling
@@ -638,7 +630,7 @@ assemblyView ({ db, impact, query, sector } as config) lifeCycle =
                 [ text "Assemblage" ]
             , div [ class "d-flex flex-fill justify-content-end align-items-center gap-2" ]
                 [ lifeCycle.assembly
-                    |> Component.extractImpacts
+                    |> Results.extractImpacts
                     |> RichFormat.impact impact
                 ]
             , documentationLink config "assembly"
@@ -663,8 +655,8 @@ assemblyView ({ db, impact, query, sector } as config) lifeCycle =
                 ]
             , case
                 query
-                    |> Component.getAssemblyOperations (requirementsFromConfig config)
-                    |> Component.expandAssembly db.processes
+                    |> Query.getAssemblyOperations (requirementsFromConfig config)
+                    |> Query.expandAssembly db.processes
               of
                 Err error ->
                     div [ class "px-3 pb-3" ] [ error |> Alert.simpleError (Just "Erreur") ]
@@ -699,9 +691,9 @@ assemblyView ({ db, impact, query, sector } as config) lifeCycle =
                                             let
                                                 operationResult =
                                                     lifeCycle.assembly
-                                                        |> Component.extractItems
+                                                        |> Results.extractItems
                                                         |> LE.getAt index
-                                                        |> Maybe.withDefault Component.emptyResults
+                                                        |> Maybe.withDefault Results.empty
                                             in
                                             tr []
                                                 [ td [ class "ps-3 align-middle w-100" ]
@@ -711,12 +703,12 @@ assemblyView ({ db, impact, query, sector } as config) lifeCycle =
                                                     ]
                                                 , td [ class "align-middle text-end text-nowrap" ]
                                                     [ operationResult
-                                                        |> Component.extractMass
+                                                        |> Results.extractMass
                                                         |> RichFormat.kilograms
                                                     ]
                                                 , td [ class "align-middle text-end text-nowrap" ]
                                                     [ operationResult
-                                                        |> Component.extractImpacts
+                                                        |> Results.extractImpacts
                                                         |> RichFormat.impact impact
                                                     ]
                                                 , td [ class "align-middle pe-3 text-end" ]
@@ -747,7 +739,7 @@ addAssemblyOperationButton ({ openSelectAssemblyOperationModal, query } as confi
                     (\{ id } ->
                         -- prevent adding the same operation twice
                         query
-                            |> Component.getAssemblyOperations (requirementsFromConfig config)
+                            |> Query.getAssemblyOperations (requirementsFromConfig config)
                             |> List.member id
                             |> not
                     )
@@ -790,7 +782,7 @@ distributionView ({ componentConfig, db, impact, query, sector, updateDistributi
                 ]
                 |> Just
           , -- only render distribution process selector if any is available
-            case Component.getAvailableDistributionProcesses db sector of
+            case Query.getAvailableDistributionProcesses db sector of
                 [] ->
                     Nothing
 
@@ -798,7 +790,7 @@ distributionView ({ componentConfig, db, impact, query, sector, updateDistributi
                     let
                         distribution =
                             query
-                                |> Component.getDistributionProcessId
+                                |> Query.getDistributionProcessId
                                     { config = componentConfig, db = db, sector = sector }
                     in
                     distributionProcesses
@@ -836,12 +828,12 @@ useStageView ({ impact, query } as config) lifeCycle =
             ]
         , div [ class "d-flex flex-column p-0" ]
             [ query
-                |> Component.getConsumptions (requirementsFromConfig config)
+                |> Query.getConsumptions (requirementsFromConfig config)
                 |> quantifiedProcessList config
                     lifeCycle
                     { deletionLabel = "Supprimer cette consommation"
                     , emptyListLabel = "Aucune consommation"
-                    , expandFn = Component.expandConsumptions
+                    , expandFn = Query.expandConsumptions
                     , idPrefix = "consumption"
                     , impactsList = lifeCycle.use
                     , removeFn = config.removeConsumption
@@ -861,7 +853,7 @@ addConsumptionButton ({ openSelectConsumptionModal, query } as config) =
                 |> List.filter
                     (\{ id } ->
                         query
-                            |> Component.getConsumptions (requirementsFromConfig config)
+                            |> Query.getConsumptions (requirementsFromConfig config)
                             |> List.map .processId
                             |> List.member id
                             |> not
@@ -927,7 +919,7 @@ endOfLifeView ({ componentConfig, query, sector, updateRecyclable } as config) l
             , documentationLink config "eol"
             ]
         , div [ class "card-body table-responsive p-0" ]
-            [ if config.componentConfig.endOfLife |> Config.sectorEnabled sector then
+            [ if config.componentConfig.endOfLife |> GenericConfig.sectorEnabled sector then
                 div []
                     [ table [ class "table mb-0 fs-7" ]
                         [ thead []
@@ -940,7 +932,7 @@ endOfLifeView ({ componentConfig, query, sector, updateRecyclable } as config) l
                                 , th [ class "text-end pe-3" ] [ text "Impact" ]
                                 ]
                             ]
-                        , Component.getEndOfLifeDetailedImpacts
+                        , LifeCycle.getEndOfLifeDetailedImpacts
                             { config = componentConfig
                             , db = config.db
                             , sector = config.sector
@@ -967,7 +959,7 @@ endOfLifeMaterialRow : Config db msg -> ( Category.Material, EndOfLifeMaterialIm
 endOfLifeMaterialRow ({ componentConfig, query, sector } as config) ( materialType, { collected, nonCollected } ) =
     let
         collectionShare =
-            sector |> Component.getEndOfLifeSectorCollectionRate componentConfig query.recyclable
+            sector |> LifeCycle.getEndOfLifeSectorCollectionRate componentConfig query.recyclable
 
         nonCollectionShare =
             Split.complement collectionShare

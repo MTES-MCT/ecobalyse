@@ -26,8 +26,8 @@ module Views.Format exposing
     )
 
 import Area exposing (Area)
-import Data.Component.Amount as Amount exposing (Amount)
 import Data.Format as DataFormat
+import Data.Generic.Amount as Amount exposing (Amount)
 import Data.Impact as Impact exposing (Impact)
 import Data.Impact.Definition exposing (Definition)
 import Data.ImpactSet as ImpactSet exposing (Impacts)

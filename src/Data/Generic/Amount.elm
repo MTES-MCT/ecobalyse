@@ -1,4 +1,4 @@
-module Data.Component.Amount exposing
+module Data.Generic.Amount exposing
     ( Amount
     , applyRatio
     , decode

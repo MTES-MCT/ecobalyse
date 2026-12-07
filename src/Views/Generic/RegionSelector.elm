@@ -1,4 +1,4 @@
-module Views.Component.RegionSelector exposing
+module Views.Generic.RegionSelector exposing
     ( Config
     , view
     )
