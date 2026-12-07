@@ -6,11 +6,12 @@ from common.export import (
 )
 from ecobalyse_data.computation import compute_processes_for_activities
 from ecobalyse_data.logging import logger
+from models.lci import LciActivity
 from models.process import Process, Scope
 
 
 def activities_to_processes(
-    activities: list[dict],
+    activities: list[LciActivity],
     ecs_relative_file_path: str,
     impacts_relative_file_path: str,
     full_impacts_relative_file_path: str,

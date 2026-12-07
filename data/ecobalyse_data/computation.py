@@ -18,8 +18,9 @@ from common import (
 from common.impacts import add_aggregated_impacts, finalize_impacts
 from common.impacts import impacts as impacts_py
 from config import settings
-from ecobalyse_data.bw.search import cached_search_one
+from ecobalyse_data.bw.search import search_lci_activity
 from ecobalyse_data.logging import logger
+from models.lci import LciActivity
 from models.process import ComputedBy, Impacts, Process
 
 # Init BW project
@@ -27,7 +28,7 @@ projects.set_current(settings.bw.project)
 available_bw_databases = ", ".join(bw2data.databases)
 
 
-def check_duplicate_activities(activities: list[dict]) -> None:
+def check_duplicate_activities(activities: list[LciActivity]) -> None:
     """
     Check for duplicate activities based on source + activityName + location.
     Raises ValueError if duplicates are found.
@@ -35,14 +36,10 @@ def check_duplicate_activities(activities: list[dict]) -> None:
     keys = []
     for activity in activities:
         # Skip activities with hardcoded impacts (source = "Ecobalyse_manual_lcia") as they don't reference a BW activity
-        if activity.get("impacts"):
+        if activity.has_hardcoded_impacts:
             continue
-        key = (
-            activity.get("source"),
-            activity.get("activityName"),
-            activity.get("location"),
-        )
-        keys.append((key, activity.get("displayName")))
+        key = (activity.source, activity.activity_name, activity.location)
+        keys.append((key, activity.display_name))
 
     key_counts = {}
     for key, _ in keys:
@@ -67,18 +64,20 @@ def check_duplicate_activities(activities: list[dict]) -> None:
 
 def compute_process_for_bw_activity(bw_activity) -> Process:
     """Compute a process when we have only have a brightway activity (bw_activity),
-    no eco_activity (an activity in lci_activity/*)"""
+    no activity from the LCI catalog"""
 
     (computed_by, impacts) = compute_impacts(bw_activity)
 
     process = activity_to_process_with_impacts(
-        # Create a minimal eco_activity dict since we only have a bw_activity
+        # Create a minimal activity since we only have a bw_activity
         # the id here is a placeholder
-        eco_activity={
-            "source": bw_activity.get("database"),
-            "displayName": bw_activity.get("name", "Unknown activity"),
-            "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-        },
+        activity=LciActivity(
+            id="aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+            display_name=bw_activity.get("name", "Unknown activity"),
+            source=bw_activity.get("database"),
+            scopes=[],
+            categories=bw_activity.get("categories", []),
+        ),
         impacts=impacts,
         computed_by=computed_by,
         bw_activity=bw_activity,
@@ -87,33 +86,19 @@ def compute_process_for_bw_activity(bw_activity) -> Process:
     return process
 
 
-def compute_process_for_activity(eco_activity, bw_activity) -> Process:
-    """Compute a process when we have an ecobalyse activity (eco_activity in lci_activity/*) and a brightway activity (bw_activity)"""
-    computed_by = None
-    impacts = eco_activity.get("impacts")
-
-    # For packaging activities with unit="item", use production amount as demand.
-    # This ensures we compute impacts for 1 item (e.g., 1 packaging system (pot+lid+cardboard tray)).
-    # Example: "Rillettes, 220g | Packaging System, N0, All, PP pot {FR} U" has production_amount=0.22 kg, the amount of rillettes it contains.
-    # We want impacts for 1 packaging system (pot+lid+cardboard tray) packaging 220g of rillettes, not for packaging 1 kg of rillettes.
-    # "massPerUnit": 0.044 kg = 44g is the mass of the packaging system (pot+lid+cardboard tray), it's irrelevant here.
-    demand_amount = None
-    is_packaging = "packaging" in eco_activity.get("categories", [])
-    if is_packaging and eco_activity.get("unit") == "item":
-        demand_amount = bw_activity["production amount"]
-
-    # Impacts are not hardcoded, we should compute them
-    if not impacts:
-        (computed_by, impacts) = compute_impacts(
-            bw_activity, demand_amount=demand_amount
-        )
-    else:
+def compute_process_for_activity(activity: LciActivity, bw_activity) -> Process:
+    """Compute a process when we have an activity of the LCI catalog and a brightway activity (bw_activity)"""
+    if activity.impacts:
         # Impacts are harcoded, we just need to compute the agregated impacts
-        impacts = add_aggregated_impacts(impacts)
         computed_by = ComputedBy.hardcoded
+        impacts = Impacts(add_aggregated_impacts(dict(activity.impacts)))
+    else:
+        (computed_by, impacts) = compute_impacts(
+            bw_activity, demand_amount=_demand_amount_for(activity, bw_activity)
+        )
 
     process = activity_to_process_with_impacts(
-        eco_activity=eco_activity,
+        activity=activity,
         impacts=impacts,
         computed_by=computed_by,
         bw_activity=bw_activity,
@@ -122,12 +107,24 @@ def compute_process_for_activity(eco_activity, bw_activity) -> Process:
     return process
 
 
-def _demand_amount_for(eco_activity, bw_activity):
-    is_packaging = "packaging" in eco_activity.get("categories", [])
-    if is_packaging and eco_activity.get("unit") == "item":
-        return bw_activity["production amount"]
-    pa = bw_activity["production amount"]
-    return (pa > 0) - (pa < 0)
+def _demand_amount_for(activity: LciActivity, bw_activity):
+    """Amount of the Brightway activity to compute the impacts of one unit.
+
+    For packaging systems counted by item, use the production amount as demand
+    to compute impacts for 1 item (e.g. 1 packaging system: pot + lid + cardboard
+    tray). Example: "Rillettes, 220g | Packaging System, N0, All, PP pot {FR} U"
+    has production_amount=0.22 kg, the amount of rillettes it contains. We want
+    the impacts of 1 packaging system packaging 220g of rillettes, not of the
+    packaging of 1 kg of rillettes.
+
+    Otherwise, use the sign of the production amount: some processes have a
+    negative one (e.g. waste treatment processes that consume 1 kg of waste
+    rather than produce it).
+    """
+    production_amount = bw_activity["production amount"]
+    if activity.is_packaging_item:
+        return production_amount
+    return (production_amount > 0) - (production_amount < 0)
 
 
 def compute_brightway_impacts_batch(
@@ -172,7 +169,7 @@ def compute_brightway_impacts_batch(
     return out
 
 
-def compute_processes_for_activities(activities: list[dict]) -> list[Process]:
+def compute_processes_for_activities(activities: list[LciActivity]) -> list[Process]:
     # Check for duplicate activities before processing
     check_duplicate_activities(activities)
 
@@ -183,26 +180,20 @@ def compute_processes_for_activities(activities: list[dict]) -> list[Process]:
 
     computation_parameters = []
     logger.info("Preparing processes from activities")
-    for eco_activity in activities:
+    for activity in activities:
         logger.debug(
-            f"-> [{index}/{total}] Preparing parameters for '{eco_activity.get('displayName')}'"
+            f"-> [{index}/{total}] Preparing parameters for '{activity.display_name}'"
         )
         index += 1
 
-        bw_activity = {}
-
-        if not eco_activity.get(
-            "impacts"
-        ):  # Only need to search if impacts aren't hardcoded
-            bw_activity = cached_search_one(
-                eco_activity["source"],
-                eco_activity["activityName"],
-                location=eco_activity.get("location"),
-            )
+        # Only need to search if impacts aren't hardcoded
+        bw_activity = (
+            {} if activity.has_hardcoded_impacts else search_lci_activity(activity)
+        )
 
         computation_parameters.append(
             # Parameters of the `compute_process_for_activity` function
-            (eco_activity, bw_activity)
+            (activity, bw_activity)
         )
 
     # Batch all non-hardcoded BW computations through MultiLCA.
@@ -213,14 +204,12 @@ def compute_processes_for_activities(activities: list[dict]) -> list[Process]:
     batch_acts = []
     batch_amts = []
     for idx, params in enumerate(computation_parameters):
-        eco_activity, bw_activity = params
-        if eco_activity.get("impacts"):
-            continue  # hardcoded
-        if not bw_activity:
+        activity, bw_activity = params
+        if activity.has_hardcoded_impacts or not bw_activity:
             continue
         batch_indices.append(idx)
         batch_acts.append(bw_activity)
-        batch_amts.append(_demand_amount_for(eco_activity, bw_activity))
+        batch_amts.append(_demand_amount_for(activity, bw_activity))
 
     batched_raw = {}
     if batch_acts:
@@ -233,14 +222,14 @@ def compute_processes_for_activities(activities: list[dict]) -> list[Process]:
 
     for idx, parameters in enumerate(computation_parameters):
         if idx in batched_set:
-            eco_activity, bw_activity = parameters
+            activity, bw_activity = parameters
             raw = batched_raw.get(bw_activity["id"])
             if raw is None:
                 # Fallback to per-activity if batch lost it for any reason.
                 processes.append(compute_process_for_activity(*parameters))
                 continue
             process = activity_to_process_with_impacts(
-                eco_activity=eco_activity,
+                activity=activity,
                 impacts=Impacts(finalize_impacts(dict(raw))),
                 computed_by=ComputedBy.brightway,
                 bw_activity=bw_activity,
@@ -324,24 +313,18 @@ def compute_simapro_impacts(activity, method):
     return {}
 
 
-def get_mass_per_unit(eco_activity: dict, bw_activity) -> float | None:
+def get_mass_per_unit(activity: LciActivity, bw_activity) -> float | None:
     """
     Get the mass per unit for an activity.
 
     For packaging activities with unit "item", extract the mass from the
     PACKAGING_SYSTEM_G parameter in the Brightway activity.
-    Otherwise, use the massPerUnit from eco_activity.
+    Otherwise, use the massPerUnit from the activity.
     """
-    # First check if eco_activity has a massPerUnit value
-    if eco_activity.get("massPerUnit"):
-        return eco_activity["massPerUnit"]
+    if activity.mass_per_unit:
+        return activity.mass_per_unit
 
-    # For packaging activities, try to get mass from PACKAGING_SYSTEM_G parameter
-    # Only applies when unit is "item" (mass per item)
-    is_packaging = "packaging" in eco_activity.get("categories", [])
-    unit = eco_activity.get("unit")
-
-    if is_packaging and bw_activity and unit == "item":
+    if activity.is_packaging_item and bw_activity:
         parameters = bw_activity._data.get("parameters", {})
 
         if "PACKAGING_SYSTEM_G" in parameters:
@@ -356,7 +339,10 @@ def get_mass_per_unit(eco_activity: dict, bw_activity) -> float | None:
 
 
 def activity_to_process_with_impacts(
-    eco_activity, impacts, computed_by: ComputedBy | None, bw_activity=None
+    activity: LciActivity,
+    impacts: Impacts | None,
+    computed_by: ComputedBy | None,
+    bw_activity=None,
 ) -> Process:
     if bw_activity is None:
         bw_activity = {}
@@ -364,34 +350,27 @@ def activity_to_process_with_impacts(
 
     bw_activity["unit"] = unit
 
-    # Some hardcoded activities (when source = Ecobalyse_manual_lcia) don't have a bw_activity, in that case take the ecobalyse displayName
-
-    # Get comment with consistent fallback logic:
-    # 1. First try eco_activity
-    # 2. Then try bw_activity (if it's a dict or has get method)
-    # 3. Finally try Brightway production exchange (only if bw_activity is a Brightway object)
-    comment = eco_activity.get("comment") or bw_activity.get("Comment", "")
-
     return Process(
+        # Some hardcoded activities (when source = Ecobalyse_manual_lcia) don't
+        # have a bw_activity
         activity_name=bw_activity.get(
             "name", "This process is not linked to a Brightway activity"
         ),
         bw_activity=bw_activity,
-        categories=eco_activity.get("categories", bw_activity.get("categories", [])),
-        comment=comment,
+        categories=activity.categories,
+        comment=activity.comment or bw_activity.get("Comment", ""),
         computed_by=computed_by,
-        # Default to bw_activity name if no display name is given
-        display_name=eco_activity.get("displayName", bw_activity.get("name")),
-        elec_kwh=eco_activity.get("elecKwh", 0),
-        heat_mj=eco_activity.get("heatMJ", 0),
-        id=eco_activity["id"],
+        display_name=activity.display_name,
+        elec_kwh=activity.elec_kwh or 0,
+        heat_mj=activity.heat_mj or 0,
+        id=activity.id,
         impacts=impacts,
-        location=bw_activity.get("location") or eco_activity.get("location") or None,
-        mass_per_unit=get_mass_per_unit(eco_activity, bw_activity),
-        scopes=eco_activity.get("scopes", []),
-        source=eco_activity.get("source"),
-        unit=eco_activity.get("unit", bw_activity.get("unit")),
-        qty_variation_ratio=eco_activity.get(
-            "qtyVariationRatio", bw_activity.get("qtyVariationRatio", 1)
-        ),
+        location=bw_activity.get("location") or activity.location or None,
+        mass_per_unit=get_mass_per_unit(activity, bw_activity),
+        scopes=activity.scopes,
+        source=activity.source,
+        unit=activity.unit or bw_activity.get("unit"),
+        qty_variation_ratio=activity.qty_variation_ratio
+        if activity.qty_variation_ratio is not None
+        else bw_activity.get("qtyVariationRatio", 1),
     )

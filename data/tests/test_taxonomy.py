@@ -2,7 +2,6 @@ import json
 
 import pytest
 
-from bin.export import _get_lcis
 from bin.generate_taxonomy_with_aliases import (
     TAXONOMY_WITH_ALIASES_PATH,
     build_taxonomy_with_aliases,
@@ -15,15 +14,16 @@ from common.infer_metadata import (
     validate_ingredient_activity,
 )
 from config import DATA_ROOT_DIR
+from ecobalyse_data.lci_catalog import load_lci_catalog
 
 
 def _ingredient_aliases():
     """Yield every alias on an ingredient-category activity in lci_catalog/."""
-    for activity in _get_lcis(DATA_ROOT_DIR):
-        if "ingredient" not in activity["categories"]:
+    for activity in load_lci_catalog(DATA_ROOT_DIR):
+        if "ingredient" not in activity.categories:
             continue
-        for variant in activity["metadata"]:
-            yield variant["alias"]
+        for variant in activity.metadata:
+            yield variant.alias
 
 
 def test_infer_base_ingredient_covers_every_ingredient_alias():

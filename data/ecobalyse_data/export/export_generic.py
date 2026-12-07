@@ -10,14 +10,14 @@ from common.infer_metadata import (
     infer_default_origin,
     infer_variant_material_type,
 )
-from ecobalyse_data.bw.search import cached_search_one
+from ecobalyse_data.bw.search import search_lci_activity
 from ecobalyse_data.export.complements import (
     compute_forest_complement,
     compute_microfibers_complement,
 )
 from ecobalyse_data.export.land_occupation import compute_land_occupation_batch
-from ecobalyse_data.export.utils import get_metadata_for_scope
 from ecobalyse_data.logging import logger
+from models.lci import FoodIngredientMetadata, LciActivity, LciMetadata
 from models.process import (
     GENERIC_SCOPES,
     IngredientMetadata,
@@ -27,9 +27,9 @@ from models.process import (
 
 
 def _build_variant_metadata(
-    variant: dict,
-    activity: dict,
-    food_variant: dict | None,
+    variant: LciMetadata,
+    activity: LciActivity,
+    food_variant: FoodIngredientMetadata | None,
     es_by_alias: dict,
 ) -> dict | None:
     """Build the metadata block for a variant, omitting cross-domain nulls.
@@ -43,36 +43,34 @@ def _build_variant_metadata(
     """
     metadata: dict = {}
 
-    forest_management = variant.get("forestManagement")
+    forest_management = variant.forest_management
     complements: dict = {}
     if forest_management is not None:
-        metadata["forestManagement"] = forest_management
+        metadata["forestManagement"] = forest_management.value
         complements["forest"] = compute_forest_complement(
-            forest_management,
-            activity.get("landOccupation"),
+            forest_management.value,
+            activity.land_occupation,
         )
 
     try:
-        microfibers = compute_microfibers_complement(
-            variant.get("origin"), activity.get("unit")
-        )
+        microfibers = compute_microfibers_complement(variant.origin, activity.unit)
         if microfibers is not None:
             complements["microfibers"] = microfibers
 
         metadata["defaultOrigin"] = infer_default_origin(
-            food_variant.get("defaultOrigin") if food_variant is not None else None,
-            activity.get("categories", []),
+            food_variant.default_origin if food_variant is not None else None,
+            activity.categories,
         )
 
         if food_variant is not None:
             metadata["ingredient"] = IngredientMetadata(
-                base_ingredient=infer_base_ingredient(food_variant["alias"]),
-                crop_group=food_variant.get("cropGroup"),
-                scenario=food_variant.get("scenario"),
-                process_id=activity["id"],
+                base_ingredient=infer_base_ingredient(food_variant.alias),
+                crop_group=food_variant.crop_group,
+                scenario=food_variant.scenario,
+                process_id=activity.id,
             ).model_dump(by_alias=True)
 
-            ecs = es_by_alias.get(food_variant["alias"])
+            ecs = es_by_alias.get(food_variant.alias)
             if ecs:
                 for key in (
                     "cropDiversity",
@@ -82,7 +80,7 @@ def _build_variant_metadata(
                 ):
                     complements[key] = ecs.get(key)
     except ValueError as e:
-        raise ValueError(f"entry {variant['alias']!r}: {e}") from e
+        raise ValueError(f"entry {variant.alias!r}: {e}") from e
 
     if complements:
         metadata["complements"] = complements
@@ -91,7 +89,7 @@ def _build_variant_metadata(
 
 
 def compute_processes_generic(
-    activities: list[dict],
+    activities: list[LciActivity],
     processes_impacts_path: str,
     feed_file_path: str,
     raw_to_transformed_file_path: str,
@@ -114,7 +112,7 @@ def compute_processes_generic(
         processes_list = orjson.loads(f.read())
     processes_by_id = {p["id"]: p for p in processes_list}
 
-    food_activities = [a for a in activities if get_metadata_for_scope(a, "food")]
+    food_activities = [a for a in activities if a.metadata_for(Scope.food)]
     has_food = bool(food_activities)
     need_ecs_inputs = has_food and all(
         p is not None
@@ -137,8 +135,8 @@ def compute_processes_generic(
         )
 
         food_activities = add_food_land_occupations(food_activities)
-        food_by_id = {a["id"]: a for a in food_activities}
-        activities = [food_by_id.get(a["id"], a) for a in activities]
+        food_by_id = {a.id: a for a in food_activities}
+        activities = [food_by_id.get(a.id, a) for a in activities]
 
         if need_ecs_inputs:
             ecosystemic_factors = load_ecosystemic_dic(ecosystemic_factors_path)
@@ -154,80 +152,70 @@ def compute_processes_generic(
                 processes_by_id,
             )
 
-    activities_needing_land = []
-    for activity in activities:
-        for metadata in activity.get("metadata", []):
-            if "forestManagement" in metadata:
-                activities_needing_land.append(activity)
-                break
-
+    activities_needing_land = [
+        activity
+        for activity in activities
+        if any(m.forest_management is not None for m in activity.metadata)
+    ]
     if activities_needing_land:
-        activities_needing_land = add_land_occupations(activities_needing_land)
-        land_by_id = {a["id"]: a for a in activities_needing_land}
-        activities = [land_by_id.get(a["id"], a) for a in activities]
+        add_land_occupations(activities_needing_land)
 
     generic_dicts = []
     missing_metadata = 0
     for activity in activities:
-        process = processes_by_id.get(activity["id"])
+        process = processes_by_id.get(activity.id)
         if not process:
             raise ValueError(
-                f"Process not found for activity {activity.get('displayName')} "
-                f"(id: {activity['id']})"
+                f"Process not found for activity {activity.display_name} "
+                f"(id: {activity.id})"
             )
 
-        food_variants_by_id = {
-            v["id"]: v for v in get_metadata_for_scope(activity, "food")
-        }
+        food_variants_by_id = {v.id: v for v in activity.food_ingredients()}
 
-        if "metadata" not in activity:
+        if not activity.metadata:
             logger.error(f"Missing `metadata` in {activity}, skipping export.")
             missing_metadata += 1
         else:
-            for variant in activity["metadata"]:
+            for variant in activity.metadata:
+                food_variant = food_variants_by_id.get(variant.id)
                 metadata_out = _build_variant_metadata(
                     variant=variant,
                     activity=activity,
-                    food_variant=food_variants_by_id.get(variant["id"]),
+                    food_variant=food_variant,
                     es_by_alias=es_by_alias,
                 )
 
-                food_variant = food_variants_by_id.get(variant["id"])
                 land_occupation = (
-                    food_variant.get("landOccupation")
+                    food_variant.land_occupation
                     if food_variant is not None
-                    and food_variant.get("landOccupation") is not None
-                    else activity.get("landOccupation")
+                    and food_variant.land_occupation is not None
+                    else activity.land_occupation
                 )
 
                 entry = ProcessGeneric(
                     activity_name=process["activityName"],
-                    alias=variant.get("alias"),
+                    alias=variant.alias,
                     categories=infer_variant_material_type(
-                        variant.get("categories", process["categories"]),
-                        variant.get("alias"),
+                        variant.categories
+                        if variant.categories is not None
+                        else process["categories"],
+                        variant.alias,
                     ),
                     comment=process.get("comment", ""),
-                    display_name=variant.get(
-                        "displayName", activity.get("displayName", "")
-                    ),
+                    display_name=variant.display_name or activity.display_name,
                     elec_kwh=process.get("elecKwh", 0),
                     heat_mj=process.get("heatMJ", 0),
-                    id=variant["id"],
+                    id=variant.id,
                     impacts=process["impacts"],
                     land_occupation=land_occupation,
                     location=process.get("location"),
                     mass_per_unit=process.get("massPerUnit"),
                     metadata=None,
-                    scopes=[
-                        Scope(s)
-                        for s in variant.get("scopes", [])
-                        if Scope(s) in GENERIC_SCOPES
-                    ],
+                    scopes=[s for s in variant.scopes if s in GENERIC_SCOPES],
                     source=process["source"],
                     unit=process.get("unit"),
                     qty_variation_ratio=process.get("qtyVariationRatio", 1),
-                    visible=variant.get("visible", True),
+                    visible=variant.visible,
                 )
                 entry_dict = entry.model_dump(by_alias=True)
                 entry_dict["metadata"] = metadata_out
@@ -240,7 +228,7 @@ def compute_processes_generic(
 
 
 def activities_to_processes_generic_json(
-    activities: list[dict],
+    activities: list[LciActivity],
     processes_impacts_path: str,
     ecs_output_paths: list[str],
     impacts_output_paths: list[str],
@@ -281,15 +269,10 @@ def activities_to_processes_generic_json(
     return generic_dicts
 
 
-def add_land_occupations(activities: list[dict]) -> list[dict]:
-    todo = [a for a in activities if "landOccupation" not in a]
-    bw_by_eco_id = {
-        a["id"]: cached_search_one(
-            a.get("source"), a.get("activityName"), location=a.get("location")
-        )
-        for a in todo
-    }
-    scores = compute_land_occupation_batch(list(bw_by_eco_id.values()))
+def add_land_occupations(activities: list[LciActivity]) -> list[LciActivity]:
+    todo = [a for a in activities if a.land_occupation is None]
+    bw_by_id = {a.id: search_lci_activity(a) for a in todo}
+    scores = compute_land_occupation_batch(list(bw_by_id.values()))
     for activity in todo:
-        activity["landOccupation"] = scores[bw_by_eco_id[activity["id"]].id]
+        activity.land_occupation = scores[bw_by_id[activity.id].id]
     return activities

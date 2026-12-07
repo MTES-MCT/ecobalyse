@@ -145,11 +145,13 @@ def infer_material_type_for_alias(alias: str) -> str:
     return infer_material_type(infer_base_ingredient(alias))
 
 
-def infer_variant_material_type(categories: list[str], alias: str) -> list[str]:
+def infer_variant_material_type(categories: list[str], alias: str | None) -> list[str]:
     """Return an ingredient variant's categories, extended with the
     material_type of its alias and, the transported_cooled tag if needed"""
     if "ingredient" not in categories:
         return categories
+    if alias is None:
+        raise ValueError("an ingredient variant must have an alias")
     material_type = infer_material_type_for_alias(alias)
     variant_categories = set(categories) | {_MATERIAL_TYPE_PREFIX + material_type}
     if material_type in TRANSPORTED_COOLED_MATERIAL_TYPES:

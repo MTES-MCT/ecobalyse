@@ -6,11 +6,11 @@ from pathlib import Path
 from data.common.export import export_json_with_precision
 
 from common.infer_metadata import infer_base_ingredient, infer_raw_to_cooked_ratio
-from ecobalyse_data.bw.search import cached_search_one
+from ecobalyse_data.bw.search import search_lci_activity
 from ecobalyse_data.export import complements
 from ecobalyse_data.export.land_occupation import compute_land_occupation_batch
-from ecobalyse_data.export.utils import get_metadata_for_scope
 from ecobalyse_data.logging import logger
+from models.lci import LciActivity
 from models.process import EcosystemicServices, Ingredient
 
 
@@ -85,7 +85,7 @@ def build_transformed_to_raw(raw_to_transformed):
 
 
 def compute_es_for_ingredients(
-    activities: list[dict],
+    activities: list[LciActivity],
     ecosystemic_factors,
     feed_file_content,
     raw_to_transformed,
@@ -97,22 +97,23 @@ def compute_es_for_ingredients(
     metadata_by_alias = {}
     process_by_alias = {}
     for activity in activities:
-        for food_metadata in get_metadata_for_scope(activity, "food"):
-            metadata_by_alias[food_metadata["alias"]] = food_metadata
-            process_by_alias[food_metadata["alias"]] = processes_by_id[activity["id"]]
+        for food_metadata in activity.food_ingredients():
+            metadata_by_alias[food_metadata.alias] = food_metadata
+            process_by_alias[food_metadata.alias] = processes_by_id[activity.id]
 
     for activity in activities:
-        process_with_impact = processes_by_id[activity["id"]]
-        for food_metadata in get_metadata_for_scope(activity, "food"):
-            alias = food_metadata["alias"]
+        process_with_impact = processes_by_id[activity.id]
+        for food_metadata in activity.food_ingredients():
+            alias = food_metadata.alias
             if alias in es_for_ingredients:
                 # The ES for this ingredient was already computed (a dependency of an animal activity)
                 # skip it
                 continue
             # If it’s a vegetal ingredient
-            if all(
-                food_metadata.get(key)
-                for key in ["landOccupation", "cropGroup", "scenario"]
+            if (
+                food_metadata.land_occupation
+                and food_metadata.crop_group
+                and food_metadata.scenario
             ):
                 services = complements.compute_vegetal_ecosystemic_services(
                     food_metadata, ecosystemic_factors, process_with_impact
@@ -125,9 +126,8 @@ def compute_es_for_ingredients(
                     alias, feed_file_content, transformed_to_raw
                 )
                 if feed_quantities is None:
-                    displayName = activity["displayName"]
                     logger.warning(
-                        f"{alias} - {displayName} doesn’t have any food complements associated"
+                        f"{alias} - {activity.display_name} doesn’t have any food complements associated"
                     )
                     continue
 
@@ -158,7 +158,7 @@ def compute_es_for_ingredients(
 
 
 def activities_to_ingredients_json(
-    activities: list[dict],
+    activities: list[LciActivity],
     processes_impacts_path: Path,
     ingredients_path: Path,
     ecosystemic_factors_path: str,
@@ -202,40 +202,33 @@ def activities_to_ingredients_json(
     return ingredients_dicts
 
 
-def add_land_occupations(activities: list[dict]) -> list[dict]:
-    """Populate `landOccupation` on every food metadata block via MultiLCA.
+def add_land_occupations(activities: list[LciActivity]) -> list[LciActivity]:
+    """Populate `land_occupation` on every food metadata block via MultiLCA.
 
     Hardcoded values (e.g. `walnut-inshell-fr`) are preserved. One score per
     (source, activityName) is shared across all metadata entries of an activity.
     """
     needs_compute = []
     for activity in activities:
-        for food_metadata in get_metadata_for_scope(activity, "food"):
-            if food_metadata.get("landOccupation"):
+        for food_metadata in activity.metadata_for("food"):
+            if food_metadata.land_occupation:
                 logger.debug(
-                    f"-> Not computing land occupation for {food_metadata['alias']}, value is already hardcoded"
+                    f"-> Not computing land occupation for {food_metadata.alias}, value is already hardcoded"
                 )
                 continue
             needs_compute.append((activity, food_metadata))
 
-    bw_by_eco_id = {}
-    for activity, _ in needs_compute:
-        eco_id = activity["id"]
-        if eco_id not in bw_by_eco_id:
-            bw_by_eco_id[eco_id] = cached_search_one(
-                activity.get("source"),
-                activity.get("activityName"),
-                location=activity.get("location"),
-            )
-
-    scores = compute_land_occupation_batch(list(bw_by_eco_id.values()))
+    bw_by_id = {
+        activity.id: search_lci_activity(activity) for activity, _ in needs_compute
+    }
+    scores = compute_land_occupation_batch(list(bw_by_id.values()))
     for activity, food_metadata in needs_compute:
-        food_metadata["landOccupation"] = scores[bw_by_eco_id[activity["id"]].id]
+        food_metadata.land_occupation = scores[bw_by_id[activity.id].id]
     return activities
 
 
 def activities_to_ingredients(
-    activities: list[dict],
+    activities: list[LciActivity],
     processes_by_id,
     ecosystemic_factors,
     feed_file_content,
@@ -256,21 +249,22 @@ def activities_to_ingredients(
     return ingredients
 
 
-def activity_to_ingredients(eco_activity: dict, es_by_alias: dict) -> list[Ingredient]:
+def activity_to_ingredients(
+    activity: LciActivity, es_by_alias: dict
+) -> list[Ingredient]:
     ingredients = []
 
-    bw_activity = cached_search_one(
-        eco_activity.get("source"),
-        eco_activity.get("activityName"),
-        location=eco_activity.get("location"),
-    )
+    bw_activity = search_lci_activity(activity)
 
-    for food_metadata in get_metadata_for_scope(eco_activity, "food"):
-        land_occupation = food_metadata.get("landOccupation")
+    if activity.activity_name is None:
+        raise ValueError(
+            f"{activity.display_name}: an ingredient activity must have an activityName"
+        )
 
+    for food_metadata in activity.food_ingredients():
         ecosystemic_services = None
 
-        es = es_by_alias.get(food_metadata["alias"])
+        es = es_by_alias.get(food_metadata.alias)
 
         if es:
 
@@ -288,31 +282,31 @@ def activity_to_ingredients(eco_activity: dict, es_by_alias: dict) -> list[Ingre
         try:
             ingredients.append(
                 Ingredient(
-                    alias=food_metadata["alias"],
-                    base_ingredient=infer_base_ingredient(food_metadata["alias"]),
-                    categories=food_metadata.get("ingredientCategories", []),
-                    crop_group=food_metadata.get("cropGroup"),
-                    default_origin=food_metadata["defaultOrigin"],
-                    density=food_metadata["ingredientDensity"],
+                    alias=food_metadata.alias,
+                    base_ingredient=infer_base_ingredient(food_metadata.alias),
+                    categories=food_metadata.ingredient_categories,
+                    crop_group=food_metadata.crop_group,
+                    default_origin=food_metadata.default_origin,
+                    density=food_metadata.ingredient_density,
                     ecosystemic_services=ecosystemic_services,
-                    id=food_metadata["id"],
-                    inedible_part=food_metadata["inediblePart"],
-                    land_occupation=land_occupation,
+                    id=food_metadata.id,
+                    inedible_part=food_metadata.inedible_part,
+                    land_occupation=food_metadata.land_occupation,
                     location=bw_activity.get("location"),
-                    name=food_metadata["displayName"],
+                    name=food_metadata.display_name,
                     raw_to_cooked_ratio=infer_raw_to_cooked_ratio(
-                        food_metadata.get("rawToCookedRatio"),
-                        food_metadata["alias"],
+                        food_metadata.raw_to_cooked_ratio,
+                        food_metadata.alias,
                     ),
-                    scenario=food_metadata.get("scenario"),
-                    activity_name=eco_activity["activityName"],
-                    transport_cooling=food_metadata["transportCooling"],
-                    visible=food_metadata["visible"],
-                    process_id=eco_activity["id"],
+                    scenario=food_metadata.scenario,
+                    activity_name=activity.activity_name,
+                    transport_cooling=food_metadata.transport_cooling,
+                    visible=food_metadata.visible,
+                    process_id=activity.id,
                 )
             )
         except ValueError as e:
-            raise ValueError(f"ingredient {food_metadata['alias']!r}: {e}") from e
+            raise ValueError(f"ingredient {food_metadata.alias!r}: {e}") from e
     return ingredients
 
 
