@@ -399,9 +399,8 @@ suite =
                             GTU.findProcessByLabel requirements "Cuisson au four"
                                 |> Result.map
                                     (\oven ->
-                                        ("""{"components":[],"consumptions":["{{id}}"]}"""
+                                        """{"components":[],"consumptions":["{{id}}"]}"""
                                             |> String.replace "{{id}}" (Process.idToString oven.id)
-                                        )
                                             |> decodeJson (Query.decode db.processes)
                                             |> Result.map .consumptions
                                             |> Expect.equal (Ok (Just [ Consumption.consumption Nothing oven.id ]))
@@ -412,9 +411,8 @@ suite =
                             GTU.findProcessByLabel requirements "Cuisson au four"
                                 |> Result.map
                                     (\oven ->
-                                        ("""{"components":[],"consumptions":[{"processId":"{{id}}"}]}"""
+                                        """{"components":[],"consumptions":[{"processId":"{{id}}"}]}"""
                                             |> String.replace "{{id}}" (Process.idToString oven.id)
-                                        )
                                             |> decodeJson (Query.decode db.processes)
                                             |> Result.map .consumptions
                                             |> Expect.equal (Ok (Just [ Consumption.consumption Nothing oven.id ]))
@@ -425,9 +423,8 @@ suite =
                             GTU.findProcessByLabel requirements "Cuisson au four"
                                 |> Result.map
                                     (\oven ->
-                                        ("""{"components":[],"consumptions":[{"amount":1,"processId":"{{id}}"}]}"""
+                                        """{"components":[],"consumptions":[{"amount":1,"processId":"{{id}}"}]}"""
                                             |> String.replace "{{id}}" (Process.idToString oven.id)
-                                        )
                                             |> decodeJson (Query.decode db.processes)
                                             |> expectResultErrorContains "le champ amount n'est pas accepté"
                                     )
@@ -438,9 +435,8 @@ suite =
                                 |> Result.andThen (\id -> Process.findById id requirements.db.processes)
                                 |> Result.map
                                     (\packaging ->
-                                        ("""{"components":[],"consumptions":["{{id}}"]}"""
+                                        """{"components":[],"consumptions":["{{id}}"]}"""
                                             |> String.replace "{{id}}" (Process.idToString packaging.id)
-                                        )
                                             |> decodeJson (Query.decode db.processes)
                                             |> expectResultErrorContains "le champ amount est requis"
                                     )
@@ -451,9 +447,8 @@ suite =
                                 |> Result.andThen (\id -> Process.findById id requirements.db.processes)
                                 |> Result.map
                                     (\packaging ->
-                                        ("""{"components":[],"consumptions":[{"amount":2,"processId":"{{id}}"}]}"""
+                                        """{"components":[],"consumptions":[{"amount":2,"processId":"{{id}}"}]}"""
                                             |> String.replace "{{id}}" (Process.idToString packaging.id)
-                                        )
                                             |> decodeJson (Query.decode db.processes)
                                             |> Result.map .consumptions
                                             |> Expect.equal (Ok (Just [ Consumption.consumption (Just (Amount.fromFloat 2)) packaging.id ]))
@@ -531,7 +526,7 @@ suite =
                     \() ->
                         Result.map2
                             (\refrigeration panCooking ->
-                                ("""[{
+                                """[{
                                       "cooling": false,
                                       "consumptions": [
                                         { "processId": "{{refrigerationId}}" },
@@ -543,7 +538,6 @@ suite =
                                     }]"""
                                     |> String.replace "{{refrigerationId}}" (Process.idToString refrigeration.id)
                                     |> String.replace "{{panCookingId}}" (Process.idToString panCooking.id)
-                                )
                                     |> Product.decodeListFromJsonString
                                     |> Result.map (List.head >> Maybe.map .consumptions)
                                     |> Expect.equal
@@ -566,7 +560,7 @@ suite =
                     \() ->
                         Result.map2
                             (\refrigeration ovenCooking ->
-                                ("""[{
+                                """[{
                                       "cooling": false,
                                       "consumptions": ["{{refrigerationId}}", "{{ovenCookingId}}"],
                                       "id": "5fad4e70-5736-552d-a686-97e4fb627c37",
@@ -575,7 +569,6 @@ suite =
                                     }]"""
                                     |> String.replace "{{refrigerationId}}" (Process.idToString refrigeration.id)
                                     |> String.replace "{{ovenCookingId}}" (Process.idToString ovenCooking.id)
-                                )
                                     |> Product.decodeListFromJsonString
                                     |> Result.map (List.head >> Maybe.map .consumptions)
                                     |> Expect.equal
