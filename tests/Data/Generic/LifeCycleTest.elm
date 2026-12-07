@@ -642,31 +642,33 @@ suite =
                                     |> Expect.within (Expect.Absolute 0.000001) 1
                         ]
                     )
-                , suiteFromResult2 "unit preservation"
-                    fixtures.wood
-                    fixtures.sawing
-                    (\materialInCubicMeters transformInCubicMeters ->
-                        let
-                            results =
-                                { amount = Amount.fromFloat 1
-                                , material = { country = Nothing, id = materialInCubicMeters.id }
-                                , transforms = [ Component.nonLocalizedProcess transformInCubicMeters.id ]
-                                }
-                                    |> LifeCycle.computeElementResults requirements defaultTransportOptions
-                        in
-                        [ test "should compute impacts according on material unit" <|
-                            \() ->
-                                results
-                                    |> Result.map GTU.extractEcsImpact
-                                    |> Result.withDefault 0
-                                    |> Expect.within (Expect.Absolute 1) 125656.36
-                        , test "should compute mass according on material unit" <|
-                            \() ->
-                                results
-                                    |> Result.map (Results.extractMass >> Mass.inKilograms)
-                                    |> Result.withDefault 0
-                                    |> Expect.within (Expect.Absolute 1) 660
-                        ]
+                , describe "unit preservation"
+                    (let
+                        results () =
+                            Result.map2
+                                (\materialInCubicMeters transformInCubicMeters ->
+                                    { amount = Amount.fromFloat 1
+                                    , material = { country = Nothing, id = materialInCubicMeters.id }
+                                    , transforms = [ Component.nonLocalizedProcess transformInCubicMeters.id ]
+                                    }
+                                )
+                                fixtures.wood
+                                fixtures.sawing
+                                |> Result.andThen (LifeCycle.computeElementResults requirements defaultTransportOptions)
+                     in
+                     [ test "should compute impacts according on material unit" <|
+                        \() ->
+                            results ()
+                                |> Result.map GTU.extractEcsImpact
+                                |> Result.withDefault 0
+                                |> Expect.within (Expect.Absolute 1) 125656.36
+                    , test "should compute mass according on material unit" <|
+                        \() ->
+                            results ()
+                                |> Result.map (Results.extractMass >> Mass.inKilograms)
+                                |> Result.withDefault 0
+                                |> Expect.within (Expect.Absolute 1) 660
+                     ]
                     )
                 , suiteFromResult "missing massPerUnit defaults to 0"
                     (fixtures.wood
