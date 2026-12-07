@@ -17,7 +17,6 @@ import TestUtils
         , expectFloatDifferent
         , expectFloatMostlyEqual
         , expectResultMostlyEqual
-        , suiteFromResult
         )
 import Time
 import Views.Comparator as Comparator
@@ -26,56 +25,57 @@ import Views.Comparator as Comparator
 suite : Test
 suite =
     describe "Views.Comparator" <|
-        [ suiteFromResult "complements"
-            (cookedHamBookmark db)
-            (\bookmark ->
-                let
-                    config =
-                        componentConfig db
+        [ describe "complements"
+            [ test "should show food2 complements on the comparator charts" <|
+                \() ->
+                    let
+                        bookmark =
+                            cookedHamBookmark db
+                                |> TestUtils.orCrash "cookedHamBookmark"
 
-                    reqs =
-                        { componentConfig = config, db = db }
+                        config =
+                            componentConfig db
 
-                    charts =
-                        Result.map4
-                            (\individual subscores stages total ->
-                                { individual = individual
-                                , stages = stages
-                                , subscores = subscores
-                                , total = total
-                                }
-                            )
-                            (bookmark |> Comparator.chartSeries reqs Comparator.IndividualImpacts)
-                            (bookmark |> Comparator.chartSeries reqs Comparator.Subscores)
-                            (bookmark |> Comparator.chartSeries reqs Comparator.Stages)
-                            (bookmark |> Comparator.chartSeries reqs Comparator.Total)
-                in
-                [ test "should show food2 complements on the comparator charts" <|
-                    \() ->
-                        charts
-                            |> Result.map2 Tuple.pair (cookedHamComplements db)
-                            |> TestUtils.expectOk
-                                (\( expected, series ) ->
-                                    Expect.all
-                                        [ \_ ->
-                                            expected
-                                                |> expectFloatDifferent 0
-                                        , \_ ->
-                                            series.individual
-                                                |> chartEntryValue "Services écosystémiques"
-                                                |> expectResultMostlyEqual expected
-                                        , \_ ->
-                                            series.subscores
-                                                |> chartEntryValue "Compléments"
-                                                |> expectResultMostlyEqual expected
-                                        , \_ ->
-                                            series
-                                                |> expectComplementsCountedOnce
-                                        ]
-                                        ()
+                        reqs =
+                            { componentConfig = config, db = db }
+
+                        charts =
+                            Result.map4
+                                (\individual subscores stages total ->
+                                    { individual = individual
+                                    , stages = stages
+                                    , subscores = subscores
+                                    , total = total
+                                    }
                                 )
-                ]
-            )
+                                (bookmark |> Comparator.chartSeries reqs Comparator.IndividualImpacts)
+                                (bookmark |> Comparator.chartSeries reqs Comparator.Subscores)
+                                (bookmark |> Comparator.chartSeries reqs Comparator.Stages)
+                                (bookmark |> Comparator.chartSeries reqs Comparator.Total)
+                    in
+                    charts
+                        |> Result.map2 Tuple.pair (cookedHamComplements db)
+                        |> TestUtils.expectOk
+                            (\( expected, series ) ->
+                                Expect.all
+                                    [ \_ ->
+                                        expected
+                                            |> expectFloatDifferent 0
+                                    , \_ ->
+                                        series.individual
+                                            |> chartEntryValue "Services écosystémiques"
+                                            |> expectResultMostlyEqual expected
+                                    , \_ ->
+                                        series.subscores
+                                            |> chartEntryValue "Compléments"
+                                            |> expectResultMostlyEqual expected
+                                    , \_ ->
+                                        series
+                                            |> expectComplementsCountedOnce
+                                    ]
+                                    ()
+                            )
+            ]
         ]
 
 
