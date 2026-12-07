@@ -41,7 +41,6 @@ import TestUtils
         , expectResultErrorContains
         , suiteFromResult
         , suiteFromResult2
-        , suiteFromResult3
         )
 import Volume
 
@@ -540,51 +539,74 @@ suite =
                                 |> Query.updateDistribution (Just missingDistributionId)
                                 |> LifeCycle.compute requirements
                                 |> expectResultErrorContains "Procédé introuvable par id"
-                     ]
-                    )
-                , suiteFromResult3 "should apply dead stock after assembly losses"
-                    -- fixtures
-                    ("T-shirt/Polo" |> GTU.findProductCategoryByLabel requirements)
-                    ("Pied 70 cm (plein bois)" |> findComponentByName requirements)
-                    ("Fake assembly process with 50% waste" |> GTU.findProcessByLabel requirements)
-                    -- tests
-                    (\deadstockCategory component halfWaste ->
-                        [ suiteFromResult "should compute the lifecycle"
-                            (LifeCycle.compute requirements
-                                { empty
-                                    | assembly = { emptyAssembly | operations = Just [ halfWaste.id, halfWaste.id ] }
-                                    , items = [ Item.createItem component.id ]
-                                    , product = Just deadstockCategory.id
-                                }
-                            )
-                            (\{ assembly, productMass, production } ->
+                    ]
+                , let
+                    createHalfWaste : () -> Process
+                    createHalfWaste () =
+                        "Fake assembly process with 50% waste"
+                            |> GTU.findProcessByLabel requirements
+                            |> TestUtils.orCrash "createHalfWaste"
+
+                    createLifecycle : () -> LifeCycle
+                    createLifecycle () =
+                        Result.map2
+                            (\deadstockCategory component ->
                                 let
-                                    assemblyMass =
-                                        assembly |> Results.extractMass |> Mass.inKilograms
-
-                                    assemblyRatio =
-                                        Unit.qtyVariationRatioToFloat halfWaste.qtyVariationRatio
-
+                                    halfWaste =
+                                        createHalfWaste ()
+                                in
+                                LifeCycle.compute requirements
+                                    { empty
+                                        | assembly = { emptyAssembly | operations = Just [ halfWaste.id, halfWaste.id ] }
+                                        , items = [ Item.createItem component.id ]
+                                        , product = Just deadstockCategory.id
+                                    }
+                            )
+                            ("T-shirt/Polo" |> GTU.findProductCategoryByLabel requirements)
+                            ("Pied 70 cm (plein bois)" |> findComponentByName requirements)
+                            |> Result.andThen identity
+                            |> TestUtils.orCrash "createLifecycle"
+                  in
+                  describe "should apply dead stock after assembly losses"
+                    [ describe "should compute the lifecycle"
+                        [ test "should \"sell\" outgoing assembly mass, minus deadstocks" <|
+                            \() ->
+                                let
                                     deadstockRatio =
                                         Split.fifteen |> Unit.wasteToQtyVariation |> Unit.qtyVariationRatioToFloat
 
+                                    lifecycle =
+                                        createLifecycle ()
+
                                     soldMass =
-                                        productMass |> Mass.inKilograms
+                                        lifecycle.productMass |> Mass.inKilograms
+
+                                    assemblyMass =
+                                        lifecycle.assembly |> Results.extractMass |> Mass.inKilograms
                                 in
-                                [ test "should \"sell\" outgoing assembly mass, minus deadstocks" <|
-                                    \() ->
-                                        soldMass
-                                            |> expectFloatMostlyEqual (assemblyMass * deadstockRatio)
-                                , test "should produce enough to cover both assembly losses and deadstocks" <|
-                                    \() ->
-                                        production
-                                            |> Results.extractMass
-                                            |> Mass.inKilograms
-                                            |> expectFloatMostlyEqual (soldMass / assemblyRatio / assemblyRatio / deadstockRatio)
-                                ]
-                            )
+                                soldMass
+                                    |> expectFloatMostlyEqual (assemblyMass * deadstockRatio)
+                        , test "should produce enough to cover both assembly losses and deadstocks" <|
+                            \() ->
+                                let
+                                    lifecycle =
+                                        createLifecycle ()
+
+                                    assemblyRatio =
+                                        Unit.qtyVariationRatioToFloat (createHalfWaste ()).qtyVariationRatio
+
+                                    soldMass =
+                                        lifecycle.productMass |> Mass.inKilograms
+
+                                    deadstockRatio =
+                                        Split.fifteen |> Unit.wasteToQtyVariation |> Unit.qtyVariationRatioToFloat
+                                in
+                                lifecycle.production
+                                    |> Results.extractMass
+                                    |> Mass.inKilograms
+                                    |> expectFloatMostlyEqual (soldMass / assemblyRatio / assemblyRatio / deadstockRatio)
                         ]
-                    )
+                    ]
                 ]
             , describe "computeElementResults"
                 [ suiteFromResult "basic tests"
