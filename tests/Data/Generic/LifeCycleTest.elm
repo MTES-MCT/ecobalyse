@@ -1016,65 +1016,92 @@ suite =
                                     , .assembly >> Results.extractImpacts >> GTU.getEcsImpact >> Expect.greaterThan 0
                                     ]
                                 )
-                , suiteFromResult "should apply 50% waste ratios sequentially"
-                    ("""{
-                                  "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }],
-                                  "assembly": {
-                                    "operations": [
-                                      "b8d0dc25-170d-4c6a-93e5-ee31347316cc",
-                                      "b8d0dc25-170d-4c6a-93e5-ee31347316cc"
-                                    ]
-                                  }
-                                }"""
-                        |> decodeAndComputeQueryThen requirements
-                    )
-                    (\lifeCycle ->
-                        let
-                            -- fake assembly process qty variation ratio
-                            qtyVariationRatioFloat =
-                                0.5
+                , let
+                    -- fake assembly process qty variation ratio
+                    qtyVariationRatioFloat =
+                        0.5
 
-                            productionMass =
-                                lifeCycle.production
-                                    |> Results.extractMass
-                                    |> Mass.inKilograms
+                    createLifecycle () =
+                        """{
+                         "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }],
+                         "assembly": {
+                           "operations": [
+                             "b8d0dc25-170d-4c6a-93e5-ee31347316cc",
+                             "b8d0dc25-170d-4c6a-93e5-ee31347316cc"
+                           ]
+                         }
+                        }"""
+                            |> decodeAndComputeQueryThen requirements
+                            |> TestUtils.orCrash "createLifecycle"
+                  in
+                  describe "should apply 50% waste ratios sequentially"
+                    [ test "should halve mass after the first 50% waste operation" <|
+                        \() ->
+                            let
+                                lifeCycle =
+                                    createLifecycle ()
 
-                            operationMasses =
-                                lifeCycle.assembly
-                                    |> Results.extractItems
-                                    |> List.map (Results.extractMass >> Mass.inKilograms)
+                                productionMass =
+                                    lifeCycle.production
+                                        |> Results.extractMass
+                                        |> Mass.inKilograms
 
-                            firstMass =
-                                operationMasses
-                                    |> LE.getAt 0
-                                    |> Result.fromMaybe "No first operation mass"
+                                operationMasses =
+                                    lifeCycle.assembly
+                                        |> Results.extractItems
+                                        |> List.map (Results.extractMass >> Mass.inKilograms)
 
-                            secondMass =
-                                operationMasses
-                                    |> LE.getAt 1
-                                    |> Result.fromMaybe "No second operation mass"
-                        in
-                        [ test "should halve mass after the first 50% waste operation" <|
-                            \() ->
-                                firstMass
-                                    |> TestUtils.expectOk
-                                        (expectFloatMostlyEqual
-                                            (productionMass * qtyVariationRatioFloat)
-                                        )
-                        , test "should reduce end product mass to a quarter after two 50% waste operations" <|
-                            \() ->
-                                expectFloatMostlyEqual
-                                    (productionMass * qtyVariationRatioFloat * qtyVariationRatioFloat)
-                                    (Mass.inKilograms lifeCycle.productMass)
-                        , test "should apply the second 50% waste ratio on the remaining mass" <|
-                            \() ->
-                                secondMass
-                                    |> TestUtils.expectOk
-                                        (expectFloatMostlyEqual
-                                            (productionMass * qtyVariationRatioFloat * qtyVariationRatioFloat)
-                                        )
-                        ]
-                    )
+                                firstMass =
+                                    operationMasses
+                                        |> LE.getAt 0
+                                        |> Result.fromMaybe "No first operation mass"
+                            in
+                            firstMass
+                                |> TestUtils.expectOk
+                                    (expectFloatMostlyEqual
+                                        (productionMass * qtyVariationRatioFloat)
+                                    )
+                    , test "should reduce end product mass to a quarter after two 50% waste operations" <|
+                        \() ->
+                            let
+                                lifeCycle =
+                                    createLifecycle ()
+
+                                productionMass =
+                                    lifeCycle.production
+                                        |> Results.extractMass
+                                        |> Mass.inKilograms
+                            in
+                            expectFloatMostlyEqual
+                                (productionMass * qtyVariationRatioFloat * qtyVariationRatioFloat)
+                                (Mass.inKilograms lifeCycle.productMass)
+                    , test "should apply the second 50% waste ratio on the remaining mass" <|
+                        \() ->
+                            let
+                                lifeCycle =
+                                    createLifecycle ()
+
+                                productionMass =
+                                    lifeCycle.production
+                                        |> Results.extractMass
+                                        |> Mass.inKilograms
+
+                                operationMasses =
+                                    lifeCycle.assembly
+                                        |> Results.extractItems
+                                        |> List.map (Results.extractMass >> Mass.inKilograms)
+
+                                secondMass =
+                                    operationMasses
+                                        |> LE.getAt 1
+                                        |> Result.fromMaybe "No second operation mass"
+                            in
+                            secondMass
+                                |> TestUtils.expectOk
+                                    (expectFloatMostlyEqual
+                                        (productionMass * qtyVariationRatioFloat * qtyVariationRatioFloat)
+                                    )
+                    ]
                 , test "should localize energy mixes to the assembly country when it is set" <|
                     \() ->
                         Result.map2 Tuple.pair
