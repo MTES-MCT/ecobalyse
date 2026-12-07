@@ -507,7 +507,7 @@
   {
     "category": "",
     "id": "783bf689-f513-4920-b402-272dceee5491",
-    "name": "Batterie pour outil électroportatif, 8Wh",
+    "name": "Batterie pour outil électroportatif, 18V 8Ah",
     "query": {
       "assembly": { "country": "DE" },
       "components": [
@@ -823,7 +823,7 @@
   {
     "category": "",
     "id": "c182cb3f-f846-4531-9dc2-3e8c3af15167",
-    "name": "Aspirateur traineau, Haute efficacité, réparabilité : 8/10 - France",
+    "name": "Aspirateur traineau, haute efficacité, réparabilité : 8/10 - France",
     "query": {
       "assembly": { "country": "FR", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
       "components": [
