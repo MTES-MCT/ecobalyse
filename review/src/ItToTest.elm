@@ -7,7 +7,7 @@ module ItToTest exposing (rule)
 -}
 
 import Elm.Syntax.Expression as Expression exposing (Expression)
-import Elm.Syntax.Node as Node exposing (Node(..))
+import Elm.Syntax.Node exposing (Node(..))
 import Elm.Syntax.Range exposing (Range)
 import Review.Fix as Fix
 import Review.ModuleNameLookupTable exposing (ModuleNameLookupTable)
@@ -76,20 +76,24 @@ initialContext =
 expressionVisitor : Node Expression -> Context -> ( List (Rule.Error {}), Context )
 expressionVisitor (Node _ node) context =
     case node of
-        Expression.Application [ Node itFromResultRange (Expression.FunctionOrValue [] "itFromResult2"), Node titleRange _, Node resultRange1 result, Node resultRange2 _, Node fnRange _ ] ->
-            ( [ Rule.errorWithFix
-                    { message = "Use test instead"
-                    , details = [ "" ]
-                    }
-                    itFromResultRange
-                    [ Fix.replaceRangeBy itFromResultRange "test"
-                    , Fix.insertAt titleRange.end (" <| \\() -> Result.map2 " ++ context.extractSourceCode fnRange)
-                    , Fix.removeRange fnRange
-                    , Fix.insertAt fnRange.end "|> TestUtils.resultToExpectation"
-                    ]
-              ]
-            , context
-            )
+        Expression.OperatorApplication "|>" _ (Node _ left) (Node resultToExpectationRange (Expression.FunctionOrValue [ "TestUtils" ] "resultToExpectation")) ->
+            case left of
+                Expression.Application [ Node map2Range (Expression.FunctionOrValue [ "Result" ] "map2"), Node expectFn _, _, _ ] ->
+                    ( [ Rule.errorWithFix
+                            { message = "Use TestUtils.expectOk instead"
+                            , details = [ "" ]
+                            }
+                            resultToExpectationRange
+                            [ Fix.insertAt map2Range.end " Tuple.pair"
+                            , Fix.removeRange expectFn
+                            , Fix.replaceRangeBy resultToExpectationRange ("TestUtils.expectOk " ++ context.extractSourceCode expectFn)
+                            ]
+                      ]
+                    , context
+                    )
+
+                _ ->
+                    ( [], context )
 
         _ ->
             ( [], context )
