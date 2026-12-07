@@ -1,0 +1,19 @@
+{
+  "activityName": "Polystyrene, high impact, HIPS, at plant {RER} U",
+  "categories": ["material", "material_type:rigid_plastics"],
+  "comment": "",
+  "displayName": "Plastique PS choc (HIPS)",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "fcfa6d17-21b7-4146-9023-0e8a288dc9d2",
+  "metadata": [
+    {
+      "id": "f4a13964-452d-4e9f-8773-d94332588d99",
+      "scopes": ["furniture", "object", "veli"]
+    }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object", "veli"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}
