@@ -224,6 +224,7 @@
         { "amount": 0.1, "processId": "ea5ac009-651b-4228-a655-9e903cf0b09a" },
         { "amount": 0.1, "processId": "de82faa9-0d87-48fe-8ddc-b0a5254be3d8" }
       ],
+      "product": "df994c62-f3bf-48e4-aaaa-f916da4f54a1",
       "recyclable": true
     },
     "scope": "object"
@@ -405,7 +406,7 @@
         }
       ],
       "consumptions": [
-        { "amount": 69, "processId": "9203eb44-1f44-4904-8998-227eb038224f" },
+        { "amount": 40, "processId": "9203eb44-1f44-4904-8998-227eb038224f" },
         { "amount": 45, "processId": "31117fd8-6c48-4848-a8e0-97bc226fbfda" },
         { "amount": 75, "processId": "c3e0e880-2597-46e3-9d32-135537f22990" }
       ],
@@ -417,6 +418,7 @@
         { "amount": 0.1, "processId": "ea5ac009-651b-4228-a655-9e903cf0b09a" },
         { "amount": 0.1, "processId": "de82faa9-0d87-48fe-8ddc-b0a5254be3d8" }
       ],
+      "product": "df994c62-f3bf-48e4-aaaa-f916da4f54a1",
       "recyclable": true
     },
     "scope": "object"
