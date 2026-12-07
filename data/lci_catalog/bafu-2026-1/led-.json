@@ -1,0 +1,15 @@
+{
+  "activityName": "Light emitting diode, LED, at plant {GLO} U",
+  "categories": ["material", "material_type:pwb"],
+  "displayName": "Diode électroluminescente (LED), 5mm, 0.35 gram/unit",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "bf2983f2-94ee-441f-9071-57d214d3a7f9",
+  "metadata": [
+    { "id": "b3c02648-269c-49a7-b5a4-9ce1fb045c4c", "scopes": ["object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}
