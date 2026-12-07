@@ -41,167 +41,168 @@ suite =
     let
         fixtures =
             GenericFixtures.fixtures db
+
+        requirements =
+            GTU.createTestRequirements db
     in
     describe "Data.Generic.Item"
-        [ suiteFromResult "setupRequirements"
-            (GTU.createTestRequirements db)
-            (\requirements ->
-                [ suiteFromResult3 "addElement"
-                    -- setup
-                    fixtures.chairBack
-                    fixtures.steel
-                    fixtures.injectionMoulding
-                    -- tests
-                    (\testComponent validMaterial invalidMaterial ->
-                        [ test "should add a new element using a valid material" <|
-                            \() ->
-                                chair
-                                    |> Result.andThen (Item.addElement ( testComponent, 1 ) validMaterial)
-                                    |> Result.map
-                                        (\items ->
-                                            items
-                                                -- get second component item
-                                                |> LE.getAt 1
-                                                -- access its custom property
-                                                |> Maybe.andThen .custom
-                                                -- access the second element
-                                                |> Maybe.andThen (.elements >> LE.getAt 1)
-                                                -- and its material process id
-                                                |> Maybe.map (.material >> .id)
-                                                -- it should be equal to the one we swapped in
-                                                |> Expect.equal (Just validMaterial.id)
-                                        )
-                                    |> TestUtils.resultToExpectation
-                        , test "should not overwrite the item name when adding an element" <|
-                            \() ->
-                                chair
-                                    |> Result.andThen (Item.addElement ( testComponent, 1 ) validMaterial)
-                                    |> Result.map (LE.getAt 1 >> Maybe.andThen .custom >> Maybe.andThen .name)
-                                    |> Result.map (Expect.equal Nothing)
-                                    |> TestUtils.resultToExpectation
-                        , test "should preserve an existing custom name when adding an element" <|
-                            \() ->
-                                [ Item.createItem Nothing ]
-                                    |> Item.addElement ( Component.empty, 0 ) validMaterial
-                                    |> Result.map (Item.updateItemCustomName ( Component.empty, 0 ) "custom label")
-                                    |> Result.andThen (Item.addElement ( Component.empty, 0 ) validMaterial)
-                                    |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
-                                    |> Result.map (Expect.equal (Just "custom label"))
-                                    |> TestUtils.resultToExpectation
-                        , test "should use raw material name when adding the first element to an item" <|
-                            \() ->
-                                [ Item.createItem Nothing ]
-                                    |> Item.addElement ( Component.empty, 0 ) validMaterial
-                                    |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
-                                    |> Result.map (Expect.equal validMaterial.displayName)
-                                    |> TestUtils.resultToExpectation
-                        , test "should reject an invalid element material" <|
-                            \() ->
-                                chair
-                                    |> Result.andThen (Item.addElement ( testComponent, 1 ) invalidMaterial)
-                                    |> expectResultErrorContains "L'ajout d'un élément ne peut se faire qu'à partir d'un procédé matière"
-                        ]
-                    )
-                , suiteFromResult3 "addElementTransform"
-                    -- setup
-                    fixtures.chairBack
-                    fixtures.injectionMoulding
-                    fixtures.wood
-                    -- tests
-                    (\testComponent validTransformProcess invalidTransformProcess ->
-                        [ test "should add a valid transformation process to a component element" <|
-                            \() ->
-                                chair
-                                    |> Result.andThen (Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing validTransformProcess)
-                                    |> Result.map
-                                        (\items ->
-                                            items
-                                                -- get second component item
-                                                |> LE.getAt 1
-                                                -- access its custom property
-                                                |> Maybe.andThen .custom
-                                                -- access the first element
-                                                |> Maybe.andThen (.elements >> LE.getAt 0)
-                                                -- and its material process id
-                                                |> Maybe.map .transforms
-                                        )
-                                    |> Result.map (Expect.equal (Just [ Component.nonLocalizedProcess validTransformProcess.id ]))
-                                    |> TestUtils.resultToExpectation
-                        , test "should reject an invalid transformation process" <|
-                            \() ->
-                                chair
-                                    |> Result.andThen (Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing invalidTransformProcess)
-                                    |> expectResultErrorContains "Seuls les procédés de catégorie `transformation` sont mobilisables comme procédés de transformation"
-                        ]
-                    )
-                , suiteFromResult3 "addOrSetProcess transform default country"
-                    fixtures.chairBack
-                    fixtures.injectionMoulding
-                    fixtures.sawing
-                    (\testComponent firstTransform secondTransform ->
-                        let
-                            targetItem =
-                                ( testComponent, 0 )
+        [ describe "setupRequirements"
+            [ suiteFromResult3 "addElement"
+                -- setup
+                fixtures.chairBack
+                fixtures.steel
+                fixtures.injectionMoulding
+                -- tests
+                (\testComponent validMaterial invalidMaterial ->
+                    [ test "should add a new element using a valid material" <|
+                        \() ->
+                            chair
+                                |> Result.andThen (Item.addElement ( testComponent, 1 ) validMaterial)
+                                |> Result.map
+                                    (\items ->
+                                        items
+                                            -- get second component item
+                                            |> LE.getAt 1
+                                            -- access its custom property
+                                            |> Maybe.andThen .custom
+                                            -- access the second element
+                                            |> Maybe.andThen (.elements >> LE.getAt 1)
+                                            -- and its material process id
+                                            |> Maybe.map (.material >> .id)
+                                            -- it should be equal to the one we swapped in
+                                            |> Expect.equal (Just validMaterial.id)
+                                    )
+                                |> TestUtils.resultToExpectation
+                    , test "should not overwrite the item name when adding an element" <|
+                        \() ->
+                            chair
+                                |> Result.andThen (Item.addElement ( testComponent, 1 ) validMaterial)
+                                |> Result.map (LE.getAt 1 >> Maybe.andThen .custom >> Maybe.andThen .name)
+                                |> Result.map (Expect.equal Nothing)
+                                |> TestUtils.resultToExpectation
+                    , test "should preserve an existing custom name when adding an element" <|
+                        \() ->
+                            [ Item.createItem Nothing ]
+                                |> Item.addElement ( Component.empty, 0 ) validMaterial
+                                |> Result.map (Item.updateItemCustomName ( Component.empty, 0 ) "custom label")
+                                |> Result.andThen (Item.addElement ( Component.empty, 0 ) validMaterial)
+                                |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
+                                |> Result.map (Expect.equal (Just "custom label"))
+                                |> TestUtils.resultToExpectation
+                    , test "should use raw material name when adding the first element to an item" <|
+                        \() ->
+                            [ Item.createItem Nothing ]
+                                |> Item.addElement ( Component.empty, 0 ) validMaterial
+                                |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
+                                |> Result.map (Expect.equal validMaterial.displayName)
+                                |> TestUtils.resultToExpectation
+                    , test "should reject an invalid element material" <|
+                        \() ->
+                            chair
+                                |> Result.andThen (Item.addElement ( testComponent, 1 ) invalidMaterial)
+                                |> expectResultErrorContains "L'ajout d'un élément ne peut se faire qu'à partir d'un procédé matière"
+                    ]
+                )
+            , suiteFromResult3 "addElementTransform"
+                -- setup
+                fixtures.chairBack
+                fixtures.injectionMoulding
+                fixtures.wood
+                -- tests
+                (\testComponent validTransformProcess invalidTransformProcess ->
+                    [ test "should add a valid transformation process to a component element" <|
+                        \() ->
+                            chair
+                                |> Result.andThen (Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing validTransformProcess)
+                                |> Result.map
+                                    (\items ->
+                                        items
+                                            -- get second component item
+                                            |> LE.getAt 1
+                                            -- access its custom property
+                                            |> Maybe.andThen .custom
+                                            -- access the first element
+                                            |> Maybe.andThen (.elements >> LE.getAt 0)
+                                            -- and its material process id
+                                            |> Maybe.map .transforms
+                                    )
+                                |> Result.map (Expect.equal (Just [ Component.nonLocalizedProcess validTransformProcess.id ]))
+                                |> TestUtils.resultToExpectation
+                    , test "should reject an invalid transformation process" <|
+                        \() ->
+                            chair
+                                |> Result.andThen (Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing invalidTransformProcess)
+                                |> expectResultErrorContains "Seuls les procédés de catégorie `transformation` sont mobilisables comme procédés de transformation"
+                    ]
+                )
+            , suiteFromResult3 "addOrSetProcess transform default country"
+                fixtures.chairBack
+                fixtures.injectionMoulding
+                fixtures.sawing
+                (\testComponent firstTransform secondTransform ->
+                    let
+                        targetItem =
+                            ( testComponent, 0 )
 
-                            itemsWithMaterialCountry =
-                                decodeJson (Decode.list Item.decode) <|
-                                    """ [ { "quantity": 1, "custom": { "name": "Test", "elements": [
+                        itemsWithMaterialCountry =
+                            decodeJson (Decode.list Item.decode) <|
+                                """ [ { "quantity": 1, "custom": { "name": "Test", "elements": [
                                             { "amount": 1, "material": { "id": "6527710e-2434-5347-9bef-2205e0aa4f66", "country": "FR" }, "transforms": [] }
                                         ] } } ] """
 
-                            itemsWithExistingTransform =
-                                decodeJson (Decode.list Item.decode) <|
-                                    """ [ { "quantity": 1, "custom": { "name": "Test", "elements": [
+                        itemsWithExistingTransform =
+                            decodeJson (Decode.list Item.decode) <|
+                                """ [ { "quantity": 1, "custom": { "name": "Test", "elements": [
                                             { "amount": 1, "material": { "id": "6527710e-2434-5347-9bef-2205e0aa4f66", "country": "FR" }, "transforms": [
                                                 { "id": "111539de-deea-588a-9581-6f6ceaa2dfa9", "country": "DE" }
                                             ] }
                                         ] } } ] """
-                        in
-                        [ test "should default a new transform country to the element material country" <|
-                            \() ->
-                                itemsWithMaterialCountry
-                                    |> Result.andThen (Item.addOrSetProcess requirements.db Category.Transform targetItem (Just 0) firstTransform)
-                                    |> Result.map (elementTransformCountryAt 0 0 0)
-                                    |> Result.map (Expect.equal (Just CountryCode.france))
-                                    |> TestUtils.resultToExpectation
-                        , test "should default a new transform country to the last transform country" <|
-                            \() ->
-                                itemsWithExistingTransform
-                                    |> Result.andThen (Item.addOrSetProcess requirements.db Category.Transform targetItem (Just 0) secondTransform)
-                                    |> Result.map (elementTransformCountryAt 0 0 1)
-                                    |> Result.map (Expect.equal (Just (CountryCode.fromString "DE")))
-                                    |> TestUtils.resultToExpectation
-                        ]
-                    )
-                , suiteFromResult "addItem"
-                    fixtures.chairBack
-                    (\testComponent ->
-                        [ test "should allow adding the same component twice" <|
-                            \() ->
-                                []
-                                    |> Item.addItem testComponent.id
-                                    |> Item.addItem testComponent.id
-                                    |> List.length
-                                    |> Expect.equal 2
-                        ]
-                    )
-                , describe "Unit mass handling" <|
-                    unitMassTestSuite requirements fixtures
-                , describe "decode"
-                    [ test "should decode an item" <|
+                    in
+                    [ test "should default a new transform country to the element material country" <|
                         \() ->
-                            """{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }"""
-                                |> decodeJson Item.decode
-                                |> Expect.ok
-                    , test "should decode a catalogue item without a custom payload" <|
+                            itemsWithMaterialCountry
+                                |> Result.andThen (Item.addOrSetProcess requirements.db Category.Transform targetItem (Just 0) firstTransform)
+                                |> Result.map (elementTransformCountryAt 0 0 0)
+                                |> Result.map (Expect.equal (Just CountryCode.france))
+                                |> TestUtils.resultToExpectation
+                    , test "should default a new transform country to the last transform country" <|
                         \() ->
-                            """{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }"""
-                                |> decodeJson Item.decode
-                                |> Result.map .custom
-                                |> Expect.equal (Ok Nothing)
-                    , test "should decode an item with a custom material country override" <|
+                            itemsWithExistingTransform
+                                |> Result.andThen (Item.addOrSetProcess requirements.db Category.Transform targetItem (Just 0) secondTransform)
+                                |> Result.map (elementTransformCountryAt 0 0 1)
+                                |> Result.map (Expect.equal (Just (CountryCode.fromString "DE")))
+                                |> TestUtils.resultToExpectation
+                    ]
+                )
+            , suiteFromResult "addItem"
+                fixtures.chairBack
+                (\testComponent ->
+                    [ test "should allow adding the same component twice" <|
                         \() ->
-                            """{
+                            []
+                                |> Item.addItem testComponent.id
+                                |> Item.addItem testComponent.id
+                                |> List.length
+                                |> Expect.equal 2
+                    ]
+                )
+            , describe "Unit mass handling" <|
+                unitMassTestSuite requirements fixtures
+            , describe "decode"
+                [ test "should decode an item" <|
+                    \() ->
+                        """{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }"""
+                            |> decodeJson Item.decode
+                            |> Expect.ok
+                , test "should decode a catalogue item without a custom payload" <|
+                    \() ->
+                        """{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }"""
+                            |> decodeJson Item.decode
+                            |> Result.map .custom
+                            |> Expect.equal (Ok Nothing)
+                , test "should decode an item with a custom material country override" <|
+                    \() ->
+                        """{
                                   "quantity": 1,
                                   "custom": {
                                     "elements": [
@@ -215,17 +216,17 @@ suite =
                                     ]
                                   }
                                 }"""
-                                |> decodeJsonThen Item.decode
-                                    (.custom
-                                        >> Maybe.andThen (.elements >> LE.getAt 0)
-                                        >> Maybe.map (.material >> .country)
-                                        >> Result.fromMaybe "Missing custom element material country"
-                                    )
-                                |> Result.map (Expect.equal (Just CountryCode.china))
-                                |> TestUtils.resultToExpectation
-                    , test "should decode an item with a custom transform country override" <|
-                        \() ->
-                            """{
+                            |> decodeJsonThen Item.decode
+                                (.custom
+                                    >> Maybe.andThen (.elements >> LE.getAt 0)
+                                    >> Maybe.map (.material >> .country)
+                                    >> Result.fromMaybe "Missing custom element material country"
+                                )
+                            |> Result.map (Expect.equal (Just CountryCode.china))
+                            |> TestUtils.resultToExpectation
+                , test "should decode an item with a custom transform country override" <|
+                    \() ->
+                        """{
                                   "quantity": 1,
                                   "custom": {
                                     "elements": [
@@ -242,18 +243,18 @@ suite =
                                     ]
                                   }
                                 }"""
-                                |> decodeJsonThen Item.decode
-                                    (.custom
-                                        >> Maybe.andThen (.elements >> LE.getAt 0)
-                                        >> Maybe.andThen (.transforms >> LE.getAt 0)
-                                        >> Maybe.map .country
-                                        >> Result.fromMaybe "Missing custom element transform country"
-                                    )
-                                |> Result.map (Expect.equal (Just CountryCode.china))
-                                |> TestUtils.resultToExpectation
-                    , test "should decode an item with name and elements at the root" <|
-                        \() ->
-                            """{
+                            |> decodeJsonThen Item.decode
+                                (.custom
+                                    >> Maybe.andThen (.elements >> LE.getAt 0)
+                                    >> Maybe.andThen (.transforms >> LE.getAt 0)
+                                    >> Maybe.map .country
+                                    >> Result.fromMaybe "Missing custom element transform country"
+                                )
+                            |> Result.map (Expect.equal (Just CountryCode.china))
+                            |> TestUtils.resultToExpectation
+                , test "should decode an item with name and elements at the root" <|
+                    \() ->
+                        """{
                                   "quantity": 1,
                                   "name": "Tomate FR",
                                   "elements": [
@@ -263,26 +264,26 @@ suite =
                                     }
                                   ]
                                 }"""
-                                |> decodeJsonThen Item.decode
-                                    (.custom
-                                        >> Maybe.andThen .name
-                                        >> Result.fromMaybe "Missing custom name"
-                                    )
-                                |> Result.map (Expect.equal "Tomate FR")
-                                |> TestUtils.resultToExpectation
-                    , test "should reject an item with an invalid nested custom object" <|
-                        \() ->
-                            """{"quantity":1,"custom":{"name":"X"}}"""
-                                |> decodeJson Item.decode
-                                |> expectResultErrorContains "elements"
-                    , test "should reject an item with invalid elements at the root" <|
-                        \() ->
-                            """{"quantity":1,"name":"X","elements":[{"amount":1}]}"""
-                                |> decodeJson Item.decode
-                                |> expectResultErrorContains "material"
-                    , test "should prefer a nested custom object over root elements" <|
-                        \() ->
-                            """{
+                            |> decodeJsonThen Item.decode
+                                (.custom
+                                    >> Maybe.andThen .name
+                                    >> Result.fromMaybe "Missing custom name"
+                                )
+                            |> Result.map (Expect.equal "Tomate FR")
+                            |> TestUtils.resultToExpectation
+                , test "should reject an item with an invalid nested custom object" <|
+                    \() ->
+                        """{"quantity":1,"custom":{"name":"X"}}"""
+                            |> decodeJson Item.decode
+                            |> expectResultErrorContains "elements"
+                , test "should reject an item with invalid elements at the root" <|
+                    \() ->
+                        """{"quantity":1,"name":"X","elements":[{"amount":1}]}"""
+                            |> decodeJson Item.decode
+                            |> expectResultErrorContains "material"
+                , test "should prefer a nested custom object over root elements" <|
+                    \() ->
+                        """{
                                   "quantity": 1,
                                   "name": "Flat name",
                                   "elements": [
@@ -301,16 +302,16 @@ suite =
                                     ]
                                   }
                                 }"""
-                                |> decodeJsonThen Item.decode
-                                    (.custom
-                                        >> Maybe.andThen .name
-                                        >> Result.fromMaybe "Missing custom name"
-                                    )
-                                |> Result.map (Expect.equal "Nested name")
-                                |> TestUtils.resultToExpectation
-                    , test "should encode custom fields at the item root" <|
-                        \() ->
-                            """{
+                            |> decodeJsonThen Item.decode
+                                (.custom
+                                    >> Maybe.andThen .name
+                                    >> Result.fromMaybe "Missing custom name"
+                                )
+                            |> Result.map (Expect.equal "Nested name")
+                            |> TestUtils.resultToExpectation
+                , test "should encode custom fields at the item root" <|
+                    \() ->
+                        """{
                                   "quantity": 1,
                                   "custom": {
                                     "name": "Test",
@@ -322,19 +323,19 @@ suite =
                                     ]
                                   }
                                 }"""
-                                |> decodeJsonThen Item.decode
-                                    (Item.encode >> Encode.encode 0 >> Ok)
-                                |> Result.map
-                                    (Expect.all
-                                        [ String.contains "\"custom\"" >> Expect.equal False
-                                        , String.contains "\"elements\"" >> Expect.equal True
-                                        , String.contains "\"name\":\"Test\"" >> Expect.equal True
-                                        ]
-                                    )
-                                |> TestUtils.resultToExpectation
-                    ]
-                , suiteFromResult "toComponent"
-                    ("""{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
+                            |> decodeJsonThen Item.decode
+                                (Item.encode >> Encode.encode 0 >> Ok)
+                            |> Result.map
+                                (Expect.all
+                                    [ String.contains "\"custom\"" >> Expect.equal False
+                                    , String.contains "\"elements\"" >> Expect.equal True
+                                    , String.contains "\"name\":\"Test\"" >> Expect.equal True
+                                    ]
+                                )
+                            |> TestUtils.resultToExpectation
+                ]
+            , suiteFromResult "toComponent"
+                ("""{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
                               "quantity": 1,
                               "custom": {
                                 "name": "custom name",
@@ -346,30 +347,30 @@ suite =
                                 ]
                               }
                             }"""
-                        |> decodeJson Item.decode
-                        |> Result.andThen
-                            (\item ->
-                                item
-                                    |> Item.toComponent db
-                                    |> Result.map (\component -> ( item.custom, component ))
-                            )
-                    )
-                    (\( maybeCustom, component ) ->
-                        [ test "should merge custom item elements into a final component" <|
-                            \() ->
-                                Expect.equal component.elements
-                                    (maybeCustom
-                                        |> Maybe.map .elements
-                                        |> Maybe.withDefault []
-                                    )
-                        , test "should merge custom item name into a final component" <|
-                            \() ->
-                                Expect.equal component.name "custom name"
-                        ]
-                    )
-                , test "toString with an existing component" <|
-                    \() ->
-                        """ { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
+                    |> decodeJson Item.decode
+                    |> Result.andThen
+                        (\item ->
+                            item
+                                |> Item.toComponent db
+                                |> Result.map (\component -> ( item.custom, component ))
+                        )
+                )
+                (\( maybeCustom, component ) ->
+                    [ test "should merge custom item elements into a final component" <|
+                        \() ->
+                            Expect.equal component.elements
+                                (maybeCustom
+                                    |> Maybe.map .elements
+                                    |> Maybe.withDefault []
+                                )
+                    , test "should merge custom item name into a final component" <|
+                        \() ->
+                            Expect.equal component.name "custom name"
+                    ]
+                )
+            , test "toString with an existing component" <|
+                \() ->
+                    """ { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
                                "quantity": 1,
                                "custom": {
                                  "elements": [
@@ -384,14 +385,14 @@ suite =
                                  ]
                                }
                             }"""
-                            |> decodeJsonThen Item.decode (Item.toString db)
-                            |> Result.map
-                                (Expect.equal "1 Pied 70 cm (plein bois) [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
-                            |> TestUtils.resultToExpectation
-                , test "toString with an existing component and a custom name" <|
-                    \() ->
-                        -- setup
-                        """ { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
+                        |> decodeJsonThen Item.decode (Item.toString db)
+                        |> Result.map
+                            (Expect.equal "1 Pied 70 cm (plein bois) [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
+                        |> TestUtils.resultToExpectation
+            , test "toString with an existing component and a custom name" <|
+                \() ->
+                    -- setup
+                    """ { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
                                "quantity": 1,
                                "custom": {
                                  "name": "Customized existing component",
@@ -407,13 +408,13 @@ suite =
                                  ]
                                }
                             }"""
-                            |> decodeJsonThen Item.decode (Item.toString db)
-                            |> Result.map
-                                (Expect.equal "1 Customized existing component [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
-                            |> TestUtils.resultToExpectation
-                , test "toString with a new component" <|
-                    \() ->
-                        """ { "quantity": 1,
+                        |> decodeJsonThen Item.decode (Item.toString db)
+                        |> Result.map
+                            (Expect.equal "1 Customized existing component [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
+                        |> TestUtils.resultToExpectation
+            , test "toString with a new component" <|
+                \() ->
+                    """ { "quantity": 1,
                                "custom": {
                                  "name": "Custom new component",
                                  "elements": [
@@ -428,148 +429,147 @@ suite =
                                  ]
                                }
                             }"""
-                            |> decodeJsonThen Item.decode (Item.toString db)
-                            |> Result.map
-                                (Expect.equal "1 Custom new component [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
-                            |> TestUtils.resultToExpectation
-                , suiteFromResult2 "removeElement"
-                    -- setup
-                    fixtures.sofaFabric
-                    fixtures.steel
-                    -- tests
-                    (\testComponent material ->
-                        [ test "should remove an item element" <|
-                            \() ->
-                                """[ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
-                                    |> decodeJsonThen (Decode.list Item.decode)
-                                        (Item.addElement ( testComponent, 0 ) material
-                                            >> Result.map (Item.removeElement ( ( testComponent, 0 ), 1 ))
-                                        )
-                                    |> Result.map
-                                        (\items ->
-                                            items
-                                                -- get the first component item
-                                                |> LE.getAt 0
-                                                -- access its custom property
-                                                |> Maybe.andThen .custom
-                                                -- get custom elements length
-                                                |> Maybe.map (.elements >> List.length)
-                                        )
-                                    |> Result.map (Expect.equal (Just 2))
-                                    |> TestUtils.resultToExpectation
-                        ]
-                    )
-                , suiteFromResult2 "removeElementTransform"
-                    fixtures.chairBack
-                    fixtures.injectionMoulding
-                    -- tests
-                    (\testComponent testProcess ->
-                        [ test "should remove an element transform" <|
-                            \() ->
-                                chair
-                                    |> Result.andThen (Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing testProcess)
-                                    |> Result.map (Item.removeElementTransform ( ( testComponent, 1 ), 0 ) 0)
-                                    |> Result.map (LE.getAt 1)
-                                    |> Result.map
-                                        (Expect.equal
-                                            (Just
-                                                { custom = Nothing
-                                                , id = testComponent.id
-                                                , quantity = Item.quantityFromInt 1
-                                                , unitMass = Nothing
-                                                }
-                                            )
-                                        )
-                                    |> TestUtils.resultToExpectation
-                        ]
-                    )
-                , suiteFromResult3 "setElementMaterial"
-                    -- setup
-                    fixtures.chairBack
-                    fixtures.steel
-                    fixtures.injectionMoulding
-                    -- tests
-                    (\testComponent validTestProcess invalidTestProcess ->
-                        [ test "should set a valid element material" <|
-                            \() ->
-                                chair
-                                    |> Result.andThen (Item.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) validTestProcess)
-                                    |> Result.map
-                                        (\items ->
-                                            items
-                                                -- get second component item
-                                                |> LE.getAt 1
-                                                -- access its custom property
-                                                |> Maybe.andThen .custom
-                                                -- access the first element
-                                                |> Maybe.andThen (.elements >> LE.getAt 0)
-                                                -- and its material process id
-                                                |> Maybe.map (.material >> .id)
-                                        )
-                                    |> Result.map
-                                        -- it should be equal to the one we swapped in
-                                        (Expect.equal (Just validTestProcess.id))
-                                    |> TestUtils.resultToExpectation
-                        , test "should reject an invalid element material" <|
-                            \() ->
-                                chair
-                                    |> Result.andThen (Item.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) invalidTestProcess)
-                                    |> expectResultErrorContains "Seuls les procédés de catégorie `material` sont mobilisables comme matière"
-                        ]
-                    )
-                , suiteFromResult "updateItemCustomName"
-                    -- setup
-                    fixtures.sofaFabric
-                    -- tests
-                    (\testComponent ->
-                        [ test "should set a custom name to a component item" <|
-                            \() ->
-                                """ [ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
-                                    |> decodeJsonThen (Decode.list Item.decode)
-                                        (Item.updateItemCustomName ( testComponent, 0 ) "My custom component" >> Ok)
-                                    |> Result.map
-                                        (\items ->
-                                            items
-                                                |> LE.getAt 0
-                                                |> Maybe.andThen .custom
-                                                |> Maybe.andThen .name
-                                        )
-                                    |> Result.map (Expect.equal (Just "My custom component"))
-                                    |> TestUtils.resultToExpectation
-                        , test "should trim a custom item name when serializing it" <|
-                            \() ->
-                                """ [ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
-                                    |> decodeJsonThen (Decode.list Item.decode)
-                                        (Item.updateItemCustomName ( testComponent, 0 ) " My custom component " >> Ok)
-                                    |> Result.map (Encode.list Item.encode >> Encode.encode 0)
-                                    |> Result.andThen (decodeJson (Decode.list Item.decode))
-                                    |> Result.map
-                                        (\items ->
-                                            items
-                                                |> LE.getAt 0
-                                                |> Maybe.andThen .custom
-                                                |> Maybe.andThen .name
-                                        )
-                                    |> Result.map (Expect.equal (Just "My custom component"))
-                                    |> TestUtils.resultToExpectation
-                        ]
-                    )
-                , describe "validate"
-                    [ test "should reject a non-positive quantity" <|
+                        |> decodeJsonThen Item.decode (Item.toString db)
+                        |> Result.map
+                            (Expect.equal "1 Custom new component [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
+                        |> TestUtils.resultToExpectation
+            , suiteFromResult2 "removeElement"
+                -- setup
+                fixtures.sofaFabric
+                fixtures.steel
+                -- tests
+                (\testComponent material ->
+                    [ test "should remove an item element" <|
                         \() ->
-                            Item.createItem Nothing
-                                |> (\item -> { item | quantity = Item.quantityFromInt 0 })
-                                |> Item.validate db.components
-                                |> expectResultErrorContains "La quantité doit être un nombre entier positif"
-                    , test "should reject an item referencing a missing component" <|
-                        \() ->
-                            Component.idFromString "64fa65b3-c2df-4fd0-958b-83965bd6aa09"
-                                |> Result.map (\badId -> Item.createItem (Just badId))
-                                |> Result.andThen (Item.validate db.components)
-                                |> expectResultErrorContains "Aucun composant avec id="
+                            """[ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
+                                |> decodeJsonThen (Decode.list Item.decode)
+                                    (Item.addElement ( testComponent, 0 ) material
+                                        >> Result.map (Item.removeElement ( ( testComponent, 0 ), 1 ))
+                                    )
+                                |> Result.map
+                                    (\items ->
+                                        items
+                                            -- get the first component item
+                                            |> LE.getAt 0
+                                            -- access its custom property
+                                            |> Maybe.andThen .custom
+                                            -- get custom elements length
+                                            |> Maybe.map (.elements >> List.length)
+                                    )
+                                |> Result.map (Expect.equal (Just 2))
+                                |> TestUtils.resultToExpectation
                     ]
+                )
+            , suiteFromResult2 "removeElementTransform"
+                fixtures.chairBack
+                fixtures.injectionMoulding
+                -- tests
+                (\testComponent testProcess ->
+                    [ test "should remove an element transform" <|
+                        \() ->
+                            chair
+                                |> Result.andThen (Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing testProcess)
+                                |> Result.map (Item.removeElementTransform ( ( testComponent, 1 ), 0 ) 0)
+                                |> Result.map (LE.getAt 1)
+                                |> Result.map
+                                    (Expect.equal
+                                        (Just
+                                            { custom = Nothing
+                                            , id = testComponent.id
+                                            , quantity = Item.quantityFromInt 1
+                                            , unitMass = Nothing
+                                            }
+                                        )
+                                    )
+                                |> TestUtils.resultToExpectation
+                    ]
+                )
+            , suiteFromResult3 "setElementMaterial"
+                -- setup
+                fixtures.chairBack
+                fixtures.steel
+                fixtures.injectionMoulding
+                -- tests
+                (\testComponent validTestProcess invalidTestProcess ->
+                    [ test "should set a valid element material" <|
+                        \() ->
+                            chair
+                                |> Result.andThen (Item.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) validTestProcess)
+                                |> Result.map
+                                    (\items ->
+                                        items
+                                            -- get second component item
+                                            |> LE.getAt 1
+                                            -- access its custom property
+                                            |> Maybe.andThen .custom
+                                            -- access the first element
+                                            |> Maybe.andThen (.elements >> LE.getAt 0)
+                                            -- and its material process id
+                                            |> Maybe.map (.material >> .id)
+                                    )
+                                |> Result.map
+                                    -- it should be equal to the one we swapped in
+                                    (Expect.equal (Just validTestProcess.id))
+                                |> TestUtils.resultToExpectation
+                    , test "should reject an invalid element material" <|
+                        \() ->
+                            chair
+                                |> Result.andThen (Item.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) invalidTestProcess)
+                                |> expectResultErrorContains "Seuls les procédés de catégorie `material` sont mobilisables comme matière"
+                    ]
+                )
+            , suiteFromResult "updateItemCustomName"
+                -- setup
+                fixtures.sofaFabric
+                -- tests
+                (\testComponent ->
+                    [ test "should set a custom name to a component item" <|
+                        \() ->
+                            """ [ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
+                                |> decodeJsonThen (Decode.list Item.decode)
+                                    (Item.updateItemCustomName ( testComponent, 0 ) "My custom component" >> Ok)
+                                |> Result.map
+                                    (\items ->
+                                        items
+                                            |> LE.getAt 0
+                                            |> Maybe.andThen .custom
+                                            |> Maybe.andThen .name
+                                    )
+                                |> Result.map (Expect.equal (Just "My custom component"))
+                                |> TestUtils.resultToExpectation
+                    , test "should trim a custom item name when serializing it" <|
+                        \() ->
+                            """ [ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
+                                |> decodeJsonThen (Decode.list Item.decode)
+                                    (Item.updateItemCustomName ( testComponent, 0 ) " My custom component " >> Ok)
+                                |> Result.map (Encode.list Item.encode >> Encode.encode 0)
+                                |> Result.andThen (decodeJson (Decode.list Item.decode))
+                                |> Result.map
+                                    (\items ->
+                                        items
+                                            |> LE.getAt 0
+                                            |> Maybe.andThen .custom
+                                            |> Maybe.andThen .name
+                                    )
+                                |> Result.map (Expect.equal (Just "My custom component"))
+                                |> TestUtils.resultToExpectation
+                    ]
+                )
+            , describe "validate"
+                [ test "should reject a non-positive quantity" <|
+                    \() ->
+                        Item.createItem Nothing
+                            |> (\item -> { item | quantity = Item.quantityFromInt 0 })
+                            |> Item.validate db.components
+                            |> expectResultErrorContains "La quantité doit être un nombre entier positif"
+                , test "should reject an item referencing a missing component" <|
+                    \() ->
+                        Component.idFromString "64fa65b3-c2df-4fd0-958b-83965bd6aa09"
+                            |> Result.map (\badId -> Item.createItem (Just badId))
+                            |> Result.andThen (Item.validate db.components)
+                            |> expectResultErrorContains "Aucun composant avec id="
                 ]
-            )
+            ]
         ]
 
 
