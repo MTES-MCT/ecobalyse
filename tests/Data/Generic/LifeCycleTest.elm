@@ -1639,7 +1639,7 @@ suite =
                         \() ->
                             -- note: using wood as an example, which is not tagged as transported_cooled
                             fixtures.wood
-                                |> Result.map
+                                |> Result.andThen
                                     (\woodProcess ->
                                         let
                                             testSpecificReqs =
@@ -1650,11 +1650,8 @@ suite =
                                         in
                                         """{"components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]}"""
                                             |> decodeJsonThen (Query.decode db.processes) (LifeCycle.compute testSpecificReqs)
-                                            |> Result.map (.transports >> .toAssembly >> .roadCooled >> Length.inKilometers)
-                                            |> Result.withDefault 0
-                                            |> Expect.greaterThan 0
                                     )
-                                |> TestUtils.resultToExpectation
+                                |> TestUtils.expectOk (.transports >> .toAssembly >> .roadCooled >> Length.inKilometers >> Expect.greaterThan 0)
                     , test "should not cool pre-assembly transport through the cooling option for a non-tagged material" <|
                         \() ->
                             """{
