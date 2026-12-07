@@ -1,4 +1,4 @@
-module Data.Component.ProductCategory exposing
+module Data.Generic.ProductCategory exposing
     ( Id
     , ProductCategory
     , decodeId
@@ -14,7 +14,7 @@ module Data.Component.ProductCategory exposing
 
 import Data.Common.DecodeUtils as DU
 import Data.Common.EncodeUtils as EU
-import Data.Component.Consumption as Consumption exposing (Consumption)
+import Data.Generic.Consumption as Consumption exposing (Consumption)
 import Data.Process as Process
 import Data.Sector as Sector
 import Data.Split as Split exposing (Split)
