@@ -9765,7 +9765,7 @@
   {
     "activityCreationType": "from_scratch",
     "alias": "detergent-use-per-cycle",
-    "comment": "Detergent, household, use during life cycle, for g/cycle and 2500 cycles",
+    "comment": "Detergent, household, use during life cycle, for 1g/cycle and 2500 cycles",
     "database": "BAFU 2025v2",
     "exchanges": [
       { "amount": 2.5, "name": "Soap, at plant {RER} U" }
