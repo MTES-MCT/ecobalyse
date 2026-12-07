@@ -974,27 +974,29 @@ suite =
                             |> expectResultErrorContains "Procédé introuvable par id"
                 ]
             , describe "computeAssemblyImpacts"
-                [ suiteFromResult "should keep product mass unchanged when no assembly operations are defined"
-                    ("""{ "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }] }"""
-                        |> decodeAndComputeQueryThen requirements
-                        |> Result.map
-                            (\lifeCycle ->
-                                ( Results.extractMass lifeCycle.production
-                                    |> Mass.inKilograms
-                                , Mass.inKilograms lifeCycle.productMass
-                                , lifeCycle.assembly |> Results.extractImpacts |> GTU.getEcsImpact
-                                )
-                            )
-                    )
-                    (\( productionMass, productMass, assemblyImpact ) ->
-                        [ test "should keep product mass unchanged" <|
-                            \() ->
-                                expectFloatMostlyEqual productionMass productMass
-                        , test "should keep assembly impacts unchanged" <|
-                            \() ->
-                                expectFloatMostlyEqual assemblyImpact 0
-                        ]
-                    )
+                [ let
+                    createLifecycle () =
+                        """{ "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }] }"""
+                            |> decodeAndComputeQueryThen requirements
+                            |> TestUtils.orCrash "createLifecycle"
+                  in
+                  describe "should keep product mass unchanged when no assembly operations are defined"
+                    [ test "should keep product mass unchanged" <|
+                        \() ->
+                            let
+                                lifecycle =
+                                    createLifecycle ()
+                            in
+                            Results.extractMass lifecycle.production
+                                |> Mass.inKilograms
+                                |> expectFloatMostlyEqual (Mass.inKilograms lifecycle.productMass)
+                    , test "should keep assembly impacts unchanged" <|
+                        \() ->
+                            (createLifecycle ()).assembly
+                                |> Results.extractImpacts
+                                |> GTU.getEcsImpact
+                                |> expectFloatMostlyEqual 0
+                    ]
                 , test "should apply category default assembly operations when computing results" <|
                     \() ->
                         GTU.findProductCategoryByLabel requirements "VAEs de moins de 100kg"
