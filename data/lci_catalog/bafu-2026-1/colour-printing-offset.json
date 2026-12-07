@@ -1,0 +1,15 @@
+{
+  "activityName": "Printing colour, offset, 47.5% solvent, at plant {RER} U",
+  "categories": ["material", "material_type:other"],
+  "displayName": "Couleur d'impression",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "52660638-e77e-4599-81dd-2bc7dd56ba24",
+  "metadata": [
+    { "id": "e0d50ebd-2a72-491f-b47c-0e90996ed4fa", "scopes": ["object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

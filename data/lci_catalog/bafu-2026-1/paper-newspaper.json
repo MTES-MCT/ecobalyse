@@ -1,0 +1,15 @@
+{
+  "activityName": "Paper, newsprint, 0% DIP, at plant {RER} U",
+  "categories": ["material", "material_type:containerboard"],
+  "displayName": "Papier, pour journal",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "2eab927a-f220-407b-b7f9-88190f0f0d65",
+  "metadata": [
+    { "id": "71fa5ef2-db27-4e23-866e-3de8857dd12c", "scopes": ["object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}
