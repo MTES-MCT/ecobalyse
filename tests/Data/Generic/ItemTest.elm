@@ -56,8 +56,8 @@ suite =
                 (\testComponent validMaterial invalidMaterial ->
                     [ test "should add a new element using a valid material" <|
                         \() ->
-                            chair
-                                |> Result.andThen (Item.addElement ( testComponent, 1 ) validMaterial)
+                            chair ()
+                                |> Item.addElement ( testComponent, 1 ) validMaterial
                                 |> TestUtils.expectOk
                                     (\items ->
                                         items
@@ -74,8 +74,8 @@ suite =
                                     )
                     , test "should not overwrite the item name when adding an element" <|
                         \() ->
-                            chair
-                                |> Result.andThen (Item.addElement ( testComponent, 1 ) validMaterial)
+                            chair ()
+                                |> Item.addElement ( testComponent, 1 ) validMaterial
                                 |> Result.map (LE.getAt 1 >> Maybe.andThen .custom >> Maybe.andThen .name)
                                 |> TestUtils.expectOk (Expect.equal Nothing)
                     , test "should preserve an existing custom name when adding an element" <|
@@ -94,8 +94,8 @@ suite =
                                 |> TestUtils.expectOk (Expect.equal validMaterial.displayName)
                     , test "should reject an invalid element material" <|
                         \() ->
-                            chair
-                                |> Result.andThen (Item.addElement ( testComponent, 1 ) invalidMaterial)
+                            chair ()
+                                |> Item.addElement ( testComponent, 1 ) invalidMaterial
                                 |> expectResultErrorContains "L'ajout d'un élément ne peut se faire qu'à partir d'un procédé matière"
                     ]
                 )
@@ -108,8 +108,8 @@ suite =
                 (\testComponent validTransformProcess invalidTransformProcess ->
                     [ test "should add a valid transformation process to a component element" <|
                         \() ->
-                            chair
-                                |> Result.andThen (Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing validTransformProcess)
+                            chair ()
+                                |> Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing validTransformProcess
                                 |> Result.map
                                     (\items ->
                                         items
@@ -125,8 +125,8 @@ suite =
                                 |> TestUtils.expectOk (Expect.equal (Just [ Component.nonLocalizedProcess validTransformProcess.id ]))
                     , test "should reject an invalid transformation process" <|
                         \() ->
-                            chair
-                                |> Result.andThen (Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing invalidTransformProcess)
+                            chair ()
+                                |> Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing invalidTransformProcess
                                 |> expectResultErrorContains "Seuls les procédés de catégorie `transformation` sont mobilisables comme procédés de transformation"
                     ]
                 )
@@ -451,8 +451,8 @@ suite =
                 (\testComponent testProcess ->
                     [ test "should remove an element transform" <|
                         \() ->
-                            chair
-                                |> Result.andThen (Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing testProcess)
+                            chair ()
+                                |> Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing testProcess
                                 |> Result.map (Item.removeElementTransform ( ( testComponent, 1 ), 0 ) 0)
                                 |> Result.map (LE.getAt 1)
                                 |> TestUtils.expectOk
@@ -476,8 +476,8 @@ suite =
                 (\testComponent validTestProcess invalidTestProcess ->
                     [ test "should set a valid element material" <|
                         \() ->
-                            chair
-                                |> Result.andThen (Item.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) validTestProcess)
+                            chair ()
+                                |> Item.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) validTestProcess
                                 |> TestUtils.expectOk
                                     (\items ->
                                         items
@@ -494,8 +494,8 @@ suite =
                                     )
                     , test "should reject an invalid element material" <|
                         \() ->
-                            chair
-                                |> Result.andThen (Item.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) invalidTestProcess)
+                            chair ()
+                                |> Item.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) invalidTestProcess
                                 |> expectResultErrorContains "Seuls les procédés de catégorie `material` sont mobilisables comme matière"
                     ]
                 )

@@ -411,8 +411,8 @@ suite =
             , describe "compute"
                 [ test "should compute results from decoded component items" <|
                     \() ->
-                        chair
-                            |> Result.andThen (computeItemsWithRequirements requirements)
+                        chair ()
+                            |> computeItemsWithRequirements requirements
                             |> Result.map (.production >> GTU.extractEcsImpact)
                             |> TestUtils.expectResultMostlyEqual 276.8147824
                 , test "should compute results from decoded component items with custom component elements" <|
@@ -437,114 +437,110 @@ suite =
                             |> decodeJsonThen (Decode.list Item.decode) (computeItemsWithRequirements requirements)
                             |> Result.map (.production >> GTU.extractEcsImpact)
                             |> TestUtils.expectResultMostlyEqual 282.4819824
-                , suiteFromResult "distribution impacts"
-                    -- setup
-                    chair
-                    -- tests
-                    (\chairItems ->
-                        let
-                            requirementsDb =
-                                requirements.db
-                        in
-                        [ suiteFromResult "when no default distribution process is available"
-                            -- setup
-                            (chairItems
-                                |> computeItemsWithRequirements
-                                    { requirements
+                , describe "distribution impacts"
+                    (let
+                        requirementsDb =
+                            requirements.db
+                     in
+                     [ suiteFromResult "when no default distribution process is available"
+                        -- setup
+                        (chair ()
+                            |> computeItemsWithRequirements
+                                { requirements
+                                    | db =
+                                        { requirementsDb
+                                            | processes =
+                                                requirementsDb.processes
+                                                    -- Filter out all distribution processes so we can test a fallback
+                                                    |> LE.removeWhen (.categories >> List.member Category.Distribution)
+                                        }
+                                }
+                        )
+                        -- tests
+                        (\lifeCycle ->
+                            [ test "should compute volume" <|
+                                \() ->
+                                    lifeCycle.distribution.volume
+                                        |> Volume.inCubicMeters
+                                        |> Expect.greaterThan 0
+                            , test "should expose no process" <|
+                                \() ->
+                                    lifeCycle.distribution.process
+                                        |> Expect.equal Nothing
+                            , test "should compute empty impacts" <|
+                                \() ->
+                                    lifeCycle.distribution.impacts
+                                        |> Expect.equal ImpactSet.empty
+                            ]
+                        )
+                     , suiteFromResult "when an explicit distribution process is specified"
+                        -- setup
+                        (requirementsDb.processes
+                            |> List.head
+                            |> Result.fromMaybe "no processes available"
+                            |> Result.map
+                                (\randomProcess ->
+                                    let
+                                        -- update a random process to be our test distribution one
+                                        testDistributionProcess =
+                                            { randomProcess
+                                                | categories = [ Category.Distribution ]
+                                                , sectors = [ requirements.sector ]
+                                                , unit = Process.CubicMeter
+                                            }
+                                    in
+                                    ( testDistributionProcess
+                                    , { requirements
                                         | db =
                                             { requirementsDb
-                                                | processes =
-                                                    requirementsDb.processes
-                                                        -- Filter out all distribution processes so we can test a fallback
-                                                        |> LE.removeWhen (.categories >> List.member Category.Distribution)
+                                                | processes = testDistributionProcess :: requirementsDb.processes
                                             }
-                                    }
-                            )
-                            -- tests
-                            (\lifeCycle ->
-                                [ test "should compute volume" <|
-                                    \() ->
-                                        lifeCycle.distribution.volume
-                                            |> Volume.inCubicMeters
-                                            |> Expect.greaterThan 0
-                                , test "should expose no process" <|
-                                    \() ->
-                                        lifeCycle.distribution.process
-                                            |> Expect.equal Nothing
-                                , test "should compute empty impacts" <|
-                                    \() ->
-                                        lifeCycle.distribution.impacts
-                                            |> Expect.equal ImpactSet.empty
-                                ]
-                            )
-                        , suiteFromResult "when an explicit distribution process is specified"
-                            -- setup
-                            (requirementsDb.processes
-                                |> List.head
-                                |> Result.fromMaybe "no processes available"
-                                |> Result.map
-                                    (\randomProcess ->
-                                        let
-                                            -- update a random process to be our test distribution one
-                                            testDistributionProcess =
-                                                { randomProcess
-                                                    | categories = [ Category.Distribution ]
-                                                    , sectors = [ requirements.sector ]
-                                                    , unit = Process.CubicMeter
-                                                }
-                                        in
-                                        ( testDistributionProcess
-                                        , { requirements
-                                            | db =
-                                                { requirementsDb
-                                                    | processes = testDistributionProcess :: requirementsDb.processes
-                                                }
-                                          }
-                                        )
+                                      }
                                     )
-                            )
-                            -- tests
-                            (\( testDistributionProcess, testRequirements ) ->
-                                [ suiteFromResult "distribution result tests"
-                                    (empty
-                                        |> Query.setItems chairItems
-                                        |> Query.updateDistribution (Just testDistributionProcess.id)
-                                        |> LifeCycle.compute testRequirements
-                                        |> Result.map .distribution
-                                    )
-                                    (\distribution ->
-                                        [ test "should compute volume" <|
-                                            \() ->
-                                                distribution.volume
-                                                    |> Volume.inCubicMeters
-                                                    |> Expect.greaterThan 0
-                                        , test "should expose the process" <|
-                                            \() ->
-                                                distribution.process
-                                                    |> Expect.equal (Just testDistributionProcess)
-                                        , test "should compute non-empty impacts" <|
-                                            \() ->
-                                                distribution.impacts
-                                                    |> ImpactSet.getImpact Definition.Ecs
-                                                    |> Impact.toFloat
-                                                    |> Expect.greaterThan 0
-                                        ]
-                                    )
-                                ]
-                            )
-                        , test "should propagate the error for an unknown explicit distribution process" <|
-                            \() ->
-                                let
-                                    -- Non-existing distribution process id
-                                    missingDistributionId =
-                                        GTU.nonExistentProcessId ()
-                                in
-                                empty
-                                    |> Query.setItems chairItems
-                                    |> Query.updateDistribution (Just missingDistributionId)
-                                    |> LifeCycle.compute requirements
-                                    |> expectResultErrorContains "Procédé introuvable par id"
-                        ]
+                                )
+                        )
+                        -- tests
+                        (\( testDistributionProcess, testRequirements ) ->
+                            [ suiteFromResult "distribution result tests"
+                                (empty
+                                    |> Query.setItems (chair ())
+                                    |> Query.updateDistribution (Just testDistributionProcess.id)
+                                    |> LifeCycle.compute testRequirements
+                                    |> Result.map .distribution
+                                )
+                                (\distribution ->
+                                    [ test "should compute volume" <|
+                                        \() ->
+                                            distribution.volume
+                                                |> Volume.inCubicMeters
+                                                |> Expect.greaterThan 0
+                                    , test "should expose the process" <|
+                                        \() ->
+                                            distribution.process
+                                                |> Expect.equal (Just testDistributionProcess)
+                                    , test "should compute non-empty impacts" <|
+                                        \() ->
+                                            distribution.impacts
+                                                |> ImpactSet.getImpact Definition.Ecs
+                                                |> Impact.toFloat
+                                                |> Expect.greaterThan 0
+                                    ]
+                                )
+                            ]
+                        )
+                     , test "should propagate the error for an unknown explicit distribution process" <|
+                        \() ->
+                            let
+                                -- Non-existing distribution process id
+                                missingDistributionId =
+                                    GTU.nonExistentProcessId ()
+                            in
+                            empty
+                                |> Query.setItems (chair ())
+                                |> Query.updateDistribution (Just missingDistributionId)
+                                |> LifeCycle.compute requirements
+                                |> expectResultErrorContains "Procédé introuvable par id"
+                     ]
                     )
                 , suiteFromResult3 "should apply dead stock after assembly losses"
                     -- fixtures
@@ -1781,8 +1777,8 @@ suite =
                 ]
             , suiteFromResult "getEndOfLifeDetailedImpacts"
                 -- setup
-                (chair
-                    |> Result.andThen (computeItemsWithRequirements requirements)
+                (chair ()
+                    |> computeItemsWithRequirements requirements
                     |> Result.map
                         (\lifeCycle ->
                             lifeCycle
@@ -1923,7 +1919,7 @@ suite =
                     ]
                 )
             , suiteFromResult2 "useProcessAmount"
-                (chair |> Result.andThen (computeItemsWithRequirements requirements))
+                (computeItemsWithRequirements requirements (chair ()))
                 fixtures.lowVoltageElec
                 (\lifeCycle lowVoltageElecProcess ->
                     let

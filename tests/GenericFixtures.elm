@@ -26,14 +26,15 @@ type alias Fixtures =
     }
 
 
-chair : Result String (List Item)
-chair =
-    decodeJson (Decode.list Item.decode) <|
-        """ [ { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 4 }
+chair : () -> List Item
+chair () =
+    """ [ { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 4 }
             , { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 }
             , { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
             ]
         """
+        |> decodeJson (Decode.list Item.decode)
+        |> TestUtils.orCrash "chair"
 
 
 findComponentById : Db -> String -> Result String Component
