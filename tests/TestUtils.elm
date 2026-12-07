@@ -180,7 +180,7 @@ expectOk expected result =
             expected value
 
         Err error ->
-            Expect.fail error
+            Expect.fail <| "Expected Ok, but got Err: " ++ error
 
 
 expectResultErrorContains : String -> Result String a -> Expectation

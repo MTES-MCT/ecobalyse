@@ -437,7 +437,7 @@ computeElementResults requirements transportOptions =
                     |> Result.andThen
                         (\initialAmount ->
                             material.process
-                                |> computeMaterialResults initialAmount
+                                |> computeMaterialResults requirements initialAmount
                                 |> applyTransforms requirements
                                     -- pre-assembly transport cooling is always driven automatically by the material
                                     -- process, and bypasses any user-provided transportOptions.cooling option
@@ -547,8 +547,8 @@ computeItemResults requirements transportOptions assemblyQtyVariationRatios { cu
             )
 
 
-computeMaterialResults : Amount -> Process -> Results
-computeMaterialResults amount process =
+computeMaterialResults : Requirements db -> Amount -> Process -> Results
+computeMaterialResults { config, sector } amount process =
     let
         impacts =
             -- Note: materials impacts embed energy ones
@@ -558,6 +558,11 @@ computeMaterialResults amount process =
         complementImpacts =
             process.metadata
                 |> Maybe.andThen .complements
+                |> Maybe.map
+                    (config.enabledComplements
+                        |> Config.enabledComplementsFor sector
+                        |> Complement.applyEnabled
+                    )
                 |> Maybe.map (applyComplementsResultsImpacts amount ImpactSet.empty)
                 |> Maybe.withDefault Complement.emptyComplementsResultsImpacts
 
