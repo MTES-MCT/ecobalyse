@@ -36545,7 +36545,7 @@
   {
     "activityName": "Paper, newsprint, 0% DIP, at plant {RER} U",
     "alias": null,
-    "categories": ["material", "material_type:paper"],
+    "categories": ["material", "material_type:containerboard"],
     "comment": "Translated name: Zeitungsdruckpapier, 0% DIP, ab Werk\nIncluded processes: This module includes the European production of newsprint paper without the use of deinked pulp (waste paper) - including transports to paper mill, wood handling, mechanical pulping and bleaching, paper production, energy production on-site and internal waste water treatment.; Geography: Data from a finnish database and from several European newsprint producers used as European average data.\nRemark: na;\nUUID: 1ae6c1a0-2fa6-3d7d-9ac8-af78e3a34e74 This inventory is part of the BAFU:2025 database. Its use is permitted under the database s terms and conditions.; Geography: Data from a finnish database and from several European newsprint producers used as European average data.\nTechnology: Average of present used technology\nTime period: <null>\nVersion: 2023\nEnergy values: Undefined\nProduction volume: Total European production in 2000: 10572 kt (CEPI statistics)\nLocal category: paper+ board\nLocal subcategory: graphic paper\nSource file: process_1ae6c1a0-2fa6-3d7d-9ac8-af78e3a34e74.xml",
     "displayName": "Papier, pour journal",
     "elecKwh": 0,
@@ -36565,7 +36565,7 @@
   {
     "activityName": "Paper, woodcontaining, LWC, at plant {RER} U",
     "alias": null,
-    "categories": ["material", "material_type:paper"],
+    "categories": ["material", "material_type:containerboard"],
     "comment": "Translated name: Papier, holzhaltig, LWC, ab Werk\nIncluded processes: This module includes the European production of LWC paper - including transports to paper mill, wood handling, mechanical pulping and bleaching, deinking of waste paper, paper production, energy production on-site and internal waste water treatment. Not included is the transport of waste paper to the mill, as this is already included in the used waste paper datasets.; Geography: Data from several European LWC paper producers used as European average data.\nRemark: na;\nUUID: 4ea96e9b-24e8-3e69-ace9-76ca6217c059 This inventory is part of the BAFU:2025 database. Its use is permitted under the database s terms and conditions.; Geography: Data from several European LWC paper producers used as European average data.\nTechnology: Average of present used technology\nTime period: <null>\nVersion: 2023\nEnergy values: Undefined\nProduction volume: Total European production in 2000: 9'043 kt (CEPI statistics)\nLocal category: paper+ board\nLocal subcategory: graphic paper\nSource file: process_4ea96e9b-24e8-3e69-ace9-76ca6217c059.xml",
     "displayName": "Papier couché léger",
     "elecKwh": 0,
@@ -36585,7 +36585,7 @@
   {
     "activityName": "Paper, woodfree, uncoated, at regional storage {RER} U",
     "alias": null,
-    "categories": ["material", "material_type:paper"],
+    "categories": ["material", "material_type:containerboard"],
     "comment": "Translated name: Papier, holzfrei, ungestrichen, ab Regionallager\nIncluded processes: This module includes the transport from the production site to a central distribution site within average Europe for the domestic and the foreign uncoated fine paper consumed in average Europe.; Geography: Deliveries within Europe according to CEPI statistics.\nRemark: na;\nUUID: 9235f765-2c0e-3fc9-afb2-3423071eef4f This inventory is part of the BAFU:2025 database. Its use is permitted under the database s terms and conditions.; Geography: Deliveries within Europe according to CEPI statistics.\nTechnology: Average situation\nTime period: <null>\nVersion: 2023\nEnergy values: Undefined\nPercent representativeness: 100\nProduction volume: Total European consumption 2000: 9'793 kt (CEPI statistics)\nLocal category: paper+ board\nLocal subcategory: graphic paper\nSource file: process_9235f765-2c0e-3fc9-afb2-3423071eef4f.xml",
     "displayName": "Papier, 100% pâte de cellulose",
     "elecKwh": 0,
