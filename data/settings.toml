@@ -1,10 +1,9 @@
 [default]
-ENV_NAME = "default" # Do not override this value, it’s used by the unit tests
+ENV_NAME = "default"  # Do not override this value, it’s used by the unit tests
 LOG_LEVEL = "INFO"
 
 FRONTEND_DATA_DIR = "../public/data"
 EXPORT_DIR = "./export"
-
 
 PROCESSES_LEGACY_IMPACTS_FILE = "processes_legacy_impacts.json"
 PROCESSES_LEGACY_IMPACTS_FULL_FILE = "processes_legacy_impacts_full.json"
@@ -16,8 +15,7 @@ PROCESSES_MERGED_ECS_FILE = "processes.json"
 COMPARED_IMPACTS_FILE = "compared_impacts.csv"
 IMPACTS_FILE = "impacts.json"
 # number of significant digits kept during json serialization
-NUMBER_PRECISION = 4 # Set to 4 because at 5 some diff exist between MacOS and Linux machines
-
+NUMBER_PRECISION = 4  # Set to 4 because at 5 some diff exist between MacOS and Linux machines
 
 [default.dbfiles]
 # Method
@@ -41,13 +39,17 @@ WOOL_MD5 = "246b8ec57389086829bce58a689e7904"
 # BAFU
 BAFU = "bafu-2025-2.csv.zip"
 BAFU_MD5 = "b5d178b8e063ee618606c934862cacd3"
+# "BAFU:2026 Version 1 - ecoSpold1" downloaded from https://nexus.openlca.org
+# on Dec. 2nd 2026
+BAFU_ECOSPOLD = "bafu-2026-v1.zip"
+BAFU_ECOSPOLD_MD5 = "c3f0527c9a6954766b63660bd0dc3425"
 
 # Food
-AGRIBALYSE = "AGB32_final.CSV.zip"                           # Agribalyse 3.2
+AGRIBALYSE = "AGB32_final.CSV.zip"  # Agribalyse 3.2
 AGRIBALYSE_MD5 = "044fdeb632e6e38711ef05a0ae596c55"
 PASTOECO = "pastoeco.2.CSV.zip"
 PASTOECO_MD5 = "a561b9b5ee4005594034702ae487fb25"
-GINKO = "ginko2025.2.csv.zip" # additional organic processes
+GINKO = "ginko2025.2.csv.zip"  # additional organic processes
 GINKO_MD5 = "a3ca278dd3247183e6ab5773751a7331"
 CTCPA = "Export emballages_PACK AGB_CTCPA.CSV.zip"
 CTCPA_MD5 = "65952e7823b77d4bf03dd068d829cfe2"
@@ -58,6 +60,7 @@ WFLDB_MD5 = "f619341f47c971b0d53ad28bd985fade"
 METHOD = "Environmental Footprint 3.1 (adapted)"
 AGRIBALYSE = "Agribalyse 3.2"
 BAFU = "BAFU 2025v2"
+BAFU_ECOSPOLD = "BAFU 2026v1"
 BIOSPHERE = "biosphere3"
 ECOINVENT = "Ecoinvent 3.9.1"
 PROJECT = "ecobalyse"
@@ -83,13 +86,12 @@ MATERIALS_FILE = "materials.json"
 DIRNAME = "veli"
 
 [testing]
-ENV_NAME = "testing" # Do not override this value, it's used by the unit tests
+ENV_NAME = "testing"  # Do not override this value, it's used by the unit tests
 
 [testing.bw]
 METHOD = "Environmental Footprint 3.1 (adapted)"
 BIOSPHERE = "ecoinvent-3.9.1-biosphere"
 PROJECT = "forwast"
-
 
 [testing.scopes.food]
 DIRNAME = "food"
@@ -100,7 +102,6 @@ ECOSYSTEMIC_FACTORS_FILE = "ecosystemic_factors.csv"
 TAXONOMY_WITH_ALIASES_FILE = "taxonomy_with_aliases.json"
 GRAZED_GRASS_PERMANENT_KEY = "grazed-grass-permanent-2025"
 GRAZED_GRASS_TEMPORARY_KEY = "grazed-grass-temporary-2025"
-
 
 [testing.scopes.textile]
 DIRNAME = "textile"
