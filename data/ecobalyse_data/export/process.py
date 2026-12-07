@@ -1,14 +1,9 @@
 from pathlib import Path
 
-from common import (
-    get_normalization_weighting_factors,
-)
 from common.export import (
     display_changes_from_json,
     export_processes_to_dir,
 )
-from common.impacts import IMPACTS_JSON, main_method
-from common.impacts import impacts as impacts_py
 from ecobalyse_data.computation import compute_processes_for_activities
 from ecobalyse_data.logging import logger
 from models.process import Process, Scope
@@ -24,15 +19,7 @@ def activities_to_processes(
     merge: bool = False,
     scopes: list[Scope] | None = None,
 ):
-    factors = get_normalization_weighting_factors(IMPACTS_JSON)
-
-    processes: list[Process] = compute_processes_for_activities(
-        activities,
-        main_method,
-        impacts_py,
-        IMPACTS_JSON,
-        factors,
-    )
+    processes: list[Process] = compute_processes_for_activities(activities)
 
     # Convert objects to dicts
     dumped_processes = [

@@ -9,11 +9,6 @@ import orjson
 import typer
 from bw2data.project import projects
 
-from common import (
-    get_normalization_weighting_factors,
-)
-from common.impacts import IMPACTS_JSON, main_method
-from common.impacts import impacts as impacts_py
 from config import settings
 from ecobalyse_data.computation import compute_process_for_bw_activity
 from ecobalyse_data.logging import logger
@@ -89,15 +84,13 @@ def main(
 
     nb_processes = 0
 
-    factors = get_normalization_weighting_factors(IMPACTS_JSON)
-
     for database_name in databases:
         logger.info(f"-> Exploring DB '{database_name}'")
 
         db = bw2data.Database(database_name)  # ty:ignore[invalid-assignment]
 
         with Pool(cpu_count) as pool:
-            activities_parameters = []
+            activities = []
             nb_activity = 0
 
             logger.info(
@@ -113,33 +106,24 @@ def main(
                         and activity_name == activity.get("name")  # ty:ignore[unresolved-attribute]
                     )
                 ):
-                    activities_parameters.append(
-                        # Parameters of the `get_process_with_impacts` function
-                        (
-                            activity,
-                            main_method,
-                            impacts_py,
-                            IMPACTS_JSON,
-                            factors,
-                        )
-                    )
+                    activities.append(activity)
                     nb_activity += 1
 
             processes_with_impacts = []
             if multiprocessing:
-                processes_with_impacts = pool.starmap(
-                    compute_process_for_bw_activity, activities_parameters
+                processes_with_impacts = pool.map(
+                    compute_process_for_bw_activity, activities
                 )
                 processes_with_impacts = [
                     p.model_dump(by_alias=True, exclude={"bw_activity"})
                     for p in processes_with_impacts
                 ]
             else:
-                for activity_parameters in activities_parameters:
+                for activity in activities:
                     processes_with_impacts.append(
-                        compute_process_for_bw_activity(
-                            *activity_parameters
-                        ).model_dump(by_alias=True, exclude={"bw_activity"})
+                        compute_process_for_bw_activity(activity).model_dump(
+                            by_alias=True, exclude={"bw_activity"}
+                        )
                     )
 
             logger.info(

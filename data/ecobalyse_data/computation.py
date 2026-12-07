@@ -12,11 +12,11 @@ from bw2data.project import projects
 
 from common import (
     bytrigram,
-    calculate_aggregate,
-    correct_process_impacts,
     fix_unit,
     spproject,
 )
+from common.impacts import add_aggregated_impacts, finalize_impacts
+from common.impacts import impacts as impacts_py
 from config import settings
 from ecobalyse_data.bw.search import cached_search_one
 from ecobalyse_data.logging import logger
@@ -65,23 +65,11 @@ def check_duplicate_activities(activities: list[dict]) -> None:
         )
 
 
-def compute_process_for_bw_activity(
-    bw_activity,
-    main_method,
-    impacts_py,
-    impacts_json,
-    factors,
-) -> Process:
+def compute_process_for_bw_activity(bw_activity) -> Process:
     """Compute a process when we have only have a brightway activity (bw_activity),
     no eco_activity (an activity in lci_activity/*)"""
 
-    (computed_by, impacts) = compute_impacts(
-        bw_activity,
-        main_method,
-        impacts_py,
-        impacts_json,
-        factors,
-    )
+    (computed_by, impacts) = compute_impacts(bw_activity)
 
     process = activity_to_process_with_impacts(
         # Create a minimal eco_activity dict since we only have a bw_activity
@@ -99,14 +87,7 @@ def compute_process_for_bw_activity(
     return process
 
 
-def compute_process_for_activity(
-    eco_activity,
-    bw_activity,
-    main_method,
-    impacts_py,
-    impacts_json,
-    factors,
-) -> Process:
+def compute_process_for_activity(eco_activity, bw_activity) -> Process:
     """Compute a process when we have an ecobalyse activity (eco_activity in lci_activity/*) and a brightway activity (bw_activity)"""
     computed_by = None
     impacts = eco_activity.get("impacts")
@@ -124,16 +105,11 @@ def compute_process_for_activity(
     # Impacts are not hardcoded, we should compute them
     if not impacts:
         (computed_by, impacts) = compute_impacts(
-            bw_activity,
-            main_method,
-            impacts_py,
-            impacts_json,
-            factors,
-            demand_amount=demand_amount,
+            bw_activity, demand_amount=demand_amount
         )
     else:
         # Impacts are harcoded, we just need to compute the agregated impacts
-        impacts["ecs"] = calculate_aggregate("ecs", impacts, factors)
+        impacts = add_aggregated_impacts(impacts)
         computed_by = ComputedBy.hardcoded
 
     process = activity_to_process_with_impacts(
@@ -157,8 +133,6 @@ def _demand_amount_for(eco_activity, bw_activity):
 def compute_brightway_impacts_batch(
     bw_activities,
     demand_amounts,
-    main_method,
-    impacts_py,
     chunk_size: int = 50,
 ) -> dict:
     """Compute raw (uncorrected, no subimpacts, no aggregate) brightway impacts for many
@@ -198,13 +172,7 @@ def compute_brightway_impacts_batch(
     return out
 
 
-def compute_processes_for_activities(
-    activities: list[dict],
-    main_method,
-    impacts_py,
-    impacts_json,
-    factors,
-) -> list[Process]:
+def compute_processes_for_activities(activities: list[dict]) -> list[Process]:
     # Check for duplicate activities before processing
     check_duplicate_activities(activities)
 
@@ -233,8 +201,8 @@ def compute_processes_for_activities(
             )
 
         computation_parameters.append(
-            # Parameters of the `get_process_with_impacts` function
-            (eco_activity, bw_activity, main_method, impacts_py, impacts_json, factors)
+            # Parameters of the `compute_process_for_activity` function
+            (eco_activity, bw_activity)
         )
 
     # Batch all non-hardcoded BW computations through MultiLCA.
@@ -245,7 +213,7 @@ def compute_processes_for_activities(
     batch_acts = []
     batch_amts = []
     for idx, params in enumerate(computation_parameters):
-        eco_activity, bw_activity, _, _, _, _ = params
+        eco_activity, bw_activity = params
         if eco_activity.get("impacts"):
             continue  # hardcoded
         if not bw_activity:
@@ -259,29 +227,21 @@ def compute_processes_for_activities(
         logger.info(
             f"Computing brightway impacts in batch via MultiLCA ({len(batch_acts)} activities)"
         )
-        batched_raw = compute_brightway_impacts_batch(
-            batch_acts, batch_amts, main_method, impacts_py
-        )
+        batched_raw = compute_brightway_impacts_batch(batch_acts, batch_amts)
 
     batched_set = set(batch_indices)
-    corrections = {
-        k: v["correction"] for (k, v) in impacts_json.items() if "correction" in v
-    }
 
     for idx, parameters in enumerate(computation_parameters):
         if idx in batched_set:
-            eco_activity, bw_activity, _, _, _, _ = parameters
+            eco_activity, bw_activity = parameters
             raw = batched_raw.get(bw_activity["id"])
             if raw is None:
                 # Fallback to per-activity if batch lost it for any reason.
                 processes.append(compute_process_for_activity(*parameters))
                 continue
-            impacts = dict(raw)
-            correct_process_impacts(impacts, corrections)
-            impacts["ecs"] = calculate_aggregate("ecs", impacts, factors)
             process = activity_to_process_with_impacts(
                 eco_activity=eco_activity,
-                impacts=Impacts(impacts),
+                impacts=Impacts(finalize_impacts(dict(raw))),
                 computed_by=ComputedBy.brightway,
                 bw_activity=bw_activity,
             )
@@ -294,29 +254,13 @@ def compute_processes_for_activities(
 
 def compute_impacts(
     bw_activity,
-    main_method,
-    impacts_py,
-    impacts_json,
-    normalization_factors,
-    with_aggregated=True,
     demand_amount=None,
 ) -> tuple[ComputedBy | None, Impacts | None]:
     try:
         logger.debug(f"-> Getting impacts from BW for {bw_activity}")
-        impacts = compute_brightway_impacts(bw_activity, impacts_py, demand_amount)
+        impacts = compute_brightway_impacts(bw_activity, demand_amount)
 
-        computed_by = ComputedBy.brightway
-
-        corrections = {
-            k: v["correction"] for (k, v) in impacts_json.items() if "correction" in v
-        }
-        # This function directly mutate the impacts dicts…
-        correct_process_impacts(impacts, corrections)
-
-        if with_aggregated:
-            impacts["ecs"] = calculate_aggregate("ecs", impacts, normalization_factors)
-
-        return (computed_by, Impacts(impacts))
+        return (ComputedBy.brightway, Impacts(finalize_impacts(impacts)))
 
     except bw2calc.errors.BW2CalcError as e:
         logger.error(f"-> Impossible to compute impacts in Brightway for {bw_activity}")
@@ -324,7 +268,7 @@ def compute_impacts(
         return (None, None)
 
 
-def compute_brightway_impacts(activity, impacts_py, demand_amount=None):
+def compute_brightway_impacts(activity, demand_amount=None):
     results = {}
     # Some processes have negative production amounts (e.g., waste treatment processes that
     # consume 1 kg of waste rather than produce it). We need to get the sign of the production
@@ -345,7 +289,7 @@ def compute_brightway_impacts(activity, impacts_py, demand_amount=None):
     return results
 
 
-def compute_simapro_impacts(activity, method, impacts_py):
+def compute_simapro_impacts(activity, method):
     project, library = spproject(activity)
     name = (
         activity["name"]

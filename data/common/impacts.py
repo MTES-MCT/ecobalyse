@@ -11,12 +11,20 @@ import json
 
 from frozendict import deepfreeze
 
+from common import (
+    calculate_aggregate,
+    correct_process_impacts,
+    get_normalization_weighting_factors,
+)
 from config import DATA_ROOT_DIR, settings
 
 IMPACTS_FILE = DATA_ROOT_DIR / settings.frontend_data_dir / settings.impacts_file
 
 with open(IMPACTS_FILE) as f:
     IMPACTS_JSON = deepfreeze(json.load(f))
+
+# Normalization and weighting factors used to compute the aggregated impacts
+FACTORS = get_normalization_weighting_factors(IMPACTS_JSON)
 
 # Every exposed impact, in the JSON file order
 IMPACT_TRIGRAMS: tuple[str, ...] = tuple(IMPACTS_JSON)
@@ -124,3 +132,20 @@ impacts = {
         "Human toxicity, non-cancer - inorganics",
     ),
 }
+
+
+def add_aggregated_impacts(impacts: dict[str, float]) -> dict[str, float]:
+    """Add the aggregated impacts (`ecs`) to `impacts`, in place, and return it."""
+    for aggregate in AGGREGATED_IMPACTS:
+        impacts[aggregate] = calculate_aggregate(aggregate, impacts, FACTORS)
+    return impacts
+
+
+def finalize_impacts(raw_impacts: dict[str, float]) -> dict[str, float]:
+    """Turn the impacts computed by Brightway (with sub-impacts) into exposed ones.
+
+    Computes the corrected impacts from their sub-impacts (removing the latter),
+    then the aggregated ones. `raw_impacts` is mutated and returned.
+    """
+    correct_process_impacts(raw_impacts, CORRECTIONS)
+    return add_aggregated_impacts(raw_impacts)

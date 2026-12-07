@@ -8,13 +8,11 @@ import bw2data
 import typer
 from bw2data.project import projects
 
-from common import get_normalization_weighting_factors
 from common.export import (
     display_changes,
     display_changes_table,
     get_changes,
 )
-from common.impacts import IMPACTS_JSON, main_method
 from common.impacts import impacts as impacts_py
 from config import settings
 from ecobalyse_data.bw.analyzer import print_recursive_calculation
@@ -55,14 +53,7 @@ def lcia_impacts(
 
     activity = search_one(database_name, activity_name)
 
-    factors = get_normalization_weighting_factors(IMPACTS_JSON)
-    (computed_by, impacts) = compute_impacts(
-        activity,
-        main_method,
-        impacts_py,
-        IMPACTS_JSON,
-        factors,
-    )
+    (computed_by, impacts) = compute_impacts(activity)
 
     logger.info(impacts.model_dump(by_alias=True) if impacts else "No impacts")
 
@@ -101,10 +92,7 @@ def lcia_details(
 
     print_recursive_calculation(activity, method, max_level=3)
 
-    factors = get_normalization_weighting_factors(IMPACTS_JSON)
-    impacts = compute_process_for_bw_activity(
-        activity, main_method, impacts_py, IMPACTS_JSON, factors
-    ).model_dump(by_alias=True)
+    impacts = compute_process_for_bw_activity(activity).model_dump(by_alias=True)
 
     logger.info(impacts)
 
@@ -192,8 +180,6 @@ def compare_activity(
     Look for an activity in 2 different BW db and display the differences
     """
 
-    factors = get_normalization_weighting_factors(IMPACTS_JSON)
-
     first_activity = search_one(first_db, activity_name)
     second_activity = search_one(second_db, activity_name)
 
@@ -205,13 +191,7 @@ def compare_activity(
     if recursive_calculation:
         print_recursive_calculation(first_activity, method, max_level=5)
 
-    first_simapro_process = compute_process_for_bw_activity(
-        first_activity,
-        main_method,
-        impacts_py,
-        IMPACTS_JSON,
-        factors,
-    ).model_dump()
+    first_simapro_process = compute_process_for_bw_activity(first_activity).model_dump()
 
     logger.info(first_simapro_process)
 
@@ -224,11 +204,7 @@ def compare_activity(
         print_recursive_calculation(second_activity, method, max_level=5)
 
     second_simapro_process = compute_process_for_bw_activity(
-        second_activity,
-        main_method,
-        impacts_py,
-        IMPACTS_JSON,
-        factors,
+        second_activity
     ).model_dump()
 
     logger.info(second_simapro_process)
