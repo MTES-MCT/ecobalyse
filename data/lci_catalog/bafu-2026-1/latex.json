@@ -1,7 +1,7 @@
 {
   "activityName": "Latex, at plant {RER} U",
   "categories": ["material", "material_type:rubber"],
-  "comment": "PlasticsEurope dataset, so this is synthetic latex. Distinct from EPDM synthetic rubber. Natural latex is still absent.",
+  "comment": "PlasticsEurope dataset",
   "displayName": "Latex synthétique",
   "elecKwh": 0.0,
   "heatMJ": 0,
