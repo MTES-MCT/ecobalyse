@@ -40,14 +40,13 @@ async def fx_engine(postgres_service: PostgresService) -> AsyncEngine:
     """
 
     engine = create_async_engine(
-        URL(
+        URL.create(
             drivername="postgresql+asyncpg",
             username=postgres_service.user,
             password=postgres_service.password,
             host=postgres_service.host,
             port=postgres_service.port,
             database=postgres_service.database,
-            query={},
         ),
         # echo=True,
         future=True,
