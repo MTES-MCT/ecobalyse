@@ -3,14 +3,14 @@
   "activityNameEI": "synthetic rubber//[RER] synthetic rubber production",
   "categories": ["material", "material_type:rubber", "use"],
   "comment": "",
-  "displayName": "Caoutchouc synthétique",
+  "displayName": "Caoutchouc synthétique (EPDM)",
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "5cae8f4a-125c-57a7-853b-b5648902badc",
   "metadata": [
     {
       "categories": ["material", "material_type:rubber"],
-      "displayName": "Caoutchouc synthétique",
+      "displayName": "Caoutchouc synthétique (EPDM)",
       "id": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a",
       "scopes": ["furniture", "object", "veli"]
     },

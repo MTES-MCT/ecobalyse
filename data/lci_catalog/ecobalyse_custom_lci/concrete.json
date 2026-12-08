@@ -7,10 +7,10 @@
   "heatMJ": 0,
   "id": "adb644ab-26d8-4eca-927d-9f101d08893b",
   "metadata": [
-    { "id": "57dc0965-c25c-49b5-8328-563dd8e9d610", "scopes": ["object"] }
+    { "id": "57dc0965-c25c-49b5-8328-563dd8e9d610", "scopes": ["furniture", "object"] }
   ],
   "qtyVariationRatio": 1,
-  "scopes": ["object"],
+  "scopes": ["furniture", "object"],
   "source": "Ecobalyse_custom_lci",
   "unit": "kg"
 }
