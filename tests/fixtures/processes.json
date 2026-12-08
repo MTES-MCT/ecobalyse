@@ -2601,7 +2601,7 @@
     "activityName": "fake assembly process",
     "categories": ["assembly"],
     "comment": "note: individual impacts are tweaked for testing",
-    "displayName": "Fake assembly process",
+    "displayName": "Fake assembly process with 50% waste",
     "elecKwh": 1.5,
     "heatMJ": 3.0,
     "id": "b8d0dc25-170d-4c6a-93e5-ee31347316cc",

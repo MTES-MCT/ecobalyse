@@ -13,8 +13,6 @@ import App exposing (Msg, PageUpdate)
 import Browser.Events
 import Browser.Navigation as Nav
 import Csv.Encode as EncodeCsv exposing (Csv)
-import Data.Component as Component exposing (Component)
-import Data.Component.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Dataset as Dataset exposing (Dataset)
@@ -23,7 +21,11 @@ import Data.Example as Example exposing (Example)
 import Data.Food.Ingredient as Ingredient exposing (Ingredient)
 import Data.Food.Query as FoodQuery
 import Data.Food.Recipe as Recipe
-import Data.Generic.Simulator as GenericSimulator
+import Data.Generic as Generic
+import Data.Generic.Component as Component exposing (Component)
+import Data.Generic.LifeCycle as LifeCycle
+import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
+import Data.Generic.Query as Query
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition, Definitions)
 import Data.ImpactSet as ImpactSet
@@ -514,7 +516,7 @@ componentsExplorer session sector tableConfig tableState maybeId =
 
 genericExamplesExplorer :
     Session
-    -> Table.Config ( Example Component.Query, { score : Float, per100g : Float } ) Msg
+    -> Table.Config ( Example Query.Query, { score : Float, per100g : Float } ) Msg
     -> SortableTable.State
     -> Sector.GenericSector
     -> Maybe Uuid
@@ -551,7 +553,7 @@ genericExamplesExplorer session tableConfig tableState genericSector maybeId =
             }
     in
     [ scoredExamples
-        |> List.filter (Tuple.first >> .query >> (/=) Component.emptyQuery)
+        |> List.filter (Tuple.first >> .query >> (/=) Query.empty)
         |> List.sortBy (Tuple.first >> .name)
         |> Table.viewList (Tuple.first >> .id >> Data.Uuid.toString >> OpenDetail)
             tableConfig
@@ -761,26 +763,26 @@ getFoodScorePer100g db =
         >> Result.withDefault 0
 
 
-getGenericScore : Session -> Sector -> Example Component.Query -> Float
+getGenericScore : Session -> Sector -> Example Query.Query -> Float
 getGenericScore { componentConfig, db } sector { query } =
     query
-        |> GenericSimulator.compute { config = componentConfig, db = db, sector = sector }
+        |> Generic.compute { config = componentConfig, db = db, sector = sector }
         |> Result.map
-            (Component.sumLifeCycleImpacts
+            (LifeCycle.sumLifeCycleImpacts
                 >> ImpactSet.getImpact Definition.Ecs
                 >> Impact.toFloat
             )
         |> Result.withDefault 0
 
 
-getGenericScorePer100g : Session -> Sector -> Example Component.Query -> Float
+getGenericScorePer100g : Session -> Sector -> Example Query.Query -> Float
 getGenericScorePer100g { componentConfig, db } sector { query } =
     query
-        |> GenericSimulator.compute { config = componentConfig, db = db, sector = sector }
+        |> Generic.compute { config = componentConfig, db = db, sector = sector }
         |> Result.map
             (\lifeCycle ->
                 lifeCycle
-                    |> Component.sumLifeCycleImpacts
+                    |> LifeCycle.sumLifeCycleImpacts
                     |> ImpactSet.per100grams lifeCycle.productMass
                     |> ImpactSet.getImpact Definition.Ecs
                     |> Impact.toFloat

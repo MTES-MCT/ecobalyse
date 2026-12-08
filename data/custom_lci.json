@@ -9730,6 +9730,16 @@
   },
   {
     "activityCreationType": "from_scratch",
+    "alias": "concrete",
+    "comment": "Adapted from BAFU 'Concrete, normal, at plant', 2380 kg/m3",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 0.00042, "name": "Concrete, normal, at plant {CH} U" }
+    ],
+    "newName": "Concrete, 1kg, adapted from BAFU"
+  },
+  {
+    "activityCreationType": "from_scratch",
     "alias": "water-use",
     "comment": "Water use, including consumption and treatment, for 1 liter",
     "database": "BAFU 2025v2",
@@ -9741,5 +9751,35 @@
       }
     ],
     "newName": "Water use, RER"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "water-use-per-cycle",
+    "comment": "Water, household, use during life cycle, for 1L/cycle and 2500 cycles",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 2500, "name": "Water use, RER" }
+    ],
+    "newName": "Water use, household, per cycle, 2500 cycles"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "detergent-use-per-cycle",
+    "comment": "Detergent, household, use during life cycle, for 1g/cycle and 2500 cycles",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 2.5, "name": "Soap, at plant {RER} U" }
+    ],
+    "newName": "Detergent use, household, per cycle, 2500 cycles"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "pv-cell",
+    "comment": "This inventory aims to model PV systems in domestic or mobility devices. Glass or frame must be modelled separately if relevant. It is assumed that other components of the PV system can be neglected. Cell power is 250Wc/m². A 100% efficiency improvement is assumed compare to BAFU data (2004).",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 2.2, "name": "Photovoltaic cell, single-Si, at plant {CN} U" }
+    ],
+    "newName": "Photovoltaic cell, 1kg"
   }
 ]

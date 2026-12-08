@@ -701,14 +701,26 @@
     "scopes": ["veli"]
   },
   {
+    "comment": "Batterie pour objet à usage domestique.",
+    "elements": [
+      {
+        "amount": 0.0032,
+        "material": { "country": "CN", "id": "6a1d18fa-f0fd-483a-ac7f-546b15476627" }
+      }
+    ],
+    "id": "67583189-facc-4ee3-844f-3c7e359dee8a",
+    "name": "Batterie Li-ion, 1Wh (cellules seules)",
+    "scopes": ["object"]
+  },
+  {
     "comment": null,
     "elements": [
       {
         "amount": 1,
-        "material": { "country": "REE", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+        "material": { "country": "REO", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
         "transforms": [
-          { "country": "REE", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
-          { "country": "REE", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+          { "country": "REO", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+          { "country": "REO", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
         ]
       }
     ],
@@ -916,22 +928,53 @@
     "elements": [
       {
         "amount": 0.04,
-        "material": { "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+        "material": { "country": "REO", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
         "transforms": [
-          { "country": "FR", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+          { "country": "REO", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
         ]
       },
       {
         "amount": 0.07,
-        "material": { "country": "FR", "id": "169294d5-93d5-4856-b3f0-13ccb5e261b6" },
+        "material": { "country": "REO", "id": "65e40baa-1c85-4f85-a139-e5d55bef3961" },
         "transforms": [
-          { "country": "FR", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+          { "country": "REO", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
         ]
       }
     ],
     "id": "10779a79-f0fc-4f05-9f4d-6a7f2b8d9cc4",
-    "name": "Câble électrique, 2phases+terre, 1.5mm², 1 mètre",
-    "scopes": ["veli"]
+    "name": "Câble électrique domestique, 2phases+terre, 1.5mm², 1 mètre",
+    "scopes": ["object", "veli"]
+  },
+  {
+    "comment": "Câble électrique de type H05VVF 3G1.5mm², section 7.4mm, 110g/m (isolant PVC). Adapté pour une puissance jusqu'à 2.5kW pour 20m max",
+    "elements": [
+      {
+        "amount": 0.36,
+        "material": { "country": "REO", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+        "transforms": [
+          { "country": "REO", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+        ]
+      },
+      {
+        "amount": 0.64,
+        "material": { "country": "REO", "id": "65e40baa-1c85-4f85-a139-e5d55bef3961" },
+        "transforms": [
+          { "country": "REO", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+        ]
+      }
+    ],
+    "id": "10779a79-f0fc-4f05-9f4d-6a7f2b8d9cc5",
+    "name": "Câble électrique, 1 kg",
+    "scopes": ["object", "veli"]
+  },
+  {
+    "comment": "Cellule photovoltaïque pour équipement domestique ou véhicule. Le système de fixation doit être comptabilisé séparément.",
+    "elements": [
+      { "amount": 0.018, "material": { "id": "a80dba1a-404d-4f21-bdde-d3c61c3fcfc4" } }
+    ],
+    "id": "c33f0309-95b1-4da8-9b1e-bc6845fcf88b",
+    "name": "Cellule photovoltaïque, 10 Wc",
+    "scopes": ["object", "veli"]
   },
   {
     "comment": "Composition moyenne pour l'ensemble des composants non détaillés",
@@ -967,7 +1010,7 @@
       }
     ],
     "id": "82f868be-ac18-4d96-b6bb-6bed7a65e737",
-    "name": "Fibre de carbone (plastique renforcé fibre de carbone)",
+    "name": "Plastique renforcé fibre de carbone",
     "scopes": ["furniture", "object", "veli"]
   },
   {

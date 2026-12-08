@@ -1,13 +1,23 @@
 import uuid
+from collections.abc import Mapping
 from enum import Enum
 from typing import Annotated, Any
 
-from pydantic import AfterValidator, AliasGenerator, BaseModel, ConfigDict, Field
+from pydantic import (
+    AfterValidator,
+    AliasGenerator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    RootModel,
+    model_validator,
+)
 from pydantic.alias_generators import to_camel, to_snake
 
 from common.export import (
     validate_id,
 )
+from common.impacts import IMPACT_TRIGRAMS
 
 
 class Scope(str, Enum):
@@ -71,34 +81,26 @@ class TextileOrigin(str, Enum):
     synthetic = "Synthetic"
 
 
-class Impacts(BaseModel):
-    acd: float = 0
-    cch: float = 0
-    etf: float = 0
-    etf_c: Annotated[float, Field(alias="etf-c")] = 0
-    fru: float = 0
-    fwe: float = 0
-    htc: float = 0
-    htc_c: Annotated[float, Field(alias="htc-c")] = 0
-    htn: float = 0
-    htn_c: Annotated[float, Field(alias="htn-c")] = 0
-    ior: float = 0
-    ldu: float = 0
-    mru: float = 0
-    ozd: float = 0
-    pco: float = 0
-    pma: float = 0
-    swe: float = 0
-    tre: float = 0
-    wtu: float = 0
-    ecs: float = 0
+class Impacts(RootModel[dict[str, float]]):
+    """Impacts of a process, by trigram.
 
-    model_config = ConfigDict(
-        alias_generator=AliasGenerator(
-            validation_alias=to_snake,
-            serialization_alias=to_camel,
-        ),
-    )
+    The list of trigrams comes from `impacts.json` (see `common.impacts`), so
+    adding an impact there is enough: nothing has to change here. Missing
+    impacts default to 0 and unknown ones are rejected.
+    """
+
+    @model_validator(mode="before")
+    @classmethod
+    def complete_and_check_trigrams(cls, data: Any) -> Any:
+        if not isinstance(data, Mapping):
+            # Let pydantic report the type error
+            return data
+
+        unknown = set(data) - set(IMPACT_TRIGRAMS)
+        if unknown:
+            raise ValueError(f"Unknown impacts: {', '.join(sorted(unknown))}")
+
+        return {trigram: data.get(trigram, 0) for trigram in IMPACT_TRIGRAMS}
 
 
 class Cff(EcoModel):

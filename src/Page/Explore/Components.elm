@@ -1,8 +1,11 @@
 module Page.Explore.Components exposing (table)
 
-import Data.Component as Component exposing (Component)
-import Data.Component.Amount as Amount
 import Data.Dataset as Dataset
+import Data.Generic.Amount as Amount
+import Data.Generic.Component as Component exposing (Component)
+import Data.Generic.LifeCycle as LifeCycle
+import Data.Generic.Query as Query
+import Data.Generic.Results as Results
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition
 import Data.ImpactSet as ImpactSet
@@ -106,14 +109,14 @@ table ({ db } as session) { sector } =
 
 getComponentEcoscore : Session -> Sector -> Component -> Result String Float
 getComponentEcoscore { componentConfig, db } sector =
-    Component.computeImpacts
+    LifeCycle.computeImpacts
         { config = componentConfig
         , db = db
         , sector = sector
         }
-        Component.defaultTransportOptions
+        Query.defaultTransportOptions
         >> Result.map
-            (Component.extractImpacts
+            (Results.extractImpacts
                 >> ImpactSet.getImpact Definition.Ecs
                 >> Impact.toFloat
             )

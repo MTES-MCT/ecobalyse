@@ -43,7 +43,7 @@ config =
     , NoUnsortedRecordFields.rule
         |> Rule.ignoreErrorsForDirectories [ "tests/", "src/Page/" ]
         |> Rule.ignoreErrorsForFiles
-            [ "src/Data/Component/Config.elm"
+            [ "src/Data/Generic/Config.elm"
             , "src/Data/Impact/Definition.elm"
             ]
     , NoUnsortedConstructors.rule
