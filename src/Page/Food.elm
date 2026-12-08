@@ -25,7 +25,6 @@ import Data.Food.Query as Query exposing (Query)
 import Data.Food.Recipe as Recipe exposing (Recipe)
 import Data.Food.Retail as Retail
 import Data.Food.WellKnown exposing (WellKnown)
-import Data.Gitbook as Gitbook
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition)
 import Data.Key as Key
@@ -53,7 +52,6 @@ import Views.Alert as Alert
 import Views.AutocompleteSelector as AutocompleteSelectorView
 import Views.BaseElement as BaseElement
 import Views.Bookmark as BookmarkView
-import Views.Button as Button
 import Views.Comparator as ComparatorView
 import Views.ComplementsDetails as ComplementsDetails
 import Views.Component.DownArrow as DownArrow
@@ -726,13 +724,7 @@ updateIngredientFormView db ({ recipeIngredient, selectedImpact, transportImpact
                                     , title name
                                     ]
                                     [ span [ class "ComplementName d-flex align-items-center text-nowrap text-muted" ]
-                                        [ text name
-                                        , Button.smallPillLink
-                                            [ href (Gitbook.publicUrlFromPath Gitbook.FoodComplements)
-                                            , target "_blank"
-                                            ]
-                                            [ Icon.question ]
-                                        ]
+                                        [ text name ]
                                     , div [ class "ComplementValue d-flex justify-content-end align-items-center text-muted" ]
                                         []
                                     , div [ class "ComplementImpact text-black-50 text-muted text-end" ]
@@ -903,17 +895,8 @@ ingredientListView db selectedImpact recipe results =
                 ]
                 [ Icon.search ]
             ]
-        , span []
-            [ results.recipe.ingredientsTotal
-                |> Format.formatImpact selectedImpact
-            , Button.docsPillLink
-                [ class "btn btn-secondary ms-2 py-1"
-                , href (Gitbook.publicUrlFromPath Gitbook.FoodIngredients)
-                , title "Documentation"
-                , target "_blank"
-                ]
-                [ Icon.question ]
-            ]
+        , results.recipe.ingredientsTotal
+            |> Format.formatImpact selectedImpact
         ]
     , ul [ class "CardList list-group list-group-flush" ]
         ((if List.isEmpty recipe.ingredients then
@@ -978,17 +961,8 @@ packagingListView db selectedImpact recipe results =
             , id "packaging-step"
             ]
             [ text "Emballage" ]
-        , span []
-            [ results.packaging
-                |> Format.formatImpact selectedImpact
-            , Button.docsPillLink
-                [ class "btn btn-secondary ms-2 py-1"
-                , href (Gitbook.publicUrlFromPath Gitbook.FoodPackaging)
-                , title "Documentation"
-                , target "_blank"
-                ]
-                [ Icon.question ]
-            ]
+        , results.packaging
+            |> Format.formatImpact selectedImpact
         ]
     , ul [ class "CardList list-group list-group-flush" ]
         ((if List.isEmpty recipe.packaging then
@@ -1043,14 +1017,7 @@ transportToTransformationView selectedImpact results =
                         , roadTransportLabel = Nothing
                         }
                 )
-            , span []
-                [ Format.formatImpact selectedImpact results.recipe.transports.impacts
-                , Button.smallPillLink
-                    [ href (Gitbook.publicUrlFromPath Gitbook.FoodTransport)
-                    , target "_blank"
-                    ]
-                    [ Icon.question ]
-                ]
+            , Format.formatImpact selectedImpact results.recipe.transports.impacts
             ]
         ]
 
@@ -1062,12 +1029,6 @@ transportToPackagingView wellKnown recipe results =
         [ div []
             [ text "Masse comestible\u{00A0}: "
             , Format.kg results.recipe.edibleMass
-            , Link.smallPillExternal
-                [ href (Gitbook.publicUrlFromPath Gitbook.FoodInediblePart)
-                , title "Accéder à la documentation"
-                , attribute "aria-label" "Accéder à la documentation"
-                ]
-                [ Icon.question ]
             ]
         , case recipe.transform of
             Just transform ->
@@ -1077,12 +1038,6 @@ transportToPackagingView wellKnown recipe results =
                         [ text "Masse après transformation : " ]
                     , Recipe.getTransformedIngredientsMass wellKnown recipe
                         |> Format.kg
-                    , Link.smallPillExternal
-                        [ href (Gitbook.publicUrlFromPath Gitbook.FoodRawToCookedRatio)
-                        , title "Accéder à la documentation"
-                        , attribute "aria-label" "Accéder à la documentation"
-                        ]
-                        [ Icon.question ]
                     ]
 
             Nothing ->
@@ -1114,14 +1069,7 @@ transportToDistributionView wellKnown selectedImpact recipe results =
                         , roadTransportLabel = Nothing
                         }
                 )
-            , span []
-                [ Format.formatImpact selectedImpact results.distribution.transports.impacts
-                , Button.smallPillLink
-                    [ href (Gitbook.publicUrlFromPath Gitbook.FoodTransport)
-                    , target "_blank"
-                    ]
-                    [ Icon.question ]
-                ]
+            , Format.formatImpact selectedImpact results.distribution.transports.impacts
             ]
         ]
 
@@ -1167,17 +1115,8 @@ distributionView selectedImpact recipe results =
             , id "distribution-step"
             ]
             [ text "Distribution" ]
-        , span []
-            [ results.distribution.total
-                |> Format.formatImpact selectedImpact
-            , Button.docsPillLink
-                [ class "btn btn-secondary ms-2 py-1"
-                , href (Gitbook.publicUrlFromPath Gitbook.FoodDistribution)
-                , title "Documentation"
-                , target "_blank"
-                ]
-                [ Icon.question ]
-            ]
+        , results.distribution.total
+            |> Format.formatImpact selectedImpact
         ]
     , ul [ class "CardList list-group list-group-flush border-top-0 border-bottom-0" ]
         (case recipe.distribution of
@@ -1230,17 +1169,8 @@ consumptionView { food } selectedImpact recipe results =
             , id "usage-step"
             ]
             [ text "Consommation" ]
-        , span []
-            [ results.preparation
-                |> Format.formatImpact selectedImpact
-            , Button.docsPillLink
-                [ class "btn btn-secondary ms-2 py-1"
-                , href (Gitbook.publicUrlFromPath Gitbook.FoodUse)
-                , title "Documentation"
-                , target "_blank"
-                ]
-                [ Icon.question ]
-            ]
+        , results.preparation
+            |> Format.formatImpact selectedImpact
         ]
     , ul [ class "CardList list-group list-group-flush" ]
         ((if List.isEmpty recipe.preparation then
@@ -1430,16 +1360,7 @@ transformView db selectedImpact recipe results =
             , id "transform-step"
             ]
             [ text "Transformation" ]
-        , span []
-            [ impact
-            , Button.docsPillLink
-                [ class "btn btn-secondary ms-2 py-1"
-                , href (Gitbook.publicUrlFromPath Gitbook.FoodTransformation)
-                , title "Documentation"
-                , target "_blank"
-                ]
-                [ Icon.question ]
-            ]
+        , impact
         ]
     , ul [ class "CardList list-group list-group-flush border-top-0 border-bottom-0" ]
         [ case recipe.transform of

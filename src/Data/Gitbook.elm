@@ -7,15 +7,8 @@ import Data.Env as Env
 
 
 type Path
-    = FoodComplements -- Bonus et compléments hors-ACV
-    | FoodDistribution -- Distribution
-    | FoodInediblePart -- Part non-comestible
-    | FoodIngredients -- Ingrédients alimentaires
-    | FoodPackaging -- Emballages
+    = FoodInediblePart -- Part non-comestible
     | FoodRawToCookedRatio -- Rapport cru/cuit alimentaire
-    | FoodTransformation -- Transformation des ingrédients
-    | FoodTransport -- Transport entre étapes
-    | FoodUse -- Consommation
     | TextileCircularFootprintFormula -- Circular Footprint Formula (CFF)
     | TextileComplementMicrofibers -- Complément textile microfibres
     | TextileEnnoblingCountriesAquaticPollution -- Pollution aquatique lors de l'ennoblissement par pays
@@ -25,32 +18,11 @@ type Path
 pathToString : Path -> String
 pathToString path =
     case path of
-        FoodComplements ->
-            "alimentaire/impacts-consideres/complements-hors-acv-en-construction"
-
-        FoodDistribution ->
-            "alimentaire/etapes-du-cycles-de-vie/vente-au-detail"
-
         FoodInediblePart ->
             "alimentaire/part-non-comestible"
 
-        FoodIngredients ->
-            "alimentaire/donnees"
-
-        FoodPackaging ->
-            "alimentaire/etapes-du-cycles-de-vie/emballage"
-
         FoodRawToCookedRatio ->
             "alimentaire/rapport-cru-cuit"
-
-        FoodTransformation ->
-            "alimentaire/etapes-du-cycles-de-vie/transformation"
-
-        FoodTransport ->
-            "alimentaire/transport"
-
-        FoodUse ->
-            "alimentaire/etapes-du-cycles-de-vie/consommation"
 
         TextileCircularFootprintFormula ->
             "textile/cycle-de-vie-des-produits-textiles/circular-footpring-formula-cff"
