@@ -56,7 +56,13 @@ getApiServerUrl { clientUrl } =
 
 changelog : List News
 changelog =
-    [ { date = "7 septembre 2026"
+    [ { date = "8 décembre 2026"
+      , level = "major"
+      , domains = [ "Textile" ]
+      , md = """**⚠️ L’API textile sera supprimée le 11 janvier 2027.**
+                Elle sera remplacée par l'API générique sur le secteur `apparel`."""
+      }
+    , { date = "7 septembre 2026"
       , level = "major"
       , domains = [ "Générique" ]
       , md = """Ajout de l’API du calculateur générique pour les périmètres `food2`, `object` et `veli` en version bêta\u{00A0}:
