@@ -19,7 +19,6 @@ import Data.Component as Component exposing (Component, Index)
 import Data.Country as Country
 import Data.Dataset as Dataset
 import Data.Example as Example
-import Data.Gitbook as Gitbook
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition)
 import Data.Key as Key
@@ -932,7 +931,7 @@ simulatorFormView session model ({ inputs } as simulator) =
         , db = session.db
         , debug = False
         , detailed = []
-        , docsUrl = Just <| Gitbook.publicUrlFromPath Gitbook.TextileTrims
+        , docsUrl = Nothing
         , explorerRoute = Just (Route.Explore Scope.Textile (Dataset.Components Scope.Textile Nothing))
         , impact = model.impact
         , items = inputs.trims
@@ -963,14 +962,6 @@ simulatorFormView session model ({ inputs } as simulator) =
                     |> Unit.floatDurabilityFromHolistic
                     |> Format.formatFloat 2
                     |> text
-                , Button.docsPillLink
-                    [ class "bg-secondary"
-                    , style "height" "24px"
-                    , href (Gitbook.publicUrlFromPath Gitbook.TextileDurability)
-                    , title "Documentation"
-                    , target "_blank"
-                    ]
-                    [ Icon.question ]
                 ]
             ]
         , div [ class "card-body pt-3 py-2 row g-3 align-items-start flex-md-columns" ]
@@ -1066,7 +1057,6 @@ simulatorView session model ({ inputs, impacts } as simulator) =
                     { currentQuery = session.queries.textile
                     , emptyQuery = Query.default
                     , examples = session.db.textile.examples
-                    , helpUrl = Just Gitbook.TextileExamples
                     , onOpen = SelectExampleModal >> SetModal
                     , routes =
                         { explore = Route.Explore Scope.Textile (Dataset.TextileExamples Nothing)

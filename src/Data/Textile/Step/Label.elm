@@ -4,14 +4,12 @@ module Data.Textile.Step.Label exposing
     , decodeFromCode
     , encode
     , toColor
-    , toGitbookPath
     , toId
     , toName
     , toString
     , upcyclables
     )
 
-import Data.Gitbook as Gitbook
 import Data.Impact as Impact
 import Json.Decode as Decode exposing (Decoder)
 import Json.Decode.Extra as DE
@@ -205,34 +203,6 @@ toCodeString label =
 
         Use ->
             "use"
-
-
-toGitbookPath : Label -> Gitbook.Path
-toGitbookPath label =
-    case label of
-        Distribution ->
-            Gitbook.TextileDistribution
-
-        EndOfLife ->
-            Gitbook.TextileEndOfLife
-
-        Ennobling ->
-            Gitbook.TextileEnnobling
-
-        Fabric ->
-            Gitbook.TextileFabric
-
-        Making ->
-            Gitbook.TextileMaking
-
-        Material ->
-            Gitbook.TextileMaterial
-
-        Spinning ->
-            Gitbook.TextileSpinning
-
-        Use ->
-            Gitbook.TextileUse
 
 
 decodeFromCode : Decoder Label

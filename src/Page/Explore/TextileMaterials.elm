@@ -2,7 +2,6 @@ module Page.Explore.TextileMaterials exposing (table)
 
 import Data.Country as Country
 import Data.Dataset as Dataset
-import Data.Gitbook as Gitbook
 import Data.Process as Process
 import Data.Scope exposing (Scope)
 import Data.Split as Split
@@ -16,8 +15,6 @@ import Route
 import Static.Db exposing (Db)
 import Views.Alert as Alert
 import Views.Format as Format
-import Views.Icon as Icon
-import Views.Link as Link
 
 
 recycledToString : Maybe Material.Id -> String
@@ -30,10 +27,10 @@ recycledToString maybeMaterialID =
 table : Db -> { detailed : Bool, scope : Scope } -> Table Material String msg
 table db { detailed, scope } =
     let
-        withPill url content =
+        centeredCell content =
             div
                 [ classList [ ( "text-center", not detailed ) ] ]
-                [ content, Link.smallPillExternal [ href (Gitbook.publicUrlFromPath url) ] [ Icon.question ] ]
+                [ content ]
     in
     { filename = "materials"
     , toId = .id >> Material.idToString
@@ -78,7 +75,7 @@ table db { detailed, scope } =
                     >> Origin.toMicrofibersComplement
                     >> Unit.impactToFloat
                     >> Format.formatImpactFloat { unit = "\u{202F}Pts/kg", decimals = 2 }
-                    >> withPill Gitbook.TextileComplementMicrofibers
+                    >> centeredCell
           }
         , { label = "Procédé de fabrication du fil"
           , toValue = Table.StringValue <| .origin >> Origin.threadProcess
@@ -86,7 +83,7 @@ table db { detailed, scope } =
                 .origin
                     >> Origin.threadProcess
                     >> text
-                    >> withPill Gitbook.TextileSpinning
+                    >> centeredCell
           }
         , { label = "Procédé de recyclage"
           , toValue = Table.StringValue <| .recycledProcess >> Maybe.map Process.getDisplayName >> Maybe.withDefault "N/A"
@@ -130,7 +127,7 @@ table db { detailed, scope } =
                     >> Maybe.map
                         (.manufacturerAllocation
                             >> Format.splitAsFloat 1
-                            >> withPill Gitbook.TextileCircularFootprintFormula
+                            >> centeredCell
                         )
                     >> Maybe.withDefault (text "N/A")
           }
@@ -145,7 +142,7 @@ table db { detailed, scope } =
                     >> Maybe.map
                         (.recycledQualityRatio
                             >> Format.splitAsFloat 1
-                            >> withPill Gitbook.TextileCircularFootprintFormula
+                            >> centeredCell
                         )
                     >> Maybe.withDefault (text "N/A")
           }

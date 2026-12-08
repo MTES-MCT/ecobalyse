@@ -3,20 +3,17 @@ module Views.Example exposing (view)
 import Autocomplete exposing (Autocomplete)
 import Data.AutocompleteSelector as AutocompleteSelector
 import Data.Example as Example exposing (Example)
-import Data.Gitbook as Gitbook
 import Data.Uuid exposing (Uuid)
 import Html exposing (..)
 import Html.Attributes exposing (..)
 import Html.Events exposing (..)
 import Route exposing (Route)
-import Views.Icon as Icon
 
 
 type alias Config query msg =
     { currentQuery : query
     , emptyQuery : query
     , examples : List (Example query)
-    , helpUrl : Maybe Gitbook.Path
     , onOpen : Autocomplete query -> msg
     , routes :
         { explore : Route
@@ -47,18 +44,5 @@ view config =
                 ]
                 [ text <| Example.toName config.examples config.currentQuery
                 ]
-            , case config.helpUrl of
-                Just helpUrl ->
-                    span [ class "input-group-text" ]
-                        [ a
-                            [ class "text-secondary text-decoration-none p-0"
-                            , href (Gitbook.publicUrlFromPath helpUrl)
-                            , target "_blank"
-                            ]
-                            [ Icon.info ]
-                        ]
-
-                Nothing ->
-                    text ""
             ]
         ]

@@ -4,7 +4,6 @@ module Data.Env exposing
     , communityUrl
     , contactEmail
     , defaultDeadStock
-    , gitbookUrl
     , githubUrl
     , maxMakingDeadStockRatio
     , maxMakingWasteRatio
@@ -12,6 +11,7 @@ module Data.Env exposing
     , minMakingDeadStockRatio
     , minMakingWasteRatio
     , privacyPolicyUrl
+    , regulatoryNoticeUrl
     )
 
 import Data.Split as Split exposing (Split)
@@ -35,11 +35,6 @@ communityUrl =
 contactEmail : String
 contactEmail =
     "ecobalyse@beta.gouv.fr"
-
-
-gitbookUrl : String
-gitbookUrl =
-    "https://fabrique-numerique.gitbook.io/ecobalyse"
 
 
 githubRepository : String
@@ -85,3 +80,8 @@ maxMaterials =
 privacyPolicyUrl : String
 privacyPolicyUrl =
     "https://fabrique-numerique.gitbook.io/ecobalyse/politique-de-confidentialite-de-donnees-personnelles"
+
+
+regulatoryNoticeUrl : String
+regulatoryNoticeUrl =
+    "https://affichage-environnemental.ecobalyse.beta.gouv.fr/notice-reglementaire.pdf"

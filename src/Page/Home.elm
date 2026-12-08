@@ -150,13 +150,13 @@ viewTools =
         , """Le coût environnemental s’appuie sur la méthodologie d’analyse du cycle de vie PEF (Product Environmental Footprint)
         complétée sur les aspects qu’elle ne couvre pas encore. Il est issu du travail des pouvoirs publics (ADEME, Ministère de la transition écologique, ...)
         en s’appuyant sur des experts et des parties prenantes mobilisées notamment lors de phase de concertation.
-        Ce cadre méthodologique est explicité dans [la page de documentation]({url_gitbook})."""
-            |> String.replace "{url_gitbook}" Env.gitbookUrl
+        Ce cadre méthodologique est explicité dans [la page de documentation]({url_notice})."""
+            |> String.replace "{url_notice}" Env.regulatoryNoticeUrl
             |> Markdown.simple []
         , div [ class "d-flex mt-4 gap-3" ]
             [ Link.external
                 [ class "btn btn-primary"
-                , href <| Env.gitbookUrl
+                , href <| Env.regulatoryNoticeUrl
                 ]
                 [ text "Consulter la méthodologie du coût environnemental" ]
             ]
