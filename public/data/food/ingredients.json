@@ -7702,7 +7702,7 @@
     "rawToCookedRatio": 0.792,
     "scenario": "organic",
     "transportCooling": "always",
-    "visible": false
+    "visible": true
   },
   {
     "activityName": "Hemp, grain, Champagne, at farm gate {FR} U",
@@ -7842,7 +7842,7 @@
     "rawToCookedRatio": 0.792,
     "scenario": "organic",
     "transportCooling": "always",
-    "visible": false
+    "visible": true
   },
   {
     "activityName": "Apple juice, reconstituted from a concentrate, at plant {FR} U",
@@ -8012,7 +8012,7 @@
     "rawToCookedRatio": 0.792,
     "scenario": "reference",
     "transportCooling": "always",
-    "visible": false
+    "visible": true
   },
   {
     "activityName": "Pasta, dried, from durum wheat, at plant, from GLO wheat and DE elec",
@@ -9147,7 +9147,7 @@
     "rawToCookedRatio": 0.792,
     "scenario": "organic",
     "transportCooling": "always",
-    "visible": false
+    "visible": true
   },
   {
     "activityName": "Pear, conventional, national average, at orchard {FR} U",
@@ -18887,7 +18887,7 @@
     "rawToCookedRatio": 0.755,
     "scenario": "reference",
     "transportCooling": "always",
-    "visible": false
+    "visible": true
   },
   {
     "activityName": "French bean, conventional, national average, at farm gate {FR} U",
@@ -20492,7 +20492,7 @@
     "rawToCookedRatio": 0.755,
     "scenario": "organic",
     "transportCooling": "always",
-    "visible": false
+    "visible": true
   },
   {
     "activityName": "Tomato, fresh grade {RoW}| tomato production, fresh grade, in unheated greenhouse | Cut-off, U",
@@ -21847,7 +21847,7 @@
     "rawToCookedRatio": 0.792,
     "scenario": "organic",
     "transportCooling": "always",
-    "visible": false
+    "visible": true
   },
   {
     "activityName": "Black pepper, conventional, at farm gate {VN} U",
@@ -23852,7 +23852,7 @@
     "rawToCookedRatio": 0.792,
     "scenario": "import",
     "transportCooling": "always",
-    "visible": false
+    "visible": true
   },
   {
     "activityName": "Strawberry {US}| strawberry production, open field, macro tunnel | Cut-off, U",
@@ -27207,7 +27207,7 @@
     "rawToCookedRatio": 0.755,
     "scenario": "import",
     "transportCooling": "always",
-    "visible": false
+    "visible": true
   },
   {
     "activityName": "Cauliflower {GLO}| cauliflower production | Cut-off, U",

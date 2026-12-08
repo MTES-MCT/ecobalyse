@@ -24,7 +24,7 @@
       "scopes": ["food", "food2"],
       "transportCooling": "always",
       "transportCoolingMatch": { "confidence": 1.0, "rule": "meat NOVA 1 → always (perishable)" },
-      "visible": false
+      "visible": true
     }
   ],
   "scopes": ["food", "food2"],

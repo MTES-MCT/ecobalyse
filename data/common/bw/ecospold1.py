@@ -22,6 +22,8 @@ from lxml import etree, objectify
 from pyecospold import core
 from pyecospold.lxmlh import parsers
 
+from ecobalyse_data.logging import logger
+
 NAMESPACE = "http://www.EcoInvent.org/EcoSpold01"
 
 _ROOT = "<ecoSpold>"
@@ -176,7 +178,7 @@ def register_unit_migration() -> None:
 # Left alone the edge finds no provider, `add_unlinked_activities` builds an empty
 # activity for it and that share of the Finnish gas electricity contributes nothing.
 MISLABELLED_REFERENCE_UNITS = {
-    ("Electricity, natural gas, at power plant {FI}", "megajoule"): "kilowatt hour",
+    ("Electricity, natural gas, at power plant", "FI", "megajoule"): "kilowatt hour",
 }
 
 
@@ -184,15 +186,58 @@ def fix_reference_units(data: list[dict]) -> list[dict]:
     """Give the datasets of `MISLABELLED_REFERENCE_UNITS` the unit their content implies.
 
     The amounts are left alone: what is corrected is the label, not the quantity.
+    Logs how many datasets were relabelled.
     """
+    relabelled = 0
     for dataset in data:
         corrected = MISLABELLED_REFERENCE_UNITS.get(
-            (dataset.get("name"), dataset.get("unit"))
+            (dataset.get("name"), dataset.get("location"), dataset.get("unit"))
         )
         if corrected is None:
             continue
+        relabelled += 1
         dataset["unit"] = corrected
         for exchange in dataset.get("exchanges", []):
             if exchange.get("type") == "production":
                 exchange["unit"] = corrected
+    logger.info(f"Reference unit corrected on {relabelled} datasets")
+    return data
+
+
+def locate_suppliers_by_number(data: list[dict]) -> list[dict]:
+    """Give each technosphere input the location of the dataset its number designates.
+
+    An EcoSpold 1 exchange names its supplier twice: by name and location, and by the
+    `number` of the supplier's reference product, which bw2io reads as an integer `code`.
+    Only the number is reliable here. BAFU 2026 v1 leaves the location out of most of its
+    inputs from the ENTSO-E grid, or writes `ENTSO` instead, so linking on the location
+    finds nothing and every such input is left to an empty dataset that counts as zero.
+
+    Takes the datasets before `clean_integer_codes` drops the numbers. Returns them with
+    each technosphere input carrying its supplier's location, and raises if a number names
+    several datasets, none, or one of another name. Logs how many locations it changed.
+    """
+    numbered = [
+        (exchange["code"], dataset)
+        for dataset in data
+        for exchange in dataset.get("exchanges", [])
+        if exchange.get("type") == "production"
+    ]
+    suppliers = dict(numbered)
+    if len(suppliers) < len(numbered):
+        raise ValueError("several datasets share a reference product number")
+    relocated = 0
+    for dataset in data:
+        for exchange in dataset.get("exchanges", []):
+            if exchange.get("type") != "technosphere":
+                continue
+            supplier = suppliers.get(exchange.get("code"))
+            if supplier is None or supplier["name"] != exchange["name"]:
+                raise ValueError(
+                    f"{dataset['name']} [{dataset['location']}]: no dataset numbered "
+                    f"{exchange.get('code')} is named {exchange['name']}"
+                )
+            relocated += exchange.get("location") != supplier["location"]
+            exchange["location"] = supplier["location"]
+    logger.info(f"Supplier location corrected on {relocated} technosphere inputs")
     return data

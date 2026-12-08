@@ -157,14 +157,20 @@ def test_the_finnish_power_plant_is_read_in_kilowatt_hours():
     data = fix_reference_units(
         [
             {
-                "name": "Electricity, natural gas, at power plant {FI}",
+                "name": "Electricity, natural gas, at power plant",
+                "location": "FI",
                 "unit": "megajoule",
                 "exchanges": [
                     {"type": "production", "unit": "megajoule", "amount": 1.0},
                     {"type": "technosphere", "unit": "megajoule", "amount": 14.07},
                 ],
             },
-            {"name": "Something else", "unit": "megajoule", "exchanges": []},
+            {
+                "name": "Electricity, natural gas, at power plant",
+                "location": "DE",
+                "unit": "megajoule",
+                "exchanges": [],
+            },
         ]
     )
     assert data[0]["unit"] == "kilowatt hour"
@@ -172,3 +178,40 @@ def test_the_finnish_power_plant_is_read_in_kilowatt_hours():
     # Only the reference product is relabelled: the gas it burns is still megajoules.
     assert data[0]["exchanges"][1]["unit"] == "megajoule"
     assert data[1]["unit"] == "megajoule"
+
+
+def test_inputs_take_the_location_of_the_supplier_their_number_names():
+    """Most ENTSO-E grid inputs of the package have no location, some say `ENTSO`."""
+    from common.bw.ecospold1 import locate_suppliers_by_number
+
+    grid = "Electricity, medium voltage, production ENTSO-E, at grid"
+
+    def supplier(name, location, number):
+        exchanges = [{"type": "production", "name": name, "code": number}]
+        return {"name": name, "location": location, "exchanges": exchanges}
+
+    rail = {
+        "name": "Transport, freight, rail",
+        "location": "RER",
+        "exchanges": [
+            {"type": "technosphere", "name": grid, "code": 7},
+            {"type": "technosphere", "name": grid, "location": "ENTSO", "code": 7},
+            {"type": "biosphere", "name": "Carbon dioxide, fossil", "code": 99},
+        ],
+    }
+    data = locate_suppliers_by_number(
+        [supplier(grid, "ENTSO-E", 7), supplier(grid, "CH", 8), rail]
+    )
+    assert [e.get("location") for e in data[2]["exchanges"]] == [
+        "ENTSO-E",
+        "ENTSO-E",
+        None,
+    ]
+
+    rail["exchanges"][0]["code"] = 9
+    with pytest.raises(ValueError, match="no dataset numbered 9"):
+        locate_suppliers_by_number([supplier(grid, "ENTSO-E", 7), rail])
+    with pytest.raises(ValueError, match="share a reference product number"):
+        locate_suppliers_by_number(
+            [supplier(grid, "ENTSO-E", 7), supplier(grid, "CH", 7)]
+        )
