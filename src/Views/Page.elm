@@ -212,7 +212,7 @@ secondaryMenuLinks : List MenuLink
 secondaryMenuLinks =
     [ Internal "Versions" (Route.Editorial "changelog") (Editorial "changelog")
     , Internal "Statistiques" Route.Stats Stats
-    , External "Documentation" Env.gitbookUrl
+    , External "Documentation" Env.regulatoryNoticeUrl
     , External "Communauté" Env.communityUrl
     , External "Code source" Env.githubUrl
     , External "CGU" Env.cguUrl
@@ -225,7 +225,7 @@ headerMenuLinks session =
     mainMenuLinks session
         ++ List.filterMap identity
             [ Just <| External "Communauté" Env.communityUrl
-            , Just <| External "Documentation" Env.gitbookUrl
+            , Just <| External "Documentation" Env.regulatoryNoticeUrl
             , if Session.isSuperuser session then
                 Just <| Internal "Admin" (Route.Admin AdminSection.ComponentSection) Admin
 
@@ -237,7 +237,7 @@ headerMenuLinks session =
 footerMenuLinks : Session -> List MenuLink
 footerMenuLinks session =
     mainMenuLinks session
-        ++ [ External "Documentation" Env.gitbookUrl
+        ++ [ External "Documentation" Env.regulatoryNoticeUrl
            , External "Communauté" Env.communityUrl
            , MailTo "Contact" Env.contactEmail
            , Internal

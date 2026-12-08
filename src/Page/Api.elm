@@ -140,7 +140,7 @@ changelog =
       , domains = [ "Textile" ]
       , md =
             """Les champs `countryFabric`, `countryDyeing` at `countryMaking` sont désormais optionnels et prennent pour valeur par défaut celles du *Pays inconnu* (voir la
-               [documentation méthodologique](https://fabrique-numerique.gitbook.io/ecobalyse/textile/cycle-de-vie-des-produits-textiles/transport#pays-par-defaut-etapes-de-transformation)).
+               [documentation méthodologique](https://affichage-environnemental.ecobalyse.beta.gouv.fr/notice-reglementaire.pdf)).
                Techniquement, stipuler le code `"---"` pour ces paramètres ou les omettre revient désormais au même.
             """
       }

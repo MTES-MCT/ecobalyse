@@ -13,12 +13,12 @@ tags:
     description: Documentation de l'API multi-domaines au format OpenAPI
     externalDocs:
       description: À propos
-      url: https://fabrique-numerique.gitbook.io/ecobalyse
+      url: https://affichage-environnemental.ecobalyse.beta.gouv.fr/notice-reglementaire.pdf
   - name: Textile
     description: Documentation de l'API pour le domaine textile au format OpenAPI
     externalDocs:
       description: À propos
-      url: https://fabrique-numerique.gitbook.io/ecobalyse
+      url: https://affichage-environnemental.ecobalyse.beta.gouv.fr/notice-reglementaire.pdf
   - name: Alimentaire
     description: |
       Documentation de l'API pour le domaine alimentaire au format OpenAPI
@@ -26,7 +26,7 @@ tags:
       **⚠️ En construction, les résultats fournis sont incomplets et probablement invalides.**
     externalDocs:
       description: À propos
-      url: https://fabrique-numerique.gitbook.io/ecobalyse
+      url: https://affichage-environnemental.ecobalyse.beta.gouv.fr/notice-reglementaire.pdf
 security:
   - token: []
 paths:
@@ -360,7 +360,7 @@ components:
       name: impact
       in: path
       description: |
-        Trigramme de l'impact étudié ([la liste est documenté ici](https://fabrique-numerique.gitbook.io/ecobalyse/methodologie/impacts-consideres))
+        Trigramme de l'impact étudié ([la liste est documenté ici](https://affichage-environnemental.ecobalyse.beta.gouv.fr/notice-reglementaire.pdf))
       required: true
       schema:
         type: string
@@ -797,8 +797,8 @@ components:
         - l'identifiant de la matière (pour avoir la liste, utiliser l'API de liste d'ingrédients)
         - sa masse **exprimée en grammes**
         - un éventuel code de pays d'origine (ex: `BR` pour le Brésil)
-        - un éventuel transport par avion *uniquement si c'est un [ingrédient de catégorie
-          "HORS EUROPE-MAGHREB (AVION)"](https://fabrique-numerique.gitbook.io/ecobalyse/alimentaire/transport#circuits-consideres)*
+        - un éventuel transport par avion *uniquement si c'est un ingrédient de catégorie
+          "HORS EUROPE-MAGHREB (AVION)"*
           (valeurs possible: `<vide>`, `byPlane`, `noPlane`)
       additionalProperties: false
       required:
@@ -923,7 +923,7 @@ components:
       type: object
       description: |
         Impacts environnementaux exprimés dans leurs unités respectives, dont
-        [la documentation est disponible ici](https://fabrique-numerique.gitbook.io/ecobalyse/methodologie/impacts-consideres).
+        [la documentation est disponible ici](https://affichage-environnemental.ecobalyse.beta.gouv.fr/notice-reglementaire.pdf).
       properties:
         impacts:
           $ref: "#/components/schemas/Impacts"
@@ -998,7 +998,7 @@ components:
             type: string
             description:
               Lieu d'origine par défaut de cet ingrédient dont la liste est disponible dans
-              [la documentation](https://fabrique-numerique.gitbook.io/ecobalyse/alimentaire/transport#circuits-consideres)
+              [la documentation](https://affichage-environnemental.ecobalyse.beta.gouv.fr/notice-reglementaire.pdf)
     PackagingListResponse:
       type: array
       description: Liste des emballages utilisables pour conditionner une recette
