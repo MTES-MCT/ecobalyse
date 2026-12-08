@@ -81,15 +81,19 @@ def compute_microfibers_complement(
     if origin is None:
         return None
 
-    if origin not in MICROFIBERS_COEFFICIENTS:
-        raise ValueError(f"Unknown textile origin for microfibers: {origin!r}")
+    try:
+        textile_origin = TextileOrigin(origin)
+    except ValueError:
+        raise ValueError(
+            f"Unknown textile origin for microfibers: {origin!r}"
+        ) from None
 
     if unit != "kg":
         raise ValueError(
             f"Microfibers complement expects a process in kg, got {unit!r}"
         )
 
-    return MICROFIBERS_COEFFICIENTS[origin] * MICROFIBERS_RAW_MATERIAL_RATIO
+    return MICROFIBERS_COEFFICIENTS[textile_origin] * MICROFIBERS_RAW_MATERIAL_RATIO
 
 
 # Food Complements Coefficients
