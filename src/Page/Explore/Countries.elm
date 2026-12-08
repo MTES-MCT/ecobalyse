@@ -2,7 +2,6 @@ module Page.Explore.Countries exposing (table)
 
 import Data.Country as Country exposing (Country)
 import Data.Dataset as Dataset
-import Data.Gitbook as Gitbook
 import Data.Process as Process
 import Data.Scope as Scope exposing (Scope)
 import Data.Split as Split
@@ -13,8 +12,6 @@ import Html.Attributes exposing (..)
 import Page.Explore.Table as Table exposing (Table)
 import Route
 import Views.Format as Format
-import Views.Icon as Icon
-import Views.Link as Link
 
 
 table : Transport.Distances -> List Country.Country -> { detailed : Bool, scope : Scope } -> Table Country String msg
@@ -60,9 +57,6 @@ table distances countries { detailed, scope } =
                         \country ->
                             div [ classList [ ( "text-end", not detailed ) ] ]
                                 [ Format.splitAsPercentage 2 (Country.getAquaticPollutionRatio country.aquaticPollutionScenario)
-                                , Link.smallPillExternal
-                                    [ href (Gitbook.publicUrlFromPath Gitbook.TextileEnnoblingCountriesAquaticPollution) ]
-                                    [ Icon.info ]
                                 ]
                     }
 

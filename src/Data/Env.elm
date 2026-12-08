@@ -4,7 +4,6 @@ module Data.Env exposing
     , communityUrl
     , contactEmail
     , defaultDeadStock
-    , gitbookUrl
     , githubUrl
     , maxMakingDeadStockRatio
     , maxMakingWasteRatio
@@ -36,11 +35,6 @@ communityUrl =
 contactEmail : String
 contactEmail =
     "ecobalyse@beta.gouv.fr"
-
-
-gitbookUrl : String
-gitbookUrl =
-    "https://fabrique-numerique.gitbook.io/ecobalyse"
 
 
 githubRepository : String

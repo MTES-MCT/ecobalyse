@@ -8,7 +8,6 @@ import Data.Food.Ingredient.Category as IngredientCategory
 import Data.Food.Ingredient.CropGroup as CropGroup
 import Data.Food.Ingredient.Scenario as Scenario
 import Data.Food.Origin as Origin
-import Data.Gitbook as Gitbook
 import Data.Process as Process
 import Data.Scope exposing (Scope)
 import Data.Split as Split
@@ -18,8 +17,7 @@ import Html.Attributes exposing (..)
 import Page.Explore.Table as Table exposing (Table)
 import Route
 import Views.Format as Format
-import Views.Icon as Icon
-import Views.Link as Link
+
 
 table : FoodDb.Db -> { detailed : Bool, scope : Scope } -> Table Ingredient String msg
 table _ { detailed, scope } =
@@ -61,7 +59,7 @@ table _ { detailed, scope } =
           }
         , { label = "Surface mobilisée"
           , toValue = Table.FloatValue <| .landOccupation
-          , toCell = .landOccupation >>  (\v -> Format.formatFloat 2 v ++ " m2.an") >> text
+          , toCell = .landOccupation >> (\v -> Format.formatFloat 2 v ++ " m2.an") >> text
           }
         , { label = "Part non-comestible"
           , toValue = Table.FloatValue <| .inediblePart >> Split.toPercent
@@ -71,9 +69,6 @@ table _ { detailed, scope } =
                         [ inediblePart
                             |> Split.toPercent
                             |> Format.percent
-                        , Link.smallPillExternal
-                            [ href (Gitbook.publicUrlFromPath Gitbook.FoodInediblePart) ]
-                            [ Icon.question ]
                         ]
           }
         , { label = "Rapport cru/cuit"
@@ -85,9 +80,6 @@ table _ { detailed, scope } =
                             |> Unit.ratioToFloat
                             |> String.fromFloat
                             |> text
-                        , Link.smallPillExternal
-                            [ href (Gitbook.publicUrlFromPath Gitbook.FoodRawToCookedRatio) ]
-                            [ Icon.question ]
                         ]
           }
         , { label = "Transport frigorifique"
