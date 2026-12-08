@@ -15,7 +15,11 @@ tags:
       description: À propos
       url: https://fabrique-numerique.gitbook.io/ecobalyse
   - name: Textile
-    description: Documentation de l'API pour le domaine textile au format OpenAPI
+    description: |
+      Documentation de l'API pour le domaine textile au format OpenAPI
+
+      **⚠️ L’API textile sera supprimée le 11 janvier 2027.**
+      Elle sera remplacée par l'API générique sur le secteur `apparel`.
     externalDocs:
       description: À propos
       url: https://fabrique-numerique.gitbook.io/ecobalyse
@@ -29,7 +33,7 @@ tags:
       url: https://fabrique-numerique.gitbook.io/ecobalyse
   - name: Générique
     description: |
-      **⚠️ Actuellement en version bêta d'accès restreint.**
+      **ℹ️ Actuellement en version bêta d'accès restreint**<br>
       Veuillez nous demander votre accès par mail à [ecobalyse@beta.gouv.fr](mailto:ecobalyse@beta.gouv.fr).
 
       Documentation de l'API du calculateur générique.
@@ -55,9 +59,11 @@ paths:
           description: Documentation de l'API au format OpenAPI.
   /textile/countries:
     get:
+      deprecated: true
       tags:
         - Textile
       summary: Liste des pays utilisables pour les simulations textiles.
+      description: L’API textile sera supprimée le 11 janvier 2027.
       responses:
         200:
           description: Opération réussie
@@ -67,9 +73,11 @@ paths:
                 $ref: "#/components/schemas/CountryListResponse"
   /textile/materials:
     get:
+      deprecated: true
       tags:
         - Textile
       summary: Liste des matières textile
+      description: L’API textile sera supprimée le 11 janvier 2027.
       responses:
         200:
           description: Opération réussie
@@ -79,9 +87,11 @@ paths:
                 $ref: "#/components/schemas/MaterialListResponse"
   /textile/products:
     get:
+      deprecated: true
       tags:
         - Textile
       summary: Liste des types de produits textiles
+      description: L’API textile sera supprimée le 11 janvier 2027.
       responses:
         200:
           description: Opération réussie
@@ -91,9 +101,11 @@ paths:
                 $ref: "#/components/schemas/ProductListResponse"
   /textile/simulator:
     post:
+      deprecated: true
       tags:
         - Textile
       summary: Calcul des impacts environnementaux d'un produit textile
+      description: L’API textile sera supprimée le 11 janvier 2027.
       requestBody:
         description: Requête modélisant les paramètres du produit à évaluer. L'id des matières est invariable dans le temps.
         required: true
@@ -121,9 +133,11 @@ paths:
                 $ref: "#/components/schemas/InvalidParametersError"
   /textile/simulator/{impact}:
     post:
+      deprecated: true
       tags:
         - Textile
       summary: Calcul des impacts environnementaux d'un produit textile
+      description: L’API textile sera supprimée le 11 janvier 2027.
       parameters:
         - $ref: "#/components/parameters/impactUrlParam"
       requestBody:
@@ -153,9 +167,11 @@ paths:
                 $ref: "#/components/schemas/InvalidParametersError"
   /textile/simulator/detailed:
     post:
+      deprecated: true
       tags:
         - Textile
       summary: Calcul des impacts environnementaux d'un produit textile
+      description: L’API textile sera supprimée le 11 janvier 2027.
       requestBody:
         description: Requête modélisant les paramètres du produit à évaluer. L'id des matières est invariable dans le temps.
         required: true
@@ -183,9 +199,11 @@ paths:
                 $ref: "#/components/schemas/InvalidParametersError"
   /textile/trims:
     get:
+      deprecated: true
       tags:
         - Textile
       summary: Liste des accessoires pour vêtements
+      description: L’API textile sera supprimée le 11 janvier 2027.
       responses:
         200:
           description: Opération réussie
