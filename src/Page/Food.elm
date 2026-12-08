@@ -1298,7 +1298,6 @@ mainView ({ db } as session) model =
                 { currentQuery = session.queries.food
                 , emptyQuery = Query.empty
                 , examples = db.food.examples
-                , helpUrl = Nothing
                 , onOpen = SelectExampleModal >> SetModal
                 , routes =
                     { explore = Route.Explore Scope.Food (Dataset.FoodExamples Nothing)

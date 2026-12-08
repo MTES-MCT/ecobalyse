@@ -5,7 +5,6 @@ import Data.AutocompleteSelector as AutocompleteSelector
 import Data.Country as Country
 import Data.Dataset as Dataset
 import Data.Env as Env
-import Data.Gitbook as Gitbook
 import Data.Impact as Impact exposing (noComplementsImpacts)
 import Data.Impact.Definition as Definition exposing (Definition)
 import Data.Process as Process
@@ -37,7 +36,6 @@ import Quantity
 import Route
 import Static.Db exposing (Db)
 import Views.BaseElement as BaseElement
-import Views.Button as Button
 import Views.ComplementsDetails as ComplementsDetails
 import Views.Component.SplitInput as SplitInput
 import Views.Component.StepsBorder as StepsBorder
@@ -342,7 +340,7 @@ fadingField { inputs, toggleFading } =
 
 
 makingComplexityField : Config msg modal -> Html msg
-makingComplexityField ({ current, inputs, updateMakingComplexity } as config) =
+makingComplexityField { current, inputs, updateMakingComplexity } =
     let
         makingComplexity =
             inputs.fabricProcess
@@ -350,7 +348,6 @@ makingComplexityField ({ current, inputs, updateMakingComplexity } as config) =
     in
     li [ class "list-group-item d-flex align-items-center gap-2" ]
         [ label [ class "text-nowrap w-25", for "making-complexity" ] [ text "Complexité" ]
-        , inlineDocumentationLink config Gitbook.TextileMakingComplexity
         , if inputs |> Inputs.isFabricOfType Fabric.KnittingIntegral then
             text "Non applicable"
 
@@ -444,44 +441,26 @@ yarnSizeField { current, inputs, updateYarnSize } =
         ]
 
 
-inlineDocumentationLink : Config msg modal -> Gitbook.Path -> Html msg
-inlineDocumentationLink _ path =
-    Button.smallPillLink
-        [ href (Gitbook.publicUrlFromPath path)
-        , target "_blank"
-        ]
-        [ Icon.question ]
-
-
-stepActions : Config msg modal -> Label -> Html msg
-stepActions { current, inputs, showAdvancedFields, toggleStep } label =
+stepActions : Config msg modal -> Html msg
+stepActions { current, inputs, showAdvancedFields, toggleStep } =
     div [ class "StepActions ms-2" ]
-        [ div [ class "btn-group" ]
-            [ Button.docsPillLink
-                [ class "btn btn-secondary py-1 rounded"
-                , href (Gitbook.publicUrlFromPath (Label.toGitbookPath label))
-                , title "Documentation"
-                , target "_blank"
-                ]
-                [ Icon.question ]
-            , showIf showAdvancedFields <|
-                input
-                    [ type_ "checkbox"
-                    , class "form-check-input ms-1 no-outline"
-                    , attribute "role" "switch"
-                    , checked current.enabled
-                    , onCheck (always (toggleStep current.label))
-                    , disabled (isStepUpcycled inputs.upcycled current.label)
-                    , title
-                        (if current.enabled then
-                            "Étape activée, cliquez pour la désactiver"
+        [ showIf showAdvancedFields <|
+            input
+                [ type_ "checkbox"
+                , class "form-check-input no-outline"
+                , attribute "role" "switch"
+                , checked current.enabled
+                , onCheck (always (toggleStep current.label))
+                , disabled (isStepUpcycled inputs.upcycled current.label)
+                , title
+                    (if current.enabled then
+                        "Étape activée, cliquez pour la désactiver"
 
-                         else
-                            "Étape desactivée, cliquez pour la réactiver"
-                        )
-                    ]
-                    []
-            ]
+                     else
+                        "Étape desactivée, cliquez pour la réactiver"
+                    )
+                ]
+                []
         ]
 
 
@@ -639,13 +618,7 @@ viewMaterialComplements finalProductMass materialInput =
         }
         [ div [ class "ElementComplement", title "Microfibres" ]
             [ span [ class "ComplementName d-flex align-items-center text-nowrap text-muted" ]
-                [ text "Microfibres"
-                , Button.smallPillLink
-                    [ href (Gitbook.publicUrlFromPath Gitbook.TextileComplementMicrofibers)
-                    , target "_blank"
-                    ]
-                    [ Icon.question ]
-                ]
+                [ text "Microfibres" ]
             , span [ class "ComplementRange" ] []
             , div [ class "ComplementValue d-flex" ] []
             , div [ class "ComplementImpact text-black-50 text-muted text-end" ]
@@ -723,7 +696,7 @@ createElementSelectorConfig cfg materialInput =
 
 
 viewTransport : Config msg modal -> Html msg
-viewTransport ({ selectedImpact, current, inputs } as config) =
+viewTransport { current, inputs, selectedImpact } =
     div []
         [ span []
             [ text "Masse\u{00A0}: "
@@ -745,7 +718,6 @@ viewTransport ({ selectedImpact, current, inputs } as config) =
                 , span []
                     [ current.transport.impacts
                         |> Format.formatImpact selectedImpact
-                    , inlineDocumentationLink config Gitbook.TextileTransport
                     ]
                 ]
         ]
@@ -823,7 +795,7 @@ surfaceInfoView inputs current =
 
 
 ennoblingToxicityView : Db -> Config msg modal -> Step -> Html msg
-ennoblingToxicityView db ({ selectedImpact, inputs } as config) current =
+ennoblingToxicityView db { inputs, selectedImpact } current =
     showIf (current.label == Label.Ennobling) <|
         let
             -- FIXME: this should be computed and exposed only once in the simulator
@@ -881,7 +853,6 @@ ennoblingToxicityView db ({ selectedImpact, inputs } as config) current =
                             |> Impact.sumImpacts
                             |> Format.formatImpact selectedImpact
                         , text ")"
-                        , inlineDocumentationLink config Gitbook.TextileEnnoblingToxicity
                         ]
                     ]
                 , toxicityDetails
@@ -950,7 +921,6 @@ deadstockView config deadstock =
             (if deadstock /= Quantity.zero then
                 [ text "Dont stocks dormants\u{00A0}:\u{00A0}"
                 , Format.kgToString deadstock |> text
-                , inlineDocumentationLink config Gitbook.TextileMakingDeadStock
                 ]
 
              else
@@ -959,19 +929,12 @@ deadstockView config deadstock =
 
 
 wasteView : Config msg modal -> Mass -> Html msg
-wasteView ({ current } as config) waste =
+wasteView { current } waste =
     showIf (current.label == Label.Making || current.label == Label.Fabric) <|
         li [ class "list-group-item text-muted d-flex justify-content-center gap-2" ]
             (if waste /= Quantity.zero then
                 [ text "Pertes\u{00A0}:\u{00A0}"
                 , Format.kgToString waste |> text
-                , inlineDocumentationLink config
-                    (if current.label == Label.Fabric then
-                        Gitbook.TextileFabricWaste
-
-                     else
-                        Gitbook.TextileMakingWaste
-                    )
                 ]
 
              else
@@ -1031,7 +994,7 @@ stepView ({ current, showAdvancedFields } as config) html =
                         [ showIf (current.enabled || showAdvancedFields) <|
                             viewStepImpacts config.selectedImpact current
                         ]
-                    , stepActions config current.label
+                    , stepActions config
                     ]
                 ]
             ]
@@ -1140,12 +1103,10 @@ advancedStepView ({ db, inputs, selectedImpact, current } as config) =
                         [ span [ class "d-flex align-items-center" ]
                             [ span [ class "me-1" ] [ text "Chaleur" ]
                             , Format.megajoules current.heat
-                            , inlineDocumentationLink config Gitbook.TextileHeat
                             ]
                         , span [ class "d-flex align-items-center" ]
                             [ span [ class "me-1" ] [ text "Électricité" ]
                             , Format.kilowattHours current.kwh
-                            , inlineDocumentationLink config Gitbook.TextileElectricity
                             ]
                         ]
                 , surfaceInfoView inputs current
@@ -1173,7 +1134,6 @@ advancedStepView ({ db, inputs, selectedImpact, current } as config) =
                                         [ inputs.materials
                                             |> Inputs.getOutOfEuropeEOLProbability
                                             |> Format.splitAsPercentage 2
-                                        , inlineDocumentationLink config Gitbook.TextileEndOfLifeOutOfEuropeComplement
                                         ]
                                     ]
                                 ]

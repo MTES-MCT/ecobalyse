@@ -537,7 +537,6 @@ simulatorView session model =
                     { currentQuery = session |> Session.objectQueryFromScope model.scope
                     , emptyQuery = Query.default
                     , examples = model.examples
-                    , helpUrl = Nothing
                     , onOpen = SelectExampleModal >> SetModal
                     , routes =
                         -- FIXME: explore route object/veli
