@@ -78,4 +78,4 @@ def test_lcia_info(forwast, forwast_json_icv):
 
     forwast_impacts = forwast_json_icv["forwast"][0]["impacts"]
     assert impacts[0] == ComputedBy.brightway
-    assert impacts[1].model_dump() == approx(Impacts(**forwast_impacts).model_dump())
+    assert impacts[1].model_dump() == approx(Impacts(forwast_impacts).model_dump())

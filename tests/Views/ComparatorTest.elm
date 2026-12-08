@@ -2,8 +2,8 @@ module Views.ComparatorTest exposing (suite)
 
 import Data.Bookmark as Bookmark exposing (Bookmark)
 import Data.Complement as Complement
-import Data.Component as Component
 import Data.Db exposing (Db)
+import Data.Generic.Query as Query
 import Data.Impact as Impact
 import Data.Process as Process
 import Data.Sector as Sector
@@ -107,7 +107,7 @@ cookedHamBookmark db =
     }
     """
         |> String.replace "{cookedHamProcessId}" cookedHamProcessId
-        |> Decode.decodeString (Component.decodeQuery db.processes)
+        |> Decode.decodeString (Query.decode db.processes)
         |> Result.mapError Decode.errorToString
         |> Result.map
             (\query ->

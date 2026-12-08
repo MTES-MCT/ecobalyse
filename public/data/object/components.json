@@ -701,14 +701,26 @@
     "scopes": ["veli"]
   },
   {
+    "comment": "Batterie pour objet à usage domestique.",
+    "elements": [
+      {
+        "amount": 0.0032,
+        "material": { "country": "CN", "id": "6a1d18fa-f0fd-483a-ac7f-546b15476627" }
+      }
+    ],
+    "id": "67583189-facc-4ee3-844f-3c7e359dee8a",
+    "name": "Batterie Li-ion, 1Wh (cellules seules)",
+    "scopes": ["object"]
+  },
+  {
     "comment": null,
     "elements": [
       {
         "amount": 1,
-        "material": { "country": "REE", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+        "material": { "country": "REO", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
         "transforms": [
-          { "country": "REE", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
-          { "country": "REE", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+          { "country": "REO", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+          { "country": "REO", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
         ]
       }
     ],
@@ -916,16 +928,16 @@
     "elements": [
       {
         "amount": 0.04,
-        "material": { "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+        "material": { "country": "REO", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
         "transforms": [
-          { "country": "FR", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+          { "country": "REO", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
         ]
       },
       {
         "amount": 0.07,
-        "material": { "country": "FR", "id": "169294d5-93d5-4856-b3f0-13ccb5e261b6" },
+        "material": { "country": "REO", "id": "65e40baa-1c85-4f85-a139-e5d55bef3961" },
         "transforms": [
-          { "country": "FR", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+          { "country": "REO", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
         ]
       }
     ],
@@ -938,16 +950,16 @@
     "elements": [
       {
         "amount": 0.36,
-        "material": { "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+        "material": { "country": "REO", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
         "transforms": [
-          { "country": "FR", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+          { "country": "REO", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
         ]
       },
       {
         "amount": 0.64,
-        "material": { "country": "FR", "id": "169294d5-93d5-4856-b3f0-13ccb5e261b6" },
+        "material": { "country": "REO", "id": "65e40baa-1c85-4f85-a139-e5d55bef3961" },
         "transforms": [
-          { "country": "FR", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+          { "country": "REO", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
         ]
       }
     ],

@@ -1,0 +1,16 @@
+{
+  "activityName": "Ceramic tiles, at regional storage {CH} U",
+  "categories": ["material", "material_type:other"],
+  "comment": "",
+  "displayName": "Carrelage céramique",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "b417e6a2-a932-4eb1-9b66-33f5547ccc4c",
+  "metadata": [
+    { "id": "e3263d77-dd16-4c41-8f69-d2842a7d692e", "scopes": ["furniture", "object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

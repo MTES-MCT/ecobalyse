@@ -2,6 +2,8 @@ module TestUtils exposing
     ( asTest
     , componentConfig
     , createServerRequest
+    , decodeJson
+    , decodeJsonThen
     , expectAllSucceed
     , expectFloatDifferent
     , expectFloatMostlyEqual
@@ -22,9 +24,9 @@ module TestUtils exposing
     , tShirtCotonFrance
     )
 
-import Data.Component as Component
 import Data.Country.Code as CountryCode
 import Data.Db exposing (Db)
+import Data.Generic.Config as Config exposing (Config)
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Trigrams)
 import Data.ImpactSet as ImpactSet exposing (Impacts)
@@ -35,6 +37,7 @@ import Data.Textile.Material as Material
 import Data.Textile.Product as Product
 import Data.Textile.Query as TextileQuery
 import Expect exposing (Expectation)
+import Json.Decode as Decode exposing (Decoder)
 import Json.Encode as Encode
 import Mass
 import Server.Request exposing (Request)
@@ -48,9 +51,21 @@ asTest =
     it
 
 
-componentConfig : Db -> Result String Component.Config
+componentConfig : Db -> Result String Config
 componentConfig db =
-    Component.parseConfig db TestJson.componentConfigJson
+    Config.parse db TestJson.componentConfigJson
+
+
+decodeJson : Decoder a -> String -> Result String a
+decodeJson decoder =
+    Decode.decodeString decoder
+        >> Result.mapError Decode.errorToString
+
+
+decodeJsonThen : Decoder a -> (a -> Result String b) -> String -> Result String b
+decodeJsonThen decoder fn =
+    decodeJson decoder
+        >> Result.andThen fn
 
 
 expectAllSucceed : List Expectation -> Expectation
@@ -165,7 +180,7 @@ expectOk expected result =
             expected value
 
         Err error ->
-            Expect.fail error
+            Expect.fail <| "Expected Ok, but got Err: " ++ error
 
 
 expectResultErrorContains : String -> Result String a -> Expectation

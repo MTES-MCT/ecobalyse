@@ -102,11 +102,11 @@ allGeneric =
 
 ### Session
 
-Dans le module [`Data.Session`](../src/Data/Session.elm), ajouter le champ `flowers : Component.Query` au type `Queries` :
+Dans le module [`Data.Session`](../src/Data/Session.elm), ajouter le champ `flowers : GenericQuery.Query` au type `Queries`, via `import Data.Generic.Query as GenericQuery` :
 
 ```elm
 type alias Queries =
-    { flowers : Component.Query
+    { flowers : GenericQuery.Query
     , food : FoodQuery.Query
     …
 ```
@@ -115,7 +115,7 @@ Le compilateur signalera également tous les enregistrements `Queries` à compl�
 
 ```elm
     , queries =
-        { flowers = Component.emptyQuery
+        { flowers = GenericQuery.empty
         , food = FoodQuery.empty
         …
 ```
@@ -380,7 +380,7 @@ Dans la fonction `mainMenuLinks` du module [`Views.Page`](../src/Views/Page.elm)
 
 > 💡 Un bouton d'appel sur la page d'accueil est totalement optionnel. S'il est ajouté, le filtrer dans [`Page.Home`](../src/Page/Home.elm) avec le même flag.
 
-Les libellés et terminologies spécifiques à un secteur pour affichage dans l'UI (*"ingrédient"*, *"matériau"*, etc.) se modifient dans la fonction `sectorLabels` du module [`Views.Component`](../src/Views/Component.elm).
+Les libellés et terminologies spécifiques à un secteur pour affichage dans l'UI (*"ingrédient"*, *"matériau"*, etc.) se modifient dans la fonction `sectorLabels` du module [`Views.Generic`](../src/Views/Generic.elm).
 
 ### Explorateur
 
@@ -397,12 +397,13 @@ La fonction `sectorsMenuView` du module [`Page.Explore`](../src/Page/Explore.elm
 
 ### Configuration transverse
 
-Dans [`public/data/components/config.json`](../public/data/components/config.json), ajouter la clé `flowers` nécessaire aux sections du type [`Data.Component.Config`](../src/Data/Component/Config.elm) :
+Dans [`public/data/components/config.json`](../public/data/components/config.json), ajouter la clé `flowers` nécessaire aux sections du type [`Data.Generic.Config`](../src/Data/Generic/Config.elm) :
 
 - `defaultExamples` : UUID d'un exemple du secteur
 - `docLinks.sectored`: links to specific sectored documentations (supported topics: `assembly`, `distribution`, `durability`, `eol`, `packaging`, `production`, `transport`, `use`)
 - `durability.enabled` : activation du module durabilité
 - `durability.bounds.sectored` : bornes min et max du coefficient de durabilité propre au secteur (par défaut, `durability.bounds.default` est appliqué)
+- `enabledComplements.default` et `enabledComplements.sectored` : activation des compléments hors-ACV par défaut et surcharges par secteur
 - `endOfLife.enabled` : activation de l'étape de fin de vie
 - `endOfLife.scopeCollectionRates` : définition des taux de collecte pour recyclage (si la fin de vie est activée)
 - `distribution.defaultProcess` : procédé de distribution par défaut, seulement si le nouveau secteur en dispose

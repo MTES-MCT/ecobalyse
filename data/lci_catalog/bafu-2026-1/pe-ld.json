@@ -1,0 +1,18 @@
+{
+  "activityName": "Polyethylene, LDPE, granulate, at plant {RER} U",
+  "categories": ["material", "material_type:ldpe"],
+  "displayName": "Plastique PELD, granulé",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "ebeb07be-cdec-49da-b0fe-e603b006d381",
+  "metadata": [
+    {
+      "id": "1d186239-dcff-4503-a569-90792d29de2d",
+      "scopes": ["furniture", "object", "veli"]
+    }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object", "veli"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}
