@@ -2,6 +2,7 @@ module GenericTestUtils exposing
     ( createTestRequirements
     , extractEcsImpact
     , findProcessByLabel
+    , findProcessByUuidString
     , findProductCategoryByLabel
     , getEcsImpact
     , nonExistentUuid
@@ -44,6 +45,12 @@ findProcessByLabel { db } label =
         |> List.filter (Process.getDisplayName >> (==) label)
         |> List.head
         |> Result.fromMaybe ("Procédé introuvable label=" ++ label)
+
+
+findProcessByUuidString : Requirements db -> String -> Result String Process
+findProcessByUuidString { db } idString =
+    Process.idFromString idString
+        |> Result.andThen (\uuid -> Process.findById uuid db.processes)
 
 
 findProductCategoryByLabel : Requirements db -> String -> Result String ProductCategory

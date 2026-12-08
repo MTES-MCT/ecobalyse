@@ -1,11 +1,13 @@
 module Data.Generic.Config exposing
     ( Bounds
     , Config
+    , EnabledComplementsConfig
     , EndOfLifeConfig
     , EndOfLifeStrategies
     , EndOfLifeStrategiesConfig
     , EndOfLifeStrategy
     , durabilityBounds
+    , enabledComplementsFor
     , getDocLink
     , parse
     , sectorEnabled
@@ -13,11 +15,12 @@ module Data.Generic.Config exposing
     )
 
 import Data.Common.DecodeUtils as DU
+import Data.Complement as Complement
 import Data.Country as Country exposing (Country)
 import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Data.Process as Process exposing (Process)
 import Data.Process.Category as Category exposing (MaterialDict)
-import Data.Sector as Sector exposing (Sector)
+import Data.Sector as Sector exposing (Sector, SectoredDict)
 import Data.Split as Split exposing (Split)
 import Data.Transport as Transport exposing (Transport)
 import Data.Unit as Unit
@@ -34,6 +37,7 @@ type alias Config =
     , distribution : DistributionConfig
     , docLinks : DocLinksConfig
     , durability : DurabilityConfig
+    , enabledComplements : EnabledComplementsConfig
     , endOfLife : EndOfLifeConfig
     , production : ProductionConfig
     , transports : TransportConfig
@@ -60,9 +64,7 @@ type alias DistributionConfig =
 
 
 type alias DocLinksConfig =
-    { default : Dict String String
-    , sectored : Sector.Dict (Dict String String)
-    }
+    SectoredDict (Dict String String)
 
 
 type alias Bounds =
@@ -72,15 +74,17 @@ type alias Bounds =
 
 
 type alias DurabilityBoundsConfig =
-    { default : Bounds
-    , sectored : Sector.Dict Bounds
-    }
+    SectoredDict Bounds
 
 
 type alias DurabilityConfig =
     { bounds : DurabilityBoundsConfig
     , enabled : Sector.Dict Bool
     }
+
+
+type alias EnabledComplementsConfig =
+    SectoredDict Complement.ComplementsEnabled
 
 
 type alias EndOfLifeConfig =
@@ -136,6 +140,7 @@ decode { countries, processes } =
         |> Decode.required "distribution" (decodeDistributionConfig processes countries)
         |> Decode.required "docLinks" decodeDocLinksConfig
         |> Decode.required "durability" decodeDurabilityConfig
+        |> Decode.required "enabledComplements" decodeEnabledComplementsConfig
         |> Decode.required "endOfLife" (decodeEndOfLifeConfig processes)
         |> Decode.required "production" (decodeProductionConfig processes)
         |> Decode.required "transports" (decodeTransportConfig processes)
@@ -151,9 +156,7 @@ decodeDistributionConfig processes countries =
 
 decodeDocLinksConfig : Decoder DocLinksConfig
 decodeDocLinksConfig =
-    Decode.succeed DocLinksConfig
-        |> Decode.required "default" (Decode.dict Decode.string)
-        |> Decode.required "sectored" (Sector.decodeDict (Decode.dict Decode.string))
+    Sector.decodeSectoredDict (Decode.dict Decode.string)
 
 
 decodeDurabilityBounds : Decoder Bounds
@@ -166,9 +169,7 @@ decodeDurabilityBounds =
 
 decodeDurabilityBoundsConfig : Decoder DurabilityBoundsConfig
 decodeDurabilityBoundsConfig =
-    Decode.succeed DurabilityBoundsConfig
-        |> Decode.required "default" decodeDurabilityBounds
-        |> Decode.required "sectored" (Sector.decodeDict decodeDurabilityBounds)
+    Sector.decodeSectoredDict decodeDurabilityBounds
 
 
 decodeDurabilityConfig : Decoder DurabilityConfig
@@ -176,6 +177,13 @@ decodeDurabilityConfig =
     Decode.succeed DurabilityConfig
         |> Decode.required "bounds" decodeDurabilityBoundsConfig
         |> Decode.required "enabled" (Sector.decodeDict Decode.bool)
+
+
+decodeEnabledComplementsConfig : Decoder EnabledComplementsConfig
+decodeEnabledComplementsConfig =
+    Sector.decodeSectoredDictWith
+        (Complement.decodeAbstractComplements Decode.bool Nothing)
+        (Complement.decodeAbstractComplements Decode.bool << Just)
 
 
 decodeEndOfLifeConfig : List Process -> Decoder EndOfLifeConfig
@@ -246,6 +254,13 @@ durabilityBounds sector { bounds } =
     bounds.sectored
         |> Sector.dictGet sector
         |> Maybe.withDefault bounds.default
+
+
+enabledComplementsFor : Sector -> EnabledComplementsConfig -> Complement.ComplementsEnabled
+enabledComplementsFor sector { default, sectored } =
+    sectored
+        |> Sector.dictGet sector
+        |> Maybe.withDefault default
 
 
 getDocLink : Config -> Sector -> String -> Maybe String
