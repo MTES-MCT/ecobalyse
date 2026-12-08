@@ -1,12 +1,15 @@
 module Data.Complement exposing
     ( AbstractComplements
+    , ComplementsEnabled
     , ComplementsImpacts
     , ComplementsResultsImpacts
     , addComplementsImpacts
     , allComplementsFields
     , allComplementsToList
     , applyComplementsToImpacts
+    , applyEnabled
     , complementsImpactAsChartEntries
+    , decodeAbstractComplements
     , decodeComplementsImpacts
     , divideComplementsImpactsBy
     , emptyComplementsResultsImpacts
@@ -30,6 +33,7 @@ import Data.Impact as Impact exposing (Impact)
 import Data.Impact.Definition as Definition exposing (Definition)
 import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Json.Decode as Decode exposing (Decoder)
+import Json.Decode.Pipeline as Decode
 import Json.Encode as Encode
 import Quantity
 
@@ -47,6 +51,10 @@ type alias AbstractComplements a =
     , permanentPasture : a
     , plotSize : a
     }
+
+
+type alias ComplementsEnabled =
+    AbstractComplements Bool
 
 
 type alias ComplementsImpacts =
@@ -114,6 +122,21 @@ applyComplementsToImpacts complement impacts =
             (Quantity.plus ecoScore complement)
 
 
+{-| Only return complement impacts if they're enabled
+-}
+applyEnabled : ComplementsEnabled -> ComplementsImpacts -> ComplementsImpacts
+applyEnabled enabledComplements =
+    mapComplements2
+        (\enabled maybeImpact ->
+            if enabled then
+                maybeImpact
+
+            else
+                Nothing
+        )
+        enabledComplements
+
+
 complementsImpactAsChartEntries : ComplementsImpacts -> List { color : String, name : String, value : Float }
 complementsImpactAsChartEntries c =
     -- Notes:
@@ -123,6 +146,33 @@ complementsImpactAsChartEntries c =
     , { color = "#e0e0e0", name = "Complément export hors-Europe", value = c.outOfEuropeEOL |> Maybe.map Impact.toFloat |> Maybe.withDefault 0 }
     , { color = "#f1f1f1", name = "Complément " ++ labels.forest, value = c.forest |> Maybe.map Impact.toFloat |> Maybe.withDefault 0 }
     ]
+
+
+{-| Decode an abstract complements record with optional defaults:
+
+  - `Nothing` requires every field;
+  - `Just defaults` fills each omitted field from that record.
+
+-}
+decodeAbstractComplements : Decoder a -> Maybe (AbstractComplements a) -> Decoder (AbstractComplements a)
+decodeAbstractComplements decoder maybeDefaults =
+    let
+        decodeField fieldName getDefault =
+            case maybeDefaults of
+                Just defaults ->
+                    DU.strictOptionalWithDefault fieldName decoder (getDefault defaults)
+
+                Nothing ->
+                    Decode.required fieldName decoder
+    in
+    Decode.succeed AbstractComplements
+        |> decodeField "cropDiversity" .cropDiversity
+        |> decodeField "forest" .forest
+        |> decodeField "hedges" .hedges
+        |> decodeField "microfibers" .microfibers
+        |> decodeField "outOfEuropeEOL" .outOfEuropeEOL
+        |> decodeField "permanentPasture" .permanentPasture
+        |> decodeField "plotSize" .plotSize
 
 
 decodeComplementsImpacts : Decoder ComplementsImpacts

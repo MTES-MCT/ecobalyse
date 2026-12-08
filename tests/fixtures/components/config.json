@@ -38,6 +38,18 @@
     },
     "enabled": { "apparel": true, "food2": false, "furniture": true, "object": true, "veli": true }
   },
+  "enabledComplements": {
+    "default": {
+      "cropDiversity": true,
+      "forest": true,
+      "hedges": true,
+      "microfibers": false,
+      "outOfEuropeEOL": true,
+      "permanentPasture": true,
+      "plotSize": true
+    },
+    "sectored": { "apparel": { "microfibers": true } }
+  },
   "endOfLife": {
     "enabled": { "food2": false, "object": true, "veli": true },
     "scopeCollectionRates": { "object": 70, "veli": 70 },
