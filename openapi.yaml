@@ -33,7 +33,8 @@ tags:
       url: https://fabrique-numerique.gitbook.io/ecobalyse
   - name: Générique
     description: |
-      **ℹ️ Actuellement en version bêta d'accès restreint**
+      **ℹ️ Actuellement en version bêta d'accès restreint**<br>
+      Veuillez nous demander votre accès par mail à [ecobalyse@beta.gouv.fr](mailto:ecobalyse@beta.gouv.fr).
 
       Documentation de l'API du calculateur générique.
       Les périmètres disponibles sur une instance sont listés par `GET /generic/scopes`
