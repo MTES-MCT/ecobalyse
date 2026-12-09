@@ -9,7 +9,7 @@ import Data.Generic.Item as Item exposing (Item)
 import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
 import Data.Generic.Query as Query exposing (defaultTransportOptions, empty, emptyAssembly)
 import Data.Generic.Requirements exposing (Requirements)
-import Data.Generic.Results as Results exposing (Results(..))
+import Data.Generic.Results as Results exposing (Results)
 import Data.Impact as Impact exposing (Impact)
 import Data.Impact.Definition as Definition
 import Data.ImpactSet as ImpactSet
@@ -76,17 +76,8 @@ suite =
                     lifeCycleEcs { production, use } =
                         { emptyLifeCycle
                             | production =
-                                Results
-                                    { amount = Amount.fromFloat 0
-                                    , complementsImpacts = Complement.emptyComplementsResultsImpacts
-                                    , impacts = ecsImpacts production
-                                    , items = []
-                                    , label = Nothing
-                                    , mass = Quantity.zero
-                                    , materialType = Nothing
-                                    , quantity = 1
-                                    , stage = Nothing
-                                    }
+                                oneKilogramResults
+                                    |> Results.setImpacts (ecsImpacts production)
                             , use = [ ecsImpacts use ]
                         }
 
@@ -120,17 +111,7 @@ suite =
                     [ describe "applyTransforms"
                         [ let
                             getTestMass transforms =
-                                Results
-                                    { amount = Amount.fromFloat 1
-                                    , complementsImpacts = Complement.emptyComplementsResultsImpacts
-                                    , impacts = ImpactSet.empty
-                                    , items = []
-                                    , label = Nothing
-                                    , mass = Mass.kilogram
-                                    , materialType = Nothing
-                                    , quantity = 1
-                                    , stage = Nothing
-                                    }
+                                oneKilogramResults
                                     |> LifeCycle.applyTransforms requirements
                                         defaultTransportOptions
                                         Nothing
@@ -163,17 +144,7 @@ suite =
                             ]
                         , let
                             getTestEcsImpact transforms =
-                                Results
-                                    { amount = Amount.fromFloat 1
-                                    , complementsImpacts = Complement.emptyComplementsResultsImpacts
-                                    , impacts = ImpactSet.empty
-                                    , items = []
-                                    , label = Nothing
-                                    , mass = Mass.kilogram
-                                    , materialType = Nothing
-                                    , quantity = 1
-                                    , stage = Nothing
-                                    }
+                                oneKilogramResults
                                     |> LifeCycle.applyTransforms requirements
                                         defaultTransportOptions
                                         Nothing
@@ -220,17 +191,7 @@ suite =
                                 (\country ->
                                     let
                                         getImpact steps =
-                                            Results
-                                                { amount = Amount.fromFloat 1
-                                                , complementsImpacts = Complement.emptyComplementsResultsImpacts
-                                                , impacts = ImpactSet.empty
-                                                , items = []
-                                                , label = Nothing
-                                                , mass = Mass.kilogram
-                                                , materialType = Nothing
-                                                , quantity = 1
-                                                , stage = Nothing
-                                                }
+                                            oneKilogramResults
                                                 |> LifeCycle.applyTransforms requirements
                                                     defaultTransportOptions
                                                     Nothing
@@ -265,17 +226,7 @@ suite =
                             fixtures.injectionMoulding
                             (\transformInKg ->
                                 [ it "should reject when the unit of the material and the transforms do not match"
-                                    (Results
-                                        { amount = Amount.fromFloat 1
-                                        , complementsImpacts = Complement.emptyComplementsResultsImpacts
-                                        , impacts = ImpactSet.empty
-                                        , items = []
-                                        , label = Nothing
-                                        , mass = Mass.kilogram
-                                        , materialType = Nothing
-                                        , quantity = 1
-                                        , stage = Nothing
-                                        }
+                                    (oneKilogramResults
                                         |> LifeCycle.applyTransforms requirements
                                             defaultTransportOptions
                                             Nothing
@@ -287,17 +238,13 @@ suite =
                             )
                         , let
                             getTestResults transforms =
-                                Results
-                                    { amount = Amount.fromFloat 1
-                                    , complementsImpacts = Complement.emptyComplementsResultsImpacts
-                                    , impacts = ImpactSet.empty |> ImpactSet.insertWithoutAggregateComputation Definition.Ecs (Impact.fromFloat 100)
-                                    , items = []
-                                    , label = Nothing
-                                    , mass = Mass.kilogram
-                                    , materialType = Nothing
-                                    , quantity = 1
-                                    , stage = Nothing
-                                    }
+                                oneKilogramResults
+                                    |> Results.setImpacts
+                                        (ImpactSet.empty
+                                            |> ImpactSet.insertWithoutAggregateComputation
+                                                Definition.Ecs
+                                                (Impact.fromFloat 100)
+                                        )
                                     |> LifeCycle.applyTransforms requirements
                                         defaultTransportOptions
                                         Nothing
@@ -375,17 +322,7 @@ suite =
                                         |> List.filterMap Results.extractStage
 
                                 getResults cooling localizedTransforms =
-                                    Results
-                                        { amount = Amount.fromFloat 1
-                                        , complementsImpacts = Complement.emptyComplementsResultsImpacts
-                                        , impacts = ImpactSet.empty
-                                        , items = []
-                                        , label = Nothing
-                                        , mass = Mass.kilogram
-                                        , materialType = Nothing
-                                        , quantity = 1
-                                        , stage = Nothing
-                                        }
+                                    oneKilogramResults
                                         |> LifeCycle.applyTransforms requirements
                                             cooling
                                             Nothing
@@ -2039,6 +1976,13 @@ decodeAndComputeQueryThen ({ db } as requirements) =
     decodeJsonThen
         (Query.decode db.processes)
         (LifeCycle.compute requirements)
+
+
+oneKilogramResults : Results
+oneKilogramResults =
+    Results.empty
+        |> Results.setAmount (Amount.fromFloat 1)
+        |> Results.setMass Mass.kilogram
 
 
 resetProcessElecAndHeat : Process -> Process

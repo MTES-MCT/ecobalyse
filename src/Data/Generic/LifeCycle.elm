@@ -997,7 +997,7 @@ encodeApiResponse definitions query lifeCycle =
       )
     , ( "impacts", impactsWithDurability |> ImpactSet.encodeExcept [ Definition.Ecs ] )
     , ( "complements", complements |> Complement.encodeComplementsResultsAs Definition.Ecs )
-    , ( "subscores", encodeApiSubscores definitions query.durability impactsWithDurability lifeCycle )
+    , ( "subscores", lifeCycle |> encodeApiSubscores definitions query.durability impactsWithDurability )
     , ( "stages", lifeCycle |> encodeApiStages query.durability )
     , ( "composition", lifeCycle |> encodeApiComposition query.durability query )
     ]

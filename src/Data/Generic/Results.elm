@@ -13,6 +13,9 @@ module Data.Generic.Results exposing
     , extractUnitMass
     , getMaterialDistribution
     , getTotalImpacts
+    , setAmount
+    , setImpacts
+    , setMass
     )
 
 import Data.Common.EncodeUtils as EU
@@ -234,3 +237,18 @@ stageToString stage =
 
         TransportStage ->
             "transport"
+
+
+setAmount : Amount -> Results -> Results
+setAmount amount (Results inner) =
+    Results { inner | amount = amount }
+
+
+setImpacts : Impacts -> Results -> Results
+setImpacts impacts (Results inner) =
+    Results { inner | impacts = impacts }
+
+
+setMass : Mass -> Results -> Results
+setMass mass (Results inner) =
+    Results { inner | mass = mass }
