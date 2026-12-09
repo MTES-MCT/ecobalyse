@@ -725,7 +725,7 @@
     "massPerUnit": 0.02424,
     "metadata": { "defaultOrigin": "FR" },
     "qtyVariationRatio": 1.0,
-    "scopes": ["food2"],
+    "scopes": ["food2", "object"],
     "source": "Agribalyse 3.2",
     "unit": "item",
     "visible": true
@@ -12739,7 +12739,7 @@
       }
     },
     "qtyVariationRatio": 1.0,
-    "scopes": ["food2"],
+    "scopes": ["food2", "object"],
     "source": "Agribalyse 3.2",
     "unit": "L",
     "visible": true
@@ -16839,7 +16839,7 @@
       }
     },
     "qtyVariationRatio": 1.0,
-    "scopes": ["food2"],
+    "scopes": ["food2", "object"],
     "source": "Agribalyse 3.2",
     "unit": "kg",
     "visible": true
@@ -18666,7 +18666,7 @@
       }
     },
     "qtyVariationRatio": 1.0,
-    "scopes": ["food2"],
+    "scopes": ["food2", "object"],
     "source": "Agribalyse 3.2",
     "unit": "kg",
     "visible": true
@@ -32511,7 +32511,7 @@
       }
     },
     "qtyVariationRatio": 1.0,
-    "scopes": ["food2"],
+    "scopes": ["food2", "object"],
     "source": "Ecobalyse_custom_lci",
     "unit": "kg",
     "visible": true
@@ -36059,7 +36059,7 @@
     "massPerUnit": null,
     "metadata": { "defaultOrigin": null },
     "qtyVariationRatio": 1.0,
-    "scopes": ["food2"],
+    "scopes": ["food2", "object"],
     "source": "Ecobalyse_manual_lcia",
     "unit": "kg",
     "visible": true
@@ -37193,7 +37193,7 @@
     "massPerUnit": null,
     "metadata": { "defaultOrigin": null },
     "qtyVariationRatio": 1.0,
-    "scopes": ["food2"],
+    "scopes": ["food2", "object"],
     "source": "Ecobalyse_manual_lcia",
     "unit": "m3",
     "visible": true

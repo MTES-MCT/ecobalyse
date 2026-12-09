@@ -822,6 +822,59 @@
   },
   {
     "category": "",
+    "id": "a6b2645c-93eb-4db3-8960-7dec5482c373",
+    "name": "Pâte à modeler",
+    "query": {
+      "assembly": { "country": "FR" },
+      "components": [
+        {
+          "elements": [
+            { "amount": 1, "material": "4e6c21ba-5a0f-40dd-a96e-98ad69443cdf" }
+          ],
+          "name": "Farine de blé tendre, froment ou millet Origine Inconnue",
+          "quantity": 1,
+          "unitMass": 0.15
+        },
+        {
+          "elements": [
+            { "amount": 1, "material": "9e3c5bdd-474a-561a-8d5f-ea03b9c537a3" }
+          ],
+          "name": "Sel de mer, sel de céleri ou fleur de sel Origine Inconnue",
+          "quantity": 1,
+          "unitMass": 0.01
+        },
+        {
+          "elements": [
+            { "amount": 1, "material": "96b301d9-d21b-4cea-8903-bd7917e95a30" }
+          ],
+          "name": "Huile de colza par défaut (2025)",
+          "quantity": 1,
+          "unitMass": 0.05
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "2fac59fd-a81c-5a10-9401-93a4abaace0c" }
+            }
+          ],
+          "name": "Eau de source FR",
+          "quantity": 1,
+          "unitMass": 0.1
+        }
+      ],
+      "consumptions": ["9ab6612b-8fcc-4b44-acdc-26d931a9c0c3"],
+      "distribution": "29118025-efa0-47bb-94e2-f5ccba31a903",
+      "packagings": [
+        { "amount": 1, "processId": "99dfca77-db4d-45ba-92bb-fa8d25b11952" }
+      ],
+      "recyclable": true,
+      "transportOptions": { "cooling": true }
+    },
+    "scope": "object"
+  },
+  {
+    "category": "",
     "id": "c182cb3f-f846-4531-9dc2-3e8c3af15167",
     "name": "Aspirateur traineau, haute efficacité, réparabilité : 8/10 - France",
     "query": {

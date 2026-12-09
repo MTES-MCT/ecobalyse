@@ -15,11 +15,11 @@
       "ingredientDensity": 1,
       "rawToCookedRatio": 1,
       "scenario": "import",
-      "scopes": ["food", "food2"],
+      "scopes": ["food", "food2", "object"],
       "transportCooling": "always",
       "visible": true
     }
   ],
-  "scopes": ["food", "food2"],
+  "scopes": ["food", "food2", "object"],
   "source": "Ecobalyse_custom_lci"
 }
