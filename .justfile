@@ -51,6 +51,9 @@ export-all:
 generate-taxonomy-with-aliases:
     {{ python-cmd-data }} data/bin/generate_taxonomy_with_aliases.py
 
+generate-schemas:
+    {{ python-cmd-data }} data/bin/generate_schemas.py
+
 merge-processes:
     {{ python-cmd-data }} {{ export-script }} merge-processes
 

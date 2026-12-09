@@ -1,16 +1,48 @@
 {
-  "$id": "process-schema.json",
-  "$schema": "https://json-schema.org/draft/2019-09/schema#",
-  "properties": {
-    "activityName": { "type": "string" },
-    "alias": { "type": ["string", "null"] },
-    "categories": { "$ref": "lci-schema.json/#/properties/categories" },
-    "comment": { "type": "string" },
-    "displayName": { "$ref": "lci-schema.json/#/properties/displayName" },
-    "elecKwh": { "type": "number" },
-    "heatMJ": { "type": "number" },
-    "id": { "$ref": "lci-schema.json/#/properties/id" },
-    "impacts": {
+  "$defs": {
+    "Complements": {
+      "properties": {
+        "cropDiversity": { "anyOf": [
+          { "type": "number" },
+          { "type": "null" }
+        ], "default": null },
+        "forest": { "anyOf": [
+          { "type": "number" },
+          { "type": "null" }
+        ], "default": null },
+        "hedges": { "anyOf": [
+          { "type": "number" },
+          { "type": "null" }
+        ], "default": null },
+        "microfibers": { "anyOf": [
+          { "type": "number" },
+          { "type": "null" }
+        ], "default": null },
+        "permanentPasture": { "anyOf": [
+          { "type": "number" },
+          { "type": "null" }
+        ], "default": null },
+        "plotSize": { "anyOf": [
+          { "type": "number" },
+          { "type": "null" }
+        ], "default": null }
+      },
+      "title": "Complements",
+      "type": "object"
+    },
+    "ForestManagement": {
+      "enum": [
+        "intensivePlantation",
+        "sustainableManagement",
+        "certifiedSustainableManagement",
+        "diversifiedForest",
+        "certifiedDiversifiedForest"
+      ],
+      "title": "ForestManagement",
+      "type": "string"
+    },
+    "Impacts": {
+      "additionalProperties": false,
       "properties": {
         "acd": { "type": "number" },
         "cch": { "type": "number" },
@@ -36,25 +68,140 @@
       "required": ["ecs"],
       "type": "object"
     },
-    "massPerUnit": { "exclusiveMinimum": 0, "type": ["number", "null"] },
+    "IngredientMetadata": {
+      "properties": {
+        "baseIngredient": { "type": "string" },
+        "cropGroup": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null },
+        "processId": { "format": "uuid", "type": "string" },
+        "scenario": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null }
+      },
+      "required": ["baseIngredient", "processId"],
+      "title": "IngredientMetadata",
+      "type": "object"
+    },
+    "ProcessGenericMetadata": {
+      "properties": {
+        "complements": { "anyOf": [
+          { "$ref": "#/$defs/Complements" },
+          { "type": "null" }
+        ], "default": null },
+        "defaultOrigin": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null },
+        "forestManagement": {
+          "anyOf": [
+            { "$ref": "#/$defs/ForestManagement" },
+            { "type": "null" }
+          ],
+          "default": null
+        },
+        "ingredient": {
+          "anyOf": [
+            { "$ref": "#/$defs/IngredientMetadata" },
+            { "type": "null" }
+          ],
+          "default": null
+        }
+      },
+      "title": "ProcessGenericMetadata",
+      "type": "object"
+    },
+    "Scope": {
+      "enum": ["apparel", "food", "food2", "furniture", "object", "textile", "veli"],
+      "title": "Scope",
+      "type": "string"
+    },
+    "Source": {
+      "description": "Databases the activities of the LCI catalog come from.",
+      "enum": [
+        "Agribalyse 3.2",
+        "BAFU 2025v2",
+        "Ecobalyse_custom_lci",
+        "Ecobalyse_manual_lcia",
+        "Ecoinvent 3.9.1",
+        "Ecoinvent 3.11",
+        "forwast",
+        "Ginko 2025",
+        "PastoEco",
+        "WFLDB",
+        "Woolmark"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "UnitEnum": {
+      "enum": ["kg", "t⋅km", "kWh", "MJ", "L", "item", "m2", "m3"],
+      "title": "UnitEnum",
+      "type": "string"
+    }
+  },
+  "$id": "process-schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A generic process. Exported processes files (legacy and generic ones)\nfollow this model, see `schemas/process-schema.json`.",
+  "properties": {
+    "activityName": { "type": "string" },
+    "alias": { "anyOf": [
+      { "type": "string" },
+      { "type": "null" }
+    ], "default": null },
+    "categories": { "items": { "type": "string" }, "type": "array" },
+    "comment": { "type": "string" },
+    "displayName": { "type": "string" },
+    "elecKwh": { "type": "number" },
+    "heatMJ": { "type": "number" },
+    "id": { "format": "uuid", "type": "string" },
+    "impacts": { "$ref": "#/$defs/Impacts" },
+    "landOccupation": { "anyOf": [
+      { "type": "number" },
+      { "type": "null" }
+    ], "default": null },
+    "location": { "anyOf": [
+      { "type": "string" },
+      { "type": "null" }
+    ] },
+    "massPerUnit": { "anyOf": [
+      { "exclusiveMinimum": 0, "type": "number" },
+      { "type": "null" }
+    ] },
+    "metadata": {
+      "anyOf": [
+        { "$ref": "#/$defs/ProcessGenericMetadata" },
+        { "type": "null" }
+      ],
+      "default": null
+    },
     "qtyVariationRatio": { "exclusiveMinimum": 0, "type": "number" },
-    "scopes": { "$ref": "lci-schema.json/#/properties/scopes" },
-    "source": { "$ref": "lci-schema.json/#/properties/source" },
-    "unit": { "enum": ["kg", "t⋅km", "kWh", "MJ", "L", "item", "m2", "m3"], "type": "string" }
+    "scopes": { "items": { "$ref": "#/$defs/Scope" }, "type": "array" },
+    "source": { "$ref": "#/$defs/Source" },
+    "unit": { "anyOf": [
+      { "$ref": "#/$defs/UnitEnum" },
+      { "type": "null" }
+    ] },
+    "visible": { "default": true, "type": "boolean" }
   },
   "required": [
     "activityName",
     "categories",
     "comment",
+    "displayName",
     "elecKwh",
     "heatMJ",
     "id",
-    "impacts",
+    "location",
     "massPerUnit",
     "qtyVariationRatio",
     "scopes",
-    "source",
-    "unit"
+    "unit",
+    "impacts",
+    "source"
   ],
+  "title": "ProcessGeneric",
   "type": "object"
 }
