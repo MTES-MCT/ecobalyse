@@ -1833,6 +1833,249 @@
     "scope": "veli"
   },
   {
+    "category": "",
+    "id": "7f33710e-57b0-4040-9842-e39c6e163867",
+    "name": "Test formatage",
+    "query": {
+      "assembly": { "country": "RAS", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
+      "components": [
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
+              "transforms": [
+                { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+                { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
+                { "country": "RAS", "id": "2e1cabad-3987-4810-84fa-4c752fc10ae0" }
+              ]
+            }
+          ],
+          "id": "128b5347-386e-4e10-9112-41d0309a3024",
+          "name": "Cadre, fourche et cintre, Aluminium",
+          "quantity": 1,
+          "unitMass": 3.8
+        },
+        { "id": "990f4263-3b6c-48ce-92e8-566584edf5b2", "quantity": 1 },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "RAS", "id": "97a70d45-d7d5-4ee5-86b4-ee506300cdaa" }
+            }
+          ],
+          "name": "Moteur électrique 250Wn",
+          "quantity": 1,
+          "unitMass": 3
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
+              "transforms": [
+                { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
+                { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
+            }
+          ],
+          "name": "Roues, Aluminium",
+          "quantity": 2,
+          "unitMass": 1.1
+        },
+        {
+          "elements": [
+            {
+              "amount": 0.4,
+              "material": { "country": "RAS", "id": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a" }
+            },
+            {
+              "amount": 0.1,
+              "material": { "country": "RAS", "id": "37fb6a7e-87cc-46d1-8384-6f9fd89a5826" }
+            },
+            {
+              "amount": 0.3,
+              "material": { "country": "RAS", "id": "8ba029b3-c247-4fed-b888-537ec535978d" }
+            },
+            {
+              "amount": 0.12,
+              "material": { "country": "RAS", "id": "0e4122f6-f1ce-4d80-afbb-5e366402d8e6" }
+            },
+            {
+              "amount": 0.07,
+              "material": { "country": "RAS", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+              "transforms": [
+                { "country": "RAS", "id": "7da5ea9a-8b04-462d-bd02-19ce266dd265" }
+              ]
+            },
+            {
+              "amount": 0.01,
+              "material": { "country": "RAS", "id": "b87b7c27-6d51-4890-bc41-604586feda5e" }
+            }
+          ],
+          "id": "a3a49642-1083-41af-85cb-f47e6770352a",
+          "name": "Pneus",
+          "quantity": 2,
+          "unitMass": 0.8
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "RAS", "id": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a" }
+            }
+          ],
+          "name": "Chambres à air",
+          "quantity": 2,
+          "unitMass": 0.2
+        },
+        {
+          "elements": [
+            {
+              "amount": 0.1,
+              "material": { "country": "RAS", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+              "transforms": [
+                { "country": "RAS", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+              ]
+            },
+            {
+              "amount": 0.4,
+              "material": { "country": "RAS", "id": "ac028973-5dfa-47bc-868c-e49be116f53e" },
+              "transforms": [
+                { "country": "RAS", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
+            },
+            {
+              "amount": 0.5,
+              "material": { "country": "RAS", "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
+            }
+          ],
+          "name": "Selle vélo (dont tige, 60°)",
+          "quantity": 1,
+          "unitMass": 1
+        },
+        {
+          "elements": [
+            {
+              "amount": 0.15,
+              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
+              "transforms": [
+                { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+                { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" }
+              ]
+            },
+            {
+              "amount": 0.75,
+              "material": { "country": "RAS", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
+              "transforms": [
+                { "country": "RAS", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
+            },
+            {
+              "amount": 0.085,
+              "material": { "country": "RAS", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+              "transforms": [
+                { "country": "RAS", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+              ]
+            },
+            {
+              "amount": 0.015,
+              "material": { "country": "RAS", "id": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a" }
+            }
+          ],
+          "name": "Freins à disques - kit complet",
+          "quantity": 1,
+          "unitMass": 1.2
+        },
+        {
+          "elements": [
+            {
+              "amount": 0.4,
+              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
+              "transforms": [
+                { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+                { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" }
+              ]
+            },
+            {
+              "amount": 0.5,
+              "material": { "country": "RAS", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
+              "transforms": [
+                { "country": "RAS", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+              ]
+            },
+            {
+              "amount": 0.1,
+              "material": { "country": "RAS", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+              "transforms": [
+                { "country": "RAS", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+              ]
+            }
+          ],
+          "name": "Transmission vélo - kit complet AR",
+          "quantity": 1,
+          "unitMass": 2.2
+        },
+        { "id": "f134b3fd-0439-4b25-a06e-f1b8fd6e201c", "quantity": 1, "unitMass": 0.3 },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
+              "transforms": [
+                { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+                { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
+                { "country": "RAS", "id": "2e1cabad-3987-4810-84fa-4c752fc10ae0" }
+              ]
+            }
+          ],
+          "id": "a4d621eb-dee9-4758-8522-fc1746bb08ea",
+          "name": "Porte-bagage, Aluminium",
+          "quantity": 1,
+          "unitMass": 0.8
+        },
+        {
+          "elements": [
+            {
+              "amount": 0.85,
+              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
+              "transforms": [
+                { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+                { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
+                { "country": "RAS", "id": "2e1cabad-3987-4810-84fa-4c752fc10ae0" }
+              ]
+            },
+            {
+              "amount": 0.05,
+              "material": { "country": "RAS", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+              "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
+            }
+          ],
+          "id": "128b5347-386e-4e10-9112-41d0309a3024",
+          "name": "Béquille, Aluminium",
+          "quantity": 1,
+          "unitMass": 0.35
+        }
+      ],
+      "consumptions": [
+        { "amount": 150, "processId": "eec31f13-d00a-4741-a84f-85d887026f8c" }
+      ],
+      "durability": 1.5,
+      "product": "b87cbaf5-4ad5-4bc6-84b6-b63c934e1d60",
+      "recyclable": true
+    },
+    "scope": "veli"
+  },
+  {
     "category": "Vélo",
     "id": "e5fc4df5-e0be-49a0-a661-10f6e15773f1",
     "name": "Vélo de ville, cadre aluminium - France",
