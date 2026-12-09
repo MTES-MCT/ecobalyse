@@ -66,7 +66,7 @@ def search_one(
     search_query = search_terms
     if location:
         search_query = search_query + f" {location}"
-    results = bw2data.Database(dbname).search(search_query, limit=None)  # ty: ignore[unresolved-attribute]
+    results = bw2data.Database(dbname).search(search_query, limit=None)  # ty: ignore[missing-attribute]
 
     if excluded_term:
         results = [res for res in results if excluded_term not in res["name"]]
