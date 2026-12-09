@@ -63,7 +63,58 @@ suite =
                 fixtures =
                     GenericFixtures.fixtures db
             in
-            [ suiteFromResult "setupRequirements"
+            [ describe "applyDurability" <|
+                let
+                    ecsImpacts impactFloat =
+                        ImpactSet.insertWithoutAggregateComputation Definition.Ecs
+                            (Impact.fromFloat impactFloat)
+                            ImpactSet.empty
+
+                    emptyLifeCycle =
+                        LifeCycle.empty
+
+                    lifeCycleEcs { production, use } =
+                        { emptyLifeCycle
+                            | production =
+                                Results
+                                    { amount = Amount.fromFloat 0
+                                    , complementsImpacts = Complement.emptyComplementsResultsImpacts
+                                    , impacts = ecsImpacts production
+                                    , items = []
+                                    , label = Nothing
+                                    , mass = Quantity.zero
+                                    , materialType = Nothing
+                                    , quantity = 1
+                                    , stage = Nothing
+                                    }
+                            , use = [ ecsImpacts use ]
+                        }
+
+                    expectWithDurability durability expected =
+                        LifeCycle.applyDurability (durability |> Maybe.map Unit.ratio)
+                            >> ImpactSet.getImpact Definition.Ecs
+                            >> Impact.toFloat
+                            >> expectFloatMostlyEqual expected
+                in
+                [ -- ((100 + 40) - 40) / 2 + 40 = 90
+                  it "should divide every impact except use"
+                    (lifeCycleEcs { production = 100, use = 40 }
+                        |> expectWithDurability (Just 2) 90
+                    )
+
+                -- no custom durability (so == 1), so the sum is kept: 100 + 40 = 140
+                , it "should keep the plain sum when durability is omitted"
+                    (lifeCycleEcs { production = 100, use = 40 }
+                        |> expectWithDurability Nothing 140
+                    )
+
+                -- ((0 + 40) - 40) / 2 + 40 = 40
+                , it "should leave a use-only score unchanged"
+                    (lifeCycleEcs { production = 0, use = 40 }
+                        |> expectWithDurability (Just 2) 40
+                    )
+                ]
+            , suiteFromResult "setupRequirements"
                 (GTU.createTestRequirements db)
                 (\requirements ->
                     [ describe "applyTransforms"
