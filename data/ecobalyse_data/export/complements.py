@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 
 import config
-from models.lci import FoodIngredientMetadata
+from models.lci import LegacyFoodIngredientMetadata
 from models.process import TextileOrigin
 
 # Forest Management Coefficients
@@ -115,7 +115,9 @@ FOOD_COMPLEMENTS_COEFFICIENTS = {
 
 
 def compute_vegetal_ecosystemic_services(
-    food_metadata: FoodIngredientMetadata, ecosystemic_factors, process_with_impacts
+    food_metadata: LegacyFoodIngredientMetadata,
+    ecosystemic_factors,
+    process_with_impacts,
 ) -> dict:
     """Compute hedges, plotSize and cropDiversity complements for a vegetal ingredient.
     More info in docs/complements.md.

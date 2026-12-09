@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import json
+import math
 import urllib.parse
 
 import bw2calc
@@ -124,7 +125,7 @@ def _demand_amount_for(activity: LciActivity, bw_activity):
     production_amount = bw_activity["production amount"]
     if activity.is_packaging_item:
         return production_amount
-    return (production_amount > 0) - (production_amount < 0)
+    return math.copysign(1, production_amount)
 
 
 def compute_brightway_impacts_batch(

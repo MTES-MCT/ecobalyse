@@ -3,10 +3,11 @@
 import uuid
 from typing import Annotated, Any, Self
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
 
 from common.export import validate_id
+from common.infer_metadata import MATERIAL_TYPE_PREFIX
 from models.process import ForestManagement, Scope, TextileOrigin, UnitEnum
 
 
@@ -48,7 +49,7 @@ class LciMetadata(LciModel):
     # Wood
     forest_management: ForestManagement | None = None
 
-    # Textile materials
+    # Legacy textile materials
     cff: LciCff | None = None
     default_country: str | None = None
     geographic_origin: str | None = None
@@ -57,7 +58,7 @@ class LciMetadata(LciModel):
     primary: bool | None = None
     recycled_from: UuidStr | None = None
 
-    # Food ingredients
+    # Legacy food ingredients
     crop_group: str | None = None
     default_origin: str | None = None
     inedible_part: float | None = None
@@ -92,7 +93,7 @@ class LciMetadataView(LciModel):
         return cls.model_validate(metadata)
 
 
-class TextileMaterialMetadata(LciMetadataView):
+class LegacyTextileMaterialMetadata(LciMetadataView):
     id: UuidStr
     alias: Alias
     name: str
@@ -104,7 +105,7 @@ class TextileMaterialMetadata(LciMetadataView):
     cff: LciCff | None = None
 
 
-class FoodIngredientMetadata(LciMetadataView):
+class LegacyFoodIngredientMetadata(LciMetadataView):
     id: UuidStr
     alias: Alias
     display_name: str
@@ -145,6 +146,26 @@ class LciActivity(LciModel):
     # Not in the catalog files: computed with Brightway during the export
     land_occupation: Annotated[float | None, Field(exclude=True)] = None
 
+    @model_validator(mode="after")
+    def check_ingredient(self) -> Self:
+        """Ingredients get their material_type from food/taxonomy.json, per
+        alias: no manual material_type tag, and an alias on every variant."""
+        if "ingredient" not in self.categories:
+            return self
+        manual_tags = [c for c in self.categories if c.startswith(MATERIAL_TYPE_PREFIX)]
+        if manual_tags:
+            raise ValueError(
+                f"manual {manual_tags[0]} tag on an ingredient activity. "
+                "material_type is infered from food/taxonomy.json"
+            )
+        for metadata in self.metadata:
+            if not metadata.alias:
+                raise ValueError(
+                    f"ingredient variant {metadata.display_name or metadata.id} "
+                    "has no alias. material_type inference is per-alias"
+                )
+        return self
+
     @property
     def has_hardcoded_impacts(self) -> bool:
         return bool(self.impacts)
@@ -159,13 +180,13 @@ class LciActivity(LciModel):
         """Metadata items that include the given scope."""
         return [m for m in self.metadata if scope in m.scopes]
 
-    def food_ingredients(self) -> list[FoodIngredientMetadata]:
+    def food_ingredients(self) -> list[LegacyFoodIngredientMetadata]:
         """Food metadata items, as typed copies: changes are not kept."""
-        return _views(FoodIngredientMetadata, self.metadata_for(Scope.food))
+        return _views(LegacyFoodIngredientMetadata, self.metadata_for(Scope.food))
 
-    def textile_materials(self) -> list[TextileMaterialMetadata]:
+    def textile_materials(self) -> list[LegacyTextileMaterialMetadata]:
         """Textile metadata items, as typed copies: changes are not kept."""
-        return _views(TextileMaterialMetadata, self.metadata_for(Scope.textile))
+        return _views(LegacyTextileMaterialMetadata, self.metadata_for(Scope.textile))
 
 
 def _views[V: LciMetadataView](view: type[V], items: list[LciMetadata]) -> list[V]:

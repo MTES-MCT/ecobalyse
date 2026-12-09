@@ -17,7 +17,7 @@ from ecobalyse_data.export.complements import (
 )
 from ecobalyse_data.export.land_occupation import compute_land_occupation_batch
 from ecobalyse_data.logging import logger
-from models.lci import FoodIngredientMetadata, LciActivity, LciMetadata
+from models.lci import LciActivity, LciMetadata, LegacyFoodIngredientMetadata
 from models.process import (
     GENERIC_SCOPES,
     IngredientMetadata,
@@ -29,7 +29,7 @@ from models.process import (
 def _build_variant_metadata(
     variant: LciMetadata,
     activity: LciActivity,
-    food_variant: FoodIngredientMetadata | None,
+    food_variant: LegacyFoodIngredientMetadata | None,
     es_by_alias: dict,
 ) -> dict | None:
     """Build the metadata block for a variant, omitting cross-domain nulls.
@@ -134,9 +134,8 @@ def compute_processes_generic(
             load_ecosystemic_dic,
         )
 
-        food_activities = add_food_land_occupations(food_activities)
-        food_by_id = {a.id: a for a in food_activities}
-        activities = [food_by_id.get(a.id, a) for a in activities]
+        # Updates the metadata of the activities in place
+        add_food_land_occupations(food_activities)
 
         if need_ecs_inputs:
             ecosystemic_factors = load_ecosystemic_dic(ecosystemic_factors_path)
@@ -158,6 +157,7 @@ def compute_processes_generic(
         if any(m.forest_management is not None for m in activity.metadata)
     ]
     if activities_needing_land:
+        # Updates the activities in place
         add_land_occupations(activities_needing_land)
 
     generic_dicts = []
@@ -185,22 +185,17 @@ def compute_processes_generic(
                     es_by_alias=es_by_alias,
                 )
 
-                land_occupation = (
-                    food_variant.land_occupation
-                    if food_variant is not None
-                    and food_variant.land_occupation is not None
-                    else activity.land_occupation
-                )
+                land_occupation = activity.land_occupation
+                if food_variant and food_variant.land_occupation is not None:
+                    land_occupation = food_variant.land_occupation
+                categories = variant.categories
+                if categories is None:
+                    categories = process["categories"]
 
                 entry = ProcessGeneric(
                     activity_name=process["activityName"],
                     alias=variant.alias,
-                    categories=infer_variant_material_type(
-                        variant.categories
-                        if variant.categories is not None
-                        else process["categories"],
-                        variant.alias,
-                    ),
+                    categories=infer_variant_material_type(categories, variant.alias),
                     comment=process.get("comment", ""),
                     display_name=variant.display_name or activity.display_name,
                     elec_kwh=process.get("elecKwh", 0),
@@ -269,10 +264,9 @@ def activities_to_processes_generic_json(
     return generic_dicts
 
 
-def add_land_occupations(activities: list[LciActivity]) -> list[LciActivity]:
+def add_land_occupations(activities: list[LciActivity]) -> None:
     todo = [a for a in activities if a.land_occupation is None]
     bw_by_id = {a.id: search_lci_activity(a) for a in todo}
     scores = compute_land_occupation_batch(list(bw_by_id.values()))
     for activity in todo:
         activity.land_occupation = scores[bw_by_id[activity.id].id]
-    return activities

@@ -45,3 +45,45 @@ def test_activity_rejects_unknown_keys():
 def test_activity_rejects_invalid_id():
     with pytest.raises(ValueError):
         LciActivity.model_validate({**ACTIVITY, "id": "not-a-uuid"})
+
+
+CARROT = {
+    "id": "22222222-2222-2222-2222-222222222222",
+    "scopes": ["food"],
+    "alias": "carrot-fr",
+}
+INGREDIENT = {**ACTIVITY, "categories": ["ingredient"], "metadata": [CARROT]}
+
+
+def test_ingredient_rejects_manual_material_type_tag():
+    with pytest.raises(ValueError, match="manual"):
+        LciActivity.model_validate(
+            {
+                **INGREDIENT,
+                "categories": ["ingredient", "material_type:fruits_and_vegetables"],
+            }
+        )
+
+
+def test_ingredient_rejects_variant_without_alias():
+    with pytest.raises(ValueError, match="has no alias"):
+        LciActivity.model_validate(
+            {
+                **INGREDIENT,
+                "metadata": [
+                    CARROT,
+                    {
+                        "id": "33333333-3333-3333-3333-333333333333",
+                        "scopes": ["food"],
+                        "displayName": "no alias",
+                    },
+                ],
+            }
+        )
+
+
+def test_non_ingredient_needs_no_alias_nor_taxonomy():
+    activity = LciActivity.model_validate(
+        {**ACTIVITY, "categories": ["transformation", "material_type:cereals"]}
+    )
+    assert activity.metadata[0].alias is None

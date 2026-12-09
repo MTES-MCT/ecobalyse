@@ -177,10 +177,10 @@ def activities_to_ingredients_json(
     with open(raw_to_transformed_file_path, "r") as file:
         raw_to_transformed = json.load(file)
 
-    activities_with_land_occupation = add_land_occupations(activities)
+    add_land_occupations(activities)
 
     ingredients = activities_to_ingredients(
-        activities_with_land_occupation,
+        activities,
         processes_by_id,
         ecosystemic_factors,
         feed_file_content,
@@ -202,7 +202,7 @@ def activities_to_ingredients_json(
     return ingredients_dicts
 
 
-def add_land_occupations(activities: list[LciActivity]) -> list[LciActivity]:
+def add_land_occupations(activities: list[LciActivity]) -> None:
     """Populate `land_occupation` on every food metadata block via MultiLCA.
 
     Hardcoded values (e.g. `walnut-inshell-fr`) are preserved. One score per
@@ -224,7 +224,6 @@ def add_land_occupations(activities: list[LciActivity]) -> list[LciActivity]:
     scores = compute_land_occupation_batch(list(bw_by_id.values()))
     for activity, food_metadata in needs_compute:
         food_metadata.land_occupation = scores[bw_by_id[activity.id].id]
-    return activities
 
 
 def activities_to_ingredients(
