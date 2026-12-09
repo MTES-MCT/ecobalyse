@@ -1,4 +1,5 @@
 import pytest
+
 from ecobalyse.json import CompactJSONEncoder
 
 test_0 = (

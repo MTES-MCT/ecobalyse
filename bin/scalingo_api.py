@@ -14,8 +14,9 @@ from typing import Annotated
 
 import typer
 from dateutil import parser
-from ecobalyse import scalingo
 from rich import print
+
+from ecobalyse import scalingo
 
 
 class LoggingLevels(str, Enum):

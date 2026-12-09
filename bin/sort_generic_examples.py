@@ -8,7 +8,7 @@ Usage:
 import json
 from pathlib import Path
 
-from app.lib.json import format_json
+from ecobalyse.json import to_formatted_json_string
 
 SCOPES = ("apparel", "food2", "furniture", "object", "veli")
 
@@ -16,7 +16,7 @@ SCOPES = ("apparel", "food2", "furniture", "object", "veli")
 def sort_examples_file(path):
     examples = json.loads(path.read_text(encoding="utf-8"))
     sorted_examples = sorted(examples, key=lambda example: example["id"])
-    path.write_text(format_json(sorted_examples), encoding="utf-8")
+    path.write_text(to_formatted_json_string(sorted_examples), encoding="utf-8")
     print(f"sorted {len(sorted_examples)} examples in {path}")
 
 

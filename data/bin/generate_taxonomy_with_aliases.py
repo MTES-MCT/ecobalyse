@@ -10,10 +10,9 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from ecobalyse.json import export_json
-
 from common.infer_metadata import infer_base_ingredient, load_taxonomy
 from config import DATA_ROOT_DIR, settings
+from ecobalyse.json import export_json
 
 TAXONOMY_WITH_ALIASES_PATH = (
     DATA_ROOT_DIR

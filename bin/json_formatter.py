@@ -9,9 +9,9 @@ from typing import Annotated
 
 import pathspec
 import typer
-from ecobalyse.json import CompactJSONEncoder
-from ecobalyse.logging import logger
 
+from ecobalyse.json import to_formatted_json_string
+from ecobalyse.logging import logger
 from ecobalyse_data.json import activities_processes_sort_key
 
 
@@ -49,23 +49,20 @@ def lint_and_fix(path: Path, fix: bool, number_precision: int):
                 # Only apply precision number to processes files
                 precision = number_precision
 
-            formatted_data = json.dumps(
+            sort_fn = activities_processes_sort_key if path.name in SORT_PATHS else None
+            formatted_string = to_formatted_json_string(
                 input_data,
-                ensure_ascii=False,
-                sort_keys=True,
-                indent=2,
-                cls=CompactJSONEncoder,
+                sort_fn=sort_fn,
                 number_precision=precision,
             )
-            formatted_data += "\n"
 
-            if formatted_data == src_data:
+            if formatted_string == src_data:
                 logger.debug(f"{path} is already properly formatted")
                 return True
             elif fix:
                 logger.info(f"Reformatting {path}")
                 with open(path, "w", encoding="utf-8") as fp:
-                    fp.write(formatted_data)
+                    fp.write(formatted_string)
                     return True
             logger.error(f"{path} needs formatting")
         except Exception:
