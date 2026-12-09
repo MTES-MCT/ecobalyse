@@ -1390,7 +1390,7 @@ components:
           description: |
             Score en Pts d'impact du produit. Si un coefficient de durabilité est supporté pour
             le secteur sélectionné et spécifié dans la requête, il est appliqué à chaque étape
-            du cycle de vie sauf celle d’utilisation, qui est ajoutée telle quelle :
+            du cycle de vie **sauf celle d’utilisation**, qui est ajoutée telle quelle :
 
             ```
             ((somme des impacts − impacts d'utilisation) / coefficient) + impacts d'utilisation.
@@ -1420,7 +1420,8 @@ components:
           allOf:
             - $ref: "#/components/schemas/GenericStages"
           description: |
-            Détail du score d'impact (`ecs`) par étape du cycle de vie, après application de la durabilité.
+            Détail du score d'impact (`ecs`) par étape, après application de la durabilité
+            à chaque étape sauf celle d'utilisation.
         composition:
           type: array
           description: |
@@ -1540,7 +1541,7 @@ components:
       additionalProperties: false
       description: |
         Coût environnemental en Pts d'impact (`ecs`) de chaque étape. Le coefficient de durabilité
-        s’applique à chaque étape du cycle de vie, sauf celle l'utilisation. Une étape sans impact vaut 0.
+        s’applique à chaque étape du cycle de vie, **sauf celle d'utilisation**. Une étape sans impact vaut 0.
       required:
         - assembly
         - distribution
@@ -1684,13 +1685,7 @@ components:
           description: Nombre de jours d'usage du produit
         durability:
           type: number
-          # FIXME: ensure durability bounds are available in the sector list endpoint
-          #        (maybe create a new endpoint to get the configuration for a given sector?)
-          description: |
-            Coefficient de durabilité du produit :
-
-            - Il s'applique à chaque étape du cycle de vie **sauf celle d’utilisation** ;
-            - Ses bornes minimales et maximales dépendent du secteur sélectionné.
+          description: Coefficient de durabilité du produit.
         inputs:
           type: object
           description: Paramètres d'entrée de la simulation
@@ -1787,6 +1782,8 @@ components:
             Identifiant du procédé de distribution (liste disponible sur `/{scope}/processes/distribution`).
             Si omis, le procédé de la catégorie de produit sélectionnée ou de la configuration du
             périmètre générique s'applique.
+        # FIXME: ensure durability bounds are available in the sector list endpoint
+        #        (maybe create a new endpoint to get the configuration for a given sector?)
         durability:
           type: number
           description: |
