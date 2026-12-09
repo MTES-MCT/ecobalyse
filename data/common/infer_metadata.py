@@ -46,7 +46,7 @@ TRANSPORTED_COOLED_MATERIAL_TYPES = frozenset(
 )
 
 TRANSPORTED_COOLED_CATEGORY = "transported_cooled"
-_MATERIAL_TYPE_PREFIX = "material_type:"
+MATERIAL_TYPE_PREFIX = "material_type:"
 
 
 def infer_default_origin(origin_zone: str | None, categories: list[str]) -> str | None:
@@ -145,38 +145,15 @@ def infer_material_type_for_alias(alias: str) -> str:
     return infer_material_type(infer_base_ingredient(alias))
 
 
-def infer_variant_material_type(categories: list[str], alias: str) -> list[str]:
+def infer_variant_material_type(categories: list[str], alias: str | None) -> list[str]:
     """Return an ingredient variant's categories, extended with the
     material_type of its alias and, the transported_cooled tag if needed"""
     if "ingredient" not in categories:
         return categories
+    if alias is None:
+        raise ValueError("an ingredient variant must have an alias")
     material_type = infer_material_type_for_alias(alias)
-    variant_categories = set(categories) | {_MATERIAL_TYPE_PREFIX + material_type}
+    variant_categories = set(categories) | {MATERIAL_TYPE_PREFIX + material_type}
     if material_type in TRANSPORTED_COOLED_MATERIAL_TYPES:
         variant_categories.add(TRANSPORTED_COOLED_CATEGORY)
     return sorted(variant_categories)
-
-
-def validate_ingredient_activity(activity: dict) -> None:
-    """check that ingredients don't contain manual material_types tag
-    (material_type are infered from the taxonomy)
-    also check that ingredients have an alias"""
-    categories = activity["categories"]
-    if "ingredient" not in categories:
-        return
-    manual_tags = [
-        category
-        for category in categories
-        if category.startswith(_MATERIAL_TYPE_PREFIX)
-    ]
-    if manual_tags:
-        raise ValueError(
-            f"manual {manual_tags[0]} tag on an ingredient activity. "
-            "material_type is infered from food/taxonomy.json"
-        )
-    for metadata in activity["metadata"]:
-        if not metadata.get("alias"):
-            raise ValueError(
-                f"ingredient variant {metadata.get('displayName')} has no "
-                "alias. material_type inference is per-alias"
-            )

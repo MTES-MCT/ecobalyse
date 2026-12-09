@@ -3,13 +3,13 @@ from pathlib import Path
 from data.config import settings
 
 from common.export import export_json
-from ecobalyse_data.export.utils import get_metadata_for_scope
 from ecobalyse_data.logging import logger
+from models.lci import LciActivity
 from models.process import Cff, Material
 
 
 def activities_to_materials_json(
-    activities: list[dict], materials_path: Path
+    activities: list[LciActivity], materials_path: Path
 ) -> list[dict]:
     materials = activities_to_materials_list(activities)
 
@@ -26,37 +26,26 @@ def activities_to_materials_json(
     return materials_dicts
 
 
-def activities_to_materials_list(activities: list[dict]) -> list[Material]:
+def activities_to_materials_list(activities: list[LciActivity]) -> list[Material]:
     materials = []
     for activity in activities:
         materials.extend(activity_to_materials(activity))
     return materials
 
 
-def activity_to_materials(eco_activity: dict) -> list[Material]:
-    materials = []
-
-    for textile_metadata in get_metadata_for_scope(eco_activity, "textile"):
-        cff = textile_metadata.get("cff")
-
-        if cff:
-            cff = Cff(
-                manufacturer_allocation=cff.get("manufacturerAllocation"),
-                recycled_quality_ratio=cff.get("recycledQualityRatio"),
-            )
-
-        materials.append(
-            Material(
-                alias=textile_metadata["alias"],
-                id=textile_metadata["id"],
-                process_id=eco_activity["id"],
-                recycled_from=textile_metadata.get("recycledFrom"),
-                origin=textile_metadata["origin"],
-                name=textile_metadata["name"],
-                primary=textile_metadata.get("primary"),
-                geographic_origin=textile_metadata["geographicOrigin"],
-                default_country=textile_metadata["defaultCountry"],
-                cff=cff,
-            )
+def activity_to_materials(activity: LciActivity) -> list[Material]:
+    return [
+        Material(
+            alias=metadata.alias,
+            id=metadata.id,
+            process_id=activity.id,
+            recycled_from=metadata.recycled_from,
+            origin=metadata.origin,
+            name=metadata.name,
+            primary=metadata.primary,
+            geographic_origin=metadata.geographic_origin,
+            default_country=metadata.default_country,
+            cff=Cff(**metadata.cff.model_dump()) if metadata.cff else None,
         )
-    return materials
+        for metadata in activity.textile_materials()
+    ]

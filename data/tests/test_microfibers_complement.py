@@ -1,4 +1,5 @@
 import pytest
+from pydantic import ValidationError
 
 from ecobalyse_data.export.complements import (
     MICROFIBERS_COEFFICIENTS,
@@ -6,6 +7,11 @@ from ecobalyse_data.export.complements import (
     compute_microfibers_complement,
 )
 from ecobalyse_data.export.export_generic import _build_variant_metadata
+from models.lci import LciActivity, LciMetadata
+from models.process import Scope
+
+ACTIVITY_ID = "11111111-1111-1111-1111-111111111111"
+VARIANT_ID = "22222222-2222-2222-2222-222222222222"
 
 
 @pytest.mark.parametrize(
@@ -62,10 +68,25 @@ def test_microfibers_complement_requires_kg():
         compute_microfibers_complement("Synthetic", "m2")
 
 
+def _activity(unit="kg"):
+    return LciActivity(
+        id=ACTIVITY_ID,
+        display_name="Fiber",
+        source="Ecoinvent 3.11",
+        scopes=[Scope.object],
+        categories=["material"],
+        unit=unit,
+    )
+
+
+def _variant(alias, origin=None):
+    return LciMetadata(id=VARIANT_ID, alias=alias, scopes=[Scope.object], origin=origin)
+
+
 def test_build_variant_metadata_adds_microfibers():
     metadata = _build_variant_metadata(
-        variant={"alias": "pet", "id": "x", "origin": "Synthetic"},
-        activity={"categories": ["material"], "unit": "kg"},
+        variant=_variant("pet", origin="Synthetic"),
+        activity=_activity(),
         food_variant=None,
         es_by_alias={},
     )
@@ -77,8 +98,8 @@ def test_build_variant_metadata_adds_microfibers():
 
 def test_build_variant_metadata_without_origin_has_no_microfibers():
     metadata = _build_variant_metadata(
-        variant={"alias": "steel", "id": "x"},
-        activity={"categories": ["material"], "unit": "kg"},
+        variant=_variant("steel"),
+        activity=_activity(),
         food_variant=None,
         es_by_alias={},
     )
@@ -88,8 +109,13 @@ def test_build_variant_metadata_without_origin_has_no_microfibers():
 def test_build_variant_metadata_reports_alias_on_error():
     with pytest.raises(ValueError, match="entry 'weird'"):
         _build_variant_metadata(
-            variant={"alias": "weird", "id": "x", "origin": "Mineral"},
-            activity={"categories": ["material"], "unit": "kg"},
+            variant=_variant("weird", origin="Synthetic"),
+            activity=_activity(unit="m2"),
             food_variant=None,
             es_by_alias={},
         )
+
+
+def test_lci_metadata_rejects_unknown_origin():
+    with pytest.raises(ValidationError):
+        _variant("weird", origin="Mineral")
