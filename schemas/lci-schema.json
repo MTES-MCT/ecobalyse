@@ -1,68 +1,272 @@
 {
-  "$id": "lci-schema.json",
-  "$schema": "https://json-schema.org/draft/2019-09/schema#",
-  "properties": {
-    "categories": { "items": { "type": "string" }, "type": "array" },
-    "displayName": { "type": ["string", "null"] },
-    "id": { "format": "uuid", "type": "string" },
-    "metadata": {
-      "items": {
-        "properties": {
-          "alias": { "type": "string" },
-          "categories": { "items": { "type": "string" }, "type": "array" },
-          "displayName": { "type": "string" },
-          "forestManagement": {
-            "enum": [
-              "intensivePlantation",
-              "sustainableManagement",
-              "certifiedSustainableManagement",
-              "diversifiedForest",
-              "certifiedDiversifiedForest"
-            ],
-            "type": "string"
-          },
-          "id": { "format": "uuid", "type": "string" },
-          "origin": {
-            "enum": ["ArtificialFromOrganic", "NaturalFromAnimal", "NaturalFromVegetal", "Synthetic"],
-            "type": "string"
-          },
-          "scopes": {
-            "items": {
-              "enum": ["apparel", "food", "food2", "furniture", "textile", "object", "veli"],
-              "type": "string"
-            },
-            "type": "array"
-          }
+  "$defs": {
+    "ForestManagement": {
+      "enum": [
+        "intensivePlantation",
+        "sustainableManagement",
+        "certifiedSustainableManagement",
+        "diversifiedForest",
+        "certifiedDiversifiedForest"
+      ],
+      "title": "ForestManagement",
+      "type": "string"
+    },
+    "LciCff": {
+      "additionalProperties": false,
+      "properties": {
+        "manufacturerAllocation": { "type": "number" },
+        "recycledQualityRatio": { "type": "number" }
+      },
+      "required": ["manufacturerAllocation", "recycledQualityRatio"],
+      "title": "LciCff",
+      "type": "object"
+    },
+    "LciMetadata": {
+      "additionalProperties": false,
+      "description": "A variant of an activity, exported as an ingredient, a material or a\ngeneric process depending on its scopes.",
+      "properties": {
+        "alias": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null },
+        "animalGroup1": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null },
+        "animalGroup2": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null },
+        "animalProduct": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null },
+        "categories": {
+          "anyOf": [
+            { "items": { "type": "string" }, "type": "array" },
+            { "type": "null" }
+          ],
+          "default": null
         },
-        "required": ["scopes", "id"],
-        "type": "object"
+        "cff": { "anyOf": [
+          { "$ref": "#/$defs/LciCff" },
+          { "type": "null" }
+        ], "default": null },
+        "cropGroup": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null },
+        "cropGroupMatch": {
+          "anyOf": [
+            { "additionalProperties": true, "type": "object" },
+            { "type": "null" }
+          ],
+          "default": null
+        },
+        "defaultCountry": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null },
+        "defaultOrigin": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null },
+        "displayName": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null },
+        "explain": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null },
+        "forestManagement": {
+          "anyOf": [
+            { "$ref": "#/$defs/ForestManagement" },
+            { "type": "null" }
+          ],
+          "default": null
+        },
+        "geographicOrigin": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null },
+        "id": { "type": "string" },
+        "inediblePart": { "anyOf": [
+          { "type": "number" },
+          { "type": "null" }
+        ], "default": null },
+        "inediblePartMatch": {
+          "anyOf": [
+            { "additionalProperties": true, "type": "object" },
+            { "type": "null" }
+          ],
+          "default": null
+        },
+        "ingredientCategories": {
+          "anyOf": [
+            { "items": { "type": "string" }, "type": "array" },
+            { "type": "null" }
+          ],
+          "default": null
+        },
+        "ingredientDensity": { "anyOf": [
+          { "type": "number" },
+          { "type": "null" }
+        ], "default": null },
+        "ingredientDensityMatch": {
+          "anyOf": [
+            { "additionalProperties": true, "type": "object" },
+            { "type": "null" }
+          ],
+          "default": null
+        },
+        "landOccupation": { "anyOf": [
+          { "type": "number" },
+          { "type": "null" }
+        ], "default": null },
+        "name": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null },
+        "origin": { "anyOf": [
+          { "$ref": "#/$defs/TextileOrigin" },
+          { "type": "null" }
+        ], "default": null },
+        "primary": { "anyOf": [
+          { "type": "boolean" },
+          { "type": "null" }
+        ], "default": null },
+        "rawToCookedRatio": { "anyOf": [
+          { "type": "number" },
+          { "type": "null" }
+        ], "default": null },
+        "rawToCookedRatioMatch": {
+          "anyOf": [
+            { "additionalProperties": true, "type": "object" },
+            { "type": "null" }
+          ],
+          "default": null
+        },
+        "recycledFrom": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null },
+        "scenario": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null },
+        "scopes": { "items": { "$ref": "#/$defs/Scope" }, "type": "array" },
+        "transportCooling": { "anyOf": [
+          { "type": "string" },
+          { "type": "null" }
+        ], "default": null },
+        "transportCoolingMatch": {
+          "anyOf": [
+            { "additionalProperties": true, "type": "object" },
+            { "type": "null" }
+          ],
+          "default": null
+        },
+        "visible": { "default": true, "type": "boolean" }
       },
-      "type": ["array", "null"]
+      "required": ["id", "scopes"],
+      "title": "LciMetadata",
+      "type": "object"
     },
-    "scopes": {
-      "items": {
-        "enum": ["apparel", "food", "food2", "furniture", "textile", "object", "veli"],
-        "type": "string"
-      },
-      "type": "array"
+    "Scope": {
+      "enum": ["apparel", "food", "food2", "furniture", "object", "textile", "veli"],
+      "title": "Scope",
+      "type": "string"
     },
-    "source": {
+    "Source": {
+      "description": "Databases the activities of the LCI catalog come from.",
       "enum": [
         "Agribalyse 3.2",
         "BAFU 2025v2",
-        "Ecobalyse_manual_lcia",
         "Ecobalyse_custom_lci",
+        "Ecobalyse_manual_lcia",
         "Ecoinvent 3.9.1",
         "Ecoinvent 3.11",
-        "Ginko 2025",
-        "WFLDB",
-        "Woolmark",
         "forwast",
-        "PastoEco"
+        "Ginko 2025",
+        "PastoEco",
+        "WFLDB",
+        "Woolmark"
       ],
+      "title": "Source",
+      "type": "string"
+    },
+    "TextileOrigin": {
+      "enum": ["ArtificialFromOrganic", "NaturalFromAnimal", "NaturalFromVegetal", "Synthetic"],
+      "title": "TextileOrigin",
+      "type": "string"
+    },
+    "UnitEnum": {
+      "enum": ["kg", "t⋅km", "kWh", "MJ", "L", "item", "m2", "m3"],
+      "title": "UnitEnum",
       "type": "string"
     }
   },
-  "required": ["displayName", "categories", "id", "scopes", "source"],
+  "$id": "lci-schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "An activity of the LCI catalog, linked to a Brightway activity unless\nits impacts are hardcoded.",
+  "properties": {
+    "activityName": { "anyOf": [
+      { "type": "string" },
+      { "type": "null" }
+    ], "default": null },
+    "activityNameEI": { "anyOf": [
+      { "type": "string" },
+      { "type": "null" }
+    ], "default": null },
+    "categories": { "items": { "type": "string" }, "type": "array" },
+    "comment": { "anyOf": [
+      { "type": "string" },
+      { "type": "null" }
+    ], "default": null },
+    "displayName": { "type": "string" },
+    "elecKwh": { "anyOf": [
+      { "type": "number" },
+      { "type": "null" }
+    ], "default": null },
+    "heatMJ": { "anyOf": [
+      { "type": "number" },
+      { "type": "null" }
+    ], "default": null },
+    "id": { "type": "string" },
+    "impacts": {
+      "anyOf": [
+        { "additionalProperties": { "type": "number" }, "type": "object" },
+        { "type": "null" }
+      ],
+      "default": null
+    },
+    "landOccupation": { "anyOf": [
+      { "type": "number" },
+      { "type": "null" }
+    ], "default": null },
+    "location": { "anyOf": [
+      { "type": "string" },
+      { "type": "null" }
+    ], "default": null },
+    "massPerUnit": { "anyOf": [
+      { "type": "number" },
+      { "type": "null" }
+    ], "default": null },
+    "metadata": { "default": [], "items": { "$ref": "#/$defs/LciMetadata" }, "type": "array" },
+    "qtyVariationRatio": { "anyOf": [
+      { "type": "number" },
+      { "type": "null" }
+    ], "default": null },
+    "scopes": { "items": { "$ref": "#/$defs/Scope" }, "type": "array" },
+    "source": { "$ref": "#/$defs/Source" },
+    "unit": { "anyOf": [
+      { "$ref": "#/$defs/UnitEnum" },
+      { "type": "null" }
+    ], "default": null }
+  },
+  "required": ["id", "displayName", "source", "scopes", "categories"],
+  "title": "LciActivity",
   "type": "object"
 }

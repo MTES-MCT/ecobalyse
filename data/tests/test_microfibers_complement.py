@@ -91,7 +91,7 @@ def test_build_variant_metadata_adds_microfibers():
         es_by_alias={},
     )
     assert metadata is not None
-    assert metadata["complements"] == {
+    assert metadata.model_dump(by_alias=True, exclude_unset=True)["complements"] == {
         "microfibers": pytest.approx(820 * MICROFIBERS_RAW_MATERIAL_RATIO)
     }
 
@@ -103,7 +103,7 @@ def test_build_variant_metadata_without_origin_has_no_microfibers():
         food_variant=None,
         es_by_alias={},
     )
-    assert metadata is None or "complements" not in metadata
+    assert metadata is None or metadata.complements is None
 
 
 def test_build_variant_metadata_reports_alias_on_error():
