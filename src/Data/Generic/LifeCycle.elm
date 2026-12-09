@@ -23,7 +23,7 @@ module Data.Generic.LifeCycle exposing
     , getEndOfLifeTotalMass
     , loadEnergyMixes
     , stagesImpacts
-    , sumLifeCycleImpacts
+    , sumAllImpacts
     , useProcessAmount
     )
 
@@ -165,10 +165,18 @@ applyDeadstockToProductMass requirements query ({ productMass } as lifeCycle) =
     }
 
 
+{-| Apply the durability coefficient to every stage impact except the use one:
+
+    ((sum of all stage impacts − use stage impacts) / durability ratio) + use stage impacts.
+
+-}
 applyDurability : Maybe Unit.Ratio -> LifeCycle -> Impacts
-applyDurability maybeDurability =
-    sumLifeCycleImpacts
-        >> applyDurabilityToImpacts maybeDurability
+applyDurability maybeDurability lifeCycle =
+    ImpactSet.sumImpacts
+        [ sumImpactsExceptUse lifeCycle
+            |> applyDurabilityToImpacts maybeDurability
+        , sumUseStageImpacts lifeCycle
+        ]
 
 
 applyDurabilityToComplements : Maybe Unit.Ratio -> ComplementsResultsImpacts -> ComplementsResultsImpacts
@@ -971,12 +979,8 @@ encodeApiCompositionItem maybeDurability item (Results results) =
 encodeApiResponse : Definitions -> Query -> LifeCycle -> List ( String, Encode.Value )
 encodeApiResponse definitions query lifeCycle =
     let
-        lifeCycleImpacts =
-            sumLifeCycleImpacts lifeCycle
-
-        impacts =
-            lifeCycleImpacts
-                |> applyDurabilityToImpacts query.durability
+        impactsWithDurability =
+            lifeCycle |> applyDurability query.durability
 
         complements =
             Results.extractComplementsImpacts lifeCycle.production
@@ -989,11 +993,11 @@ encodeApiResponse definitions query lifeCycle =
       )
     , ( "score"
       , complementPoints complements
-            |> encodeApiScore (ImpactSet.getImpact Definition.Ecs impacts)
+            |> encodeApiScore (ImpactSet.getImpact Definition.Ecs impactsWithDurability)
       )
-    , ( "impacts", impacts |> ImpactSet.encodeExcept [ Definition.Ecs ] )
+    , ( "impacts", impactsWithDurability |> ImpactSet.encodeExcept [ Definition.Ecs ] )
     , ( "complements", complements |> Complement.encodeComplementsResultsAs Definition.Ecs )
-    , ( "subscores", lifeCycle |> encodeApiSubscores definitions query.durability lifeCycleImpacts )
+    , ( "subscores", encodeApiSubscores definitions query.durability impactsWithDurability lifeCycle )
     , ( "stages", lifeCycle |> encodeApiStages query.durability )
     , ( "composition", lifeCycle |> encodeApiComposition query.durability query )
     ]
@@ -1013,46 +1017,48 @@ encodeApiStages maybeDurability lifeCycle =
         stages =
             stagesImpacts lifeCycle
 
-        getEcs =
+        encodeStageEcs applyToStage =
             Maybe.withDefault ImpactSet.empty
-                >> applyDurabilityToImpacts maybeDurability
+                >> applyToStage
                 >> ImpactSet.getImpact Definition.Ecs
                 >> Impact.encode
+
+        encodeCommonStageEcs =
+            encodeStageEcs (applyDurabilityToImpacts maybeDurability)
+
+        encodeUseStageEcs =
+            encodeStageEcs identity
     in
     Encode.object
-        [ ( "materials", getEcs stages.materials )
-        , ( "transform", getEcs stages.transform )
-        , ( "assembly", getEcs stages.assembly )
-        , ( "packaging", getEcs stages.packaging )
-        , ( "transports", getEcs stages.transports )
-        , ( "distribution", getEcs stages.distribution )
-        , ( "usage", getEcs stages.usage )
-        , ( "endOfLife", getEcs stages.endOfLife )
+        [ ( "materials", encodeCommonStageEcs stages.materials )
+        , ( "transform", encodeCommonStageEcs stages.transform )
+        , ( "assembly", encodeCommonStageEcs stages.assembly )
+        , ( "packaging", encodeCommonStageEcs stages.packaging )
+        , ( "transports", encodeCommonStageEcs stages.transports )
+        , ( "distribution", encodeCommonStageEcs stages.distribution )
+        , ( "usage", encodeUseStageEcs stages.usage )
+        , ( "endOfLife", encodeCommonStageEcs stages.endOfLife )
         ]
 
 
 encodeApiSubscores : Definitions -> Maybe Unit.Ratio -> Impacts -> LifeCycle -> Encode.Value
-encodeApiSubscores definitions maybeDurability lifeCycleImpacts lifeCycle =
+encodeApiSubscores definitions maybeDurability impactsWithDurability lifeCycle =
     let
         areas =
-            ImpactSet.toProtectionAreas definitions lifeCycleImpacts
+            ImpactSet.toProtectionAreas definitions impactsWithDurability
 
         complements =
             Results.extractComplementsImpacts lifeCycle.production
                 |> Complement.mergeComplementsResultsImpacts
                 |> ImpactSet.getImpact Definition.Ecs
-
-        getEcs impact =
-            impact
                 |> applyDurabilityToImpact maybeDurability
-                |> Impact.encode
     in
     Encode.object
-        [ ( "biodiversity", getEcs areas.biodiversity )
-        , ( "climate", getEcs areas.climate )
-        , ( "health", getEcs areas.health )
-        , ( "resources", getEcs areas.resources )
-        , ( "complements", getEcs complements )
+        [ ( "biodiversity", Impact.encode areas.biodiversity )
+        , ( "climate", Impact.encode areas.climate )
+        , ( "health", Impact.encode areas.health )
+        , ( "resources", Impact.encode areas.resources )
+        , ( "complements", Impact.encode complements )
         ]
 
 
@@ -1304,12 +1310,20 @@ stagesImpacts lifeCycle =
             , transform = Just ImpactSet.empty
             , transports = getTotalTransportImpacts lifeCycle.transports |> Just
             , trims = Nothing
-            , usage = lifeCycle.use |> ImpactSet.sumImpacts |> Just
+            , usage = lifeCycle |> sumUseStageImpacts |> Just
             }
 
 
-sumLifeCycleImpacts : LifeCycle -> Impacts
-sumLifeCycleImpacts lifeCycle =
+sumAllImpacts : LifeCycle -> Impacts
+sumAllImpacts lifeCycle =
+    ImpactSet.sumImpacts
+        [ sumImpactsExceptUse lifeCycle
+        , sumUseStageImpacts lifeCycle
+        ]
+
+
+sumImpactsExceptUse : LifeCycle -> Impacts
+sumImpactsExceptUse lifeCycle =
     ImpactSet.sumImpacts
         [ Results.extractImpacts lifeCycle.production
         , Results.extractComplementsImpacts lifeCycle.production |> Complement.mergeComplementsResultsImpacts
@@ -1319,8 +1333,12 @@ sumLifeCycleImpacts lifeCycle =
         , lifeCycle.packaging |> ImpactSet.sumImpacts
         , lifeCycle.transports.toAssembly.impacts
         , lifeCycle.transports.toDistribution.impacts
-        , lifeCycle.use |> ImpactSet.sumImpacts
         ]
+
+
+sumUseStageImpacts : LifeCycle -> Impacts
+sumUseStageImpacts lifeCycle =
+    lifeCycle.use |> ImpactSet.sumImpacts
 
 
 {-| Return an Amount depending on the process category. If the process is mass dependent,
