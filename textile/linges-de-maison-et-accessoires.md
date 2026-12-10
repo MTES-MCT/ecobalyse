@@ -1,12 +1,10 @@
-# Linges de maison et accessoires méthode de calcul du coût environnemental
-
-Dec 10, 2026 · @P
+# 🛏️ Linges de maison et accessoires
 
 ## Contexte et objectif
 
-Cette page décrit la méthode de calcul du coût environnemental des **linges de maison** et des **accessoires textiles** : 25 catégories de produits qui complètent les 11 catégories d'habillement déjà couvertes par la méthode textile d'Ecobalyse.
+Cette page décrit la méthode de calcul du coût environnemental des **linges de maison** et des **accessoires textiles** : 25 catégories de produits qui complètent les 11 catégories d'habillement déjà couvertes dans la [notice méthodologique réglementaire](https://www.ecologie.gouv.fr/sites/default/files/documents/2025%20_%2009_30%20Notice%20m%C3%A9thodologique%20r%C3%A9glementaire_V0.pdf).
 
-Les linges de maison et les accessoires suivent le même cycle de vie et la même logique de calcul que l'habillement (matières, filature, tissage ou tricotage, ennoblissement, confection, transport, utilisation, fin de vie), tels que décrits dans la page [Cycle de vie des produits textiles](https://fabrique-numerique.gitbook.io/ecobalyse/textile/cycle-de-vie-des-produits-textiles) et dans la [notice méthodologique réglementaire](https://www.ecologie.gouv.fr/sites/default/files/documents/2025%20_%2009_30%20Notice%20m%C3%A9thodologique%20r%C3%A9glementaire_V0.pdf). Cette page ne documente que ce qui est propre à ces nouvelles catégories : leur périmètre, leurs tailles de référence et leurs paramètres de modélisation par défaut.
+Les linges de maison et les accessoires suivent le même cycle de vie et la même logique de calcul que l'habillement (matières, filature, tissage ou tricotage, ennoblissement, confection, transport, utilisation, fin de vie), tels que décrits dans la page [Cycle de vie des produits textiles](https://fabrique-numerique.gitbook.io/ecobalyse/textile/cycle-de-vie-des-produits-textiles) . Cette page ne documente que ce qui est propre à ces nouvelles catégories : leur périmètre, leurs tailles de référence et leurs paramètres de modélisation par défaut.
 
 Les catégories se répartissent ainsi :
 
@@ -15,17 +13,11 @@ Les catégories se répartissent ainsi :
 
 ### Statut de la méthode
 
-La méthode a été présentée lors du webinaire méthodologique du 26 novembre 2026, après un atelier dédié au linge de maison (21 septembre) et un atelier accessoires et lingerie (29 septembre). Elle est en consultation jusqu'au 26 janvier 2027, puis sera figée en février 2027 : les valeurs de cette page peuvent encore évoluer d'ici là, et les points restant à définir sont signalés comme tels (section Durabilité).
-
-Trois entrées coexistent dans le menu des simulateurs textile :
-
-* _Habillement (version stable 7.0.0)_ : la méthode réglementaire stable, sur laquelle seront ajoutés les linges de maison et les accessoires ;
-* _Habillement_ : la méthode « courante », en cours de suppression ;
-* _Mode et linge de maison (bêta)_ : une méthode fondée sur le modèle générique multi-composant, non stabilisée.
+La méthode a été présentée lors du webinaire méthodologique du 26 novembre 2026, après un atelier dédié au linge de maison (21 septembre) et un atelier accessoires et lingerie (29 septembre). Elle est en consultation jusqu'au 26 janvier 2027, puis sera figée : les valeurs de cette page peuvent encore évoluer d'ici là.
 
 ## Périmètre produits
 
-Le périmètre couvre les produits textiles soumis à la filière REP TLC, à l'exclusion des produits rembourrés (garnis). Les produits enduits sont aussi exclus des catégories « housse de protection » et « nappe ». Chaque catégorie regroupe plusieurs produits qui partagent la même modélisation.
+Le périmètre couvre les produits textiles soumis à la **filière REP TLC**, à l'exclusion des produits rembourrés (garnis). Les produits enduits sont aussi exclus des catégories « housse de protection » et « nappe ». Chaque catégorie regroupe plusieurs produits qui partagent la même modélisation.
 
 ### Linges de maison
 
@@ -68,7 +60,7 @@ Le calcul du coût environnemental d'un produit se fait pour une taille de réf�
 
 ### Linges de maison
 
-* Si la déclinaison des tailles du produit suit celle de l'habillement (par exemple le tablier, le peignoir ou la gigoteuse), le calcul se fait selon les tailles de référence du tableau 8 de la notice méthodologique d'habillement.
+* Si la déclinaison des tailles du produit suit celle de l'habillement (par exemple le tablier, le peignoir ou la gigoteuse), le calcul se fait selon les tailles de référence du tableau 8 de la [notice méthodologique](https://www.ecologie.gouv.fr/sites/default/files/documents/2025%20_%2009_30%20Notice%20m%C3%A9thodologique%20r%C3%A9glementaire_V0.pdf) d'habillement.
 * Sinon, le calcul se fait pour chaque déclinaison de taille du produit.
 
 ### Accessoires
@@ -86,28 +78,6 @@ Les accessoires reprennent les tailles de référence de l'habillement, enrichie
 ## Fabrication
 
 Quatre paramètres propres à la catégorie de produit définissent l'étape de fabrication : le type d'étoffe, le grammage, le titrage des fils et la confection (temps et taux de pertes). Le reste de la chaîne suit la matière première, comme pour l'habillement.
-
-| Étape               | Définie par                                                                |
-| ------------------- | -------------------------------------------------------------------------- |
-| Filature / filage   | La matière première                                                        |
-| Tissage / tricotage | La catégorie de produit (grammage)                                         |
-| Ennoblissement      | La matière première                                                        |
-| Confection          | La catégorie de produit (temps de confection et taux de pertes à la coupe) |
-
-### Étoffe, titrage et grammage
-
-La plupart des catégories sont tissées. Quatre accessoires sont tricotés : le bonnet (tricotage circulaire), le bandeau et l'écharpe (tricotage rectiligne), les gants et moufles (tricotage fully-fashioned). Le titrage des fils (Nm) est regroupé en quatre valeurs (25, 30, 40 et 50 Nm), d'autant plus fines que le grammage de l'étoffe est faible.
-
-### Confection
-
-Le temps de confection est fixé par niveau de complexité, en retenant la borne haute de chaque tranche :
-
-| Complexité  | Tranche        | Temps retenu |
-| ----------- | -------------- | ------------ |
-| Très simple | moins de 5 min | 5 min        |
-| Simple      | de 5 à 15 min  | 15 min       |
-| Moyen       | de 15 à 30 min | 30 min       |
-| Complexe    | de 30 à 60 min | 60 min       |
 
 Le taux de pertes à la coupe est propre à chaque catégorie. Comme pour l'habillement, un taux de stocks dormants de 15 % est appliqué à toutes les catégories ; il couvre les stocks dormants de produits finis et de produits semi-finis (tissu, fil).
 
@@ -161,17 +131,15 @@ L'étape d'utilisation repose sur deux jeux d'hypothèses : un pour les linges d
 
 ### Hypothèses communes par famille
 
-| Paramètre                                      | Linges de maison                                                                         | Accessoires                                 |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Nombre de lavages (cycles d'entretien)         | 100, et 10 pour les couvertures                                                          | 5                                           |
-| Nombre d'utilisations                          | Propre à chaque catégorie (tableau ci-dessous)                                           | 100                                         |
-| Fréquence de lavage                            | Propre à chaque catégorie                                                                | Toutes les 20 utilisations                  |
-| Types de lavage                                | Non précisé dans les hypothèses proposées                                                | 29 % à la main, 47 % en machine, 24 % à sec |
-| Température de lavage                          | Non précisée dans les hypothèses proposées                                               | 30 °C                                       |
-| Énergie de lavage et de séchage hors repassage | 0,3522 kWh par kg                                                                        | 0,2249 kWh par kg                           |
-| Part de séchage électrique                     | 50 % en machine (période hivernale), 50 % à l'air libre                                  | 12 % en machine, 88 % à l'air libre         |
-| Part d'articles repassés                       | 50 % pour les produits repassés (voir tableau), les autres ne le sont pas                | 25 %                                        |
-| Temps de repassage                             | 3 min pour les taies et les serviettes de table, 5 min pour les autres produits repassés | 2 min                                       |
+| Paramètre                                      | Linges de maison                                                                         | Accessoires                         |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------- |
+| Nombre de lavages (cycles d'entretien)         | 100, et 10 pour les couvertures                                                          | 5                                   |
+| Nombre d'utilisations                          | Propre à chaque catégorie (tableau ci-dessous)                                           | 100                                 |
+| Fréquence de lavage                            | Propre à chaque catégorie                                                                | Toutes les 20 utilisations          |
+| Énergie de lavage et de séchage hors repassage | 0,3522 kWh par kg                                                                        | 0,2249 kWh par kg                   |
+| Part de séchage électrique                     | 50 % en machine (période hivernale), 50 % à l'air libre                                  | 12 % en machine, 88 % à l'air libre |
+| Part d'articles repassés                       | 50 % pour les produits repassés (voir tableau), les autres ne le sont pas                | 25 %                                |
+| Temps de repassage                             | 3 min pour les taies et les serviettes de table, 5 min pour les autres produits repassés | 2 min                               |
 
 L'électricité de repassage par cycle d'entretien en découle : 0,0375 kWh pour une taie d'oreiller ou une serviette de table, 0,06225 kWh pour un drap, une housse de couette ou une nappe, 0,012375 kWh pour un accessoire (valeurs correspondant à une puissance de repassage de 1,5 kW).
 
@@ -203,24 +171,7 @@ Chaque catégorie dispose d'un volume par défaut, mobilisé dans le calcul du t
 * **Accessoires** : 0,0012 m³ par produit, valeur du PEFCR appliquée à tous les accessoires. Le peignoir et le tablier reprennent cette même valeur.
 * **Linges de maison** : volume calculé à partir de dimensions théoriques par catégorie (longueur × largeur × épaisseur).
 
-| Catégorie                | Longueur (m)       | Largeur (m) | Épaisseur (m) | Volume (m³) |
-| ------------------------ | ------------------ | ----------- | ------------- | ----------- |
-| Taie d'oreiller          | 0,65               | 0,65        | 0,002         | 0,000845    |
-| Housse de protection     | 1,6                | 2           | 0,003         | 0,0096      |
-| Drap                     | 2,4                | 2,6         | 0,002         | 0,01248     |
-| Housse de couette        | 2,4                | 2,2         | 0,002         | 0,01056     |
-| Couverture               | 2,4                | 2,2         | 0,02          | 0,1056      |
-| Serviette                | 0,7                | 1,4         | 0,01          | 0,0098      |
-| Peignoir                 | valeur accessoires |             |               | 0,0012      |
-| Tapis                    | 0,6                | 1           | 0,02          | 0,012       |
-| Gant de toilette         | 0,2                | 0,2         | 0,01          | 0,0004      |
-| Nappe                    | 1,4                | 2           | 0,002         | 0,0056      |
-| Serviette de table       | 0,4                | 0,6         | 0,002         | 0,00048     |
-| Torchon                  | 0,5                | 0,7         | 0,002         | 0,0007      |
-| Serpillère               | 0,4                | 0,6         | 0,01          | 0,0024      |
-| Tablier                  | valeur accessoires |             |               | 0,0012      |
-| Gant de cuisine          | 0,2                | 0,3         | 0,03          | 0,0018      |
-| Gigoteuse non rembourrée | 0,6                | 1,2         | 0,03          | 0,0216      |
+<table><thead><tr><th>Catégorie</th><th>Longueur (m)</th><th>Largeur (m)</th><th>Épaisseur (m)</th><th>Volume (m³)</th></tr></thead><tbody><tr><td>Taie d'oreiller</td><td>0,65</td><td>0,65</td><td>0,002</td><td>0,000845</td></tr><tr><td>Housse de protection</td><td>1,6</td><td>2</td><td>0,003</td><td>0,0096</td></tr><tr><td>Drap</td><td>2,4</td><td>2,6</td><td>0,002</td><td>0,01248</td></tr><tr><td>Housse de couette</td><td>2,4</td><td>2,2</td><td>0,002</td><td>0,01056</td></tr><tr><td>Couverture</td><td>2,4</td><td>2,2</td><td>0,02</td><td>0,1056</td></tr><tr><td>Serviette</td><td>0,7</td><td>1,4</td><td>0,01</td><td>0,0098</td></tr><tr><td>Peignoir</td><td colspan="3">valeur accessoires</td><td>0,0012</td></tr><tr><td>Tapis</td><td>0,6</td><td>1</td><td>0,02</td><td>0,012</td></tr><tr><td>Gant de toilette</td><td>0,2</td><td>0,2</td><td>0,01</td><td>0,0004</td></tr><tr><td>Nappe</td><td>1,4</td><td>2</td><td>0,002</td><td>0,0056</td></tr><tr><td>Serviette de table</td><td>0,4</td><td>0,6</td><td>0,002</td><td>0,00048</td></tr><tr><td>Torchon</td><td>0,5</td><td>0,7</td><td>0,002</td><td>0,0007</td></tr><tr><td>Serpillère</td><td>0,4</td><td>0,6</td><td>0,01</td><td>0,0024</td></tr><tr><td>Tablier</td><td colspan="3">valeur accessoires</td><td>0,0012</td></tr><tr><td>Gant de cuisine</td><td>0,2</td><td>0,3</td><td>0,03</td><td>0,0018</td></tr><tr><td>Gigoteuse non rembourrée</td><td>0,6</td><td>1,2</td><td>0,03</td><td>0,0216</td></tr></tbody></table>
 
 ## Fin de vie
 
@@ -283,13 +234,3 @@ Le coût de réparation provient du Fonds réemploi-réutilisation et réparatio
 | Gants et moufles               | 5                   | 9                      |
 | Ceinture                       | 10                  | 9                      |
 | Tote bag                       | 5                   | 9                      |
-
-## Sources
-
-* Norme BP X30-323-24 : nombre de lavages, séchage, repassage et confection des linges de maison.
-* Cadre PEFCR Apparel & Footwear : hypothèses d'utilisation et volume des accessoires.
-* Contributions des participants aux ateliers de septembre 2026 : paramètres de confection des accessoires.
-* Données Refashion : flux de fin de vie.
-* Fonds réemploi-réutilisation et réparation de la filière TLC (2022) : coût de la réparation.
-* [Filières REP, ADEME](https://filieres-rep.ademe.fr/filieres-REP/filiere-TLC) : mises sur le marché de la filière TLC.
-* Webinaire méthodologique ADEME du 26 novembre 2026 et tableur de modélisation associé.
