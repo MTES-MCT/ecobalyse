@@ -8,7 +8,6 @@ module Views.Page exposing
 
 import App
 import Browser exposing (Document)
-import Data.Dataset as Dataset
 import Data.Env as Env
 import Data.Notification as Notification exposing (Notification)
 import Data.Sector as Sector exposing (GenericSector)
@@ -282,11 +281,11 @@ newVersionAlert { currentVersion, toMsg } =
             text ""
 
 
-mainNavigation : List (MenuLink msg)
-mainNavigation =
+mainNavigation : Session.EnabledSections -> List (MenuLink msg)
+mainNavigation enabledSections =
     [ Internal [ text "Accueil" ] Route.Home Home
     , SectorMenu
-    , Internal [ text "Explorateur" ] (Route.Explore Sector.Textile (Dataset.TextileExamples Nothing)) Explore
+    , Internal [ text "Explorateur" ] (Navigation.exploreRoute enabledSections) Explore
     , Internal [ text "API" ] Route.Api Api
     , MailTo "Contact" Env.contactEmail
     ]
@@ -303,17 +302,17 @@ secondaryNavigation =
     ]
 
 
-headerNavigation : List (MenuLink msg)
-headerNavigation =
-    mainNavigation
+headerNavigation : Session.EnabledSections -> List (MenuLink msg)
+headerNavigation enabledSections =
+    mainNavigation enabledSections
         ++ [ External "Communauté" Env.communityUrl
            , External "Documentation" Env.gitbookUrl
            ]
 
 
 mobileNavigation : Config msg -> List (MenuLink msg)
-mobileNavigation { isAuthenticated } =
-    mainNavigation
+mobileNavigation { enabledSections, isAuthenticated } =
+    mainNavigation enabledSections
         ++ [ External "Documentation" Env.gitbookUrl
            , External "Communauté" Env.communityUrl
            , MailTo "Contact" Env.contactEmail
@@ -375,7 +374,7 @@ pageFooter ({ clientUrl } as config) =
             [ Container.centered []
                 [ div [ class "row" ]
                     [ div [ class "col-6 col-sm-4 col-md-3 col-lg-2" ]
-                        [ mainNavigation
+                        [ mainNavigation config.enabledSections
                             |> List.filterMap makeLink
                             |> List.map (List.singleton >> li [])
                             |> ul [ class "list-unstyled" ]
@@ -524,7 +523,7 @@ pageHeader ({ activePage, sectorMenuOpened, toMsg } as config) =
                     , attribute "role" "navigation"
                     , attribute "aria-label" "Menu principal"
                     ]
-                    [ headerNavigation
+                    [ headerNavigation config.enabledSections
                         |> List.map (viewNavigationElement InHeader config)
                         |> div [ class "HeaderNavigation d-none d-sm-flex navbar-nav flex-row overflow-auto" ]
                     ]

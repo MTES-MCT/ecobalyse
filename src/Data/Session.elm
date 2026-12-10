@@ -8,8 +8,10 @@ module Data.Session exposing
     , clearNotifications
     , closeNotification
     , decodeRawStore
+    , defaultExplorerSector
     , defaultStore
     , deleteBookmark
+    , explorerSectors
     , genericQuery
     , getAccessToken
     , getAuth
@@ -511,3 +513,36 @@ updateDbProcesses rawDetailedProcessesJson session =
 updateStore : (Store -> Store) -> Session -> Session
 updateStore update session =
     { session | store = update session.store }
+
+
+
+-- Explorer sectors
+
+
+defaultExplorerSector : EnabledSections -> Sector.Sector
+defaultExplorerSector enabledSections =
+    case explorerSectors enabledSections of
+        [] ->
+            -- Fallback to generic food when no sectors are enabled
+            Sector.Generic Sector.Food2
+
+        sector :: _ ->
+            sector
+
+
+explorerSectors : EnabledSections -> List Sector.Sector
+explorerSectors enabledSections =
+    [ ( Sector.Generic Sector.Food2, .food2 )
+    , ( Sector.Generic Sector.Object, .objects )
+    , ( Sector.Generic Sector.Veli, .veli )
+    , ( Sector.Generic Sector.Apparel, .apparel )
+    , ( Sector.Generic Sector.Furniture, .furniture )
+    ]
+        |> List.filterMap
+            (\( sector, isEnabled ) ->
+                if isEnabled enabledSections then
+                    Just sector
+
+                else
+                    Nothing
+            )
