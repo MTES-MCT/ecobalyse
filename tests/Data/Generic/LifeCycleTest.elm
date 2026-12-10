@@ -1343,25 +1343,42 @@ suite =
                                     }"""
                                         |> decodeAndComputeQueryThen requirements
                                         |> TestUtils.orCrash "productAssembledInFrance"
-
-                                ( assemblyImpact, distributionImpact ) =
-                                    ( productAssembledInFrance
-                                        |> .transports
-                                        |> .toAssembly
-                                        |> .impacts
-                                        |> GTU.getEcsImpact
-                                    , productAssembledInFrance
-                                        |> .transports
-                                        |> .toDistribution
-                                        |> .impacts
-                                        |> GTU.getEcsImpact
-                                    )
                             in
-                            ( assemblyImpact, distributionImpact )
-                                |> Expect.all
-                                    [ Tuple.first >> Expect.greaterThan 0
-                                    , Tuple.second >> Expect.greaterThan 0
-                                    ]
+                            Expect.all
+                                [ \() ->
+                                    let
+                                        impact =
+                                            productAssembledInFrance
+                                                |> .transports
+                                                |> .toAssembly
+                                                |> .impacts
+                                                |> GTU.getEcsImpact
+                                    in
+                                    impact
+                                        |> Expect.greaterThan 0
+                                        |> Expect.onFail
+                                            ("Assembly ECS impact value is less than expected: "
+                                                ++ String.fromFloat impact
+                                                ++ " <= 0"
+                                            )
+                                , \() ->
+                                    let
+                                        impact =
+                                            productAssembledInFrance
+                                                |> .transports
+                                                |> .toDistribution
+                                                |> .impacts
+                                                |> GTU.getEcsImpact
+                                    in
+                                    impact
+                                        |> Expect.greaterThan 0
+                                        |> Expect.onFail
+                                            ("Distribution ECS impact value is less than expected: "
+                                                ++ String.fromFloat impact
+                                                ++ " <= 0"
+                                            )
+                                ]
+                                ()
                     ]
                 , suiteFromResult "single item distribution transport"
                     -- setup
