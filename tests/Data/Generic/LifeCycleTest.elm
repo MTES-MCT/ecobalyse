@@ -435,42 +435,41 @@ suite =
                             |> decodeJsonThen (Decode.list Item.decode) (computeItemsWithRequirements requirements)
                             |> Result.map (.production >> GTU.extractEcsImpact)
                             |> TestUtils.expectResultMostlyEqual 282.4819824
-                , describe "distribution impacts"
-                    (let
-                        requirementsDb =
-                            requirements.db
-                     in
-                     [ suiteFromResult "when no default distribution process is available"
-                        -- setup
-                        (chair ()
-                            |> computeItemsWithRequirements
-                                { requirements
-                                    | db =
-                                        { requirementsDb
-                                            | processes =
-                                                requirementsDb.processes
-                                                    -- Filter out all distribution processes so we can test a fallback
-                                                    |> LE.removeWhen (.categories >> List.member Category.Distribution)
-                                        }
-                                }
-                        )
-                        -- tests
-                        (\lifeCycle ->
-                            [ test "should compute volume" <|
-                                \() ->
-                                    lifeCycle.distribution.volume
-                                        |> Volume.inCubicMeters
-                                        |> Expect.greaterThan 0
-                            , test "should expose no process" <|
-                                \() ->
-                                    lifeCycle.distribution.process
-                                        |> Expect.equal Nothing
-                            , test "should compute empty impacts" <|
-                                \() ->
-                                    lifeCycle.distribution.impacts
-                                        |> Expect.equal ImpactSet.empty
-                            ]
-                        )
+                , let
+                    requirementsDb =
+                        requirements.db
+                  in
+                  describe "distribution impacts"
+                    [ let
+                        lifeCycle () =
+                            chair ()
+                                |> computeItemsWithRequirements
+                                    { requirements
+                                        | db =
+                                            { requirementsDb
+                                                | processes =
+                                                    requirementsDb.processes
+                                                        -- Filter out all distribution processes so we can test a fallback
+                                                        |> LE.removeWhen (.categories >> List.member Category.Distribution)
+                                            }
+                                    }
+                                |> TestUtils.orCrash "lifeCycle"
+                      in
+                      describe "when no default distribution process is available"
+                        [ test "should compute volume" <|
+                            \() ->
+                                (lifeCycle ()).distribution.volume
+                                    |> Volume.inCubicMeters
+                                    |> Expect.greaterThan 0
+                        , test "should expose no process" <|
+                            \() ->
+                                (lifeCycle ()).distribution.process
+                                    |> Expect.equal Nothing
+                        , test "should compute empty impacts" <|
+                            \() ->
+                                (lifeCycle ()).distribution.impacts
+                                    |> Expect.equal ImpactSet.empty
+                        ]
                      , suiteFromResult "when an explicit distribution process is specified"
                         -- setup
                         (requirementsDb.processes
@@ -499,31 +498,32 @@ suite =
                         )
                         -- tests
                         (\( testDistributionProcess, testRequirements ) ->
-                            [ suiteFromResult "distribution result tests"
-                                (empty
-                                    |> Query.setItems (chair ())
-                                    |> Query.updateDistribution (Just testDistributionProcess.id)
-                                    |> LifeCycle.compute testRequirements
-                                    |> Result.map .distribution
-                                )
-                                (\distribution ->
-                                    [ test "should compute volume" <|
-                                        \() ->
-                                            distribution.volume
-                                                |> Volume.inCubicMeters
-                                                |> Expect.greaterThan 0
-                                    , test "should expose the process" <|
-                                        \() ->
-                                            distribution.process
-                                                |> Expect.equal (Just testDistributionProcess)
-                                    , test "should compute non-empty impacts" <|
-                                        \() ->
-                                            distribution.impacts
-                                                |> ImpactSet.getImpact Definition.Ecs
-                                                |> Impact.toFloat
-                                                |> Expect.greaterThan 0
-                                    ]
-                                )
+                            let
+                                distribution () =
+                                    empty
+                                        |> Query.setItems (chair ())
+                                        |> Query.updateDistribution (Just testDistributionProcess.id)
+                                        |> LifeCycle.compute testRequirements
+                                        |> Result.map .distribution
+                                        |> TestUtils.orCrash "distribution"
+                            in
+                            [ describe "distribution result tests"
+                                [ test "should compute volume" <|
+                                    \() ->
+                                        (distribution ()).volume
+                                            |> Volume.inCubicMeters
+                                            |> Expect.greaterThan 0
+                                , test "should expose the process" <|
+                                    \() ->
+                                        (distribution ()).process
+                                            |> Expect.equal (Just testDistributionProcess)
+                                , test "should compute non-empty impacts" <|
+                                    \() ->
+                                        (distribution ()).impacts
+                                            |> ImpactSet.getImpact Definition.Ecs
+                                            |> Impact.toFloat
+                                            |> Expect.greaterThan 0
+                                ]
                             ]
                         )
                      , test "should propagate the error for an unknown explicit distribution process" <|
