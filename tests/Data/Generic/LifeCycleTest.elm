@@ -1,7 +1,7 @@
 module Data.Generic.LifeCycleTest exposing (..)
 
 import Data.Complement as Complement
-import Data.Country as Country
+import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Generic.Amount as Amount
 import Data.Generic.Component as Component
@@ -40,7 +40,6 @@ import TestUtils
         , expectOk
         , expectResultErrorContains
         , suiteFromResult
-        , suiteFromResult2
         )
 import Volume
 
@@ -1729,21 +1728,14 @@ suite =
                                     )
                     ]
                 ]
-            , let
-                france () =
-                    db.countries
-                        |> Country.findByCode CountryCode.france
-                        |> TestUtils.orCrash "france"
-
-                portugal () =
-                    db.countries
-                        |> Country.findByCode (CountryCode.fromString "PT")
-                        |> TestUtils.orCrash "portugal"
-              in
-              describe "computeTransportDistance"
+            , describe "computeTransportDistance"
                 [ test "should compute distance between two countries" <|
                     \() ->
-                        LifeCycle.computeTransportDistance requirements Split.zero (Just (portugal ())) (Just (france ()))
+                        let
+                            ( france, portugal ) =
+                                countries ()
+                        in
+                        LifeCycle.computeTransportDistance requirements Split.zero (Just portugal) (Just france)
                             |> Result.map (Maybe.withDefault Transport.noTransport)
                             |> Result.map
                                 (\{ air, road, sea } ->
@@ -1755,11 +1747,15 @@ suite =
                             |> Expect.equal (Ok ( False, True, False ))
                 , test "should compute distance between two countries accounting transport to hubs" <|
                     \() ->
+                        let
+                            ( france, portugal ) =
+                                countries ()
+                        in
                         LifeCycle.computeTransportDistance requirements
                             Split.zero
                             -- Note: exagerating distances to hub, to make this test resilient to future data updates
-                            (portugal () |> (\country -> { country | distanceToHub = Length.kilometers 20000 }) |> Just)
-                            (france () |> (\country -> { country | distanceToHub = Length.kilometers 10000 }) |> Just)
+                            (portugal |> (\country -> { country | distanceToHub = Length.kilometers 20000 }) |> Just)
+                            (france |> (\country -> { country | distanceToHub = Length.kilometers 10000 }) |> Just)
                             |> Result.map (Maybe.withDefault Transport.noTransport)
                             |> Result.map (.road >> Length.inKilometers)
                             |> Result.withDefault 0
@@ -1778,75 +1774,87 @@ suite =
                     [ test "should handle unknown country of departure" <|
                         \() ->
                             let
-                                destinationCountry =
-                                    france ()
+                                ( france, _ ) =
+                                    countries ()
                             in
-                            getRoad Nothing (Just destinationCountry)
+                            getRoad Nothing (Just france)
                                 |> Expect.within (Expect.Absolute 1)
-                                    ([ destinationCountry.distanceToHub, requirements.config.transports.defaultDistance.road ]
+                                    ([ france.distanceToHub, requirements.config.transports.defaultDistance.road ]
                                         |> Quantity.sum
                                         |> Length.inKilometers
                                     )
                     , test "should handle unknown country of destination" <|
                         \() ->
                             let
-                                departureCountry =
-                                    portugal ()
+                                ( _, portugal ) =
+                                    countries ()
                             in
-                            getRoad (Just departureCountry) Nothing
+                            getRoad (Just portugal) Nothing
                                 |> Expect.within (Expect.Absolute 1)
-                                    ([ departureCountry.distanceToHub, requirements.config.transports.defaultDistance.road ]
+                                    ([ portugal.distanceToHub, requirements.config.transports.defaultDistance.road ]
                                         |> Quantity.sum
                                         |> Length.inKilometers
                                     )
                     ]
                 ]
-            , suiteFromResult2 "computeTransportedMassImpacts"
-                (db.countries |> Country.findByCode (CountryCode.fromString "PT"))
-                (db.countries |> Country.findByCode CountryCode.france)
-                (\portugal france ->
-                    [ test "should compute transported mass impacts" <|
-                        \() ->
-                            Mass.kilogram
-                                |> LifeCycle.computeTransportedMassImpacts requirements
-                                    defaultTransportOptions
-                                    (Just portugal)
-                                    (Just france)
-                                |> Result.map (.impacts >> GTU.getEcsImpact)
-                                |> Result.withDefault 0
-                                |> Expect.greaterThan 0
-                    , test "should never include air transport with default transport options" <|
-                        \() ->
-                            Mass.kilogram
-                                |> LifeCycle.computeTransportedMassImpacts requirements
-                                    defaultTransportOptions
-                                    (Just portugal)
-                                    (Just france)
-                                |> Result.map (.air >> Length.inKilometers)
-                                |> Result.withDefault 1
-                                |> Expect.equal 0
-                    , test "should include air transport when the option is set" <|
-                        \() ->
-                            Mass.kilogram
-                                |> LifeCycle.computeTransportedMassImpacts requirements
-                                    { defaultTransportOptions | byAir = Split.full }
-                                    (Just portugal)
-                                    (Just france)
-                                |> Result.map (.air >> Length.inKilometers)
-                                |> Result.withDefault -99
-                                |> Expect.greaterThan 0
-                    , test "should include cooled transport when the option is set" <|
-                        \() ->
-                            Mass.kilogram
-                                |> LifeCycle.computeTransportedMassImpacts requirements
-                                    { defaultTransportOptions | cooling = Just True }
-                                    (Just portugal)
-                                    (Just france)
-                                |> Result.map (.roadCooled >> Length.inKilometers)
-                                |> Result.withDefault -99
-                                |> Expect.greaterThan 0
-                    ]
-                )
+            , describe "computeTransportedMassImpacts"
+                [ test "should compute transported mass impacts" <|
+                    \() ->
+                        let
+                            ( france, portugal ) =
+                                countries ()
+                        in
+                        Mass.kilogram
+                            |> LifeCycle.computeTransportedMassImpacts requirements
+                                defaultTransportOptions
+                                (Just portugal)
+                                (Just france)
+                            |> Result.map (.impacts >> GTU.getEcsImpact)
+                            |> Result.withDefault 0
+                            |> Expect.greaterThan 0
+                , test "should never include air transport with default transport options" <|
+                    \() ->
+                        let
+                            ( france, portugal ) =
+                                countries ()
+                        in
+                        Mass.kilogram
+                            |> LifeCycle.computeTransportedMassImpacts requirements
+                                defaultTransportOptions
+                                (Just portugal)
+                                (Just france)
+                            |> Result.map (.air >> Length.inKilometers)
+                            |> Result.withDefault 1
+                            |> Expect.equal 0
+                , test "should include air transport when the option is set" <|
+                    \() ->
+                        let
+                            ( france, portugal ) =
+                                countries ()
+                        in
+                        Mass.kilogram
+                            |> LifeCycle.computeTransportedMassImpacts requirements
+                                { defaultTransportOptions | byAir = Split.full }
+                                (Just portugal)
+                                (Just france)
+                            |> Result.map (.air >> Length.inKilometers)
+                            |> Result.withDefault -99
+                            |> Expect.greaterThan 0
+                , test "should include cooled transport when the option is set" <|
+                    \() ->
+                        let
+                            ( france, portugal ) =
+                                countries ()
+                        in
+                        Mass.kilogram
+                            |> LifeCycle.computeTransportedMassImpacts requirements
+                                { defaultTransportOptions | cooling = Just True }
+                                (Just portugal)
+                                (Just france)
+                            |> Result.map (.roadCooled >> Length.inKilometers)
+                            |> Result.withDefault -99
+                            |> Expect.greaterThan 0
+                ]
             , describe "computeVolumeFromMass"
                 [ test "should compute a volume from a mass" <|
                     \() ->
@@ -1854,175 +1862,190 @@ suite =
                         LifeCycle.computeVolumeFromMass (Mass.kilograms 1000)
                             |> Expect.equal (Volume.cubicMeters 1)
                 ]
-            , suiteFromResult "getEndOfLifeDetailedImpacts"
-                -- setup
-                (chair ()
-                    |> computeItemsWithRequirements requirements
-                    |> Result.map
-                        (\lifeCycle ->
-                            lifeCycle
-                                |> LifeCycle.getEndOfLifeDetailedImpacts requirements True
-                        )
-                )
-                -- tests
-                (\chairMaterialGroups ->
-                    [ test "should group materials" <|
-                        \() ->
-                            chairMaterialGroups
-                                |> AnyDict.keys
-                                |> Expect.equal [ Category.RigidPlastics, Category.Wood ]
-                    , test "should group materials collected masses" <|
-                        \() ->
-                            chairMaterialGroups
-                                |> AnyDict.values
-                                |> List.map (.collected >> Tuple.first >> Mass.inKilograms)
-                                |> List.all (\x -> x > 0)
-                                |> Expect.equal True
-                    , test "should group materials non-collected masses" <|
-                        \() ->
-                            chairMaterialGroups
-                                |> AnyDict.values
-                                |> List.map (.nonCollected >> Tuple.first >> Mass.inKilograms)
-                                |> List.all (\x -> x > 0)
-                                |> Expect.equal True
-                    , test "should group materials collected impacts" <|
-                        \() ->
-                            chairMaterialGroups
-                                |> AnyDict.values
-                                |> List.map
-                                    (.collected
-                                        >> Tuple.second
-                                        >> .incinerating
-                                        >> .impacts
-                                        >> ImpactSet.getImpact Definition.Ecs
-                                        >> Impact.toFloat
-                                    )
-                                |> List.all (\x -> x > 0)
-                                |> Expect.equal True
-                    , test "should group materials non-collected impacts" <|
-                        \() ->
-                            chairMaterialGroups
-                                |> AnyDict.values
-                                |> List.map
-                                    (.nonCollected
-                                        >> Tuple.second
-                                        >> .incinerating
-                                        >> .impacts
-                                        >> ImpactSet.getImpact Definition.Ecs
-                                        >> Impact.toFloat
-                                    )
-                                |> List.all (\x -> x > 0)
-                                |> Expect.equal True
-                    ]
-                )
-            , suiteFromResult "stagesImpacts"
-                ("""{
-                              "components": [
-                                { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1}
-                              ],
-                              "consumptions": [
-                                { "amount": 1, "processId": "931c9bb0-619a-5f75-b41b-ab8061e2ad92" }
-                              ],
-                              "packagings": [
-                                { "amount": 1, "processId": "4a80c078-9f86-4a7d-b402-73db3381e33b" }
-                              ],
-                              "recyclable": true
-                            }"""
-                    |> decodeAndComputeQueryThen requirements
-                    |> Result.map (\results -> ( results, LifeCycle.stagesImpacts results ))
-                )
-                (\( lifeCycle, stagesImpacts ) ->
-                    [ test "should compute material stage impacts" <|
-                        \() ->
-                            stagesImpacts.materials
-                                |> Maybe.map GTU.getEcsImpact
-                                |> Maybe.withDefault 0
-                                |> Expect.greaterThan 0
-                    , test "should compute transformation stage impacts" <|
-                        \() ->
-                            stagesImpacts.transform
-                                |> Maybe.map GTU.getEcsImpact
-                                |> Maybe.withDefault 0
-                                |> Expect.greaterThan 0
-                    , test "should compute packaging impacts" <|
-                        \() ->
-                            stagesImpacts.endOfLife
-                                |> Maybe.map GTU.getEcsImpact
-                                |> Maybe.withDefault 0
-                                |> Expect.greaterThan 0
-                    , test "should compute end of life stage impacts" <|
-                        \() ->
-                            stagesImpacts.endOfLife
-                                |> Maybe.map GTU.getEcsImpact
-                                |> Maybe.withDefault 0
-                                |> Expect.greaterThan 0
-                    , test "should compute use stage consumption impacts" <|
-                        \() ->
-                            stagesImpacts.usage
-                                |> Maybe.map GTU.getEcsImpact
-                                |> Maybe.withDefault 0
-                                |> Expect.greaterThan 0
-                    , test "should have total stages impacts equal total impacts" <|
-                        \() ->
-                            [ stagesImpacts.materials, stagesImpacts.transform, stagesImpacts.transports ]
-                                |> List.filterMap identity
-                                |> ImpactSet.sumImpacts
-                                |> GTU.getEcsImpact
-                                |> expectFloatMostlyEqual
-                                    ([ Results.extractImpacts lifeCycle.production
-                                     , lifeCycle.transports.toAssembly.impacts
-                                     , lifeCycle.transports.toDistribution.impacts
-                                     ]
-                                        |> ImpactSet.sumImpacts
-                                        |> GTU.getEcsImpact
-                                    )
-                    ]
-                )
-            , suiteFromResult "nonRecyclableImpacts"
-                ("""{
+            , let
+                chairMaterialGroups () =
+                    chair ()
+                        |> computeItemsWithRequirements requirements
+                        |> TestUtils.orCrash "chairMaterialGroups"
+                        |> LifeCycle.getEndOfLifeDetailedImpacts requirements True
+              in
+              describe "getEndOfLifeDetailedImpacts"
+                [ test "should group materials" <|
+                    \() ->
+                        chairMaterialGroups ()
+                            |> AnyDict.keys
+                            |> Expect.equal [ Category.RigidPlastics, Category.Wood ]
+                , test "should group materials collected masses" <|
+                    \() ->
+                        chairMaterialGroups ()
+                            |> AnyDict.values
+                            |> List.map (.collected >> Tuple.first >> Mass.inKilograms)
+                            |> List.all (\x -> x > 0)
+                            |> Expect.equal True
+                , test "should group materials non-collected masses" <|
+                    \() ->
+                        chairMaterialGroups ()
+                            |> AnyDict.values
+                            |> List.map (.nonCollected >> Tuple.first >> Mass.inKilograms)
+                            |> List.all (\x -> x > 0)
+                            |> Expect.equal True
+                , test "should group materials collected impacts" <|
+                    \() ->
+                        chairMaterialGroups ()
+                            |> AnyDict.values
+                            |> List.map
+                                (.collected
+                                    >> Tuple.second
+                                    >> .incinerating
+                                    >> .impacts
+                                    >> ImpactSet.getImpact Definition.Ecs
+                                    >> Impact.toFloat
+                                )
+                            |> List.all (\x -> x > 0)
+                            |> Expect.equal True
+                , test "should group materials non-collected impacts" <|
+                    \() ->
+                        chairMaterialGroups ()
+                            |> AnyDict.values
+                            |> List.map
+                                (.nonCollected
+                                    >> Tuple.second
+                                    >> .incinerating
+                                    >> .impacts
+                                    >> ImpactSet.getImpact Definition.Ecs
+                                    >> Impact.toFloat
+                                )
+                            |> List.all (\x -> x > 0)
+                            |> Expect.equal True
+                ]
+            , let
+                lifeCycle () =
+                    """{
+                      "components": [
+                        { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1}
+                      ],
+                      "consumptions": [
+                        { "amount": 1, "processId": "931c9bb0-619a-5f75-b41b-ab8061e2ad92" }
+                      ],
+                      "packagings": [
+                        { "amount": 1, "processId": "4a80c078-9f86-4a7d-b402-73db3381e33b" }
+                      ],
+                      "recyclable": true
+                    }"""
+                        |> decodeAndComputeQueryThen requirements
+                        |> TestUtils.orCrash "lifeCycle"
+              in
+              describe "stagesImpacts"
+                [ test "should compute material stage impacts" <|
+                    \() ->
+                        LifeCycle.stagesImpacts (lifeCycle ())
+                            |> .materials
+                            |> Maybe.map GTU.getEcsImpact
+                            |> Maybe.withDefault 0
+                            |> Expect.greaterThan 0
+                , test "should compute transformation stage impacts" <|
+                    \() ->
+                        LifeCycle.stagesImpacts (lifeCycle ())
+                            |> .transform
+                            |> Maybe.map GTU.getEcsImpact
+                            |> Maybe.withDefault 0
+                            |> Expect.greaterThan 0
+                , test "should compute packaging impacts" <|
+                    \() ->
+                        LifeCycle.stagesImpacts (lifeCycle ())
+                            |> .endOfLife
+                            |> Maybe.map GTU.getEcsImpact
+                            |> Maybe.withDefault 0
+                            |> Expect.greaterThan 0
+                , test "should compute end of life stage impacts" <|
+                    \() ->
+                        LifeCycle.stagesImpacts (lifeCycle ())
+                            |> .endOfLife
+                            |> Maybe.map GTU.getEcsImpact
+                            |> Maybe.withDefault 0
+                            |> Expect.greaterThan 0
+                , test "should compute use stage consumption impacts" <|
+                    \() ->
+                        LifeCycle.stagesImpacts (lifeCycle ())
+                            |> .usage
+                            |> Maybe.map GTU.getEcsImpact
+                            |> Maybe.withDefault 0
+                            |> Expect.greaterThan 0
+                , test "should have total stages impacts equal total impacts" <|
+                    \() ->
+                        let
+                            lifeCycle_ =
+                                lifeCycle ()
+
+                            stagesImpacts =
+                                LifeCycle.stagesImpacts lifeCycle_
+                        in
+                        [ stagesImpacts.materials, stagesImpacts.transform, stagesImpacts.transports ]
+                            |> List.filterMap identity
+                            |> ImpactSet.sumImpacts
+                            |> GTU.getEcsImpact
+                            |> expectFloatMostlyEqual
+                                ([ Results.extractImpacts lifeCycle_.production
+                                 , lifeCycle_.transports.toAssembly.impacts
+                                 , lifeCycle_.transports.toDistribution.impacts
+                                 ]
+                                    |> ImpactSet.sumImpacts
+                                    |> GTU.getEcsImpact
+                                )
+                ]
+            , describe "nonRecyclableImpacts"
+                [ test "should also compute end of life stage impacts when not recyclable" <|
+                    \() ->
+                        """{
                               "components": [
                                 { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 }
                               ],
                               "recyclable": false
                             }"""
-                    |> decodeAndComputeQueryThen requirements
-                    |> Result.map LifeCycle.stagesImpacts
-                )
-                (\stagesImpacts ->
-                    [ test "should also compute end of life stage impacts when not recyclable" <|
-                        \() ->
-                            stagesImpacts.endOfLife
-                                |> Maybe.map GTU.getEcsImpact
-                                |> Maybe.withDefault 0
-                                |> Expect.greaterThan 0
-                    ]
-                )
-            , suiteFromResult2 "useProcessAmount"
-                (computeItemsWithRequirements requirements (chair ()))
-                fixtures.lowVoltageElec
-                (\lifeCycle lowVoltageElecProcess ->
-                    let
-                        productMassInKg =
-                            Mass.inKilograms lifeCycle.productMass
+                            |> decodeAndComputeQueryThen requirements
+                            |> TestUtils.orCrash "stagesImpacts"
+                            |> LifeCycle.stagesImpacts
+                            |> .endOfLife
+                            |> Maybe.map GTU.getEcsImpact
+                            |> Maybe.withDefault 0
+                            |> Expect.greaterThan 0
+                ]
+            , let
+                data () =
+                    Result.map2 Tuple.pair
+                        (computeItemsWithRequirements requirements (chair ()))
+                        fixtures.lowVoltageElec
+                        |> TestUtils.orCrash "useProcessAmount data"
+              in
+              describe "useProcessAmount"
+                [ test "should ignore provided amount and use product mass when using a mass-dependent process" <|
+                    \() ->
+                        let
+                            ( lifeCycle, lowVoltageElecProcess ) =
+                                data ()
 
-                        massDependentProcess =
-                            { lowVoltageElecProcess
-                                | categories = Category.ProductMassDependent :: lowVoltageElecProcess.categories
-                                , unit = Process.Kilogram
-                            }
-                    in
-                    [ test "should ignore provided amount and use product mass when using a mass-dependent process" <|
-                        \() ->
-                            LifeCycle.useProcessAmount lifeCycle massDependentProcess (Amount.fromFloat 999)
-                                |> Amount.toFloat
-                                |> expectFloatMostlyEqual productMassInKg
-                    , test "should return the given amount for a regular, non-mass-dependent process" <|
-                        \() ->
-                            LifeCycle.useProcessAmount lifeCycle lowVoltageElecProcess (Amount.fromFloat 3)
-                                |> Amount.toFloat
-                                |> expectFloatMostlyEqual 3
-                    ]
-                )
+                            massDependentProcess =
+                                { lowVoltageElecProcess
+                                    | categories = Category.ProductMassDependent :: lowVoltageElecProcess.categories
+                                    , unit = Process.Kilogram
+                                }
+
+                            productMassInKg =
+                                Mass.inKilograms lifeCycle.productMass
+                        in
+                        LifeCycle.useProcessAmount lifeCycle massDependentProcess (Amount.fromFloat 999)
+                            |> Amount.toFloat
+                            |> expectFloatMostlyEqual productMassInKg
+                , test "should return the given amount for a regular, non-mass-dependent process" <|
+                    \() ->
+                        let
+                            ( lifeCycle, lowVoltageElecProcess ) =
+                                data ()
+                        in
+                        LifeCycle.useProcessAmount lifeCycle lowVoltageElecProcess (Amount.fromFloat 3)
+                            |> Amount.toFloat
+                            |> expectFloatMostlyEqual 3
+                ]
             ]
         ]
 
@@ -2129,3 +2152,11 @@ findComponentByName { db } name =
         |> List.filter (.name >> (==) name)
         |> List.head
         |> Result.fromMaybe ("Composant introuvable name=" ++ name)
+
+
+countries : () -> ( Country, Country )
+countries () =
+    Result.map2 Tuple.pair
+        (Country.findByCode CountryCode.france db.countries)
+        (Country.findByCode (CountryCode.fromString "PT") db.countries)
+        |> TestUtils.orCrash "countries"
