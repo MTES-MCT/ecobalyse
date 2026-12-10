@@ -1028,7 +1028,7 @@
   {
     "category": "",
     "id": "f1e5efd2-0764-48a8-bb2b-62a3d2cd3d43",
-    "name": "Lave-vaisselle, 17 couverts, ClasseEEC - France",
+    "name": "Lave-vaisselle, 17 couverts, ClasseEE : C - France",
     "query": {
       "assembly": { "country": "FR", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
       "components": [
