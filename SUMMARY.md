@@ -144,7 +144,9 @@
   * [🌍 Export hors Europe](textile/complements-hors-acv/export-hors-europe.md)
   * [🐠 Microfibres](textile/complements-hors-acv/microfibres.md)
 * [🔴 Durabilité des vêtements](textile/durabilite-1.md)
-* [🟡 Périmètre](textile/perimetre.md)
+* [🟡 Périmètre](textile/perimetre/README.md)
+  * [Linge de maison et produits accessoires](textile/perimetre/linge-de-maison-et-produits-accessoires/README.md)
+    * [Linges de maison et accessoires méthode de calcul du coût environnemental](textile/perimetre/linge-de-maison-et-produits-accessoires/linges-de-maison-et-accessoires-methode-de-calcul-du-cout-environnemental.md)
 * [🔵 Paramétrage](textile/parametrage.md)
 * [🛏️ EN PROGRESSION - Linges de maison](textile/linges-de-maison.md)
 * [🧭 Espace de concertation](textile/espace-de-concertation.md)
@@ -291,7 +293,7 @@
 * [👕 Transport Textile](pages-en-cours-de-revue/transport-textile.md)
 * [🍕 Transport Alimentaire](pages-en-cours-de-revue/transport-alimentaire.md)
 
-## Archives
+## <i class="fa-folder-closed">:folder-closed:</i> Archives
 
 * [Pages génériques](archives/pages-generiques/README.md)
   * [🤝 Communauté](archives/pages-generiques/communaute.md)
