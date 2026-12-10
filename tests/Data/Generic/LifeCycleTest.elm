@@ -1445,60 +1445,60 @@ suite =
                                 }"""
                             |> decodeAndComputeQueryThen requirements
                             |> expectResultErrorContains "Une liste de composants vide ne peut être assemblée"
-                , suiteFromResult "empty component list without assembly country"
-                    ("""{ "components": [] }"""
-                        |> decodeAndComputeQueryThen requirements
-                    )
-                    (\emptyProduct ->
-                        [ test "should not add transport to assembly" <|
-                            \() ->
-                                emptyProduct
-                                    |> .transports
-                                    |> .toAssembly
-                                    |> .impacts
-                                    |> GTU.getEcsImpact
-                                    |> Expect.equal 0
-                        , test "should not add transport to distribution" <|
-                            \() ->
-                                emptyProduct
-                                    |> .transports
-                                    |> .toDistribution
-                                    |> .impacts
-                                    |> GTU.getEcsImpact
-                                    |> Expect.equal 0
-                        ]
-                    )
-                , suiteFromResult "single item air transport to distribution"
-                    -- setup
-                    ("""{
-                                  "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }],
-                                  "transportOptions": { "byAir": 100 }
-                                }"""
-                        |> decodeAndComputeQueryThen requirements
-                    )
-                    -- tests
-                    (\singleItemProduct ->
-                        [ test "should never add air transport to assembly" <|
-                            \() ->
-                                singleItemProduct
-                                    |> .transports
-                                    |> .toAssembly
-                                    |> .air
-                                    |> Length.inKilometers
-                                    |> Expect.equal 0
-                        , test "should add air transport to distribution" <|
-                            \() ->
-                                singleItemProduct
-                                    |> .transports
-                                    |> .toDistribution
-                                    |> .air
-                                    |> Length.inKilometers
-                                    |> Expect.greaterThan 0
-                        ]
-                    )
-                , suiteFromResult "multiple items air transport to assembly"
-                    -- setup
-                    ("""{
+                , let
+                    emptyProduct () =
+                        """{ "components": [] }"""
+                            |> decodeAndComputeQueryThen requirements
+                            |> TestUtils.orCrash "emptyProduct"
+                  in
+                  describe "empty component list without assembly country"
+                    [ test "should not add transport to assembly" <|
+                        \() ->
+                            emptyProduct ()
+                                |> .transports
+                                |> .toAssembly
+                                |> .impacts
+                                |> GTU.getEcsImpact
+                                |> Expect.equal 0
+                    , test "should not add transport to distribution" <|
+                        \() ->
+                            emptyProduct ()
+                                |> .transports
+                                |> .toDistribution
+                                |> .impacts
+                                |> GTU.getEcsImpact
+                                |> Expect.equal 0
+                    ]
+                , let
+                    singleItemProduct () =
+                        """{
+                          "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }],
+                          "transportOptions": { "byAir": 100 }
+                        }"""
+                            |> decodeAndComputeQueryThen requirements
+                            |> TestUtils.orCrash "singleItemProduct"
+                  in
+                  describe "single item air transport to distribution"
+                    [ test "should never add air transport to assembly" <|
+                        \() ->
+                            singleItemProduct ()
+                                |> .transports
+                                |> .toAssembly
+                                |> .air
+                                |> Length.inKilometers
+                                |> Expect.equal 0
+                    , test "should add air transport to distribution" <|
+                        \() ->
+                            singleItemProduct ()
+                                |> .transports
+                                |> .toDistribution
+                                |> .air
+                                |> Length.inKilometers
+                                |> Expect.greaterThan 0
+                    ]
+                , let
+                    multipleItemsProducts () =
+                        """{
                                   "components": [
                                     { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
                                     { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
@@ -1506,109 +1506,109 @@ suite =
                                   "assembly": { "country": "PT" },
                                   "transportOptions": { "byAir": 100 }
                                 }"""
-                        |> decodeAndComputeQueryThen requirements
-                    )
-                    -- tests
-                    (\multipleItemsProducs ->
-                        [ test "should never add air transport to assembly" <|
-                            \() ->
-                                multipleItemsProducs
-                                    |> .transports
-                                    |> .toAssembly
-                                    |> .air
-                                    |> Length.inKilometers
-                                    |> Expect.equal 0
-                        , test "should add air transport to distribution" <|
-                            \() ->
-                                multipleItemsProducs
-                                    |> .transports
-                                    |> .toDistribution
-                                    |> .air
-                                    |> Length.inKilometers
-                                    |> Expect.greaterThan 0
-                        ]
-                    )
-                , suiteFromResult2 "multiple items without assembly country"
-                    -- setup
-                    ("""{
+                            |> decodeAndComputeQueryThen requirements
+                            |> TestUtils.orCrash "multipleItemsProducts"
+                  in
+                  describe "multiple items air transport to assembly"
+                    [ test "should never add air transport to assembly" <|
+                        \() ->
+                            multipleItemsProducts ()
+                                |> .transports
+                                |> .toAssembly
+                                |> .air
+                                |> Length.inKilometers
+                                |> Expect.equal 0
+                    , test "should add air transport to distribution" <|
+                        \() ->
+                            multipleItemsProducts ()
+                                |> .transports
+                                |> .toDistribution
+                                |> .air
+                                |> Length.inKilometers
+                                |> Expect.greaterThan 0
+                    ]
+                , let
+                    productAssembledInUnknownCountry =
+                        """{
                                   "components": [
                                     { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
                                     { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
                                   ]
                                 }"""
-                        |> decodeAndComputeQueryThen requirements
-                    )
-                    ("""{
+                            |> decodeAndComputeQueryThen requirements
+                            |> TestUtils.orCrash "productAssembledInUnknownCountry"
+
+                    heavierProductAssembledInUnknownCountry =
+                        """{
                                   "components": [
                                     { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
                                     { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 2 }
                                   ]
                                 }"""
-                        |> decodeAndComputeQueryThen requirements
-                    )
-                    -- tests
-                    (\productAssembledInUnknownCountry heavierProductAssembledInUnknownCountry ->
-                        [ test "should add both assembly and distribution transports when multiple items have no assembly country" <|
-                            \() ->
-                                let
-                                    ( assemblyImpact, distributionImpact ) =
-                                        ( productAssembledInUnknownCountry
-                                            |> .transports
-                                            |> .toAssembly
-                                            |> .impacts
-                                            |> GTU.getEcsImpact
-                                        , productAssembledInUnknownCountry
-                                            |> .transports
-                                            |> .toDistribution
-                                            |> .impacts
-                                            |> GTU.getEcsImpact
-                                        )
-                                in
-                                ( assemblyImpact, distributionImpact )
-                                    |> Expect.all
-                                        [ Tuple.first >> Expect.greaterThan 0
-                                        , Tuple.second >> Expect.greaterThan 0
-                                        ]
-                        , test "should increase distribution transport impacts when total transported mass increases" <|
-                            \() ->
-                                let
-                                    productAssembledInUnknownCountryImpacts =
-                                        productAssembledInUnknownCountry
-                                            |> .transports
-                                            |> .toDistribution
-                                            |> .impacts
-                                            |> GTU.getEcsImpact
+                            |> decodeAndComputeQueryThen requirements
+                            |> TestUtils.orCrash "heavierProductAssembledInUnknownCountry"
+                  in
+                  describe "multiple items without assembly country"
+                    [ test "should add both assembly and distribution transports when multiple items have no assembly country" <|
+                        \() ->
+                            let
+                                ( assemblyImpact, distributionImpact ) =
+                                    ( productAssembledInUnknownCountry
+                                        |> .transports
+                                        |> .toAssembly
+                                        |> .impacts
+                                        |> GTU.getEcsImpact
+                                    , productAssembledInUnknownCountry
+                                        |> .transports
+                                        |> .toDistribution
+                                        |> .impacts
+                                        |> GTU.getEcsImpact
+                                    )
+                            in
+                            ( assemblyImpact, distributionImpact )
+                                |> Expect.all
+                                    [ Tuple.first >> Expect.greaterThan 0
+                                    , Tuple.second >> Expect.greaterThan 0
+                                    ]
+                    , test "should increase distribution transport impacts when total transported mass increases" <|
+                        \() ->
+                            let
+                                productAssembledInUnknownCountryImpacts =
+                                    productAssembledInUnknownCountry
+                                        |> .transports
+                                        |> .toDistribution
+                                        |> .impacts
+                                        |> GTU.getEcsImpact
 
-                                    heavierProductAssembledInUnknownCountryImpacts =
-                                        heavierProductAssembledInUnknownCountry
-                                            |> .transports
-                                            |> .toDistribution
-                                            |> .impacts
-                                            |> GTU.getEcsImpact
-                                in
-                                heavierProductAssembledInUnknownCountryImpacts
-                                    |> Expect.greaterThan productAssembledInUnknownCountryImpacts
-                        , test "should increase assembly transport impacts when total transported mass increases" <|
-                            \() ->
-                                let
-                                    productAssembledInUnknownCountryImpacts =
-                                        productAssembledInUnknownCountry
-                                            |> .transports
-                                            |> .toAssembly
-                                            |> .impacts
-                                            |> GTU.getEcsImpact
+                                heavierProductAssembledInUnknownCountryImpacts =
+                                    heavierProductAssembledInUnknownCountry
+                                        |> .transports
+                                        |> .toDistribution
+                                        |> .impacts
+                                        |> GTU.getEcsImpact
+                            in
+                            heavierProductAssembledInUnknownCountryImpacts
+                                |> Expect.greaterThan productAssembledInUnknownCountryImpacts
+                    , test "should increase assembly transport impacts when total transported mass increases" <|
+                        \() ->
+                            let
+                                productAssembledInUnknownCountryImpacts =
+                                    productAssembledInUnknownCountry
+                                        |> .transports
+                                        |> .toAssembly
+                                        |> .impacts
+                                        |> GTU.getEcsImpact
 
-                                    heavierProductAssembledInUnknownCountryImpacts =
-                                        heavierProductAssembledInUnknownCountry
-                                            |> .transports
-                                            |> .toAssembly
-                                            |> .impacts
-                                            |> GTU.getEcsImpact
-                                in
-                                heavierProductAssembledInUnknownCountryImpacts
-                                    |> Expect.greaterThan productAssembledInUnknownCountryImpacts
-                        ]
-                    )
+                                heavierProductAssembledInUnknownCountryImpacts =
+                                    heavierProductAssembledInUnknownCountry
+                                        |> .transports
+                                        |> .toAssembly
+                                        |> .impacts
+                                        |> GTU.getEcsImpact
+                            in
+                            heavierProductAssembledInUnknownCountryImpacts
+                                |> Expect.greaterThan productAssembledInUnknownCountryImpacts
+                    ]
                 , test "should include transport stage impacts when applying transforms" <|
                     \() ->
                         Result.map2 Tuple.pair
@@ -1727,63 +1727,78 @@ suite =
                                     )
                     ]
                 ]
-            , suiteFromResult2 "computeTransportDistance"
-                (db.countries |> Country.findByCode (CountryCode.fromString "PT"))
-                (db.countries |> Country.findByCode CountryCode.france)
-                (\france portugal ->
-                    [ test "should compute distance between two countries" <|
-                        \() ->
-                            LifeCycle.computeTransportDistance requirements Split.zero (Just portugal) (Just france)
-                                |> Result.map (Maybe.withDefault Transport.noTransport)
-                                |> Result.map
-                                    (\{ air, road, sea } ->
-                                        ( Length.inKilometers air > 0
-                                        , Length.inKilometers road > 0
-                                        , Length.inKilometers sea > 0
-                                        )
+            , let
+                france () =
+                    db.countries
+                        |> Country.findByCode CountryCode.france
+                        |> TestUtils.orCrash "france"
+
+                portugal () =
+                    db.countries
+                        |> Country.findByCode (CountryCode.fromString "PT")
+                        |> TestUtils.orCrash "portugal"
+              in
+              describe "computeTransportDistance"
+                [ test "should compute distance between two countries" <|
+                    \() ->
+                        LifeCycle.computeTransportDistance requirements Split.zero (Just (portugal ())) (Just (france ()))
+                            |> Result.map (Maybe.withDefault Transport.noTransport)
+                            |> Result.map
+                                (\{ air, road, sea } ->
+                                    ( Length.inKilometers air > 0
+                                    , Length.inKilometers road > 0
+                                    , Length.inKilometers sea > 0
                                     )
-                                |> Expect.equal (Ok ( False, True, False ))
-                    , test "should compute distance between two countries accounting transport to hubs" <|
+                                )
+                            |> Expect.equal (Ok ( False, True, False ))
+                , test "should compute distance between two countries accounting transport to hubs" <|
+                    \() ->
+                        LifeCycle.computeTransportDistance requirements
+                            Split.zero
+                            -- Note: exagerating distances to hub, to make this test resilient to future data updates
+                            (portugal () |> (\country -> { country | distanceToHub = Length.kilometers 20000 }) |> Just)
+                            (france () |> (\country -> { country | distanceToHub = Length.kilometers 10000 }) |> Just)
+                            |> Result.map (Maybe.withDefault Transport.noTransport)
+                            |> Result.map (.road >> Length.inKilometers)
+                            |> Result.withDefault 0
+                            |> Expect.greaterThan 30000
+                , test "should handle both countries unknown" <|
+                    \() ->
+                        LifeCycle.computeTransportDistance requirements Split.zero Nothing Nothing
+                            |> Expect.equal (Ok Nothing)
+                , let
+                    getRoad from to =
+                        LifeCycle.computeTransportDistance requirements Split.zero from to
+                            |> Result.map (Maybe.map (.road >> Length.inKilometers) >> Maybe.withDefault -99)
+                            |> Result.withDefault -99
+                  in
+                  describe "single unknown country"
+                    [ test "should handle unknown country of departure" <|
                         \() ->
-                            LifeCycle.computeTransportDistance requirements
-                                Split.zero
-                                -- Note: exagerating distances to hub, to make this test resilient to future data updates
-                                (Just { portugal | distanceToHub = Length.kilometers 20000 })
-                                (Just { france | distanceToHub = Length.kilometers 10000 })
-                                |> Result.map (Maybe.withDefault Transport.noTransport)
-                                |> Result.map (.road >> Length.inKilometers)
-                                |> Result.withDefault 0
-                                |> Expect.greaterThan 30000
-                    , test "should handle both countries unknown" <|
+                            let
+                                destinationCountry =
+                                    france ()
+                            in
+                            getRoad Nothing (Just destinationCountry)
+                                |> Expect.within (Expect.Absolute 1)
+                                    ([ destinationCountry.distanceToHub, requirements.config.transports.defaultDistance.road ]
+                                        |> Quantity.sum
+                                        |> Length.inKilometers
+                                    )
+                    , test "should handle unknown country of destination" <|
                         \() ->
-                            LifeCycle.computeTransportDistance requirements Split.zero Nothing Nothing
-                                |> Expect.equal (Ok Nothing)
-                    , let
-                        getRoad from to =
-                            LifeCycle.computeTransportDistance requirements Split.zero from to
-                                |> Result.map (Maybe.map (.road >> Length.inKilometers) >> Maybe.withDefault -99)
-                                |> Result.withDefault -99
-                      in
-                      describe "single unknown country"
-                        [ test "should handle unknown country of departure" <|
-                            \() ->
-                                getRoad Nothing (Just france)
-                                    |> Expect.within (Expect.Absolute 1)
-                                        ([ france.distanceToHub, requirements.config.transports.defaultDistance.road ]
-                                            |> Quantity.sum
-                                            |> Length.inKilometers
-                                        )
-                        , test "should handle unknown country of destination" <|
-                            \() ->
-                                getRoad (Just portugal) Nothing
-                                    |> Expect.within (Expect.Absolute 1)
-                                        ([ portugal.distanceToHub, requirements.config.transports.defaultDistance.road ]
-                                            |> Quantity.sum
-                                            |> Length.inKilometers
-                                        )
-                        ]
+                            let
+                                departureCountry =
+                                    portugal ()
+                            in
+                            getRoad (Just departureCountry) Nothing
+                                |> Expect.within (Expect.Absolute 1)
+                                    ([ departureCountry.distanceToHub, requirements.config.transports.defaultDistance.road ]
+                                        |> Quantity.sum
+                                        |> Length.inKilometers
+                                    )
                     ]
-                )
+                ]
             , suiteFromResult2 "computeTransportedMassImpacts"
                 (db.countries |> Country.findByCode (CountryCode.fromString "PT"))
                 (db.countries |> Country.findByCode CountryCode.france)
