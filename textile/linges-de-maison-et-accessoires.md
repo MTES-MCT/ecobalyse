@@ -2,7 +2,7 @@
 
 ## Contexte et objectif
 
-Cette page décrit la méthode de calcul du coût environnemental des **linges de maison** et des **accessoires textiles** : 25 catégories de produits qui complètent les 11 catégories d'habillement déjà couvertes dans la [notice méthodologique réglementaire](https://www.ecologie.gouv.fr/sites/default/files/documents/2025%20_%2009_30%20Notice%20m%C3%A9thodologique%20r%C3%A9glementaire_V0.pdf).
+Cette page décrit la méthode de calcul des **linges de maison** et des **accessoires textiles** : 25 catégories de produits complétant les 11 catégories d'habillement déjà couvertes dans la [notice méthodologique réglementaire](https://www.ecologie.gouv.fr/sites/default/files/documents/2025%20_%2009_30%20Notice%20m%C3%A9thodologique%20r%C3%A9glementaire_V0.pdf).
 
 Les linges de maison et les accessoires suivent le même cycle de vie et la même logique de calcul que l'habillement (matières, filature, tissage ou tricotage, ennoblissement, confection, transport, utilisation, fin de vie), tels que décrits dans la page [Cycle de vie des produits textiles](https://fabrique-numerique.gitbook.io/ecobalyse/textile/cycle-de-vie-des-produits-textiles) . Cette page ne documente que ce qui est propre à ces nouvelles catégories : leur périmètre, leurs tailles de référence et leurs paramètres de modélisation par défaut.
 
@@ -145,24 +145,24 @@ L'électricité de repassage par cycle d'entretien en découle : 0,0375 kWh pour
 
 ### Linges de maison : paramètres par catégorie
 
-| Catégorie                | Nombre d'utilisations | Utilisations entre deux lavages | Cycles d'entretien | Repassage                |
-| ------------------------ | --------------------- | ------------------------------- | ------------------ | ------------------------ |
-| Taie d'oreiller          | 1 825                 | 18,25                           | 100                | 50 % des articles, 3 min |
-| Housse de protection     | 3 650                 | 36,5                            | 100                | Non repassée             |
-| Drap                     | 1 825                 | 18,25                           | 100                | 50 % des articles, 5 min |
-| Housse de couette        | 1 825                 | 18,25                           | 100                | 50 % des articles, 5 min |
-| Couverture               | 1 825                 | 182,5                           | 10                 | Non repassée             |
-| Serviette                | 1 825                 | 18,25                           | 100                | Non repassée             |
-| Peignoir                 | 1 825                 | 18,25                           | 100                | Non repassé              |
-| Tapis                    | 1 825                 | 18,25                           | 100                | Non repassé              |
-| Gant de toilette         | 1 825                 | 18,25                           | 100                | Non repassé              |
-| Nappe                    | 1 825                 | 18,25                           | 100                | 50 % des articles, 5 min |
-| Serviette de table       | 1 000                 | 10                              | 100                | 50 % des articles, 3 min |
-| Torchon                  | 500                   | 5                               | 100                | Non repassé              |
-| Serpillère               | 100                   | 1                               | 100                | Non repassée             |
-| Tablier                  | 1 825                 | 18,25                           | 100                | Non repassé              |
-| Gant de cuisine          | 3 650                 | 36,5                            | 100                | Non repassé              |
-| Gigoteuse non rembourrée | 1 000                 | 10                              | 100                | Non repassée             |
+| Catégorie                | Cycles d'entretien | Repassage                |
+| ------------------------ | ------------------ | ------------------------ |
+| Taie d'oreiller          | 100                | 50 % des articles, 3 min |
+| Housse de protection     | 100                | Non repassée             |
+| Drap                     | 100                | 50 % des articles, 5 min |
+| Housse de couette        | 100                | 50 % des articles, 5 min |
+| Couverture               | 10                 | Non repassée             |
+| Serviette                | 100                | Non repassée             |
+| Peignoir                 | 100                | Non repassé              |
+| Tapis                    | 100                | Non repassé              |
+| Gant de toilette         | 100                | Non repassé              |
+| Nappe                    | 100                | 50 % des articles, 5 min |
+| Serviette de table       | 100                | 50 % des articles, 3 min |
+| Torchon                  | 100                | Non repassé              |
+| Serpillère               | 100                | Non repassée             |
+| Tablier                  | 100                | Non repassé              |
+| Gant de cuisine          | 100                | Non repassé              |
+| Gigoteuse non rembourrée | 100                | Non repassée             |
 
 ## Transport et volume
 
