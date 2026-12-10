@@ -1380,64 +1380,63 @@ suite =
                                 ]
                                 ()
                     ]
-                , suiteFromResult "single item distribution transport"
-                    -- setup
-                    ("""{"components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]}"""
-                        |> decodeAndComputeQueryThen requirements
+                , let
+                    singleItemProduct () =
+                        """{"components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]}"""
+                            |> decodeAndComputeQueryThen requirements
+                            |> TestUtils.orCrash "singleItemProduct"
+                  in
+                  describe "single item distribution transport"
+                    [ test "should add transport to assembly when shipping a single item" <|
+                        \() ->
+                            singleItemProduct ()
+                                |> .transports
+                                |> .toAssembly
+                                |> .impacts
+                                |> GTU.getEcsImpact
+                                |> Expect.greaterThan 0
+                    , test "should add transport impacts to distribution when shipping a single item" <|
+                        \() ->
+                            singleItemProduct ()
+                                |> .transports
+                                |> .toDistribution
+                                |> .impacts
+                                |> GTU.getEcsImpact
+                                |> Expect.greaterThan 0
+                    ]
+                , describe "single item quantity scaling"
+                    (doubledQuantitiesExpectations
+                        ("""{"components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]}"""
+                            |> decodeAndComputeQueryThen requirements
+                        )
+                        ("""{"components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 2 }]}"""
+                            |> decodeAndComputeQueryThen requirements
+                        )
                     )
-                    -- tests
-                    (\singleItemProduct ->
-                        [ test "should add transport to assembly when shipping a single item" <|
-                            \() ->
-                                singleItemProduct
-                                    |> .transports
-                                    |> .toAssembly
-                                    |> .impacts
-                                    |> GTU.getEcsImpact
-                                    |> Expect.greaterThan 0
-                        , test "should add transport impacts to distribution when shipping a single item" <|
-                            \() ->
-                                singleItemProduct
-                                    |> .transports
-                                    |> .toDistribution
-                                    |> .impacts
-                                    |> GTU.getEcsImpact
-                                    |> Expect.greaterThan 0
-                        ]
-                    )
-                , suiteFromResult2 "single item quantity scaling"
-                    -- setup
-                    ("""{"components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]}"""
-                        |> decodeAndComputeQueryThen requirements
-                    )
-                    ("""{"components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 2 }]}"""
-                        |> decodeAndComputeQueryThen requirements
-                    )
-                    doubledQuantitiesExpectations
-                , suiteFromResult2 "single item quantity scaling with assembly country"
-                    -- setup
-                    ("""{
+                , describe "single item quantity scaling with assembly country"
+                    (doubledQuantitiesExpectations
+                        ("""{
                                   "assembly": { "country": "FR" },
                                   "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]
                                 }"""
-                        |> decodeAndComputeQueryThen requirements
-                    )
-                    ("""{
+                            |> decodeAndComputeQueryThen requirements
+                        )
+                        ("""{
                                   "assembly": { "country": "FR" },
                                   "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 2 }]
                                 }"""
-                        |> decodeAndComputeQueryThen requirements
+                            |> decodeAndComputeQueryThen requirements
+                        )
                     )
-                    doubledQuantitiesExpectations
-                , suiteFromResult2 "multi-element item quantity scaling"
-                    -- setup
-                    ("""{"components": [{ "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 }]}"""
-                        |> decodeAndComputeQueryThen requirements
+                , describe "multi-element item quantity scaling"
+                    (doubledQuantitiesExpectations
+                        ("""{"components": [{ "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 }]}"""
+                            |> decodeAndComputeQueryThen requirements
+                        )
+                        ("""{"components": [{ "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 2 }]}"""
+                            |> decodeAndComputeQueryThen requirements
+                        )
                     )
-                    ("""{"components": [{ "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 2 }]}"""
-                        |> decodeAndComputeQueryThen requirements
-                    )
-                    doubledQuantitiesExpectations
                 , test "should reject an empty component list with an assembly country" <|
                     \() ->
                         """{
@@ -2011,9 +2010,15 @@ suite =
         ]
 
 
-doubledQuantitiesExpectations : LifeCycle -> LifeCycle -> List Test
-doubledQuantitiesExpectations base doubled =
+doubledQuantitiesExpectations : Result String LifeCycle -> Result String LifeCycle -> List Test
+doubledQuantitiesExpectations baseResult doubledResult =
     let
+        base =
+            TestUtils.orCrash "base" baseResult
+
+        doubled =
+            TestUtils.orCrash "double" doubledResult
+
         expectDoubledImpacts a b =
             GTU.getEcsImpact b
                 |> expectFloatMostlyEqual (GTU.getEcsImpact a * 2)
