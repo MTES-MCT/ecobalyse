@@ -34675,7 +34675,7 @@
     "massPerUnit": null,
     "metadata": { "complements": { "microfibers": 175.0 }, "defaultOrigin": null },
     "qtyVariationRatio": 1.0,
-    "scopes": ["apparel", "furniture", "object"],
+    "scopes": ["apparel", "furniture", "object", "veli"],
     "source": "BAFU 2025v2",
     "unit": "kg",
     "visible": true
@@ -51508,7 +51508,7 @@
     "activityName": "This process is not linked to a Brightway activity",
     "alias": null,
     "categories": ["transformation", "material_type:organic_fibers"],
-    "comment": "Même commentaire que `dyeing-cellulosic-fiber` sauf qu'en plus les impacts sont multipliés par 19% (scénario de pollution aquatique moyen). corr2 : inventaires enrichis (substances chimiques)\nAncien identifiant (12/2024): ecobalyse-teinture-fibres-cellulosiques.",
+    "comment": "Même commentaire que `Teinture fibres cellulosiques` (Textile) sauf qu'en plus les impacts sont multipliés par 19% (scénario de pollution aquatique moyen). corr2 : inventaires enrichis (substances chimiques)\nAncien identifiant (12/2024): ecobalyse-teinture-fibres-cellulosiques.",
     "displayName": "Teinture moyenne (scénario de pollution aquatique moyen)",
     "elecKwh": 1.0,
     "heatMJ": 24.3,
@@ -51519,7 +51519,7 @@
     "massPerUnit": null,
     "metadata": { "defaultOrigin": null },
     "qtyVariationRatio": 1.0,
-    "scopes": ["furniture", "object"],
+    "scopes": ["furniture", "object", "veli"],
     "source": "Ecobalyse_manual_lcia",
     "unit": "kg",
     "visible": true
@@ -51539,7 +51539,7 @@
     "massPerUnit": null,
     "metadata": { "defaultOrigin": null },
     "qtyVariationRatio": 1.0,
-    "scopes": ["furniture", "object"],
+    "scopes": ["furniture", "object", "veli"],
     "source": "Ecobalyse_manual_lcia",
     "unit": "kg",
     "visible": true
