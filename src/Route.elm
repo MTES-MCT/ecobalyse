@@ -2,6 +2,7 @@ module Route exposing
     ( Route(..)
     , fromUrl
     , href
+    , toCurrentVersionUrl
     , toString
     )
 
@@ -191,6 +192,39 @@ fromUrl url =
 href : Route -> Attribute msg
 href route =
     Attr.href (toString route)
+
+
+{-| URL to open on the current application when leaving this stable textile version.
+
+The textile simulator continues as the generic apparel simulator (`/#/apparel/simulator`).
+Any other page keeps its fragment, so the same section opens on the current version.
+
+-}
+toCurrentVersionUrl : Maybe String -> String
+toCurrentVersionUrl maybeFragment =
+    case maybeFragment of
+        Just fragment ->
+            if isTextileSimulatorFragment fragment then
+                "/#/apparel/simulator"
+
+            else
+                "/#" ++ fragment
+
+        Nothing ->
+            "/#"
+
+
+isTextileSimulatorFragment : String -> Bool
+isTextileSimulatorFragment fragment =
+    let
+        path =
+            if String.startsWith "/" fragment then
+                fragment
+
+            else
+                "/" ++ fragment
+    in
+    String.startsWith "/textile/simulator" path
 
 
 toString : Route -> String

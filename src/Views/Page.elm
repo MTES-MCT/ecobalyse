@@ -53,6 +53,7 @@ type MenuLink
 
 type alias Config msg =
     { activePage : ActivePage
+    , currentVersionUrl : String
     , mobileNavigationOpened : Bool
     , session : Session
     , toMsg : App.Msg -> msg
@@ -383,7 +384,7 @@ versionLink version =
 
 
 pageHeader : Config msg -> Html msg
-pageHeader { activePage, session, toMsg } =
+pageHeader { activePage, currentVersionUrl, session, toMsg } =
     header
         [ class "Header shadow-sm"
         , classList [ ( "mb-2", activePage /= Home ) ]
@@ -421,7 +422,11 @@ pageHeader { activePage, session, toMsg } =
                 , attribute "data-testid" "version-selector"
                 , onInput (\_ -> toMsg App.SwitchVersion)
                 ]
-                [ option [ selected False, value "/" ] [ text "Version courante" ], option [ selected True ] [ text "Version stable textile" ] ]
+                [ option [ selected False, value currentVersionUrl ]
+                    [ text "Version courante" ]
+                , option [ selected True ]
+                    [ text "Version stable textile" ]
+                ]
             , div [ class "HeaderAuthLink flex-fill" ]
                 [ a
                     [ class "d-none d-sm-block flex-fill text-end"
@@ -593,7 +598,7 @@ loading =
 
 
 mobileNavigation : Config msg -> Html msg
-mobileNavigation { activePage, session, toMsg } =
+mobileNavigation { activePage, currentVersionUrl, session, toMsg } =
     div []
         [ div
             [ class "offcanvas offcanvas-start show"
@@ -623,10 +628,10 @@ mobileNavigation { activePage, session, toMsg } =
                 , versionLink session.currentVersion
                 , a
                     [ class "nav-link"
-                    , href <| "/"
-                    , onClick (toMsg <| App.LoadUrl "/")
+                    , href currentVersionUrl
+                    , onClick (toMsg <| App.LoadUrl currentVersionUrl)
                     ]
-                    [ text "Version stable textile" ]
+                    [ text "Version courante" ]
                 ]
             ]
         , div [ class "offcanvas-backdrop fade show" ] []
