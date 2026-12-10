@@ -1027,6 +1027,145 @@
   },
   {
     "category": "",
+    "id": "f1e5efd2-0764-48a8-bb2b-62a3d2cd3d43",
+    "name": "Lave-vaisselle, 17 couverts, ClasseEE : C - France",
+    "query": {
+      "assembly": { "country": "FR", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
+      "components": [
+        { "id": "2ca21a17-7090-4ad0-ab7f-e83e9f48020b", "quantity": 1, "unitMass": 7.5 },
+        {
+          "elements": [
+            {
+              "amount": 11,
+              "material": { "country": "REO", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" },
+              "transforms": [
+                { "country": "REO", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+                { "country": "REO", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+                { "country": "REO", "id": "f28c972f-0c99-4c02-b24b-78578288f890" }
+              ]
+            }
+          ],
+          "name": "Acier galvanisé",
+          "quantity": 1
+        },
+        { "id": "2285d4ab-9fc6-4aa1-a2b7-2db38fa4e2d1", "quantity": 1, "unitMass": 5 },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "bfc8143e-caa3-48f2-ba69-cb73ef6022c7" }
+            }
+          ],
+          "name": "Plastique renforcé fibre de verre, polyamide",
+          "quantity": 1,
+          "unitMass": 0.1
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "096588a4-036b-4d66-a5d0-f5073b363a44" }
+            }
+          ],
+          "name": "Plastique ABS, rigide",
+          "quantity": 1,
+          "unitMass": 1
+        },
+        { "id": "10779a79-f0fc-4f05-9f4d-6a7f2b8d9cc4", "quantity": 1 },
+        {
+          "elements": [
+            { "amount": 1, "material": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
+          ],
+          "name": "Composants électroniques",
+          "quantity": 1,
+          "unitMass": 0.2
+        },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "FR", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+              "transforms": [
+                { "country": "FR", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+              ]
+            }
+          ],
+          "name": "Plastique divers",
+          "quantity": 1,
+          "unitMass": 9
+        },
+        {
+          "elements": [
+            { "amount": 1, "material": "97a70d45-d7d5-4ee5-86b4-ee506300cdaa" }
+          ],
+          "name": "Moteur électrique",
+          "quantity": 1,
+          "unitMass": 0.7
+        },
+        {
+          "elements": [
+            { "amount": 1, "material": "02606186-c25d-4326-8bd7-dfe27d702810" }
+          ],
+          "name": "Revêtement bitume",
+          "quantity": 1,
+          "unitMass": 4.5
+        },
+        {
+          "elements": [
+            { "amount": 1, "material": "b87b7c27-6d51-4890-bc41-604586feda5e" }
+          ],
+          "name": "Laiton",
+          "quantity": 1,
+          "unitMass": 0.1
+        },
+        {
+          "elements": [
+            { "amount": 1, "material": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a" }
+          ],
+          "name": "Caoutchouc synthétique",
+          "quantity": 1,
+          "unitMass": 0.4
+        },
+        { "id": "76409804-bb92-4bb0-9e87-6d91cfce63ae", "quantity": 1, "unitMass": 0.4 },
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
+              "transforms": [
+                { "country": "RAS", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+                { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
+                { "country": "RAS", "id": "2e1cabad-3987-4810-84fa-4c752fc10ae0" }
+              ]
+            }
+          ],
+          "id": "abba240e-05a3-4395-adf3-2426d2deb824",
+          "name": "Aluminium",
+          "quantity": 1,
+          "unitMass": 0.2
+        }
+      ],
+      "consumptions": [
+        { "amount": 77, "processId": "9203eb44-1f44-4904-8998-227eb038224f" },
+        { "amount": 10, "processId": "31117fd8-6c48-4848-a8e0-97bc226fbfda" },
+        { "amount": 17, "processId": "c3e0e880-2597-46e3-9d32-135537f22990" }
+      ],
+      "durability": 1.3,
+      "packagings": [
+        { "amount": 2, "processId": "fc6ffb83-9ad5-443c-864c-bfb32c5acd02" },
+        { "amount": 0.5, "processId": "889409d5-bae3-4a65-9a4c-ec5d9d0ed7e8" },
+        { "amount": 0.2, "processId": "1421dfdc-0168-4e6c-bbb4-c724785d61d6" },
+        { "amount": 0.1, "processId": "ea5ac009-651b-4228-a655-9e903cf0b09a" },
+        { "amount": 0.1, "processId": "de82faa9-0d87-48fe-8ddc-b0a5254be3d8" }
+      ],
+      "product": "df994c62-f3bf-48e4-aaaa-f916da4f54a1",
+      "recyclable": true
+    },
+    "scope": "object"
+  },
+  {
+    "category": "",
     "id": "f4b90258-99e1-42f2-a793-cd9080c23474",
     "name": "Lampe solaire",
     "query": {
