@@ -1,11 +1,17 @@
 name: "Semantic PR"
 
 on:
-  pull_request_target:
+  # `pull_request_target` is blocked by default on public repositories, and
+  # this workflow only needs to read the PR title, so `pull_request` is enough
+  # see https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target
+  # for more information
+
+  pull_request:
     types:
       - opened
       - edited
       - synchronize
+      - reopened
 
 permissions:
   pull-requests: read

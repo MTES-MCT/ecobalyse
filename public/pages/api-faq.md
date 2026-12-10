@@ -16,6 +16,8 @@ La [documentation est interactive](/#/api) et permet de paramétrer et exécuter
 
 Oui, l’utilisation de l’API nécessite une authentification. Pour vous authentifier, créez ou accédez à votre compte Ecobalyse et générez un jeton d'API. Pour obtenir les impacts détaillés de vos simulations, veuillez accepter les conditions d’utilisation ecoinvent depuis votre compte Ecobalyse.
 
+L’API est actuellement en phase de test. Pour devenir beta testeur, vous pouvez nous demander cet accès via notre mail support : [ecobalyse@beta.gouv.fr](mailto:ecobalyse@beta.gouv.fr).
+
 ## Y a-t-il un quota maximum en nombre d’appels à ne pas dépasser ?
 
 Oui, que ce soit sur l’application Web ou l’API, le nombre maximum de requêtes par minute et par IP est plafonné à 5000 (ce chiffre peut être amené à être ajusté en fonction du trafic et des abus potentiels observés). Notre objectif est de garantir une qualité de service optimale à toutes et tous.

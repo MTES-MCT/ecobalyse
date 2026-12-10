@@ -3,6 +3,8 @@ import functools
 import bw2data
 from bw2data.backends import Activity
 
+from models.lci import LciActivity
+
 
 @functools.cache
 def cached_search_one(
@@ -22,6 +24,13 @@ def cached_search_one(
         code=code,
         categories=categories,
         unit=unit,
+    )
+
+
+def search_lci_activity(activity: LciActivity) -> Activity:
+    """The Brightway activity an LCI catalog activity is linked to."""
+    return cached_search_one(
+        activity.source, activity.activity_name, location=activity.location
     )
 
 
@@ -66,7 +75,7 @@ def search_one(
     search_query = search_terms
     if location:
         search_query = search_query + f" {location}"
-    results = bw2data.Database(dbname).search(search_query, limit=None)  # ty: ignore[unresolved-attribute]
+    results = bw2data.Database(dbname).search(search_query, limit=None)  # ty: ignore[missing-attribute]
 
     if excluded_term:
         results = [res for res in results if excluded_term not in res["name"]]
