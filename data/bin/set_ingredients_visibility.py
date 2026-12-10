@@ -5,9 +5,8 @@ import json
 import uuid
 from pathlib import Path
 
-from ecobalyse.json import export_json
-
 from config import DATA_ROOT_DIR
+from ecobalyse.json import export_json
 from ecobalyse_data.logging import logger
 
 

@@ -7,9 +7,8 @@ https://github.com/MTES-MCT/ecobalyse/issues/2882
 import csv
 import json
 
-from ecobalyse.json import export_json
-
 from config import DATA_ROOT_DIR, settings
+from ecobalyse.json import export_json
 from ecobalyse_data.logging import logger
 
 

@@ -7,9 +7,8 @@ https://github.com/MTES-MCT/ecobalyse/issues/2883
 import csv
 import json
 
-from ecobalyse.json import export_json
-
 from config import DATA_ROOT_DIR
+from ecobalyse.json import export_json
 from ecobalyse_data.logging import logger
 
 SCOPES_TO_MIGRATE = {"object", "veli"}

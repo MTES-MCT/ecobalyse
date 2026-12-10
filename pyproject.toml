@@ -105,7 +105,8 @@ filterwarnings = [
 
 [tool.ruff]
 target-version = "py312"
-src = ["backend/src", "data"]
+# import from these paths will be sorted after the 3rd party modules
+src = ["packages/python/ecobalyse", "backend/src", "data"]
 
 [tool.ruff.lint]
 extend-select = ["I"]

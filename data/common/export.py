@@ -3,11 +3,11 @@ import math
 import os
 from pathlib import Path
 
-from ecobalyse.json import export_json
 from rich.console import Console
 from rich.table import Table
 
 from config import DATA_ROOT_DIR, settings
+from ecobalyse.json import export_json
 from ecobalyse_data.json import activities_processes_sort_key
 from ecobalyse_data.logging import logger
 
