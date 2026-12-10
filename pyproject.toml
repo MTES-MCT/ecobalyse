@@ -90,7 +90,7 @@ score-history = [
     "pandas>=3.0.3",
     "psycopg2-binary>=2.9.12",
     "requests>=2.34.2",
-    "sqlalchemy>=2.0.52,<2.1",
+    "sqlalchemy>=2.0.52,<2.2",
 ]
 
 [tool.pytest.ini_options]
@@ -120,7 +120,7 @@ extra-paths = [
 # right in the first case and reported as unused in the second, so it lives here instead.
 [[tool.ty.overrides]]
 include = ["data/bin/compare_volca.py"]
-rules = { unresolved-import = "ignore" }
+rules = { import-not-found = "ignore" }
 
 [tool.uv]
 required-version =  ">=0.13.4"

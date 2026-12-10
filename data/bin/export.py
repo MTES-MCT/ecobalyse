@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 
-import json
 import logging
 from enum import Enum
 from pathlib import Path
@@ -11,12 +10,12 @@ from bw2data.project import projects
 from ecobalyse.logging import logger
 
 from bin.generate_taxonomy_with_aliases import write_taxonomy_with_aliases
-from common.infer_metadata import validate_ingredient_activity
 from config import DATA_ROOT_DIR, settings
 from ecobalyse_data.export import export_generic
 from ecobalyse_data.export import food as export_food
 from ecobalyse_data.export import process as export_process
 from ecobalyse_data.export import textile as export_textile
+from ecobalyse_data.lci_catalog import load_lci_catalog
 from models.process import GENERIC_SCOPES, GenericScope, Scope
 
 app = typer.Typer(pretty_exceptions_show_locals=False)
@@ -48,7 +47,7 @@ def metadata(
 
     # Metadata (materials/ingredients) is written both to the published dir and the local data dir
 
-    activities = _get_lcis(root_dir)
+    activities = load_lci_catalog(root_dir)
 
     if write_taxonomy:
         write_taxonomy_with_aliases(
@@ -78,8 +77,7 @@ def metadata(
             activities_textile_materials = [
                 a
                 for a in activities
-                if scope_dirname in a.get("scopes", [])
-                and "textile_material" in a.get("categories", [])
+                if scope_dirname in a.scopes and "textile_material" in a.categories
             ]
 
             export_textile.activities_to_materials_json(
@@ -95,8 +93,7 @@ def metadata(
             activities_food_ingredients = [
                 a
                 for a in activities
-                if scope_dirname in a.get("scopes", [])
-                and "ingredient" in a.get("categories", [])
+                if scope_dirname in a.scopes and "ingredient" in a.categories
             ]
             ingredients_path = (
                 root_dir
@@ -148,14 +145,12 @@ def processes_generic(
 
     feed_file_path = es_files_path / settings.scopes.food.feed_file
 
-    activities = _get_lcis(root_dir)
+    activities = load_lci_catalog(root_dir)
 
     # Filter activities by scope if specified
     if scopes:
         all_activities_number = len(activities)
-        activities = [
-            a for a in activities if any(s.value in a.get("scopes", []) for s in scopes)
-        ]
+        activities = [a for a in activities if any(s in a.scopes for s in scopes)]
         logger.info(
             f"-> Filtered activities to scopes: {scopes}, {len(activities)} activities remaining for a total of {all_activities_number}"
         )
@@ -163,7 +158,7 @@ def processes_generic(
     # Export generic processes to processes_generic.json
     # Don’t export activities with `visible: false`
     generic_activities = [
-        activity for activity in activities if GENERIC_SCOPES & set(activity["scopes"])
+        activity for activity in activities if GENERIC_SCOPES & set(activity.scopes)
     ]
 
     export_dir = root_dir / settings.export_dir
@@ -199,13 +194,11 @@ def processes_legacy(
     if verbose:
         logger.setLevel(logging.DEBUG)
 
-    activities = _get_lcis(root_dir)
+    activities = load_lci_catalog(root_dir)
 
     # Filter activities by scope if specified
     if scopes:
-        activities = [
-            a for a in activities if any(s.value in a.get("scopes", []) for s in scopes)
-        ]
+        activities = [a for a in activities if any(s in a.scopes for s in scopes)]
         logger.info(
             f"-> Filtered activities to scopes: {scopes}, activities remaining: {len(activities)}"
         )
@@ -249,24 +242,6 @@ def merge_processes(
         merged_ecs,
         public_dir / settings.processes_merged_ecs_file,
     )
-
-
-def _get_lcis(root_dir):
-    lci_catalog = root_dir / "lci_catalog"
-    logger.debug(f"-> Loading lci_catalog {lci_catalog}")
-
-    activities = []
-    for lci_path in lci_catalog.glob("*/*.json"):
-        if lci_path.is_file():
-            logger.debug(f"-> {lci_path}")
-            with open(lci_path, "r") as file:
-                activity = json.load(file)
-            try:
-                validate_ingredient_activity(activity)
-            except ValueError as e:
-                raise ValueError(f"{lci_path.name}: {e}") from e
-            activities.append(activity)
-    return activities
 
 
 if __name__ == "__main__":

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 
-import json
 from pathlib import Path
 from typing import Annotated
 
@@ -10,7 +9,8 @@ from bw2data.project import projects
 
 from config import DATA_ROOT_DIR, settings
 from ecobalyse_data.bw import ecospold_export
-from ecobalyse_data.bw.search import cached_search_one
+from ecobalyse_data.bw.search import search_lci_activity
+from ecobalyse_data.lci_catalog import load_lci_catalog
 from ecobalyse_data.logging import logger
 from ecobalyse_data.typer import bw_databases_validation
 
@@ -47,26 +47,13 @@ def ecospold1(
 ):
     """Export one or more Brightway databases to EcoSpold 1 XML format."""
     if whole_lci_catalog:
-        lci_catalog = DATA_ROOT_DIR / "lci_catalog"
-        logger.info(f"Loading activities from {lci_catalog}")
-        activities = []
-        for lci_path in sorted(lci_catalog.glob("*/*.json")):
-            with open(lci_path, "r") as f:
-                activities.append(json.load(f))
-
+        logger.info(f"Loading activities from {DATA_ROOT_DIR / 'lci_catalog'}")
         bw_activities = []
-        for activity in activities:
-            if activity.get("source") == "Ecobalyse_manual_lcia":
-                logger.debug(
-                    f"Skipping '{activity.get('displayName', activity.get('activityName'))}' (hardcoded impacts)"
-                )
+        for activity in load_lci_catalog(DATA_ROOT_DIR):
+            if activity.source == "Ecobalyse_manual_lcia":
+                logger.debug(f"Skipping '{activity.display_name}' (hardcoded impacts)")
                 continue
-            bw_activity = cached_search_one(
-                activity["source"],
-                activity["activityName"],
-                location=activity.get("location"),
-            )
-            bw_activities.append(bw_activity)
+            bw_activities.append(search_lci_activity(activity))
 
         logger.info(f"Exporting {len(bw_activities)} activities to {output_filename}")
 
