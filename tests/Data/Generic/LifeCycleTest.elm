@@ -1196,176 +1196,173 @@ suite =
                                         Nothing ->
                                             Expect.fail "missing element results"
                                 )
-                , suiteFromResult2 "should propagate assembly waste down to distribution and EoL stages"
-                    -- no assembly operations, hence no assembly waste
-                    ("""{
-                                  "components": [
-                                    { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 4 },
-                                    { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
-                                    { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
-                                  ],
-                                  "recyclable": true
-                                }"""
-                        |> decodeAndComputeQueryThen requirements
-                    )
-                    --  assembly operations featuring waste
-                    ("""{
-                                  "components": [
-                                    { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 4 },
-                                    { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
-                                    { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
-                                  ],
-                                  "recyclable": true,
-                                  "assembly": {
-                                    "operations": [
-                                      "b8d0dc25-170d-4c6a-93e5-ee31347316cc",
-                                      "b8d0dc25-170d-4c6a-93e5-ee31347316cc"
-                                    ]
-                                  }
-                                }"""
-                        |> decodeAndComputeQueryThen requirements
-                    )
-                    (\lifeCycle withAssemblyWaste ->
-                        let
-                            -- Two 50% waste operations: post-assembly mass stays, incoming mass x4
-                            incomingMassRatio =
-                                4
+                , let
+                    lifeCycle =
+                        -- no assembly operations, hence no assembly waste
+                        """{
+                           "components": [
+                             { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 4 },
+                             { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
+                             { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
+                           ],
+                           "recyclable": true
+                         }"""
+                            |> decodeAndComputeQueryThen requirements
+                            |> TestUtils.orCrash "lifeCycle"
 
-                            baseProductionMass =
-                                Results.extractMass lifeCycle.production
-                                    |> Mass.inKilograms
+                    withAssemblyWaste =
+                        -- assembly operations featuring waste
+                        """{
+                            "components": [
+                              { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 4 },
+                              { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
+                              { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
+                            ],
+                            "recyclable": true,
+                            "assembly": {
+                              "operations": [
+                                "b8d0dc25-170d-4c6a-93e5-ee31347316cc",
+                                "b8d0dc25-170d-4c6a-93e5-ee31347316cc"
+                              ]
+                            }
+                          }"""
+                            |> decodeAndComputeQueryThen requirements
+                            |> TestUtils.orCrash "withAssemblyWaste"
 
-                            baseDistributionVolume =
-                                Volume.inCubicMeters lifeCycle.distribution.volume
+                    -- Two 50% waste operations: post-assembly mass stays, incoming mass x4
+                    incomingMassRatio =
+                        4
 
-                            baseEndOfLifeMass =
-                                LifeCycle.getEndOfLifeTotalMass requirements lifeCycle
+                    baseProductionMass =
+                        Results.extractMass lifeCycle.production
+                            |> Mass.inKilograms
 
-                            baseEndOfLifeImpact =
-                                GTU.getEcsImpact lifeCycle.endOfLife
+                    baseDistributionVolume =
+                        Volume.inCubicMeters lifeCycle.distribution.volume
 
-                            baseToAssemblyImpact =
-                                GTU.getEcsImpact lifeCycle.transports.toAssembly.impacts
-
-                            baseToDistributionImpact =
-                                GTU.getEcsImpact lifeCycle.transports.toDistribution.impacts
-                        in
-                        [ test "should keep the post-assembly product mass equal to the case without assembly waste" <|
-                            \() ->
-                                withAssemblyWaste.productMass
-                                    |> Mass.inKilograms
-                                    |> expectFloatMostlyEqual (Mass.inKilograms lifeCycle.productMass)
-                        , test "should grow production mass by the inverse combined assembly ratio" <|
-                            \() ->
-                                withAssemblyWaste.production
-                                    |> Results.extractMass
-                                    |> Mass.inKilograms
-                                    |> expectFloatMostlyEqual (baseProductionMass * incomingMassRatio)
-                        , test "should keep EoL stage material masses equal to the case without assembly waste" <|
-                            \() ->
-                                withAssemblyWaste
-                                    |> LifeCycle.getEndOfLifeTotalMass requirements
-                                    |> expectFloatMostlyEqual baseEndOfLifeMass
-                        , test "should keep EoL stage impacts equal to the case without assembly waste" <|
-                            \() ->
-                                withAssemblyWaste.endOfLife
+                    baseToAssemblyImpact =
+                        GTU.getEcsImpact lifeCycle.transports.toAssembly.impacts
+                  in
+                  describe "should propagate assembly waste down to distribution and EoL stages"
+                    [ test "should keep the post-assembly product mass equal to the case without assembly waste" <|
+                        \() ->
+                            withAssemblyWaste.productMass
+                                |> Mass.inKilograms
+                                |> expectFloatMostlyEqual (Mass.inKilograms lifeCycle.productMass)
+                    , test "should grow production mass by the inverse combined assembly ratio" <|
+                        \() ->
+                            withAssemblyWaste.production
+                                |> Results.extractMass
+                                |> Mass.inKilograms
+                                |> expectFloatMostlyEqual (baseProductionMass * incomingMassRatio)
+                    , test "should keep EoL stage material masses equal to the case without assembly waste" <|
+                        \() ->
+                            let
+                                baseEndOfLifeMass =
+                                    LifeCycle.getEndOfLifeTotalMass requirements lifeCycle
+                            in
+                            withAssemblyWaste
+                                |> LifeCycle.getEndOfLifeTotalMass requirements
+                                |> expectFloatMostlyEqual baseEndOfLifeMass
+                    , test "should keep EoL stage impacts equal to the case without assembly waste" <|
+                        \() ->
+                            let
+                                baseEndOfLifeImpact =
+                                    GTU.getEcsImpact lifeCycle.endOfLife
+                            in
+                            withAssemblyWaste.endOfLife
+                                |> GTU.getEcsImpact
+                                |> expectFloatMostlyEqual baseEndOfLifeImpact
+                    , test "should keep distribution stage volume equal to the case without assembly waste" <|
+                        \() ->
+                            withAssemblyWaste.distribution.volume
+                                |> Volume.inCubicMeters
+                                |> expectFloatMostlyEqual baseDistributionVolume
+                    , test "should keep transport to distribution impacts equal to the case without assembly waste" <|
+                        \() ->
+                            let
+                                baseToDistributionImpact =
+                                    GTU.getEcsImpact lifeCycle.transports.toDistribution.impacts
+                            in
+                            withAssemblyWaste.transports.toDistribution.impacts
+                                |> GTU.getEcsImpact
+                                |> expectFloatMostlyEqual baseToDistributionImpact
+                    , test "should grow transport to assembly impacts by the inverse combined assembly ratio" <|
+                        \() ->
+                            expectAllSucceed
+                                [ baseToAssemblyImpact |> Expect.greaterThan 0
+                                , withAssemblyWaste.transports.toAssembly.impacts
                                     |> GTU.getEcsImpact
-                                    |> expectFloatMostlyEqual baseEndOfLifeImpact
-                        , test "should keep distribution stage volume equal to the case without assembly waste" <|
-                            \() ->
-                                withAssemblyWaste.distribution.volume
-                                    |> Volume.inCubicMeters
-                                    |> expectFloatMostlyEqual baseDistributionVolume
-                        , test "should keep transport to distribution impacts equal to the case without assembly waste" <|
-                            \() ->
-                                withAssemblyWaste.transports.toDistribution.impacts
-                                    |> GTU.getEcsImpact
-                                    |> expectFloatMostlyEqual baseToDistributionImpact
-                        , test "should grow transport to assembly impacts by the inverse combined assembly ratio" <|
-                            \() ->
-                                expectAllSucceed
-                                    [ baseToAssemblyImpact |> Expect.greaterThan 0
-                                    , withAssemblyWaste.transports.toAssembly.impacts
-                                        |> GTU.getEcsImpact
-                                        |> expectFloatMostlyEqual (baseToAssemblyImpact * incomingMassRatio)
-                                    ]
-                        , test "should keep EoL stage masses consistent with product mass" <|
-                            \() ->
-                                withAssemblyWaste
-                                    |> LifeCycle.getEndOfLifeTotalMass requirements
-                                    |> expectFloatMostlyEqual (Mass.inKilograms withAssemblyWaste.productMass)
-                        ]
-                    )
+                                    |> expectFloatMostlyEqual (baseToAssemblyImpact * incomingMassRatio)
+                                ]
+                    , test "should keep EoL stage masses consistent with product mass" <|
+                        \() ->
+                            withAssemblyWaste
+                                |> LifeCycle.getEndOfLifeTotalMass requirements
+                                |> expectFloatMostlyEqual (Mass.inKilograms withAssemblyWaste.productMass)
+                    ]
                 ]
             , describe "computeTransports"
-                [ suiteFromResult2 "unknown locations"
-                    -- setup
-                    ("""[{ "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 }]"""
-                        |> decodeJsonThen (Decode.list Item.decode) (computeItemsWithRequirements requirements)
-                    )
-                    ("""[ { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 }
+                [ describe "unknown locations"
+                    [ test "should add transports to assembly when a single item is shipped" <|
+                        \() ->
+                            """[{ "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 }]"""
+                                |> decodeJsonThen (Decode.list Item.decode) (computeItemsWithRequirements requirements)
+                                |> TestUtils.orCrash "single item"
+                                |> .transports
+                                |> .toAssembly
+                                |> .impacts
+                                |> ImpactSet.getImpact Definition.Ecs
+                                |> Impact.toFloat
+                                |> Expect.greaterThan 0
+                    , test "should add transports to assembly when multiple items are shipped" <|
+                        \() ->
+                            """[ { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 }
                                 , { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
                                 ]"""
-                        |> decodeJsonThen (Decode.list Item.decode) (computeItemsWithRequirements requirements)
-                    )
-                    -- tests
-                    (\singleItem multipleItems ->
-                        [ test "should add transports to assembly when a single item is shipped" <|
-                            \() ->
-                                singleItem
-                                    |> .transports
-                                    |> .toAssembly
-                                    |> .impacts
-                                    |> ImpactSet.getImpact Definition.Ecs
-                                    |> Impact.toFloat
-                                    |> Expect.greaterThan 0
-                        , test "should add transports to assembly when multiple items are shipped" <|
-                            \() ->
-                                multipleItems
-                                    |> .transports
-                                    |> .toAssembly
-                                    |> .impacts
-                                    |> ImpactSet.getImpact Definition.Ecs
-                                    |> Impact.toFloat
-                                    |> Expect.greaterThan 0
-                        ]
-                    )
-                , suiteFromResult "assembly country handling"
-                    -- setup
-                    ("""{
-                                  "assembly": { "country": "FR" },
-                                  "components": [
-                                    { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
-                                    { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
-                                  ]
-                                }"""
-                        |> decodeAndComputeQueryThen requirements
-                    )
-                    -- tests
-                    (\productAssembledInFrance ->
-                        [ test "should add both assembly and distribution transport impacts when assembly country is specified" <|
-                            \() ->
-                                let
-                                    ( assemblyImpact, distributionImpact ) =
-                                        ( productAssembledInFrance
-                                            |> .transports
-                                            |> .toAssembly
-                                            |> .impacts
-                                            |> GTU.getEcsImpact
-                                        , productAssembledInFrance
-                                            |> .transports
-                                            |> .toDistribution
-                                            |> .impacts
-                                            |> GTU.getEcsImpact
-                                        )
-                                in
-                                ( assemblyImpact, distributionImpact )
-                                    |> Expect.all
-                                        [ Tuple.first >> Expect.greaterThan 0
-                                        , Tuple.second >> Expect.greaterThan 0
-                                        ]
-                        ]
-                    )
+                                |> decodeJsonThen (Decode.list Item.decode) (computeItemsWithRequirements requirements)
+                                |> TestUtils.orCrash "multiple items"
+                                |> .transports
+                                |> .toAssembly
+                                |> .impacts
+                                |> ImpactSet.getImpact Definition.Ecs
+                                |> Impact.toFloat
+                                |> Expect.greaterThan 0
+                    ]
+                , describe "assembly country handling"
+                    [ test "should add both assembly and distribution transport impacts when assembly country is specified" <|
+                        \() ->
+                            let
+                                productAssembledInFrance =
+                                    """{
+                                      "assembly": { "country": "FR" },
+                                      "components": [
+                                        { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
+                                        { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
+                                      ]
+                                    }"""
+                                        |> decodeAndComputeQueryThen requirements
+                                        |> TestUtils.orCrash "productAssembledInFrance"
+
+                                ( assemblyImpact, distributionImpact ) =
+                                    ( productAssembledInFrance
+                                        |> .transports
+                                        |> .toAssembly
+                                        |> .impacts
+                                        |> GTU.getEcsImpact
+                                    , productAssembledInFrance
+                                        |> .transports
+                                        |> .toDistribution
+                                        |> .impacts
+                                        |> GTU.getEcsImpact
+                                    )
+                            in
+                            ( assemblyImpact, distributionImpact )
+                                |> Expect.all
+                                    [ Tuple.first >> Expect.greaterThan 0
+                                    , Tuple.second >> Expect.greaterThan 0
+                                    ]
+                    ]
                 , suiteFromResult "single item distribution transport"
                     -- setup
                     ("""{"components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]}"""
