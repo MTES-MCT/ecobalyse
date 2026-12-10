@@ -265,14 +265,9 @@ viewTools2 =
                     ]
                 , """Ecobalyse est un outil **ouvert et gratuit**. Vos retours sur la méthode ou sur notre outil nous sont précieux."""
                     |> Markdown.simple [ class "flex-fill" ]
-                , div [ class "d-flex flex-column flex-xl-row mt-3 gap-3" ]
+                , div [ class "d-flex mt-3" ]
                     [ Link.external
                         [ class "btn btn-primary text-truncate"
-                        , href <| Env.communityUrl
-                        ]
-                        [ text "Rejoindre la communauté" ]
-                    , Link.external
-                        [ class "btn btn-outline-primary text-truncate"
                         , href "https://fabrique-numerique.gitbook.io/ecobalyse/textile/nous-contacter"
                         ]
                         [ text "Contacter l’équipe Écobalyse" ]
