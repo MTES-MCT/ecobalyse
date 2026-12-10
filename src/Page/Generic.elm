@@ -1479,7 +1479,7 @@ simulatorView ({ componentConfig } as session) ({ genericSector } as model) =
                 , customScoreInfo = Nothing
                 , productMass = lifeCycle.productMass
                 , totalImpacts = lifeCycle |> LifeCycle.applyDurability currentQuery.durability
-                , totalImpactsWithoutDurability = lifeCycle |> LifeCycle.sumLifeCycleImpacts |> Just
+                , totalImpactsWithoutDurability = lifeCycle |> LifeCycle.sumAllImpacts |> Just
 
                 -- Impacts tabs
                 , impactTabsConfig =

@@ -269,7 +269,7 @@ forGeneric definitions lifeCycle config =
             lifeCycle
                 |> LifeCycle.stagesImpacts
                 |> Stages.map (Maybe.map (ImpactSet.getImpact config.impactDefinition.trigram))
-        , total = LifeCycle.sumLifeCycleImpacts lifeCycle
+        , total = LifeCycle.sumAllImpacts lifeCycle
     }
 
 

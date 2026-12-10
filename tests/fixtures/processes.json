@@ -4493,7 +4493,7 @@
     "location": null,
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
-    "scopes": ["textile"],
+    "scopes": ["object", "textile"],
     "source": "Ecobalyse_manual_lcia",
     "unit": "kg"
   },

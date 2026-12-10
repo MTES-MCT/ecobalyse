@@ -768,7 +768,7 @@ getGenericScore { componentConfig, db } sector { query } =
     query
         |> Generic.compute { config = componentConfig, db = db, sector = sector }
         |> Result.map
-            (LifeCycle.sumLifeCycleImpacts
+            (LifeCycle.sumAllImpacts
                 >> ImpactSet.getImpact Definition.Ecs
                 >> Impact.toFloat
             )
@@ -782,7 +782,7 @@ getGenericScorePer100g { componentConfig, db } sector { query } =
         |> Result.map
             (\lifeCycle ->
                 lifeCycle
-                    |> LifeCycle.sumLifeCycleImpacts
+                    |> LifeCycle.sumAllImpacts
                     |> ImpactSet.per100grams lifeCycle.productMass
                     |> ImpactSet.getImpact Definition.Ecs
                     |> Impact.toFloat
