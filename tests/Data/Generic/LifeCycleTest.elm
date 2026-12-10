@@ -708,35 +708,37 @@ suite =
                                 |> Result.withDefault 0
                                 |> expectFloatMostlyEqual 1.4146
                     ]
-                , suiteFromResult "microfibers complement is apparel-only"
-                    -- Cotton featuring microfibers
-                    (GTU.findProcessByUuidString requirements "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
-                    (\cotton ->
-                        let
-                            cottonComplementEcsFor sector =
-                                { amount = Amount.fromFloat 1
-                                , material = { country = Nothing, id = cotton.id }
-                                , transforms = []
-                                }
-                                    |> LifeCycle.computeElementResults
-                                        { requirements | sector = Sector.Generic sector }
-                                        defaultTransportOptions
-                                    |> Result.map extractComplementEcsImpact
-                        in
-                        [ test "should include microfibers for apparel" <|
-                            \() ->
-                                cottonComplementEcsFor Sector.Apparel
-                                    |> expectOk (expectFloatMostlyEqual 42)
-                        , test "should exclude microfibers for furniture" <|
-                            \() ->
-                                cottonComplementEcsFor Sector.Furniture
-                                    |> expectOk (expectFloatMostlyEqual 0)
-                        , test "should exclude microfibers for object" <|
-                            \() ->
-                                cottonComplementEcsFor Sector.Object
-                                    |> expectOk (expectFloatMostlyEqual 0)
-                        ]
-                    )
+                , let
+                    cottonComplementEcsFor sector =
+                        GTU.findProcessByUuidString requirements "62a4d6fb-3276-4ba5-93a3-889ecd3bff84"
+                            |> Result.map
+                                (\cotton ->
+                                    { amount = Amount.fromFloat 1
+                                    , material = { country = Nothing, id = cotton.id }
+                                    , transforms = []
+                                    }
+                                )
+                            |> Result.andThen
+                                (LifeCycle.computeElementResults
+                                    { requirements | sector = Sector.Generic sector }
+                                    defaultTransportOptions
+                                )
+                            |> Result.map extractComplementEcsImpact
+                  in
+                  describe "microfibers complement is apparel-only"
+                    [ test "should include microfibers for apparel" <|
+                        \() ->
+                            cottonComplementEcsFor Sector.Apparel
+                                |> expectOk (expectFloatMostlyEqual 42)
+                    , test "should exclude microfibers for furniture" <|
+                        \() ->
+                            cottonComplementEcsFor Sector.Furniture
+                                |> expectOk (expectFloatMostlyEqual 0)
+                    , test "should exclude microfibers for object" <|
+                        \() ->
+                            cottonComplementEcsFor Sector.Object
+                                |> expectOk (expectFloatMostlyEqual 0)
+                    ]
                 ]
             , describe "computeInitialAmount"
                 [ test "should sequentially apply splits" <|
