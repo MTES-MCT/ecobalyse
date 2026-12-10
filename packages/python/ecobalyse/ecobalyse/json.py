@@ -1,5 +1,6 @@
 # Please only pure functions here
 import json
+from enum import Enum
 from typing import Any
 from uuid import UUID
 
@@ -64,6 +65,9 @@ class CompactJSONEncoder(json.JSONEncoder):
             return [self._format_value(v) for v in o]
         elif isinstance(o, UUID):
             return str(o)
+        elif isinstance(o, Enum):
+            # Serialize enum as their values
+            return self._format_value(o.value)
         else:
             return o
 
