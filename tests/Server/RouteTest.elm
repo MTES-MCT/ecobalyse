@@ -26,7 +26,6 @@ import TestUtils
         ( componentConfig
         , createServerRequest
         , db
-        , suiteFromResult
         , tShirtCotonFrance
         )
 
@@ -130,78 +129,79 @@ foodEndpoints db =
 
 genericEndpoints : Db -> List Test
 genericEndpoints db =
-    [ suiteFromResult "Generic endpoints"
-        (db.generic.examples
-            |> Example.findByName "Boîte en plastique (1,2 kg)"
-            |> Result.map .query
-        )
-        (\query ->
-            [ describe "GET endpoints"
-                [ test "map GET /object/countries" <|
-                    \() ->
-                        Encode.null
-                            |> testEndpoint db "GET" "/object/countries"
-                            |> Expect.equal (Just (Route.GenericGetCountryList Sector.Object))
-                , test "map GET /food2/categories" <|
-                    \() ->
-                        Encode.null
-                            |> testEndpoint db "GET" "/food2/categories"
-                            |> Expect.equal (Just (Route.GenericGetCategoryList Sector.Food2))
-                , test "map GET /veli/catalog" <|
-                    \() ->
-                        Encode.null
-                            |> testEndpoint db "GET" "/veli/catalog"
-                            |> Expect.equal (Just (Route.GenericGetCatalogList Sector.Veli))
-                , test "map GET /object/processes/assembly" <|
-                    \() ->
-                        Encode.null
-                            |> testEndpoint db "GET" "/object/processes/assembly"
-                            |> Expect.equal (Just (Route.GenericGetAssemblyList Sector.Object))
-                , test "map GET /object/processes/transform/{materialType}" <|
-                    \() ->
-                        Encode.null
-                            |> testEndpoint db "GET" "/object/processes/transform/pp"
-                            |> Expect.equal (Just (Route.GenericGetTransformList Sector.Object (Ok ProcessCategory.PP)))
-                , test "map GET /{sector}/processes/transform with an invalid materialType" <|
-                    \() ->
-                        Encode.null
-                            |> testEndpoint db "GET" "/food2/processes/transform/not-a-type"
-                            |> Expect.equal
-                                (Just
-                                    (Route.GenericGetTransformList Sector.Food2
-                                        (Err "Type de matière non supporté: not-a-type")
-                                    )
+    [ describe "Generic endpoints"
+        [ describe "GET endpoints"
+            [ test "map GET /object/countries" <|
+                \() ->
+                    Encode.null
+                        |> testEndpoint db "GET" "/object/countries"
+                        |> Expect.equal (Just (Route.GenericGetCountryList Sector.Object))
+            , test "map GET /food2/categories" <|
+                \() ->
+                    Encode.null
+                        |> testEndpoint db "GET" "/food2/categories"
+                        |> Expect.equal (Just (Route.GenericGetCategoryList Sector.Food2))
+            , test "map GET /veli/catalog" <|
+                \() ->
+                    Encode.null
+                        |> testEndpoint db "GET" "/veli/catalog"
+                        |> Expect.equal (Just (Route.GenericGetCatalogList Sector.Veli))
+            , test "map GET /object/processes/assembly" <|
+                \() ->
+                    Encode.null
+                        |> testEndpoint db "GET" "/object/processes/assembly"
+                        |> Expect.equal (Just (Route.GenericGetAssemblyList Sector.Object))
+            , test "map GET /object/processes/transform/{materialType}" <|
+                \() ->
+                    Encode.null
+                        |> testEndpoint db "GET" "/object/processes/transform/pp"
+                        |> Expect.equal (Just (Route.GenericGetTransformList Sector.Object (Ok ProcessCategory.PP)))
+            , test "map GET /{sector}/processes/transform with an invalid materialType" <|
+                \() ->
+                    Encode.null
+                        |> testEndpoint db "GET" "/food2/processes/transform/not-a-type"
+                        |> Expect.equal
+                            (Just
+                                (Route.GenericGetTransformList Sector.Food2
+                                    (Err "Type de matière non supporté: not-a-type")
                                 )
-                , test "reject GET /object/processes/transform without materialType" <|
-                    \() ->
-                        Encode.null
-                            |> testEndpoint db "GET" "/object/processes/transform"
-                            |> Expect.equal Nothing
-                ]
-            , describe "POST endpoints"
-                [ test "map POST /object/simulator" <|
-                    \() ->
-                        Query.encode query
-                            |> testGenericEndpoint db "/object/simulator"
-                            |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok query)))
-                , test "accept an empty JSON object" <|
-                    \() ->
-                        Encode.object []
-                            |> testGenericEndpoint db "/object/simulator"
-                            |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Query.empty)))
-                , test "accept an empty components list" <|
-                    \() ->
-                        Encode.object [ ( "components", Encode.list Encode.string [] ) ]
-                            |> testGenericEndpoint db "/object/simulator"
-                            |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Query.empty)))
-                , test "fail on invalid query passed" <|
-                    \() ->
-                        Encode.null
-                            |> testGenericEndpoint db "/object/simulator"
-                            |> expectGenericValidationError "decoding" "Expecting an OBJECT with a field named `components`"
-                ]
+                            )
+            , test "reject GET /object/processes/transform without materialType" <|
+                \() ->
+                    Encode.null
+                        |> testEndpoint db "GET" "/object/processes/transform"
+                        |> Expect.equal Nothing
             ]
-        )
+        , describe "POST endpoints"
+            [ test "map POST /object/simulator" <|
+                \() ->
+                    let
+                        query =
+                            db.generic.examples
+                                |> Example.findByName "Boîte en plastique (1,2 kg)"
+                                |> Result.map .query
+                                |> TestUtils.orCrash "query"
+                    in
+                    Query.encode query
+                        |> testGenericEndpoint db "/object/simulator"
+                        |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok query)))
+            , test "accept an empty JSON object" <|
+                \() ->
+                    Encode.object []
+                        |> testGenericEndpoint db "/object/simulator"
+                        |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Query.empty)))
+            , test "accept an empty components list" <|
+                \() ->
+                    Encode.object [ ( "components", Encode.list Encode.string [] ) ]
+                        |> testGenericEndpoint db "/object/simulator"
+                        |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Query.empty)))
+            , test "fail on invalid query passed" <|
+                \() ->
+                    Encode.null
+                        |> testGenericEndpoint db "/object/simulator"
+                        |> expectGenericValidationError "decoding" "Expecting an OBJECT with a field named `components`"
+            ]
+        ]
     ]
 
 
