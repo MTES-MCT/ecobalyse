@@ -15,7 +15,7 @@ import GenericFixtures
 import GenericTestUtils as GTU
 import Json.Encode as Encode
 import Test exposing (..)
-import TestUtils exposing (db, decodeJson, decodeJsonThen, expectResultErrorContains, expectStringContains, suiteFromResult3)
+import TestUtils exposing (db, decodeJson, decodeJsonThen, expectResultErrorContains, expectStringContains)
 
 
 suite : Test
@@ -157,214 +157,215 @@ suite =
                             |> .country
                             |> Expect.equal Nothing
                 ]
-            , suiteFromResult3 "validate"
-                -- Steel process
-                fixtures.steel
-                -- Sawing process
-                fixtures.sawing
-                -- Dry distribution process
-                fixtures.dryDistribution
-                -- Tests
-                (\steelProcess sawingProcess dryDistributionProcess ->
-                    let
-                        -- Non-existing process
-                        nonExistingProcessId =
-                            GTU.nonExistentProcessId ()
-                    in
-                    [ describe "amount validation"
-                        [ test "should reject a non-positive amount" <|
-                            \() ->
-                                { empty
-                                    | consumptions =
-                                        Just [ Consumption.consumption (Just (Amount.fromFloat -1)) steelProcess.id ]
-                                }
-                                    |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
-                                    |> expectResultErrorContains "Une quantité doit être supérieure ou égale à zéro"
-                        ]
-                    , describe "distribution validation"
-                        [ test "should accept a distribution process" <|
-                            \() ->
-                                empty
-                                    |> Query.updateDistribution (Just dryDistributionProcess.id)
-                                    |> Query.validate requirements
-                                    |> Expect.ok
-                        , test "should reject a distribution referencing a missing process" <|
-                            \() ->
-                                empty
-                                    |> Query.updateDistribution (Just nonExistingProcessId)
-                                    |> Query.validate requirements
-                                    |> expectResultErrorContains "Procédé introuvable par id"
-                        , test "should reject a distribution referencing a process that is not a distribution" <|
-                            \() ->
-                                empty
-                                    |> Query.updateDistribution (Just sawingProcess.id)
-                                    |> Query.validate requirements
-                                    |> expectResultErrorContains "Le procédé n'est pas une distribution"
-                        , test "should reject a distribution referencing a process that does not accept a volume" <|
-                            \() ->
-                                empty
-                                    |> Query.updateDistribution (Just dryDistributionProcess.id)
-                                    |> Query.validate
-                                        (requirements
-                                            |> GTU.updateRequirementsProcess dryDistributionProcess
-                                                (\p -> { p | unit = Process.SquareMeter })
-                                        )
-                                    |> expectResultErrorContains "Le procédé de distribution doit accepter un volume"
-                        , test "should reject a distribution referencing a process with the wrong sector" <|
-                            \() ->
-                                empty
-                                    |> Query.updateDistribution (Just dryDistributionProcess.id)
-                                    |> Query.validate
-                                        (requirements
-                                            |> GTU.updateRequirementsProcess dryDistributionProcess
-                                                (\p -> { p | sectors = [] })
-                                        )
-                                    |> expectResultErrorContains
-                                        ("Le procédé "
-                                            ++ Process.idToString dryDistributionProcess.id
-                                            ++ " n'est pas disponible pour le périmètre "
-                                            ++ Sector.toLabel (Sector.Generic Sector.Object)
-                                        )
-                        ]
-                    , describe "durability validation"
-                        (let
-                            validateDurability sector durability =
-                                empty
-                                    |> Query.updateDurability (Unit.ratio durability)
-                                    |> Query.validate { requirements | sector = Sector.Generic sector }
-                         in
-                         [ test "should accept a durability param enabled by config" <|
-                            \() ->
-                                validateDurability Sector.Object 1.42
-                                    |> Expect.ok
-                         , test "should reject a durability param disabled by config" <|
-                            \() ->
-                                validateDurability Sector.Food2 1.42
-                                    |> expectResultErrorContains
-                                        ("La durabilité n'est pas activée pour le périmètre "
-                                            ++ Sector.toLabel (Sector.Generic Sector.Food2)
-                                        )
-                         , test "should accept durability at the default bounds for object" <|
-                            \() ->
-                                validateDurability Sector.Object 0.5
-                                    |> Expect.ok
-                         , test "should accept durability at the default upper bound for object" <|
-                            \() ->
-                                validateDurability Sector.Object 1.5
-                                    |> Expect.ok
-                         , test "should reject durability below the default bounds for object" <|
-                            \() ->
-                                validateDurability Sector.Object 0.49
-                                    |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
-                         , test "should reject durability above the default bounds for object" <|
-                            \() ->
-                                validateDurability Sector.Object 1.51
-                                    |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
-                         , test "should accept durability at the default bounds for veli" <|
-                            \() ->
-                                validateDurability Sector.Veli 0.5
-                                    |> Expect.ok
-                         , test "should accept durability at the default upper bound for veli" <|
-                            \() ->
-                                validateDurability Sector.Veli 1.5
-                                    |> Expect.ok
-                         , test "should reject durability below the default bounds for veli" <|
-                            \() ->
-                                validateDurability Sector.Veli 0.49
-                                    |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
-                         , test "should reject durability above the default bounds for veli" <|
-                            \() ->
-                                validateDurability Sector.Veli 1.51
-                                    |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
-                         , test "should accept durability at the apparel bounds" <|
-                            \() ->
-                                validateDurability Sector.Apparel 0.67
-                                    |> Expect.ok
-                         , test "should accept durability at the apparel upper bound" <|
-                            \() ->
-                                validateDurability Sector.Apparel 1.45
-                                    |> Expect.ok
-                         , test "should reject durability below the apparel bounds" <|
-                            \() ->
-                                validateDurability Sector.Apparel 0.66
-                                    |> expectResultErrorContains "compris(e) entre 0.67 et 1.45"
-                         , test "should reject durability above the apparel bounds" <|
-                            \() ->
-                                validateDurability Sector.Apparel 1.46
-                                    |> expectResultErrorContains "compris(e) entre 0.67 et 1.45"
-                         , test "should accept durability at the furniture upper bound" <|
-                            \() ->
-                                validateDurability Sector.Furniture 2.5
-                                    |> Expect.ok
-                         , test "should reject durability above the furniture bounds" <|
-                            \() ->
-                                validateDurability Sector.Furniture 2.51
-                                    |> expectResultErrorContains "compris(e) entre 0.5 et 2.5"
-                         ]
-                        )
-                    , describe "process validation"
-                        [ test "should reject a consumption referencing a missing process" <|
-                            \() ->
-                                { empty
-                                    | consumptions =
-                                        Just [ Consumption.consumption (Just (Amount.fromFloat 1)) nonExistingProcessId ]
-                                }
-                                    |> Query.validate requirements
-                                    |> expectResultErrorContains ("Aucun procédé scopé Objets avec cet id: " ++ Process.idToString nonExistingProcessId)
-                        , test "should reject a consumption referencing a process with the wrong sector" <|
-                            \() ->
-                                { empty
-                                    | consumptions =
-                                        -- Note: the sawing process isn't sectored for Food2
-                                        Just [ Consumption.consumption (Just (Amount.fromFloat 1)) sawingProcess.id ]
-                                }
-                                    |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
-                                    |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString sawingProcess.id)
-                        , test "should reject a productmassdependent consumption with an amount" <|
-                            \() ->
-                                GTU.findProcessByLabel requirements "Cuisson au four"
-                                    |> TestUtils.expectOk
-                                        (\oven ->
-                                            { empty
-                                                | consumptions = Just [ Consumption.consumption (Just (Amount.fromFloat 1)) oven.id ]
-                                            }
-                                                |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
-                                                |> expectResultErrorContains "le champ amount n'est pas accepté"
-                                        )
-                        , test "should reject a non-productmassdependent consumption without an amount" <|
-                            \() ->
-                                Process.idFromString "fa775270-4bc7-4f6d-a9d3-c80ed05ed90c"
-                                    |> Result.andThen (\id -> Process.findById id requirements.db.processes)
-                                    |> TestUtils.expectOk
-                                        (\packaging ->
-                                            { empty
-                                                | consumptions = Just [ Consumption.consumption Nothing packaging.id ]
-                                            }
-                                                |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
-                                                |> expectResultErrorContains "le champ amount est requis"
-                                        )
-                        , test "should reject a packaging referencing a missing process" <|
-                            \() ->
-                                { empty
-                                    | packagings =
-                                        [ Query.packaging (Amount.fromFloat 1) nonExistingProcessId
-                                        ]
-                                }
-                                    |> Query.validate requirements
-                                    |> expectResultErrorContains ("Aucun procédé scopé Objets avec cet id: " ++ Process.idToString nonExistingProcessId)
-                        , test "should reject a packaging referencing a process with the wrong sector" <|
-                            \() ->
-                                { empty
-                                    | packagings =
-                                        -- Note: the sawing process isn't sectored for Food2
-                                        [ Query.packaging (Amount.fromFloat 1) sawingProcess.id
-                                        ]
-                                }
-                                    |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
-                                    |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString sawingProcess.id)
-                        ]
+            , let
+                sawingProcess () =
+                    TestUtils.orCrash "sawingProcess" fixtures.sawing
+
+                dryDistributionProcess () =
+                    TestUtils.orCrash "(dryDistributionProcess ())" fixtures.dryDistribution
+
+                -- Non-existing process
+                nonExistingProcessId =
+                    GTU.nonExistentProcessId ()
+              in
+              describe "validate"
+                [ describe "amount validation"
+                    [ test "should reject a non-positive amount" <|
+                        \() ->
+                            let
+                                steelProcess () =
+                                    TestUtils.orCrash "steelProcess" fixtures.steel
+                            in
+                            { empty
+                                | consumptions =
+                                    Just [ Consumption.consumption (Just (Amount.fromFloat -1)) (steelProcess ()).id ]
+                            }
+                                |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
+                                |> expectResultErrorContains "Une quantité doit être supérieure ou égale à zéro"
                     ]
-                )
+                , describe "distribution validation"
+                    [ test "should accept a distribution process" <|
+                        \() ->
+                            empty
+                                |> Query.updateDistribution (Just (dryDistributionProcess ()).id)
+                                |> Query.validate requirements
+                                |> Expect.ok
+                    , test "should reject a distribution referencing a missing process" <|
+                        \() ->
+                            empty
+                                |> Query.updateDistribution (Just nonExistingProcessId)
+                                |> Query.validate requirements
+                                |> expectResultErrorContains "Procédé introuvable par id"
+                    , test "should reject a distribution referencing a process that is not a distribution" <|
+                        \() ->
+                            empty
+                                |> Query.updateDistribution (Just (sawingProcess ()).id)
+                                |> Query.validate requirements
+                                |> expectResultErrorContains "Le procédé n'est pas une distribution"
+                    , test "should reject a distribution referencing a process that does not accept a volume" <|
+                        \() ->
+                            empty
+                                |> Query.updateDistribution (Just (dryDistributionProcess ()).id)
+                                |> Query.validate
+                                    (requirements
+                                        |> GTU.updateRequirementsProcess (dryDistributionProcess ())
+                                            (\p -> { p | unit = Process.SquareMeter })
+                                    )
+                                |> expectResultErrorContains "Le procédé de distribution doit accepter un volume"
+                    , test "should reject a distribution referencing a process with the wrong sector" <|
+                        \() ->
+                            empty
+                                |> Query.updateDistribution (Just (dryDistributionProcess ()).id)
+                                |> Query.validate
+                                    (requirements
+                                        |> GTU.updateRequirementsProcess (dryDistributionProcess ())
+                                            (\p -> { p | sectors = [] })
+                                    )
+                                |> expectResultErrorContains
+                                    ("Le procédé "
+                                        ++ Process.idToString (dryDistributionProcess ()).id
+                                        ++ " n'est pas disponible pour le périmètre "
+                                        ++ Sector.toLabel (Sector.Generic Sector.Object)
+                                    )
+                    ]
+                , describe "durability validation"
+                    (let
+                        validateDurability sector durability =
+                            empty
+                                |> Query.updateDurability (Unit.ratio durability)
+                                |> Query.validate { requirements | sector = Sector.Generic sector }
+                     in
+                     [ test "should accept a durability param enabled by config" <|
+                        \() ->
+                            validateDurability Sector.Object 1.42
+                                |> Expect.ok
+                     , test "should reject a durability param disabled by config" <|
+                        \() ->
+                            validateDurability Sector.Food2 1.42
+                                |> expectResultErrorContains
+                                    ("La durabilité n'est pas activée pour le périmètre "
+                                        ++ Sector.toLabel (Sector.Generic Sector.Food2)
+                                    )
+                     , test "should accept durability at the default bounds for object" <|
+                        \() ->
+                            validateDurability Sector.Object 0.5
+                                |> Expect.ok
+                     , test "should accept durability at the default upper bound for object" <|
+                        \() ->
+                            validateDurability Sector.Object 1.5
+                                |> Expect.ok
+                     , test "should reject durability below the default bounds for object" <|
+                        \() ->
+                            validateDurability Sector.Object 0.49
+                                |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
+                     , test "should reject durability above the default bounds for object" <|
+                        \() ->
+                            validateDurability Sector.Object 1.51
+                                |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
+                     , test "should accept durability at the default bounds for veli" <|
+                        \() ->
+                            validateDurability Sector.Veli 0.5
+                                |> Expect.ok
+                     , test "should accept durability at the default upper bound for veli" <|
+                        \() ->
+                            validateDurability Sector.Veli 1.5
+                                |> Expect.ok
+                     , test "should reject durability below the default bounds for veli" <|
+                        \() ->
+                            validateDurability Sector.Veli 0.49
+                                |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
+                     , test "should reject durability above the default bounds for veli" <|
+                        \() ->
+                            validateDurability Sector.Veli 1.51
+                                |> expectResultErrorContains "compris(e) entre 0.5 et 1.5"
+                     , test "should accept durability at the apparel bounds" <|
+                        \() ->
+                            validateDurability Sector.Apparel 0.67
+                                |> Expect.ok
+                     , test "should accept durability at the apparel upper bound" <|
+                        \() ->
+                            validateDurability Sector.Apparel 1.45
+                                |> Expect.ok
+                     , test "should reject durability below the apparel bounds" <|
+                        \() ->
+                            validateDurability Sector.Apparel 0.66
+                                |> expectResultErrorContains "compris(e) entre 0.67 et 1.45"
+                     , test "should reject durability above the apparel bounds" <|
+                        \() ->
+                            validateDurability Sector.Apparel 1.46
+                                |> expectResultErrorContains "compris(e) entre 0.67 et 1.45"
+                     , test "should accept durability at the furniture upper bound" <|
+                        \() ->
+                            validateDurability Sector.Furniture 2.5
+                                |> Expect.ok
+                     , test "should reject durability above the furniture bounds" <|
+                        \() ->
+                            validateDurability Sector.Furniture 2.51
+                                |> expectResultErrorContains "compris(e) entre 0.5 et 2.5"
+                     ]
+                    )
+                , describe "process validation"
+                    [ test "should reject a consumption referencing a missing process" <|
+                        \() ->
+                            { empty
+                                | consumptions =
+                                    Just [ Consumption.consumption (Just (Amount.fromFloat 1)) nonExistingProcessId ]
+                            }
+                                |> Query.validate requirements
+                                |> expectResultErrorContains ("Aucun procédé scopé Objets avec cet id: " ++ Process.idToString nonExistingProcessId)
+                    , test "should reject a consumption referencing a process with the wrong sector" <|
+                        \() ->
+                            { empty
+                                | consumptions =
+                                    -- Note: the sawing process isn't sectored for Food2
+                                    Just [ Consumption.consumption (Just (Amount.fromFloat 1)) (sawingProcess ()).id ]
+                            }
+                                |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
+                                |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString (sawingProcess ()).id)
+                    , test "should reject a productmassdependent consumption with an amount" <|
+                        \() ->
+                            GTU.findProcessByLabel requirements "Cuisson au four"
+                                |> TestUtils.expectOk
+                                    (\oven ->
+                                        { empty
+                                            | consumptions = Just [ Consumption.consumption (Just (Amount.fromFloat 1)) oven.id ]
+                                        }
+                                            |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
+                                            |> expectResultErrorContains "le champ amount n'est pas accepté"
+                                    )
+                    , test "should reject a non-productmassdependent consumption without an amount" <|
+                        \() ->
+                            Process.idFromString "fa775270-4bc7-4f6d-a9d3-c80ed05ed90c"
+                                |> Result.andThen (\id -> Process.findById id requirements.db.processes)
+                                |> TestUtils.expectOk
+                                    (\packaging ->
+                                        { empty
+                                            | consumptions = Just [ Consumption.consumption Nothing packaging.id ]
+                                        }
+                                            |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
+                                            |> expectResultErrorContains "le champ amount est requis"
+                                    )
+                    , test "should reject a packaging referencing a missing process" <|
+                        \() ->
+                            { empty
+                                | packagings =
+                                    [ Query.packaging (Amount.fromFloat 1) nonExistingProcessId
+                                    ]
+                            }
+                                |> Query.validate requirements
+                                |> expectResultErrorContains ("Aucun procédé scopé Objets avec cet id: " ++ Process.idToString nonExistingProcessId)
+                    , test "should reject a packaging referencing a process with the wrong sector" <|
+                        \() ->
+                            { empty
+                                | packagings =
+                                    -- Note: the sawing process isn't sectored for Food2
+                                    [ Query.packaging (Amount.fromFloat 1) (sawingProcess ()).id
+                                    ]
+                            }
+                                |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
+                                |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString (sawingProcess ()).id)
+                    ]
+                ]
             , describe "optional product category"
                 [ describe "decoding"
                     [ test "should decode a query with no product field defined" <|
