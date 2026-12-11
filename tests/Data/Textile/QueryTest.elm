@@ -12,8 +12,8 @@ import Test exposing (..)
 import TestUtils exposing (db, jupeCotonAsie, suiteFromResult, suiteFromResult2, suiteFromResult3)
 
 
-sampleQuery : Result String Query
-sampleQuery =
+sampleQuery : () -> Query
+sampleQuery () =
     Result.map
         (\polyesterId ->
             { jupeCotonAsie
@@ -27,34 +27,37 @@ sampleQuery =
             }
         )
         (Material.idFromString "9dba0e95-0c35-4f8b-9267-62ddf47d4984")
+        |> TestUtils.orCrash "sampleQuery"
 
 
 suite : Test
 suite =
     describe "Data.Query"
         [ describe "Base64"
-            [ suiteFromResult "Encoding and decoding queries"
-                sampleQuery
-                (\query ->
-                    [ test "encode and decode a query" <|
-                        \() ->
-                            query
-                                |> Inputs.fromQuery db
-                                |> Result.map Inputs.toQuery
-                                |> Expect.equal (Ok query)
-                    ]
-                )
-            , suiteFromResult "Base64 encoding and decoding queries"
-                sampleQuery
-                (\query ->
-                    [ test "base64 encode and decode a query" <|
-                        \() ->
-                            query
-                                |> Query.b64encode
-                                |> Query.b64decode
-                                |> Expect.equal (Ok query)
-                    ]
-                )
+            [ describe "Encoding and decoding queries"
+                [ test "encode and decode a query" <|
+                    \() ->
+                        let
+                            query =
+                                sampleQuery ()
+                        in
+                        query
+                            |> Inputs.fromQuery db
+                            |> Result.map Inputs.toQuery
+                            |> Expect.equal (Ok query)
+                ]
+            , describe "Base64 encoding and decoding queries"
+                [ test "base64 encode and decode a query" <|
+                    \() ->
+                        let
+                            query =
+                                sampleQuery ()
+                        in
+                        query
+                            |> Query.b64encode
+                            |> Query.b64decode
+                            |> Expect.equal (Ok query)
+                ]
             ]
         , describe "handleUpcycling"
             [ describe "should not touch disabled stages when not upcycled"
