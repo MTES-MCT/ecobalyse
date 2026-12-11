@@ -14,7 +14,6 @@ module TestUtils exposing
     , expectStringContains
     , jupeCotonAsie
     , orCrash
-    , suiteFromResult
     , suiteFromResult2
     , suiteFromResult3
     , tShirtCotonFrance
