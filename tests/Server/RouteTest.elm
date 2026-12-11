@@ -299,26 +299,27 @@ textileEndpoints db =
                         |> testTextileEndpoint db
                         |> expectTextileValidationError "materials" "La liste 'materials' doit contenir 1 élément(s) minimum."
             ]
-        , TestUtils.suiteFromResult
-            "should validate invalid material format"
-            (Material.idFromString "1c686e00-6db8-469e-8d7f-3864bd3238bd")
-            (\decodedId ->
-                [ test "validate invalid material format" <|
-                    \() ->
-                        TextileQuery.encode
-                            { tShirtCotonFrance
-                                | materials =
-                                    [ { id = decodedId
-                                      , share = Split.full
-                                      , spinning = Nothing
-                                      , country = Nothing
-                                      }
-                                    ]
-                            }
-                            |> testTextileEndpoint db
-                            |> expectTextileValidationError "materials" "Matière non trouvée id=1c686e00-6db8-469e-8d7f-3864bd3238bd."
-                ]
-            )
+        , describe "should validate invalid material format"
+            [ test "validate invalid material format" <|
+                \() ->
+                    let
+                        decodedId =
+                            Material.idFromString "1c686e00-6db8-469e-8d7f-3864bd3238bd"
+                                |> TestUtils.orCrash "decodedId"
+                    in
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | materials =
+                                [ { id = decodedId
+                                  , share = Split.full
+                                  , spinning = Nothing
+                                  , country = Nothing
+                                  }
+                                ]
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "materials" "Matière non trouvée id=1c686e00-6db8-469e-8d7f-3864bd3238bd."
+            ]
         , TestUtils.suiteFromResult
             "should validate a material country code"
             (Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
