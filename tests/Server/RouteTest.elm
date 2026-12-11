@@ -266,26 +266,27 @@ textileEndpoints db =
                         |> testTextileEndpoint db
                         |> expectTextileValidationError "countrySpinning" "Code pays invalide: invalid."
             ]
-        , TestUtils.suiteFromResult
-            "should reject invalid materials country"
-            (Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
-            (\decodedId ->
-                [ test "reject invalid materials country" <|
-                    \() ->
-                        TextileQuery.encode
-                            { tShirtCotonFrance
-                                | materials =
-                                    [ { id = decodedId
-                                      , share = Split.full
-                                      , spinning = Nothing
-                                      , country = Just (CountryCode.fromString "invalid")
-                                      }
-                                    ]
-                            }
-                            |> testTextileEndpoint db
-                            |> expectTextileValidationError "materials" "Code pays invalide: invalid."
-                ]
-            )
+        , describe "should reject invalid materials country"
+            [ test "reject invalid materials country" <|
+                \() ->
+                    let
+                        decodedId =
+                            Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84"
+                                |> TestUtils.orCrash "decodedId"
+                    in
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | materials =
+                                [ { id = decodedId
+                                  , share = Split.full
+                                  , spinning = Nothing
+                                  , country = Just (CountryCode.fromString "invalid")
+                                  }
+                                ]
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "materials" "Code pays invalide: invalid."
+            ]
         ]
     , describe "materials param checks"
         [ describe "should validate empty material list"
