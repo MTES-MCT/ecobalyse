@@ -23,35 +23,26 @@ kg =
 suite : Test
 suite =
     describe "Data.Formula"
-        (let
-            sampleProcess =
-                db.textile.wellKnown.fading
-
-            defaultImpacts =
-                ImpactSet.empty
-                    |> ImpactSet.update db.definitions Definition.Cch Quantity.zero
-                    |> ImpactSet.update db.definitions Definition.Fwe Quantity.zero
-         in
-         [ describe "Formula.genericWaste"
+        [ describe "Formula.genericWaste"
             [ test "should compute generic waste using input waste ratio" <|
                 \() ->
                     kg 1
                         |> Formula.genericWaste (Unit.qtyVariationRatio 0.5)
                         |> Expect.equal { mass = kg 2, waste = kg 1 }
             ]
-         , describe "Formula.makingDeadStock"
+        , describe "Formula.makingDeadStock"
             [ test "should compute deadstock from deadstock data" <|
                 \() ->
                     kg 1
                         |> Formula.makingDeadStock Split.half
                         |> Expect.equal { mass = kg 2, deadstock = kg 1 }
             ]
-         , describe "Formula.makingImpact"
+        , describe "Formula.makingImpact"
             (let
                 res =
                     kg 1
                         |> Formula.makingImpacts
-                            defaultImpacts
+                            (defaultImpacts ())
                             { makingComplexity = MakingComplexity.Medium
                             , fadingProcess = Nothing
                             , countryElecProcess =
@@ -89,11 +80,11 @@ suite =
                         |> Expect.within (Expect.Absolute 0.01) 0.87
              ]
             )
-         , describe "Formula.weavingImpact"
+        , describe "Formula.weavingImpact"
             (let
                 res =
                     Formula.weavingImpacts
-                        defaultImpacts
+                        (defaultImpacts ())
                         { countryElecProcess =
                             { sampleProcess
                                 | impacts =
@@ -128,12 +119,12 @@ suite =
              --     |> asTest "should compute Fabric stage elec"
              ]
             )
-         , describe "Formula.knittingImpact"
+        , describe "Formula.knittingImpact"
             (let
                 res =
                     kg 1
                         |> Formula.knittingImpacts
-                            defaultImpacts
+                            (defaultImpacts ())
                             { elec = Energy.kilowattHours 5
                             , countryElecProcess =
                                 { sampleProcess
@@ -163,5 +154,14 @@ suite =
                         |> Expect.within (Expect.Absolute 0.01) 5
              ]
             )
-         ]
-        )
+        ]
+
+
+sampleProcess =
+    db.textile.wellKnown.fading
+
+
+defaultImpacts () =
+    ImpactSet.empty
+        |> ImpactSet.update db.definitions Definition.Cch Quantity.zero
+        |> ImpactSet.update db.definitions Definition.Fwe Quantity.zero
