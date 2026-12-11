@@ -15,7 +15,6 @@ module TestUtils exposing
     , jupeCotonAsie
     , orCrash
     , suiteFromResult2
-    , suiteFromResult3
     , tShirtCotonFrance
     )
 
@@ -103,11 +102,6 @@ suiteFromResult testName res fn =
 suiteFromResult2 : String -> Result String a -> Result String b -> (a -> b -> List Test) -> Test
 suiteFromResult2 testName res1 res2 fn =
     suiteFromResult testName (Result.map2 fn res1 res2) identity
-
-
-suiteFromResult3 : String -> Result String a -> Result String b -> Result String c -> (a -> b -> c -> List Test) -> Test
-suiteFromResult3 testName res1 res2 res3 fn =
-    suiteFromResult testName (Result.map3 fn res1 res2 res3) identity
 
 
 db : Db

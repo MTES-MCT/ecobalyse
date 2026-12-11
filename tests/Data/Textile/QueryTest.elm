@@ -9,7 +9,7 @@ import Data.Textile.Query as Query exposing (Query)
 import Data.Textile.Stage.Label as Label
 import Expect
 import Test exposing (..)
-import TestUtils exposing (db, jupeCotonAsie, suiteFromResult2, suiteFromResult3)
+import TestUtils exposing (db, jupeCotonAsie, suiteFromResult2)
 
 
 sampleQuery : () -> Query
@@ -142,32 +142,27 @@ suite =
                     ]
                 )
             , -- Testing for float number rounding precision errors https://en.wikipedia.org/wiki/Round-off_error
-              suiteFromResult3 "should validate a complete sum of materials with rounding error"
-                (Material.idFromString "9dba0e95-0c35-4f8b-9267-62ddf47d4984")
-                (Material.idFromString "73ef624d-250e-4a9a-af5d-43505b21b527")
-                (Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
-                (\polyesterId polypropyleneId cottonId ->
-                    [ test "validates complete sum of materials with rounding error" <|
-                        \() ->
-                            [ { id = polyesterId
-                              , share = Split.sixty
-                              , spinning = Nothing
-                              , country = Nothing
-                              }
-                            , { id = polypropyleneId
-                              , share = Split.thirty
-                              , spinning = Nothing
-                              , country = Nothing
-                              }
-                            , { id = cottonId
-                              , share = Split.tenth
-                              , spinning = Nothing
-                              , country = Nothing
-                              }
-                            ]
-                                |> Query.validateMaterials
-                                |> Expect.ok
-                    ]
-                )
+              describe "should validate a complete sum of materials with rounding error"
+                [ test "validates complete sum of materials with rounding error" <|
+                    \() ->
+                        [ { id = Material.idFromString "9dba0e95-0c35-4f8b-9267-62ddf47d4984" |> TestUtils.orCrash "polyesterId"
+                          , share = Split.sixty
+                          , spinning = Nothing
+                          , country = Nothing
+                          }
+                        , { id = Material.idFromString "73ef624d-250e-4a9a-af5d-43505b21b527" |> TestUtils.orCrash "polypropyleneId"
+                          , share = Split.thirty
+                          , spinning = Nothing
+                          , country = Nothing
+                          }
+                        , { id = Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84" |> TestUtils.orCrash "cottonId"
+                          , share = Split.tenth
+                          , spinning = Nothing
+                          , country = Nothing
+                          }
+                        ]
+                            |> Query.validateMaterials
+                            |> Expect.ok
+                ]
             ]
         ]
