@@ -52,30 +52,32 @@ suite =
                     \() ->
                         testComplementEqual 41.65 tShirtCotonFrance
                 ]
-            , TestUtils.suiteFromResult2
-                "should compute OutOfEuropeEOL complement impact for a half-natural, half-synthetic garment"
-                (Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
-                (Material.idFromString "73ef624d-250e-4a9a-af5d-43505b21b527")
-                (\cottonId syntheticId ->
-                    [ test "compute OutOfEuropeEOL complement impact for a half-natural, half-synthetic garment" <|
-                        \() ->
-                            { tShirtCotonFrance
-                                | materials =
-                                    [ { id = cottonId
-                                      , share = Split.half
-                                      , spinning = Nothing
-                                      , country = Nothing
-                                      }
-                                    , { id = syntheticId
-                                      , share = Split.half
-                                      , spinning = Nothing
-                                      , country = Nothing
-                                      }
-                                    ]
-                            }
-                                |> testComplementEqual 102.85
-                    ]
-                )
+            , describe "should compute OutOfEuropeEOL complement impact for a half-natural, half-synthetic garment"
+                [ test "compute OutOfEuropeEOL complement impact for a half-natural, half-synthetic garment" <|
+                    \() ->
+                        let
+                            cottonId =
+                                Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84" |> TestUtils.orCrash "cottonId"
+
+                            syntheticId =
+                                Material.idFromString "73ef624d-250e-4a9a-af5d-43505b21b527" |> TestUtils.orCrash "syntheticId"
+                        in
+                        { tShirtCotonFrance
+                            | materials =
+                                [ { id = cottonId
+                                  , share = Split.half
+                                  , spinning = Nothing
+                                  , country = Nothing
+                                  }
+                                , { id = syntheticId
+                                  , share = Split.half
+                                  , spinning = Nothing
+                                  , country = Nothing
+                                  }
+                                ]
+                        }
+                            |> testComplementEqual 102.85
+                ]
             ]
         , let
             testComplementEqual x =
