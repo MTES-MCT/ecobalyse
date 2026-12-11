@@ -47,10 +47,11 @@ suite : Test
 suite =
     let
         -- these will be adapted and used as test transform processes
-        ( fading, weaving ) =
-            ( db.textile.wellKnown.fading
-            , db.textile.wellKnown.weaving
-            )
+        fading =
+            db.textile.wellKnown.fading
+
+        weaving =
+            db.textile.wellKnown.weaving
 
         fixtures =
             GenericFixtures.fixtures db
