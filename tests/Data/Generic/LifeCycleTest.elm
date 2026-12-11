@@ -1,4 +1,4 @@
-module Data.Generic.LifeCycleTest exposing (..)
+module Data.Generic.LifeCycleTest exposing (suite)
 
 import Data.Complement as Complement
 import Data.Country as Country exposing (Country)
