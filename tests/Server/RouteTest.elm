@@ -320,26 +320,27 @@ textileEndpoints db =
                         |> testTextileEndpoint db
                         |> expectTextileValidationError "materials" "Matière non trouvée id=1c686e00-6db8-469e-8d7f-3864bd3238bd."
             ]
-        , TestUtils.suiteFromResult
-            "should validate a material country code"
-            (Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
-            (\decodedId ->
-                [ test "validate a material country code" <|
-                    \() ->
-                        TextileQuery.encode
-                            { tShirtCotonFrance
-                                | materials =
-                                    [ { id = decodedId
-                                      , share = Split.full
-                                      , spinning = Nothing
-                                      , country = Just (CountryCode.fromString "NotACountryCode")
-                                      }
-                                    ]
-                            }
-                            |> testTextileEndpoint db
-                            |> expectTextileValidationError "materials" "Code pays invalide: NotACountryCode."
-                ]
-            )
+        , describe "should validate a material country code"
+            [ test "validate a material country code" <|
+                \() ->
+                    let
+                        decodedId =
+                            Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84"
+                                |> TestUtils.orCrash "decodedId"
+                    in
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | materials =
+                                [ { id = decodedId
+                                  , share = Split.full
+                                  , spinning = Nothing
+                                  , country = Just (CountryCode.fromString "NotACountryCode")
+                                  }
+                                ]
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "materials" "Code pays invalide: NotACountryCode."
+            ]
         , describe "should validate that an ingredient country sector is valid"
             [ test "validate that an ingredient country sector is valid" <|
                 \() ->
