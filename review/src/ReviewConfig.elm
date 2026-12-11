@@ -1,6 +1,5 @@
 module ReviewConfig exposing (config)
 
-import ItToTest
 import NoDebug.TodoOrToString
 import NoExposingEverything
 import NoImportingEverything
@@ -20,8 +19,7 @@ import Simplify
 
 config : List Rule
 config =
-    [ ItToTest.rule
-    , -- NoDebug
+    [ -- NoDebug
       NoDebug.TodoOrToString.rule
         |> Rule.ignoreErrorsForDirectories [ "tests/" ]
 
