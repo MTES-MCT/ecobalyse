@@ -9,7 +9,7 @@ import Data.Textile.Query as Query exposing (Query)
 import Data.Textile.Stage.Label as Label
 import Expect
 import Test exposing (..)
-import TestUtils exposing (db, jupeCotonAsie, suiteFromResult, suiteFromResult2, suiteFromResult3)
+import TestUtils exposing (db, jupeCotonAsie, suiteFromResult2, suiteFromResult3)
 
 
 sampleQuery : () -> Query
@@ -103,21 +103,23 @@ suite =
                     []
                         |> Query.validateMaterials
                         |> Expect.ok
-            , suiteFromResult "should validate the sum of an incomplete list of materials"
-                (Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
-                (\id ->
-                    [ test "validates sum of an incomplete list of materials" <|
-                        \() ->
-                            [ { id = id
-                              , share = Split.tenth
-                              , spinning = Nothing
-                              , country = Nothing
-                              }
-                            ]
-                                |> Query.validateMaterials
-                                |> Expect.err
-                    ]
-                )
+            , describe "should validate the sum of an incomplete list of materials"
+                [ test "validates sum of an incomplete list of materials" <|
+                    \() ->
+                        let
+                            id =
+                                Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84"
+                                    |> TestUtils.orCrash "id"
+                        in
+                        [ { id = id
+                          , share = Split.tenth
+                          , spinning = Nothing
+                          , country = Nothing
+                          }
+                        ]
+                            |> Query.validateMaterials
+                            |> Expect.err
+                ]
             , suiteFromResult2 "should validate a complete sum of materials"
                 (Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
                 (Material.idFromString "73ef624d-250e-4a9a-af5d-43505b21b527")
