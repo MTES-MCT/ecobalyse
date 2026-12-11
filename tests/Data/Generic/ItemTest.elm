@@ -30,7 +30,6 @@ import TestUtils
         , expectFloatMostlyEqual
         , expectOk
         , expectResultErrorContains
-        , suiteFromResult2
         )
 
 
@@ -495,29 +494,31 @@ suite =
                                 )
                             |> TestUtils.expectOk (Expect.equal (Just 2))
                 ]
-            , suiteFromResult2 "removeElementTransform"
-                fixtures.chairBack
-                fixtures.injectionMoulding
-                -- tests
-                (\testComponent testProcess ->
-                    [ test "should remove an element transform" <|
-                        \() ->
-                            chair ()
-                                |> Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing testProcess
-                                |> Result.map (Item.removeElementTransform ( ( testComponent, 1 ), 0 ) 0)
-                                |> Result.map (LE.getAt 1)
-                                |> TestUtils.expectOk
-                                    (Expect.equal
-                                        (Just
-                                            { custom = Nothing
-                                            , id = testComponent.id
-                                            , quantity = Item.quantityFromInt 1
-                                            , unitMass = Nothing
-                                            }
-                                        )
+            , describe "removeElementTransform"
+                [ test "should remove an element transform" <|
+                    \() ->
+                        let
+                            testComponent =
+                                fixtures.chairBack |> TestUtils.orCrash "testComponent"
+
+                            testProcess =
+                                fixtures.injectionMoulding |> TestUtils.orCrash "testProcess"
+                        in
+                        chair ()
+                            |> Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing testProcess
+                            |> Result.map (Item.removeElementTransform ( ( testComponent, 1 ), 0 ) 0)
+                            |> Result.map (LE.getAt 1)
+                            |> TestUtils.expectOk
+                                (Expect.equal
+                                    (Just
+                                        { custom = Nothing
+                                        , id = testComponent.id
+                                        , quantity = Item.quantityFromInt 1
+                                        , unitMass = Nothing
+                                        }
                                     )
-                    ]
-                )
+                                )
+                ]
             , describe "setElementMaterial"
                 [ test "should set a valid element material" <|
                     \() ->
