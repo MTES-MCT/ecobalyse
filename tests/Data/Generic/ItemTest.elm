@@ -46,126 +46,167 @@ suite =
     in
     describe "Data.Generic.Item"
         [ describe "setupRequirements"
-            [ suiteFromResult3 "addElement"
-                -- setup
-                fixtures.chairBack
-                fixtures.steel
-                fixtures.injectionMoulding
-                -- tests
-                (\testComponent validMaterial invalidMaterial ->
-                    [ test "should add a new element using a valid material" <|
-                        \() ->
-                            chair ()
-                                |> Item.addElement ( testComponent, 1 ) validMaterial
-                                |> TestUtils.expectOk
-                                    (\items ->
-                                        items
-                                            -- get second component item
-                                            |> LE.getAt 1
-                                            -- access its custom property
-                                            |> Maybe.andThen .custom
-                                            -- access the second element
-                                            |> Maybe.andThen (.elements >> LE.getAt 1)
-                                            -- and its material process id
-                                            |> Maybe.map (.material >> .id)
-                                            -- it should be equal to the one we swapped in
-                                            |> Expect.equal (Just validMaterial.id)
-                                    )
-                    , test "should not overwrite the item name when adding an element" <|
-                        \() ->
-                            chair ()
-                                |> Item.addElement ( testComponent, 1 ) validMaterial
-                                |> Result.map (LE.getAt 1 >> Maybe.andThen .custom >> Maybe.andThen .name)
-                                |> TestUtils.expectOk (Expect.equal Nothing)
-                    , test "should preserve an existing custom name when adding an element" <|
-                        \() ->
-                            [ Item.createItem Nothing ]
-                                |> Item.addElement ( Component.empty, 0 ) validMaterial
-                                |> Result.map (Item.updateItemCustomName ( Component.empty, 0 ) "custom label")
-                                |> Result.andThen (Item.addElement ( Component.empty, 0 ) validMaterial)
-                                |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
-                                |> TestUtils.expectOk (Expect.equal (Just "custom label"))
-                    , test "should use raw material name when adding the first element to an item" <|
-                        \() ->
-                            [ Item.createItem Nothing ]
-                                |> Item.addElement ( Component.empty, 0 ) validMaterial
-                                |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
-                                |> TestUtils.expectOk (Expect.equal validMaterial.displayName)
-                    , test "should reject an invalid element material" <|
-                        \() ->
-                            chair ()
-                                |> Item.addElement ( testComponent, 1 ) invalidMaterial
-                                |> expectResultErrorContains "L'ajout d'un élément ne peut se faire qu'à partir d'un procédé matière"
-                    ]
-                )
-            , suiteFromResult3 "addElementTransform"
-                -- setup
-                fixtures.chairBack
-                fixtures.injectionMoulding
-                fixtures.wood
-                -- tests
-                (\testComponent validTransformProcess invalidTransformProcess ->
-                    [ test "should add a valid transformation process to a component element" <|
-                        \() ->
-                            chair ()
-                                |> Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing validTransformProcess
-                                |> Result.map
-                                    (\items ->
-                                        items
-                                            -- get second component item
-                                            |> LE.getAt 1
-                                            -- access its custom property
-                                            |> Maybe.andThen .custom
-                                            -- access the first element
-                                            |> Maybe.andThen (.elements >> LE.getAt 0)
-                                            -- and its material process id
-                                            |> Maybe.map .transforms
-                                    )
-                                |> TestUtils.expectOk (Expect.equal (Just [ Component.nonLocalizedProcess validTransformProcess.id ]))
-                    , test "should reject an invalid transformation process" <|
-                        \() ->
-                            chair ()
-                                |> Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing invalidTransformProcess
-                                |> expectResultErrorContains "Seuls les procédés de catégorie `transformation` sont mobilisables comme procédés de transformation"
-                    ]
-                )
-            , suiteFromResult3 "addOrSetProcess transform default country"
-                fixtures.chairBack
-                fixtures.injectionMoulding
-                fixtures.sawing
-                (\testComponent firstTransform secondTransform ->
-                    let
-                        targetItem =
-                            ( testComponent, 0 )
+            [ describe "addElement"
+                [ test "should add a new element using a valid material" <|
+                    \() ->
+                        let
+                            testComponent =
+                                TestUtils.orCrash "testComponent" fixtures.chairBack
 
-                        itemsWithMaterialCountry =
-                            decodeJson (Decode.list Item.decode) <|
-                                """ [ { "quantity": 1, "custom": { "name": "Test", "elements": [
-                                            { "amount": 1, "material": { "id": "6527710e-2434-5347-9bef-2205e0aa4f66", "country": "FR" }, "transforms": [] }
-                                        ] } } ] """
+                            validMaterial =
+                                TestUtils.orCrash "validMaterial" fixtures.steel
+                        in
+                        chair ()
+                            |> Item.addElement ( testComponent, 1 ) validMaterial
+                            |> TestUtils.expectOk
+                                (\items ->
+                                    items
+                                        -- get second component item
+                                        |> LE.getAt 1
+                                        -- access its custom property
+                                        |> Maybe.andThen .custom
+                                        -- access the second element
+                                        |> Maybe.andThen (.elements >> LE.getAt 1)
+                                        -- and its material process id
+                                        |> Maybe.map (.material >> .id)
+                                        -- it should be equal to the one we swapped in
+                                        |> Expect.equal (Just validMaterial.id)
+                                )
+                , test "should not overwrite the item name when adding an element" <|
+                    \() ->
+                        let
+                            testComponent =
+                                TestUtils.orCrash "testComponent" fixtures.chairBack
 
-                        itemsWithExistingTransform =
-                            decodeJson (Decode.list Item.decode) <|
-                                """ [ { "quantity": 1, "custom": { "name": "Test", "elements": [
-                                            { "amount": 1, "material": { "id": "6527710e-2434-5347-9bef-2205e0aa4f66", "country": "FR" }, "transforms": [
-                                                { "id": "111539de-deea-588a-9581-6f6ceaa2dfa9", "country": "DE" }
-                                            ] }
-                                        ] } } ] """
-                    in
-                    [ test "should default a new transform country to the element material country" <|
-                        \() ->
-                            itemsWithMaterialCountry
-                                |> Result.andThen (Item.addOrSetProcess requirements.db Category.Transform targetItem (Just 0) firstTransform)
-                                |> Result.map (elementTransformCountryAt 0 0 0)
-                                |> TestUtils.expectOk (Expect.equal (Just CountryCode.france))
-                    , test "should default a new transform country to the last transform country" <|
-                        \() ->
-                            itemsWithExistingTransform
-                                |> Result.andThen (Item.addOrSetProcess requirements.db Category.Transform targetItem (Just 0) secondTransform)
-                                |> Result.map (elementTransformCountryAt 0 0 1)
-                                |> TestUtils.expectOk (Expect.equal (Just (CountryCode.fromString "DE")))
-                    ]
-                )
+                            validMaterial =
+                                TestUtils.orCrash "validMaterial" fixtures.steel
+                        in
+                        chair ()
+                            |> Item.addElement ( testComponent, 1 ) validMaterial
+                            |> Result.map (LE.getAt 1 >> Maybe.andThen .custom >> Maybe.andThen .name)
+                            |> TestUtils.expectOk (Expect.equal Nothing)
+                , test "should preserve an existing custom name when adding an element" <|
+                    \() ->
+                        let
+                            validMaterial =
+                                TestUtils.orCrash "validMaterial" fixtures.steel
+                        in
+                        [ Item.createItem Nothing ]
+                            |> Item.addElement ( Component.empty, 0 ) validMaterial
+                            |> Result.map (Item.updateItemCustomName ( Component.empty, 0 ) "custom label")
+                            |> Result.andThen (Item.addElement ( Component.empty, 0 ) validMaterial)
+                            |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
+                            |> TestUtils.expectOk (Expect.equal (Just "custom label"))
+                , test "should use raw material name when adding the first element to an item" <|
+                    \() ->
+                        let
+                            validMaterial =
+                                TestUtils.orCrash "validMaterial" fixtures.steel
+                        in
+                        [ Item.createItem Nothing ]
+                            |> Item.addElement ( Component.empty, 0 ) validMaterial
+                            |> Result.map (LE.getAt 0 >> Maybe.andThen .custom >> Maybe.andThen .name)
+                            |> TestUtils.expectOk (Expect.equal validMaterial.displayName)
+                , test "should reject an invalid element material" <|
+                    \() ->
+                        let
+                            testComponent =
+                                TestUtils.orCrash "testComponent" fixtures.chairBack
+
+                            invalidMaterial =
+                                TestUtils.orCrash "invalidMaterial" fixtures.injectionMoulding
+                        in
+                        chair ()
+                            |> Item.addElement ( testComponent, 1 ) invalidMaterial
+                            |> expectResultErrorContains "L'ajout d'un élément ne peut se faire qu'à partir d'un procédé matière"
+                ]
+            , describe "addElementTransform"
+                [ test "should add a valid transformation process to a component element" <|
+                    \() ->
+                        let
+                            testComponent =
+                                TestUtils.orCrash "testComponent" fixtures.chairBack
+
+                            validTransformProcess =
+                                TestUtils.orCrash "validTransformProcess" fixtures.injectionMoulding
+                        in
+                        chair ()
+                            |> Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing validTransformProcess
+                            |> Result.map
+                                (\items ->
+                                    items
+                                        -- get second component item
+                                        |> LE.getAt 1
+                                        -- access its custom property
+                                        |> Maybe.andThen .custom
+                                        -- access the first element
+                                        |> Maybe.andThen (.elements >> LE.getAt 0)
+                                        -- and its material process id
+                                        |> Maybe.map .transforms
+                                )
+                            |> TestUtils.expectOk (Expect.equal (Just [ Component.nonLocalizedProcess validTransformProcess.id ]))
+                , test "should reject an invalid transformation process" <|
+                    \() ->
+                        let
+                            testComponent =
+                                TestUtils.orCrash "testComponent" fixtures.chairBack
+
+                            invalidTransformProcess =
+                                TestUtils.orCrash "invalidTransformProcess" fixtures.wood
+                        in
+                        chair ()
+                            |> Item.addElementTransform ( ( testComponent, 1 ), 0 ) Nothing invalidTransformProcess
+                            |> expectResultErrorContains "Seuls les procédés de catégorie `transformation` sont mobilisables comme procédés de transformation"
+                ]
+            , let
+                itemsWithMaterialCountry =
+                    decodeJson (Decode.list Item.decode) <|
+                        """ [ { "quantity": 1, "custom": { "name": "Test", "elements": [
+                                { "amount": 1, "material": { "id": "6527710e-2434-5347-9bef-2205e0aa4f66", "country": "FR" }, "transforms": [] }
+                            ] } } ] """
+
+                itemsWithExistingTransform =
+                    decodeJson (Decode.list Item.decode) <|
+                        """ [ { "quantity": 1, "custom": { "name": "Test", "elements": [
+                                { "amount": 1, "material": { "id": "6527710e-2434-5347-9bef-2205e0aa4f66", "country": "FR" }, "transforms": [
+                                    { "id": "111539de-deea-588a-9581-6f6ceaa2dfa9", "country": "DE" }
+                                ] }
+                            ] } } ] """
+              in
+              describe "addOrSetProcess transform default country"
+                [ test "should default a new transform country to the element material country" <|
+                    \() ->
+                        let
+                            testComponent =
+                                TestUtils.orCrash "testComponent" fixtures.chairBack
+
+                            targetItem =
+                                ( testComponent, 0 )
+
+                            transform =
+                                TestUtils.orCrash "transform" fixtures.injectionMoulding
+                        in
+                        itemsWithMaterialCountry
+                            |> Result.andThen (Item.addOrSetProcess requirements.db Category.Transform targetItem (Just 0) transform)
+                            |> Result.map (elementTransformCountryAt 0 0 0)
+                            |> TestUtils.expectOk (Expect.equal (Just CountryCode.france))
+                , test "should default a new transform country to the last transform country" <|
+                    \() ->
+                        let
+                            testComponent =
+                                TestUtils.orCrash "testComponent" fixtures.chairBack
+
+                            targetItem =
+                                ( testComponent, 0 )
+
+                            transform =
+                                TestUtils.orCrash "transform" fixtures.sawing
+                        in
+                        itemsWithExistingTransform
+                            |> Result.andThen (Item.addOrSetProcess requirements.db Category.Transform targetItem (Just 0) transform)
+                            |> Result.map (elementTransformCountryAt 0 0 1)
+                            |> TestUtils.expectOk (Expect.equal (Just (CountryCode.fromString "DE")))
+                ]
             , describe "addItem"
                 [ test "should allow adding the same component twice" <|
                     \() ->
