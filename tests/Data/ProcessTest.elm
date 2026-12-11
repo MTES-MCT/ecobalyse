@@ -15,23 +15,24 @@ import TestUtils exposing (db)
 suite : Test
 suite =
     describe "Data.Process"
-        [ TestUtils.suiteFromResult2 "impactsPerUnit"
-            -- setup
-            (db.processes |> List.head |> Result.fromMaybe "Empty processes db")
-            (Country.findByCode CountryCode.france db.countries)
-            -- test
-            (\process france ->
-                [ test "should compute impacts per unit" <|
-                    \() ->
-                        { process
-                            | elec = Energy.kilowattHours 1
-                            , heat = Energy.megajoules 1
-                            , impacts = ImpactSet.empty |> ImpactSet.update db.definitions Definition.Ecs (Impact.fromFloat 1)
-                        }
-                            |> Process.impactsPerUnit france
-                            |> ImpactSet.getImpact Definition.Ecs
-                            |> Impact.toFloat
-                            |> Expect.greaterThan 0
-                ]
-            )
+        [ describe "impactsPerUnit"
+            [ test "should compute impacts per unit" <|
+                \() ->
+                    let
+                        process =
+                            db.processes |> List.head |> Result.fromMaybe "Empty processes db" |> TestUtils.orCrash "process"
+
+                        france =
+                            Country.findByCode CountryCode.france db.countries |> TestUtils.orCrash "france"
+                    in
+                    { process
+                        | elec = Energy.kilowattHours 1
+                        , heat = Energy.megajoules 1
+                        , impacts = ImpactSet.empty |> ImpactSet.update db.definitions Definition.Ecs (Impact.fromFloat 1)
+                    }
+                        |> Process.impactsPerUnit france
+                        |> ImpactSet.getImpact Definition.Ecs
+                        |> Impact.toFloat
+                        |> Expect.greaterThan 0
+            ]
         ]
