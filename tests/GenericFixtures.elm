@@ -9,6 +9,7 @@ import Data.Generic.Component as Component exposing (Component)
 import Data.Generic.Item as Item exposing (Item)
 import Data.Process as Process exposing (Process)
 import Json.Decode as Decode
+import List.Extra as LE
 import TestUtils exposing (decodeJson)
 
 
@@ -40,13 +41,12 @@ chair () =
 findComponentById : Db -> String -> Result String Component
 findComponentById db rawId =
     db.components
-        |> List.filter
+        |> LE.find
             (\component ->
                 component.id
                     |> Maybe.map Component.idToString
                     |> (==) (Just rawId)
             )
-        |> List.head
         |> Result.fromMaybe ("Composant introuvable id=" ++ rawId)
 
 
