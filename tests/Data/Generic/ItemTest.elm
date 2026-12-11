@@ -167,18 +167,20 @@ suite =
                                 |> TestUtils.expectOk (Expect.equal (Just (CountryCode.fromString "DE")))
                     ]
                 )
-            , suiteFromResult "addItem"
-                fixtures.chairBack
-                (\testComponent ->
-                    [ test "should allow adding the same component twice" <|
-                        \() ->
-                            []
-                                |> Item.addItem testComponent.id
-                                |> Item.addItem testComponent.id
-                                |> List.length
-                                |> Expect.equal 2
-                    ]
-                )
+            , describe "addItem"
+                [ test "should allow adding the same component twice" <|
+                    \() ->
+                        let
+                            testComponent =
+                                fixtures.chairBack
+                                    |> TestUtils.orCrash "testComponent"
+                        in
+                        []
+                            |> Item.addItem testComponent.id
+                            |> Item.addItem testComponent.id
+                            |> List.length
+                            |> Expect.equal 2
+                ]
             , describe "Unit mass handling" <|
                 unitMassTestSuite requirements fixtures
             , describe "decode"
@@ -322,40 +324,49 @@ suite =
                                     ]
                                 )
                 ]
-            , suiteFromResult "toComponent"
-                ("""{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
-                              "quantity": 1,
-                              "custom": {
-                                "name": "custom name",
-                                "elements": [
-                                  {
-                                    "amount": 0.00044,
-                                    "material": "17431e06-2973-516e-b043-be9ad405e4fb"
-                                  }
-                                ]
-                              }
-                            }"""
-                    |> decodeJson Item.decode
-                    |> Result.andThen
-                        (\item ->
-                            item
-                                |> Item.toComponent db
-                                |> Result.map (\component -> ( item.custom, component ))
-                        )
-                )
-                (\( maybeCustom, component ) ->
-                    [ test "should merge custom item elements into a final component" <|
-                        \() ->
-                            Expect.equal component.elements
-                                (maybeCustom
-                                    |> Maybe.map .elements
-                                    |> Maybe.withDefault []
-                                )
-                    , test "should merge custom item name into a final component" <|
-                        \() ->
-                            Expect.equal component.name "custom name"
-                    ]
-                )
+            , let
+                data () =
+                    """{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
+                                                     "quantity": 1,
+                                                     "custom": {
+                                                       "name": "custom name",
+                                                       "elements": [
+                                                         {
+                                                           "amount": 0.00044,
+                                                           "material": "17431e06-2973-516e-b043-be9ad405e4fb"
+                                                         }
+                                                       ]
+                                                     }
+                                                   }"""
+                        |> decodeJson Item.decode
+                        |> Result.andThen
+                            (\item ->
+                                item
+                                    |> Item.toComponent db
+                                    |> Result.map (\component -> ( item.custom, component ))
+                            )
+                        |> TestUtils.orCrash "data"
+              in
+              describe "toComponent"
+                [ test "should merge custom item elements into a final component" <|
+                    \() ->
+                        let
+                            ( maybeCustom, component ) =
+                                data ()
+                        in
+                        Expect.equal component.elements
+                            (maybeCustom
+                                |> Maybe.map .elements
+                                |> Maybe.withDefault []
+                            )
+                , test "should merge custom item name into a final component" <|
+                    \() ->
+                        let
+                            ( _, component ) =
+                                data ()
+                        in
+                        Expect.equal component.name "custom name"
+                ]
             , test "toString with an existing component" <|
                 \() ->
                     """ { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
