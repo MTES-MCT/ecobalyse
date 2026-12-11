@@ -814,15 +814,8 @@ suite =
                                   }"""
                         )
                             |> combineMapBoth_ (toComputedResults >> Result.map GTU.extractEcsImpact)
-                            |> (\result ->
-                                    case result of
-                                        Ok ( a, b ) ->
-                                            expectFloatMostlyEqual b (a * 2)
-
-                                        Err err ->
-                                            Expect.fail err
-                               )
-                 , test "should equal extractMass when quantity is 1" <|
+                            |> TestUtils.expectOk (\( a, b ) -> expectFloatMostlyEqual b (a * 2))
+                , test "should equal extractMass when quantity is 1" <|
                     \() ->
                         """{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1}"""
                             |> toComputedResults
