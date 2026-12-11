@@ -20,7 +20,6 @@ import TestUtils
     exposing
         ( db
         , decodeJson
-        , suiteFromResult
         )
 
 
@@ -89,63 +88,63 @@ suite =
                                             |> Expect.greaterThan withDefaultOrigin
                                     )
                     ]
-                , suiteFromResult "explicit countries and missing defaults"
-                    (Ok
-                        (\tomato cooking ->
-                            """
-                                    {
-                                      "elements": [
-                                        { "amount": 1, "material": "{{tomatoId}}", "transforms": ["{{cookingId}}"] },
-                                        {
-                                          "amount": 1,
-                                          "material": { "country": "CN", "id": "{{tomatoId}}" },
-                                          "transforms": [{ "country": "DE", "id": "{{cookingId}}" }]
-                                        },
-                                        { "amount": 1, "material": "{{cookingId}}", "transforms": ["{{unknownId}}"] }
-                                      ],
-                                      "name": "fixture",
-                                      "scopes": ["food2"]
-                                    }
-                                    """
-                                |> String.replace "{{tomatoId}}" (Process.idToString tomato.id)
-                                |> String.replace "{{cookingId}}" (Process.idToString cooking.id)
-                                |> String.replace "{{unknownId}}" GTU.nonExistentUuid
-                        )
-                        |> RE.andMap (GTU.findProcessByLabel requirements "Tomate FR")
-                        |> RE.andMap (GTU.findProcessByLabel requirements "Cuisson des fruits et légumes frais")
-                        |> Result.andThen (decodeJson Component.decode)
-                    )
-                    (\fixture ->
-                        let
-                            countryAt elementIndex selector =
-                                fixture
-                                    |> Component.applyDefaultOrigins requirements.db.processes
-                                    |> .elements
-                                    |> LE.getAt elementIndex
-                                    |> Maybe.andThen selector
-                        in
-                        [ test "should copy a default origin onto an unset material" <|
-                            \() ->
-                                countryAt 0 (.material >> .country)
-                                    |> Expect.equal (Just CountryCode.france)
-                        , test "should keep an explicit material country" <|
-                            \() ->
-                                countryAt 1 (.material >> .country)
-                                    |> Expect.equal (Just (CountryCode.fromString "CN"))
-                        , test "should keep an explicit transform country" <|
-                            \() ->
-                                countryAt 1 (.transforms >> List.head >> Maybe.andThen .country)
-                                    |> Expect.equal (Just (CountryCode.fromString "DE"))
-                        , test "should leave a process with no default origin unset" <|
-                            \() ->
-                                countryAt 0 (.transforms >> List.head >> Maybe.map .country)
-                                    |> Expect.equal (Just Nothing)
-                        , test "should leave an unknown process id unset" <|
-                            \() ->
-                                countryAt 2 (.transforms >> List.head >> Maybe.map .country)
-                                    |> Expect.equal (Just Nothing)
-                        ]
-                    )
+                , let
+                    fixture () =
+                        Ok
+                            (\tomato cooking ->
+                                """
+                                            {
+                                              "elements": [
+                                                { "amount": 1, "material": "{{tomatoId}}", "transforms": ["{{cookingId}}"] },
+                                                {
+                                                  "amount": 1,
+                                                  "material": { "country": "CN", "id": "{{tomatoId}}" },
+                                                  "transforms": [{ "country": "DE", "id": "{{cookingId}}" }]
+                                                },
+                                                { "amount": 1, "material": "{{cookingId}}", "transforms": ["{{unknownId}}"] }
+                                              ],
+                                              "name": "fixture",
+                                              "scopes": ["food2"]
+                                            }
+                                            """
+                                    |> String.replace "{{tomatoId}}" (Process.idToString tomato.id)
+                                    |> String.replace "{{cookingId}}" (Process.idToString cooking.id)
+                                    |> String.replace "{{unknownId}}" GTU.nonExistentUuid
+                            )
+                            |> RE.andMap (GTU.findProcessByLabel requirements "Tomate FR")
+                            |> RE.andMap (GTU.findProcessByLabel requirements "Cuisson des fruits et légumes frais")
+                            |> Result.andThen (decodeJson Component.decode)
+                            |> TestUtils.orCrash "fixture"
+
+                    countryAt elementIndex selector =
+                        fixture ()
+                            |> Component.applyDefaultOrigins requirements.db.processes
+                            |> .elements
+                            |> LE.getAt elementIndex
+                            |> Maybe.andThen selector
+                  in
+                  describe "explicit countries and missing defaults"
+                    [ test "should copy a default origin onto an unset material" <|
+                        \() ->
+                            countryAt 0 (.material >> .country)
+                                |> Expect.equal (Just CountryCode.france)
+                    , test "should keep an explicit material country" <|
+                        \() ->
+                            countryAt 1 (.material >> .country)
+                                |> Expect.equal (Just (CountryCode.fromString "CN"))
+                    , test "should keep an explicit transform country" <|
+                        \() ->
+                            countryAt 1 (.transforms >> List.head >> Maybe.andThen .country)
+                                |> Expect.equal (Just (CountryCode.fromString "DE"))
+                    , test "should leave a process with no default origin unset" <|
+                        \() ->
+                            countryAt 0 (.transforms >> List.head >> Maybe.map .country)
+                                |> Expect.equal (Just Nothing)
+                    , test "should leave an unknown process id unset" <|
+                        \() ->
+                            countryAt 2 (.transforms >> List.head >> Maybe.map .country)
+                                |> Expect.equal (Just Nothing)
+                    ]
                 ]
             , describe "elementMassShare"
                 [ test "should be 50% when element mass is half of unit mass" <|
