@@ -468,32 +468,33 @@ suite =
                         |> decodeJsonThen Item.decode (Item.toString db)
                         |> TestUtils.expectOk
                             (Expect.equal "1 Custom new component [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]")
-            , suiteFromResult2 "removeElement"
-                -- setup
-                fixtures.sofaFabric
-                fixtures.steel
-                -- tests
-                (\testComponent material ->
-                    [ test "should remove an item element" <|
-                        \() ->
-                            """[ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
-                                |> decodeJsonThen (Decode.list Item.decode)
-                                    (Item.addElement ( testComponent, 0 ) material
-                                        >> Result.map (Item.removeElement ( ( testComponent, 0 ), 1 ))
-                                    )
-                                |> Result.map
-                                    (\items ->
-                                        items
-                                            -- get the first component item
-                                            |> LE.getAt 0
-                                            -- access its custom property
-                                            |> Maybe.andThen .custom
-                                            -- get custom elements length
-                                            |> Maybe.map (.elements >> List.length)
-                                    )
-                                |> TestUtils.expectOk (Expect.equal (Just 2))
-                    ]
-                )
+            , describe "removeElement"
+                [ test "should remove an item element" <|
+                    \() ->
+                        let
+                            testComponent =
+                                fixtures.sofaFabric |> TestUtils.orCrash "testComponent"
+
+                            material =
+                                fixtures.steel |> TestUtils.orCrash "material"
+                        in
+                        """[ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
+                            |> decodeJsonThen (Decode.list Item.decode)
+                                (Item.addElement ( testComponent, 0 ) material
+                                    >> Result.map (Item.removeElement ( ( testComponent, 0 ), 1 ))
+                                )
+                            |> Result.map
+                                (\items ->
+                                    items
+                                        -- get the first component item
+                                        |> LE.getAt 0
+                                        -- access its custom property
+                                        |> Maybe.andThen .custom
+                                        -- get custom elements length
+                                        |> Maybe.map (.elements >> List.length)
+                                )
+                            |> TestUtils.expectOk (Expect.equal (Just 2))
+                ]
             , suiteFromResult2 "removeElementTransform"
                 fixtures.chairBack
                 fixtures.injectionMoulding
