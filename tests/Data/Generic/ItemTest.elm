@@ -30,7 +30,6 @@ import TestUtils
         , expectFloatMostlyEqual
         , expectOk
         , expectResultErrorContains
-        , suiteFromResult
         , suiteFromResult2
         , suiteFromResult3
         )
@@ -510,41 +509,44 @@ suite =
                                 |> expectResultErrorContains "Seuls les procédés de catégorie `material` sont mobilisables comme matière"
                     ]
                 )
-            , suiteFromResult "updateItemCustomName"
-                -- setup
-                fixtures.sofaFabric
-                -- tests
-                (\testComponent ->
-                    [ test "should set a custom name to a component item" <|
-                        \() ->
-                            """ [ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
-                                |> decodeJsonThen (Decode.list Item.decode)
-                                    (Item.updateItemCustomName ( testComponent, 0 ) "My custom component" >> Ok)
-                                |> Result.map
-                                    (\items ->
-                                        items
-                                            |> LE.getAt 0
-                                            |> Maybe.andThen .custom
-                                            |> Maybe.andThen .name
-                                    )
-                                |> TestUtils.expectOk (Expect.equal (Just "My custom component"))
-                    , test "should trim a custom item name when serializing it" <|
-                        \() ->
-                            """ [ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
-                                |> decodeJsonThen (Decode.list Item.decode)
-                                    (Item.updateItemCustomName ( testComponent, 0 ) " My custom component " >> Ok)
-                                |> Result.map (Encode.list Item.encode >> Encode.encode 0)
-                                |> Result.andThen (decodeJson (Decode.list Item.decode))
-                                |> Result.map
-                                    (\items ->
-                                        items
-                                            |> LE.getAt 0
-                                            |> Maybe.andThen .custom
-                                            |> Maybe.andThen .name
-                                    )
-                                |> TestUtils.expectOk (Expect.equal (Just "My custom component"))
-                    ]
-                )
+            , describe "updateItemCustomName"
+                [ test "should set a custom name to a component item" <|
+                    \() ->
+                        let
+                            testComponent =
+                                TestUtils.orCrash "sofaFabric" fixtures.sofaFabric
+                        in
+                        """ [ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
+                            |> decodeJsonThen (Decode.list Item.decode)
+                                (Item.updateItemCustomName ( testComponent, 0 ) "My custom component" >> Ok)
+                            |> Result.map
+                                (\items ->
+                                    items
+                                        |> LE.getAt 0
+                                        |> Maybe.andThen .custom
+                                        |> Maybe.andThen .name
+                                )
+                            |> TestUtils.expectOk (Expect.equal (Just "My custom component"))
+                , test "should trim a custom item name when serializing it" <|
+                    \() ->
+                        let
+                            testComponent =
+                                TestUtils.orCrash "sofaFabric" fixtures.sofaFabric
+                        in
+                        """ [ { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 } ]"""
+                            |> decodeJsonThen (Decode.list Item.decode)
+                                (Item.updateItemCustomName ( testComponent, 0 ) " My custom component " >> Ok)
+                            |> Result.map (Encode.list Item.encode >> Encode.encode 0)
+                            |> Result.andThen (decodeJson (Decode.list Item.decode))
+                            |> Result.map
+                                (\items ->
+                                    items
+                                        |> LE.getAt 0
+                                        |> Maybe.andThen .custom
+                                        |> Maybe.andThen .name
+                                )
+                            |> TestUtils.expectOk (Expect.equal (Just "My custom component"))
+                ]
             , describe "validate"
                 [ test "should reject a non-positive quantity" <|
                     \() ->
