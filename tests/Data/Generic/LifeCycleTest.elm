@@ -608,54 +608,53 @@ suite =
                     ]
                 ]
             , describe "computeElementResults"
-                [ suiteFromResult "basic tests"
-                    -- setup
-                    (GTU.findProcessByLabel requirements "Production de fibres de coton"
-                        |> Result.andThen
-                            (\cotton ->
-                                LifeCycle.computeElementResults requirements
-                                    defaultTransportOptions
-                                    { amount = Amount.fromFloat 1
-                                    , material = { country = Nothing, id = cotton.id }
+                [ let
+                    elementResults () =
+                        GTU.findProcessByLabel requirements "Production de fibres de coton"
+                            |> Result.andThen
+                                (\cotton ->
+                                    LifeCycle.computeElementResults requirements
+                                        defaultTransportOptions
+                                        { amount = Amount.fromFloat 1
+                                        , material = { country = Nothing, id = cotton.id }
 
-                                    -- Note: weaving waste: 0.06253, fading: 0
-                                    , transforms =
-                                        [ Component.nonLocalizedProcess weaving.id
-                                        , Component.nonLocalizedProcess fading.id
-                                        ]
-                                    }
-                            )
-                    )
-                    -- tests
-                    (\elementResults ->
-                        [ test "should compute element impacts" <|
-                            \() ->
-                                elementResults
-                                    |> GTU.extractEcsImpact
-                                    |> Expect.within (Expect.Absolute 1) 2391
-                        , test "should compute element mass" <|
-                            \() ->
-                                elementResults
-                                    |> Results.extractMass
-                                    |> Mass.inKilograms
-                                    |> Expect.within (Expect.Absolute 0.000001) 1
-                        ]
-                    )
-                , describe "unit preservation"
-                    (let
-                        results () =
-                            Result.map2
-                                (\materialInCubicMeters transformInCubicMeters ->
-                                    { amount = Amount.fromFloat 1
-                                    , material = { country = Nothing, id = materialInCubicMeters.id }
-                                    , transforms = [ Component.nonLocalizedProcess transformInCubicMeters.id ]
-                                    }
+                                        -- Note: weaving waste: 0.06253, fading: 0
+                                        , transforms =
+                                            [ Component.nonLocalizedProcess weaving.id
+                                            , Component.nonLocalizedProcess fading.id
+                                            ]
+                                        }
                                 )
-                                fixtures.wood
-                                fixtures.sawing
-                                |> Result.andThen (LifeCycle.computeElementResults requirements defaultTransportOptions)
-                     in
-                     [ test "should compute impacts according on material unit" <|
+                            |> TestUtils.orCrash "elementResults"
+                  in
+                  describe "basic tests"
+                    [ test "should compute element impacts" <|
+                        \() ->
+                            elementResults ()
+                                |> GTU.extractEcsImpact
+                                |> Expect.within (Expect.Absolute 1) 2391
+                    , test "should compute element mass" <|
+                        \() ->
+                            elementResults ()
+                                |> Results.extractMass
+                                |> Mass.inKilograms
+                                |> Expect.within (Expect.Absolute 0.000001) 1
+                    ]
+                , let
+                    results () =
+                        Result.map2
+                            (\materialInCubicMeters transformInCubicMeters ->
+                                { amount = Amount.fromFloat 1
+                                , material = { country = Nothing, id = materialInCubicMeters.id }
+                                , transforms = [ Component.nonLocalizedProcess transformInCubicMeters.id ]
+                                }
+                            )
+                            fixtures.wood
+                            fixtures.sawing
+                            |> Result.andThen (LifeCycle.computeElementResults requirements defaultTransportOptions)
+                  in
+                  describe "unit preservation"
+                    [ test "should compute impacts according on material unit" <|
                         \() ->
                             results ()
                                 |> Result.map GTU.extractEcsImpact
