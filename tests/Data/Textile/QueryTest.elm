@@ -9,7 +9,7 @@ import Data.Textile.Query as Query exposing (Query)
 import Data.Textile.Stage.Label as Label
 import Expect
 import Test exposing (..)
-import TestUtils exposing (db, jupeCotonAsie, suiteFromResult2)
+import TestUtils exposing (db, jupeCotonAsie)
 
 
 sampleQuery : () -> Query
@@ -120,27 +120,30 @@ suite =
                             |> Query.validateMaterials
                             |> Expect.err
                 ]
-            , suiteFromResult2 "should validate a complete sum of materials"
-                (Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
-                (Material.idFromString "73ef624d-250e-4a9a-af5d-43505b21b527")
-                (\cottonId syntheticId ->
-                    [ test "validates complete sum of materials" <|
-                        \() ->
-                            [ { id = cottonId
-                              , share = Split.half
-                              , spinning = Nothing
-                              , country = Nothing
-                              }
-                            , { id = syntheticId
-                              , share = Split.half
-                              , spinning = Nothing
-                              , country = Nothing
-                              }
-                            ]
-                                |> Query.validateMaterials
-                                |> Expect.ok
-                    ]
-                )
+            , describe "should validate a complete sum of materials"
+                [ test "validates complete sum of materials" <|
+                    \() ->
+                        let
+                            cottonId =
+                                Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84" |> TestUtils.orCrash "cottonId"
+
+                            syntheticId =
+                                Material.idFromString "73ef624d-250e-4a9a-af5d-43505b21b527" |> TestUtils.orCrash "syntheticId"
+                        in
+                        [ { id = cottonId
+                          , share = Split.half
+                          , spinning = Nothing
+                          , country = Nothing
+                          }
+                        , { id = syntheticId
+                          , share = Split.half
+                          , spinning = Nothing
+                          , country = Nothing
+                          }
+                        ]
+                            |> Query.validateMaterials
+                            |> Expect.ok
+                ]
             , -- Testing for float number rounding precision errors https://en.wikipedia.org/wiki/Round-off_error
               describe "should validate a complete sum of materials with rounding error"
                 [ test "validates complete sum of materials with rounding error" <|

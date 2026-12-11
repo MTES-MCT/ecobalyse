@@ -14,7 +14,6 @@ module TestUtils exposing
     , expectStringContains
     , jupeCotonAsie
     , orCrash
-    , suiteFromResult2
     , tShirtCotonFrance
     )
 
@@ -37,7 +36,6 @@ import Mass
 import Server.Request exposing (Request)
 import Static.TestDb as TestDb
 import Static.TestJson as TestJson
-import Test exposing (..)
 
 
 componentConfig : Db -> Config
@@ -83,25 +81,6 @@ expectStringContains expected actual =
 
     else
         Expect.fail <| "Expected string to contain " ++ expected ++ ", but got " ++ actual
-
-
-suiteFromResult : String -> Result String a -> (a -> List Test) -> Test
-suiteFromResult testName res fn =
-    describe testName <|
-        case res of
-            Ok val ->
-                fn val
-
-            Err err ->
-                [ test (testName ++ " setup result failure") <|
-                    \() ->
-                        Expect.fail err
-                ]
-
-
-suiteFromResult2 : String -> Result String a -> Result String b -> (a -> b -> List Test) -> Test
-suiteFromResult2 testName res1 res2 fn =
-    suiteFromResult testName (Result.map2 fn res1 res2) identity
 
 
 db : Db
