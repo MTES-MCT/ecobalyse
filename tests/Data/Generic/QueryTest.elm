@@ -15,7 +15,7 @@ import GenericFixtures
 import GenericTestUtils as GTU
 import Json.Encode as Encode
 import Test exposing (..)
-import TestUtils exposing (db, decodeJson, decodeJsonThen, expectResultErrorContains, expectStringContains, suiteFromResult, suiteFromResult3)
+import TestUtils exposing (db, decodeJson, decodeJsonThen, expectResultErrorContains, expectStringContains, suiteFromResult3)
 
 
 suite : Test
@@ -44,8 +44,9 @@ suite =
                                     |> Result.map (Expect.equal product.label)
                             )
                         |> TestUtils.expectOk identity
-            , suiteFromResult "toString with items, assembly, packaging, distribution and consumption"
-                (""" { "components": [
+            , let
+                description () =
+                    """ { "components": [
                                  { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
                                    "quantity": 1,
                                    "custom": {
@@ -74,31 +75,31 @@ suite =
                                  { "amount": 1, "processId": "931c9bb0-619a-5f75-b41b-ab8061e2ad92" }
                                ]
                              }"""
-                    |> decodeJsonThen (Query.decode db.processes) (Query.toString db)
-                )
-                (\description ->
-                    [ test "should have the expected items description" <|
-                        \() ->
-                            description
-                                |> expectStringContains "1 Pied 70 cm (plein bois) [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]"
-                    , test "should have the expected assembly description" <|
-                        \() ->
-                            description
-                                |> expectStringContains "Assemblage (France)\u{00A0}: Fake assembly process"
-                    , test "should have the expected packaging description" <|
-                        \() ->
-                            description
-                                |> expectStringContains "Emballage\u{00A0}: 2Item(s) Sachet en plastique (PP) pour chips - 150g - Proxy"
-                    , test "should have the expected distribution description" <|
-                        \() ->
-                            description
-                                |> expectStringContains "Distribution\u{00A0}: Vente au détail\u{202F}: produit sec"
-                    , test "should have the expected consumption description" <|
-                        \() ->
-                            description
-                                |> expectStringContains "Consommation\u{00A0}: 1kWh Electricité basse tension, France"
-                    ]
-                )
+                        |> decodeJsonThen (Query.decode db.processes) (Query.toString db)
+                        |> TestUtils.orCrash "description"
+              in
+              describe "toString with items, assembly, packaging, distribution and consumption"
+                [ test "should have the expected items description" <|
+                    \() ->
+                        description ()
+                            |> expectStringContains "1 Pied 70 cm (plein bois) [ 4,40e-4m3 Bois d'oeuvre (Feuillus / Hêtre) | 8,80e-4kg Plastique granulé (PP) ]"
+                , test "should have the expected assembly description" <|
+                    \() ->
+                        description ()
+                            |> expectStringContains "Assemblage (France)\u{00A0}: Fake assembly process"
+                , test "should have the expected packaging description" <|
+                    \() ->
+                        description ()
+                            |> expectStringContains "Emballage\u{00A0}: 2Item(s) Sachet en plastique (PP) pour chips - 150g - Proxy"
+                , test "should have the expected distribution description" <|
+                    \() ->
+                        description ()
+                            |> expectStringContains "Distribution\u{00A0}: Vente au détail\u{202F}: produit sec"
+                , test "should have the expected consumption description" <|
+                    \() ->
+                        description ()
+                            |> expectStringContains "Consommation\u{00A0}: 1kWh Electricité basse tension, France"
+                ]
             , let
                 query =
                     { empty
