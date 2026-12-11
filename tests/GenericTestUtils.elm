@@ -5,6 +5,7 @@ module GenericTestUtils exposing
     , findProcessByUuidString
     , findProductCategoryByLabel
     , getEcsImpact
+    , nonExistentProcessId
     , nonExistentUuid
     , updateRequirementsProcess
     )
@@ -22,16 +23,12 @@ import List.Extra as LE
 import TestUtils
 
 
-createTestRequirements : Db -> Result String (Requirements Db)
+createTestRequirements : Db -> Requirements Db
 createTestRequirements db =
-    TestUtils.componentConfig db
-        |> Result.map
-            (\config ->
-                { config = config
-                , db = db
-                , sector = Sector.Generic Sector.Object
-                }
-            )
+    { config = TestUtils.componentConfig db
+    , db = db
+    , sector = Sector.Generic Sector.Object
+    }
 
 
 extractEcsImpact : Results -> Float
@@ -71,6 +68,12 @@ getEcsImpact =
 nonExistentUuid : String
 nonExistentUuid =
     "5fad4e70-5736-552d-a686-97e4fb627c37"
+
+
+nonExistentProcessId : () -> Process.Id
+nonExistentProcessId () =
+    Process.idFromString nonExistentUuid
+        |> TestUtils.orCrash "nonExistentProcessId"
 
 
 updateRequirementsProcess : Process -> (Process -> Process) -> Requirements db -> Requirements db

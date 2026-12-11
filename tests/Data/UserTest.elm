@@ -6,119 +6,118 @@ import Expect
 import Json.Decode as Decode
 import Json.Encode as Encode
 import Test exposing (..)
-import TestUtils as TU exposing (it)
+import TestUtils as TU
 
 
 suite : Test
 suite =
     describe "Data.Auth"
         [ describe "decodeUser"
-            [ it "should decode a user"
-                (userJson
-                    |> Decode.decodeString User.decodeUser
-                    |> Result.map .email
-                    |> Expect.equal (Ok "user@tld.org")
-                )
+            [ test "should decode a user" <|
+                \() ->
+                    userJson
+                        |> Decode.decodeString User.decodeUser
+                        |> Result.map .email
+                        |> Expect.equal (Ok "user@tld.org")
             ]
         , describe "encodeUser"
-            [ it "should encode a user"
-                (userJson
-                    |> Decode.decodeString User.decodeUser
-                    |> Result.map (User.encodeUser >> Encode.encode 0)
-                    |> Result.andThen (Decode.decodeString User.decodeUser)
-                    |> Result.map .email
-                    |> Expect.equal (Ok "user@tld.org")
-                )
+            [ test "should encode a user" <|
+                \() ->
+                    userJson
+                        |> Decode.decodeString User.decodeUser
+                        |> Result.map (User.encodeUser >> Encode.encode 0)
+                        |> Result.andThen (Decode.decodeString User.decodeUser)
+                        |> Result.map .email
+                        |> Expect.equal (Ok "user@tld.org")
             ]
         , describe "decodeOrganization"
-            [ it "should decode a business"
-                ("""{"type": "business", "name": "Ecobalyse", "siren": "{siren}"}"""
-                    |> String.replace "{siren}" sampleValidSiren
-                    |> Decode.decodeString User.decodeOrganization
-                    |> Expect.equal (Ok (User.Business "Ecobalyse" (User.sirenFromString sampleValidSiren)))
-                )
-            , it "should fail to decode a business with an invalid siren"
-                ("""{"type": "business", "name": "Ecobalyse", "siren": "invalid"}"""
-                    |> Decode.decodeString User.decodeOrganization
-                    |> Result.mapError Decode.errorToString
-                    |> TU.expectResultErrorContains "exactement 9 chiffres"
-                )
-            , it "should decode an individual"
-                ("""{"type": "individual"}"""
-                    |> Decode.decodeString User.decodeOrganization
-                    |> Expect.equal (Ok User.Individual)
-                )
-            , it
-                "should decode an association"
-                ("""{"type": "association", "name": "Ecobalyse"}"""
-                    |> Decode.decodeString User.decodeOrganization
-                    |> Expect.equal (Ok (User.Association "Ecobalyse"))
-                )
-            , it "should decode an education organization"
-                ("""{"type": "education", "name": "Université Paris VIII"}"""
-                    |> Decode.decodeString User.decodeOrganization
-                    |> Expect.equal (Ok (User.Education "Université Paris VIII"))
-                )
-            , it "should decode an local authority"
-                ("""{"type": "localAuthority", "name": "Région Île-de-France"}"""
-                    |> Decode.decodeString User.decodeOrganization
-                    |> Expect.equal (Ok (User.LocalAuthority "Région Île-de-France"))
-                )
-            , it "should decode a media"
-                ("""{"type": "media", "name": "Le Monde"}"""
-                    |> Decode.decodeString User.decodeOrganization
-                    |> Expect.equal (Ok (User.Media "Le Monde"))
-                )
-            , it "should decode a public organization"
-                ("""{"type": "public", "name": "Ministère de l'Ecologie"}"""
-                    |> Decode.decodeString User.decodeOrganization
-                    |> Expect.equal (Ok (User.Public "Ministère de l'Ecologie"))
-                )
-            , it "should fail on unmatched expectation"
-                ("""{"type": "other"}"""
-                    |> Decode.decodeString User.decodeOrganization
-                    |> Result.mapError Decode.errorToString
-                    |> TU.expectResultErrorContains "Unmatched expected value"
-                )
+            [ test "should decode a business" <|
+                \() ->
+                    """{"type": "business", "name": "Ecobalyse", "siren": "{siren}"}"""
+                        |> String.replace "{siren}" sampleValidSiren
+                        |> Decode.decodeString User.decodeOrganization
+                        |> Expect.equal (Ok (User.Business "Ecobalyse" (User.sirenFromString sampleValidSiren)))
+            , test "should fail to decode a business with an invalid siren" <|
+                \() ->
+                    """{"type": "business", "name": "Ecobalyse", "siren": "invalid"}"""
+                        |> Decode.decodeString User.decodeOrganization
+                        |> Result.mapError Decode.errorToString
+                        |> TU.expectResultErrorContains "exactement 9 chiffres"
+            , test "should decode an individual" <|
+                \() ->
+                    """{"type": "individual"}"""
+                        |> Decode.decodeString User.decodeOrganization
+                        |> Expect.equal (Ok User.Individual)
+            , test "should decode an association" <|
+                \() ->
+                    """{"type": "association", "name": "Ecobalyse"}"""
+                        |> Decode.decodeString User.decodeOrganization
+                        |> Expect.equal (Ok (User.Association "Ecobalyse"))
+            , test "should decode an education organization" <|
+                \() ->
+                    """{"type": "education", "name": "Université Paris VIII"}"""
+                        |> Decode.decodeString User.decodeOrganization
+                        |> Expect.equal (Ok (User.Education "Université Paris VIII"))
+            , test "should decode an local authority" <|
+                \() ->
+                    """{"type": "localAuthority", "name": "Région Île-de-France"}"""
+                        |> Decode.decodeString User.decodeOrganization
+                        |> Expect.equal (Ok (User.LocalAuthority "Région Île-de-France"))
+            , test "should decode a media" <|
+                \() ->
+                    """{"type": "media", "name": "Le Monde"}"""
+                        |> Decode.decodeString User.decodeOrganization
+                        |> Expect.equal (Ok (User.Media "Le Monde"))
+            , test "should decode a public organization" <|
+                \() ->
+                    """{"type": "public", "name": "Ministère de l'Ecologie"}"""
+                        |> Decode.decodeString User.decodeOrganization
+                        |> Expect.equal (Ok (User.Public "Ministère de l'Ecologie"))
+            , test "should fail on unmatched expectation" <|
+                \() ->
+                    """{"type": "other"}"""
+                        |> Decode.decodeString User.decodeOrganization
+                        |> Result.mapError Decode.errorToString
+                        |> TU.expectResultErrorContains "Unmatched expected value"
             ]
         , describe "encodeOrganization"
-            [ it "should encode a business"
-                (User.Business "Ecobalyse" (User.sirenFromString sampleValidSiren)
-                    |> User.encodeOrganization
-                    |> Expect.equal
-                        (Encode.object
-                            [ ( "type", Encode.string "business" )
-                            , ( "name", Encode.string "Ecobalyse" )
-                            , ( "siren", Encode.string sampleValidSiren )
-                            ]
-                        )
-                )
+            [ test "should encode a business" <|
+                \() ->
+                    User.Business "Ecobalyse" (User.sirenFromString sampleValidSiren)
+                        |> User.encodeOrganization
+                        |> Expect.equal
+                            (Encode.object
+                                [ ( "type", Encode.string "business" )
+                                , ( "name", Encode.string "Ecobalyse" )
+                                , ( "siren", Encode.string sampleValidSiren )
+                                ]
+                            )
             ]
         , describe "validateEmail"
-            [ it "should validate a well-formed email"
-                (User.validateEmailForm "user@tld.org"
-                    |> Expect.equal Dict.empty
-                )
-            , it "should invalidate an email with no @ symbol"
-                (User.validateEmailForm "user.tld.org"
-                    |> Expect.equal (Dict.singleton "email" "L'adresse e-mail est invalide")
-                )
-            , it "should invalidate an email with a space"
-                (User.validateEmailForm "user@tld. org"
-                    |> Expect.equal (Dict.singleton "email" "L'adresse e-mail est invalide")
-                )
-            , it "should invalidate an email with spaces"
-                (User.validateEmailForm "  @  .  "
-                    |> Expect.equal (Dict.singleton "email" "L'adresse e-mail est invalide")
-                )
-            , it "should invalidate an email without ext"
-                (User.validateEmailForm "user@tld"
-                    |> Expect.equal (Dict.singleton "email" "L'adresse e-mail est invalide")
-                )
-            , it "should invalidate a totally invalid email"
-                (User.validateEmailForm "invalid-email"
-                    |> Expect.equal (Dict.singleton "email" "L'adresse e-mail est invalide")
-                )
+            [ test "should validate a well-formed email" <|
+                \() ->
+                    User.validateEmailForm "user@tld.org"
+                        |> Expect.equal Dict.empty
+            , test "should invalidate an email with no @ symbol" <|
+                \() ->
+                    User.validateEmailForm "user.tld.org"
+                        |> Expect.equal (Dict.singleton "email" "L'adresse e-mail est invalide")
+            , test "should invalidate an email with a space" <|
+                \() ->
+                    User.validateEmailForm "user@tld. org"
+                        |> Expect.equal (Dict.singleton "email" "L'adresse e-mail est invalide")
+            , test "should invalidate an email with spaces" <|
+                \() ->
+                    User.validateEmailForm "  @  .  "
+                        |> Expect.equal (Dict.singleton "email" "L'adresse e-mail est invalide")
+            , test "should invalidate an email without ext" <|
+                \() ->
+                    User.validateEmailForm "user@tld"
+                        |> Expect.equal (Dict.singleton "email" "L'adresse e-mail est invalide")
+            , test "should invalidate a totally invalid email" <|
+                \() ->
+                    User.validateEmailForm "invalid-email"
+                        |> Expect.equal (Dict.singleton "email" "L'adresse e-mail est invalide")
             ]
         , let
             validForm =
@@ -132,44 +131,44 @@ suite =
                 }
           in
           describe "validateSignupForm"
-            [ it "should validate a well-formed signup form"
-                (User.validateSignupForm validForm
-                    |> Expect.equal Dict.empty
-                )
-            , it "should invalidate a signup form with an invalid email"
-                (User.validateSignupForm { validForm | email = "user.tld.org" }
-                    |> Expect.equal (Dict.singleton "email" "L'adresse e-mail est invalide")
-                )
-            , it "should invalidate a signup form with an empty first name"
-                (User.validateSignupForm { validForm | firstName = "" }
-                    |> Expect.equal (Dict.singleton "firstName" "Le champ est obligatoire")
-                )
-            , it "should invalidate a signup form with an empty last name"
-                (User.validateSignupForm { validForm | lastName = "" }
-                    |> Expect.equal (Dict.singleton "lastName" "Le champ est obligatoire")
-                )
-            , it "should invalidate a signup form with an invalid organization"
-                (User.validateSignupForm { validForm | organization = User.Public "" }
-                    |> Expect.equal (Dict.singleton "organization.name" "Le champ est obligatoire")
-                )
-            , it "should invalidate a signup form with several erroneous field values"
-                (User.validateSignupForm { emptySignupForm | organization = User.Business "" (User.sirenFromString sampleValidSiren) }
-                    |> Expect.equal
-                        (Dict.fromList
-                            [ ( "email", "L'adresse e-mail est invalide" )
-                            , ( "firstName", "Le champ est obligatoire" )
-                            , ( "lastName", "Le champ est obligatoire" )
-                            , ( "organization.name", "Le champ est obligatoire" )
-                            , ( "termsAccepted", "Les CGU doivent être acceptées" )
-                            ]
-                        )
-                )
+            [ test "should validate a well-formed signup form" <|
+                \() ->
+                    User.validateSignupForm validForm
+                        |> Expect.equal Dict.empty
+            , test "should invalidate a signup form with an invalid email" <|
+                \() ->
+                    User.validateSignupForm { validForm | email = "user.tld.org" }
+                        |> Expect.equal (Dict.singleton "email" "L'adresse e-mail est invalide")
+            , test "should invalidate a signup form with an empty first name" <|
+                \() ->
+                    User.validateSignupForm { validForm | firstName = "" }
+                        |> Expect.equal (Dict.singleton "firstName" "Le champ est obligatoire")
+            , test "should invalidate a signup form with an empty last name" <|
+                \() ->
+                    User.validateSignupForm { validForm | lastName = "" }
+                        |> Expect.equal (Dict.singleton "lastName" "Le champ est obligatoire")
+            , test "should invalidate a signup form with an invalid organization" <|
+                \() ->
+                    User.validateSignupForm { validForm | organization = User.Public "" }
+                        |> Expect.equal (Dict.singleton "organization.name" "Le champ est obligatoire")
+            , test "should invalidate a signup form with several erroneous field values" <|
+                \() ->
+                    User.validateSignupForm { emptySignupForm | organization = User.Business "" (User.sirenFromString sampleValidSiren) }
+                        |> Expect.equal
+                            (Dict.fromList
+                                [ ( "email", "L'adresse e-mail est invalide" )
+                                , ( "firstName", "Le champ est obligatoire" )
+                                , ( "lastName", "Le champ est obligatoire" )
+                                , ( "organization.name", "Le champ est obligatoire" )
+                                , ( "termsAccepted", "Les CGU doivent être acceptées" )
+                                ]
+                            )
             ]
         , describe "validateSiren"
-            [ it "should validate a well-formed siren"
-                (User.validateSiren sampleValidSiren
-                    |> Expect.equal (Ok (User.sirenFromString sampleValidSiren))
-                )
+            [ test "should validate a well-formed siren" <|
+                \() ->
+                    User.validateSiren sampleValidSiren
+                        |> Expect.equal (Ok (User.sirenFromString sampleValidSiren))
             , [ ( "732829321", "Le numéro SIREN est invalide" )
               , ( "12345678", "Le numéro SIREN doit contenir exactement 9 chiffres" )
               , ( "1234567890", "Le numéro SIREN doit contenir exactement 9 chiffres" )
@@ -178,9 +177,10 @@ suite =
               ]
                 |> List.map
                     (\( input, expectedError ) ->
-                        User.validateSiren input
-                            |> TU.expectResultErrorContains expectedError
-                            |> it ("should discard " ++ input ++ " with error " ++ expectedError)
+                        test ("should discard " ++ input ++ " with error " ++ expectedError) <|
+                            \() ->
+                                User.validateSiren input
+                                    |> TU.expectResultErrorContains expectedError
                     )
                 |> describe "should handle error messages"
             ]

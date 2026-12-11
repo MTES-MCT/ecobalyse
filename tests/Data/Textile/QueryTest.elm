@@ -9,14 +9,14 @@ import Data.Textile.Query as Query exposing (Query)
 import Data.Textile.Stage.Label as Label
 import Expect
 import Test exposing (..)
-import TestUtils exposing (asTest, jupeCotonAsie, suiteFromResult, suiteFromResult2, suiteFromResult3, suiteWithDb)
+import TestUtils exposing (db, jupeCotonAsie)
 
 
-sampleQuery : Result String Query
-sampleQuery =
-    Result.map2
-        (\polyesterId jupe ->
-            { jupe
+sampleQuery : () -> Query
+sampleQuery () =
+    Result.map
+        (\polyesterId ->
+            { jupeCotonAsie
                 | materials =
                     [ { id = polyesterId
                       , share = Split.full
@@ -27,145 +27,145 @@ sampleQuery =
             }
         )
         (Material.idFromString "9dba0e95-0c35-4f8b-9267-62ddf47d4984")
-        jupeCotonAsie
+        |> TestUtils.orCrash "sampleQuery"
 
 
 suite : Test
 suite =
-    suiteWithDb "Data.Query"
-        (\db ->
-            [ describe "Base64"
-                [ suiteFromResult "Encoding and decoding queries"
-                    sampleQuery
-                    (\query ->
-                        [ query
+    describe "Data.Query"
+        [ describe "Base64"
+            [ describe "Encoding and decoding queries"
+                [ test "encode and decode a query" <|
+                    \() ->
+                        let
+                            query =
+                                sampleQuery ()
+                        in
+                        query
                             |> Inputs.fromQuery db
                             |> Result.map Inputs.toQuery
                             |> Expect.equal (Ok query)
-                            |> asTest "encode and decode a query"
-                        ]
-                    )
-                , suiteFromResult "Base64 encoding and decoding queries"
-                    sampleQuery
-                    (\query ->
-                        [ query
+                ]
+            , describe "Base64 encoding and decoding queries"
+                [ test "base64 encode and decode a query" <|
+                    \() ->
+                        let
+                            query =
+                                sampleQuery ()
+                        in
+                        query
                             |> Query.b64encode
                             |> Query.b64decode
                             |> Expect.equal (Ok query)
-                            |> asTest "base64 encode and decode a query"
-                        ]
-                    )
                 ]
-            , describe "handleUpcycling"
-                [ suiteFromResult "should not touch disabled stages when not upcycled"
-                    jupeCotonAsie
-                    (\query ->
-                        [ { query | upcycled = False }
+            ]
+        , describe "handleUpcycling"
+            [ describe "should not touch disabled stages when not upcycled"
+                [ test "not touch disabled stages when not upcycled" <|
+                    \() ->
+                        { jupeCotonAsie | upcycled = False }
                             |> Query.handleUpcycling
                             |> .disabledStages
                             |> Expect.equal []
-                            |> asTest "not touch disabled stages when not upcycled"
-                        ]
-                    )
-                , suiteFromResult "should not touch making complexity when not upcycled"
-                    jupeCotonAsie
-                    (\query ->
-                        [ { query | upcycled = False }
+                ]
+            , describe "should not touch making complexity when not upcycled"
+                [ test "not touch making complexity when not upcycled" <|
+                    \() ->
+                        let
+                            query =
+                                jupeCotonAsie
+                        in
+                        { query | upcycled = False }
                             |> Query.handleUpcycling
                             |> .makingComplexity
                             |> Expect.equal query.makingComplexity
-                            |> asTest "not touch making complexity when not upcycled"
-                        ]
-                    )
-                , suiteFromResult
-                    "should disable specific stages when upcycled"
-                    jupeCotonAsie
-                    (\query ->
-                        [ { query | upcycled = True }
+                ]
+            , describe "should disable specific stages when upcycled"
+                [ test "disable specific stages when upcycled" <|
+                    \() ->
+                        { jupeCotonAsie | upcycled = True }
                             |> Query.handleUpcycling
                             |> .disabledStages
                             |> Expect.equal Label.upcyclables
-                            |> asTest "disable specific stages when upcycled"
-                        ]
-                    )
-                , suiteFromResult
-                    "should update making complexity to High when upcycled"
-                    jupeCotonAsie
-                    (\query ->
-                        [ { query | upcycled = True }
+                ]
+            , describe "should update making complexity to High when upcycled"
+                [ test "update making complexity to High when upcycled" <|
+                    \() ->
+                        { jupeCotonAsie | upcycled = True }
                             |> Query.handleUpcycling
                             |> .makingComplexity
                             |> Expect.equal (Just MakingComplexity.High)
-                            |> asTest "update making complexity to High when upcycled"
-                        ]
-                    )
-                ]
-            , describe "validateMaterials"
-                [ []
-                    |> Query.validateMaterials
-                    |> Expect.ok
-                    |> asTest "validate the sum of an empty list of materials"
-                , suiteFromResult "should validate the sum of an incomplete list of materials"
-                    (Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
-                    (\id ->
-                        [ [ { id = id
-                            , share = Split.tenth
-                            , spinning = Nothing
-                            , country = Nothing
-                            }
-                          ]
-                            |> Query.validateMaterials
-                            |> Expect.err
-                            |> asTest "validates sum of an incomplete list of materials"
-                        ]
-                    )
-                , suiteFromResult2 "should validate a complete sum of materials"
-                    (Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
-                    (Material.idFromString "73ef624d-250e-4a9a-af5d-43505b21b527")
-                    (\cottonId syntheticId ->
-                        [ [ { id = cottonId
-                            , share = Split.half
-                            , spinning = Nothing
-                            , country = Nothing
-                            }
-                          , { id = syntheticId
-                            , share = Split.half
-                            , spinning = Nothing
-                            , country = Nothing
-                            }
-                          ]
-                            |> Query.validateMaterials
-                            |> Expect.ok
-                            |> asTest "validates complete sum of materials"
-                        ]
-                    )
-                , -- Testing for float number rounding precision errors https://en.wikipedia.org/wiki/Round-off_error
-                  suiteFromResult3 "should validate a complete sum of materials with rounding error"
-                    (Material.idFromString "9dba0e95-0c35-4f8b-9267-62ddf47d4984")
-                    (Material.idFromString "73ef624d-250e-4a9a-af5d-43505b21b527")
-                    (Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
-                    (\polyesterId polypropyleneId cottonId ->
-                        [ [ { id = polyesterId
-                            , share = Split.sixty
-                            , spinning = Nothing
-                            , country = Nothing
-                            }
-                          , { id = polypropyleneId
-                            , share = Split.thirty
-                            , spinning = Nothing
-                            , country = Nothing
-                            }
-                          , { id = cottonId
-                            , share = Split.tenth
-                            , spinning = Nothing
-                            , country = Nothing
-                            }
-                          ]
-                            |> Query.validateMaterials
-                            |> Expect.ok
-                            |> asTest "validates complete sum of materials with rounding error"
-                        ]
-                    )
                 ]
             ]
-        )
+        , describe "validateMaterials"
+            [ test "validate the sum of an empty list of materials" <|
+                \() ->
+                    []
+                        |> Query.validateMaterials
+                        |> Expect.ok
+            , describe "should validate the sum of an incomplete list of materials"
+                [ test "validates sum of an incomplete list of materials" <|
+                    \() ->
+                        let
+                            id =
+                                Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84"
+                                    |> TestUtils.orCrash "id"
+                        in
+                        [ { id = id
+                          , share = Split.tenth
+                          , spinning = Nothing
+                          , country = Nothing
+                          }
+                        ]
+                            |> Query.validateMaterials
+                            |> Expect.err
+                ]
+            , describe "should validate a complete sum of materials"
+                [ test "validates complete sum of materials" <|
+                    \() ->
+                        let
+                            cottonId =
+                                Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84" |> TestUtils.orCrash "cottonId"
+
+                            syntheticId =
+                                Material.idFromString "73ef624d-250e-4a9a-af5d-43505b21b527" |> TestUtils.orCrash "syntheticId"
+                        in
+                        [ { id = cottonId
+                          , share = Split.half
+                          , spinning = Nothing
+                          , country = Nothing
+                          }
+                        , { id = syntheticId
+                          , share = Split.half
+                          , spinning = Nothing
+                          , country = Nothing
+                          }
+                        ]
+                            |> Query.validateMaterials
+                            |> Expect.ok
+                ]
+            , -- Testing for float number rounding precision errors https://en.wikipedia.org/wiki/Round-off_error
+              describe "should validate a complete sum of materials with rounding error"
+                [ test "validates complete sum of materials with rounding error" <|
+                    \() ->
+                        [ { id = Material.idFromString "9dba0e95-0c35-4f8b-9267-62ddf47d4984" |> TestUtils.orCrash "polyesterId"
+                          , share = Split.sixty
+                          , spinning = Nothing
+                          , country = Nothing
+                          }
+                        , { id = Material.idFromString "73ef624d-250e-4a9a-af5d-43505b21b527" |> TestUtils.orCrash "polypropyleneId"
+                          , share = Split.thirty
+                          , spinning = Nothing
+                          , country = Nothing
+                          }
+                        , { id = Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84" |> TestUtils.orCrash "cottonId"
+                          , share = Split.tenth
+                          , spinning = Nothing
+                          , country = Nothing
+                          }
+                        ]
+                            |> Query.validateMaterials
+                            |> Expect.ok
+                ]
+            ]
+        ]
