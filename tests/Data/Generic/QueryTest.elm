@@ -41,10 +41,9 @@ suite =
                             (\product ->
                                 { empty | product = Just product.id }
                                     |> Query.toString db
-                                    |> Result.map (\description -> ( product.label, description ))
+                                    |> Result.map (Expect.equal product.label)
                             )
-                        |> TestUtils.expectOk
-                            (\( label, description ) -> Expect.equal label description)
+                        |> TestUtils.expectOk identity
             , suiteFromResult "toString with items, assembly, packaging, distribution and consumption"
                 (""" { "components": [
                                  { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
