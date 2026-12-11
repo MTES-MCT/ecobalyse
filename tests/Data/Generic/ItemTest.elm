@@ -31,7 +31,6 @@ import TestUtils
         , expectOk
         , expectResultErrorContains
         , suiteFromResult2
-        , suiteFromResult3
         )
 
 
@@ -518,38 +517,45 @@ suite =
                                     )
                     ]
                 )
-            , suiteFromResult3 "setElementMaterial"
-                -- setup
-                fixtures.chairBack
-                fixtures.steel
-                fixtures.injectionMoulding
-                -- tests
-                (\testComponent validTestProcess invalidTestProcess ->
-                    [ test "should set a valid element material" <|
-                        \() ->
-                            chair ()
-                                |> Item.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) validTestProcess
-                                |> TestUtils.expectOk
-                                    (\items ->
-                                        items
-                                            -- get second component item
-                                            |> LE.getAt 1
-                                            -- access its custom property
-                                            |> Maybe.andThen .custom
-                                            -- access the first element
-                                            |> Maybe.andThen (.elements >> LE.getAt 0)
-                                            -- and its material process id
-                                            |> Maybe.map (.material >> .id)
-                                            -- it should be equal to the one we swapped in
-                                            |> Expect.equal (Just validTestProcess.id)
-                                    )
-                    , test "should reject an invalid element material" <|
-                        \() ->
-                            chair ()
-                                |> Item.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) invalidTestProcess
-                                |> expectResultErrorContains "Seuls les procédés de catégorie `material` sont mobilisables comme matière"
-                    ]
-                )
+            , describe "setElementMaterial"
+                [ test "should set a valid element material" <|
+                    \() ->
+                        let
+                            testComponent =
+                                TestUtils.orCrash "testComponent" fixtures.chairBack
+
+                            validTestProcess =
+                                TestUtils.orCrash "validTestProcess" fixtures.steel
+                        in
+                        chair ()
+                            |> Item.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) validTestProcess
+                            |> TestUtils.expectOk
+                                (\items ->
+                                    items
+                                        -- get second component item
+                                        |> LE.getAt 1
+                                        -- access its custom property
+                                        |> Maybe.andThen .custom
+                                        -- access the first element
+                                        |> Maybe.andThen (.elements >> LE.getAt 0)
+                                        -- and its material process id
+                                        |> Maybe.map (.material >> .id)
+                                        -- it should be equal to the one we swapped in
+                                        |> Expect.equal (Just validTestProcess.id)
+                                )
+                , test "should reject an invalid element material" <|
+                    \() ->
+                        let
+                            testComponent =
+                                TestUtils.orCrash "testComponent" fixtures.chairBack
+
+                            invalidTestProcess =
+                                TestUtils.orCrash "invalidTestProcess" fixtures.injectionMoulding
+                        in
+                        chair ()
+                            |> Item.setElementMaterial requirements.db ( ( testComponent, 1 ), 0 ) invalidTestProcess
+                            |> expectResultErrorContains "Seuls les procédés de catégorie `material` sont mobilisables comme matière"
+                ]
             , describe "updateItemCustomName"
                 [ test "should set a custom name to a component item" <|
                     \() ->
