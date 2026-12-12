@@ -424,7 +424,7 @@ Pour rendre des pays accessibles au nouveau secteur, il convient de les étiquet
   },
 ```
 
-> 💡 Si des procédés doivent être scopés `"flowers"`, il sera nécessaire au préalable d'autoriser l'identifiant dans l'enum `Sector` et l'ensemble `GENERIC_SCOPES` du module Python [`data/models/process.py`](../data/models/process.py), ainsi que dans l'enum `scopes` de [`schemas/lci-schema.json`](../schemas/lci-schema.json).
+> 💡 Si des procédés doivent être scopés `"flowers"`, il sera nécessaire au préalable d'autoriser l'identifiant dans l'enum `Sector` et l'ensemble `GENERIC_SCOPES` du module Python [`data/models/process.py`](../data/models/process.py), puis de régénérer [`schemas/lci-schema.json`](../schemas/lci-schema.json) et [`schemas/process-schema.json`](../schemas/process-schema.json) avec `just generate-schemas`.
 
 > 💡 Pour le tri des exemples génériques, on peut également ajouter `"flowers"` au tuple `SCOPES` dans le module Python [`bin/sort_generic_examples.py`](../bin/sort_generic_examples.py).
 

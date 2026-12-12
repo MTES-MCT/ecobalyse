@@ -30,7 +30,7 @@ def cached_search_one(
 def search_lci_activity(activity: LciActivity) -> Activity:
     """The Brightway activity an LCI catalog activity is linked to."""
     return cached_search_one(
-        activity.source, activity.activity_name, location=activity.location
+        activity.source.value, activity.activity_name, location=activity.location
     )
 
 

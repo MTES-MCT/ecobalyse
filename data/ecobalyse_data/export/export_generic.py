@@ -20,8 +20,10 @@ from ecobalyse_data.logging import logger
 from models.lci import LciActivity, LciMetadata, LegacyFoodIngredientMetadata
 from models.process import (
     GENERIC_SCOPES,
+    Complements,
     IngredientMetadata,
     ProcessGeneric,
+    ProcessGenericMetadata,
     Scope,
 )
 
@@ -31,9 +33,11 @@ def _build_variant_metadata(
     activity: LciActivity,
     food_variant: LegacyFoodIngredientMetadata | None,
     es_by_alias: dict,
-) -> dict | None:
+) -> ProcessGenericMetadata | None:
     """Build the metadata block for a variant, omitting cross-domain nulls.
 
+    Only the fields that apply to the variant are set, so that dumping with
+    `exclude_unset=True` leaves the other ones out:
     - Wood variants get `forestManagement` and `complements.forest` only.
     - Textile fiber variants (with an `origin`) get `complements.microfibers`.
     - Food variants get `ingredient` plus ECS keys in `complements`. Vegetal
@@ -42,11 +46,11 @@ def _build_variant_metadata(
     - Entries with no applicable metadata return None.
     """
     metadata: dict = {}
+    complements: dict = {}
 
     forest_management = variant.forest_management
-    complements: dict = {}
     if forest_management is not None:
-        metadata["forestManagement"] = forest_management.value
+        metadata["forest_management"] = forest_management
         complements["forest"] = compute_forest_complement(
             forest_management.value,
             activity.land_occupation,
@@ -57,7 +61,7 @@ def _build_variant_metadata(
         if microfibers is not None:
             complements["microfibers"] = microfibers
 
-        metadata["defaultOrigin"] = infer_default_origin(
+        metadata["default_origin"] = infer_default_origin(
             food_variant.default_origin if food_variant is not None else None,
             activity.categories,
         )
@@ -68,24 +72,21 @@ def _build_variant_metadata(
                 crop_group=food_variant.crop_group,
                 scenario=food_variant.scenario,
                 process_id=activity.id,
-            ).model_dump(by_alias=True)
+            )
 
             ecs = es_by_alias.get(food_variant.alias)
             if ecs:
-                for key in (
-                    "cropDiversity",
-                    "hedges",
-                    "plotSize",
-                    "permanentPasture",
-                ):
-                    complements[key] = ecs.get(key)
+                complements["crop_diversity"] = ecs.get("cropDiversity")
+                complements["hedges"] = ecs.get("hedges")
+                complements["plot_size"] = ecs.get("plotSize")
+                complements["permanent_pasture"] = ecs.get("permanentPasture")
     except ValueError as e:
         raise ValueError(f"entry {variant.alias!r}: {e}") from e
 
     if complements:
-        metadata["complements"] = complements
+        metadata["complements"] = Complements(**complements)
 
-    return metadata or None
+    return ProcessGenericMetadata(**metadata) if metadata else None
 
 
 def compute_processes_generic(
@@ -205,16 +206,18 @@ def compute_processes_generic(
                     land_occupation=land_occupation,
                     location=process.get("location"),
                     mass_per_unit=process.get("massPerUnit"),
-                    metadata=None,
+                    metadata=metadata_out,
                     scopes=[s for s in variant.scopes if s in GENERIC_SCOPES],
                     source=process["source"],
                     unit=process.get("unit"),
                     qty_variation_ratio=process.get("qtyVariationRatio", 1),
                     visible=variant.visible,
                 )
-                entry_dict = entry.model_dump(by_alias=True)
-                entry_dict["metadata"] = metadata_out
-                generic_dicts.append(entry_dict)
+                # Every field of `entry` is set: `exclude_unset` only leaves out
+                # the metadata that don't apply to the variant
+                generic_dicts.append(
+                    entry.model_dump(by_alias=True, exclude_unset=True)
+                )
 
     if missing_metadata > 0:
         logger.error(f"Missing {missing_metadata} metadata, processes were skipped.")
