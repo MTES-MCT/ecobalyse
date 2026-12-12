@@ -359,9 +359,7 @@ update rawMsg ({ state } as model) =
 
                 ( AppMsg App.SwitchVersion, _ ) ->
                     ( model
-                    , Nav.load <|
-                        "/#"
-                            ++ Maybe.withDefault "" model.url.fragment
+                    , Nav.load (Route.toCurrentVersionUrl model.url.fragment)
                     )
 
                 -- Toast notifications
@@ -529,7 +527,7 @@ subscriptions { state } =
 
 
 view : Model -> Document Msg
-view { mobileNavigationOpened, state, tray } =
+view { mobileNavigationOpened, state, tray, url } =
     case state of
         Errored error ->
             { body =
@@ -544,6 +542,7 @@ view { mobileNavigationOpened, state, tray } =
                 frame activePage =
                     Page.frame
                         { activePage = activePage
+                        , currentVersionUrl = Route.toCurrentVersionUrl url.fragment
                         , mobileNavigationOpened = mobileNavigationOpened
                         , session = session
                         , toMsg = AppMsg
