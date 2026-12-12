@@ -78,7 +78,7 @@ getPageBody ({ activePage, sectorMenuOpened } as config) content =
       else
         text ""
     , div (inertWhen sectorMenuOpened)
-        [ commonNotices config.toMsg activePage
+        [ commonNotices activePage
         , termsNotice config
         , if config.mobileNavigationOpened then
             mobileNavigationView config
@@ -128,74 +128,51 @@ termsNotice config =
         text ""
 
 
-commonNotices : (App.Msg -> msg) -> ActivePage -> Html msg
-commonNotices msg activePage =
+commonNotices : ActivePage -> Html msg
+commonNotices activePage =
     case activePage of
-        Food ->
-            Notice.info
-                [ Icon.info
-                , Markdown.simple [] "**Méthodologie stabilisée.** Calculette en cours de développement"
-                ]
-
-        Generic genericPage ->
-            commonNoticesForGeneric genericPage
-
-        TextileSimulator ->
-            Notice.info
-                [ Icon.info
-                , Markdown.simple []
-                    """**Cette version est en cours de développement.** La version réglementaire est la v7.0.0.
-                    """
-
-                -- bypass the regular routing system to perform a full load to the stable version webapp
-                , button
-                    [ type_ "button"
-                    , class "btn btn-link p-0 m-0"
-                    , onClick <| msg <| App.LoadUrl (Env.stableTextileVersionPath ++ "#/textile/simulator")
-                    , class "ms-1"
-                    ]
-                    [ text "Accéder à la version réglementaire" ]
-                ]
+        Generic genericSector ->
+            commonGenericNotices genericSector
 
         _ ->
             text ""
 
 
-commonNoticesForGeneric : GenericSector -> Html msg
-commonNoticesForGeneric genericPage =
-    case genericPage of
+commonGenericNotices : GenericSector -> Html msg
+commonGenericNotices genericSector =
+    case genericSector of
         Sector.Apparel ->
-            Notice.info
-                [ Icon.info
-                , Markdown.simple [] "**Cette version est en cours de développement.** Elle est réservée à des beta-testeurs."
-                ]
+            simulatorNotice
+                """Ce simulateur est en cours de développement et intègre progressivement les retours de la concertation
+                   sur le textile. Pour suivre la concertation, rendez-vous [ici]({url})."""
+                (Env.gitbookUrl ++ "/textile/espace-de-concertation")
 
         Sector.Food2 ->
-            Notice.info
-                [ Icon.info
-                , Markdown.simple [] "**Méthodologie stabilisée. Cette version de la calculette remplacera à terme la version initiale.**"
-                , """Contribuez via notre [forum utilisateur](https://chat.ecobalyse.fr/ecobalyse/channels/02_alimentaire_general).""" |> Markdown.simple []
-                ]
+            simulatorNotice
+                """Méthodologie stabilisée. Pour consulter la documentation complète, rendez-vous [ici]({url})."""
+                (Env.gitbookUrl ++ "/alimentaire/impacts-consideres")
 
         Sector.Furniture ->
-            Notice.info
-                [ Icon.info
-                , Markdown.simple [] "**Cette version est en cours de développement.** Elle est réservée à des beta-testeurs."
-                ]
+            simulatorNotice
+                """Ce simulateur est en cours de développement et intègre progressivement les retours de la concertation
+                   sur l'ameublement. Pour suivre la concertation, rendez-vous [ici]({url})."""
+                (Env.gitbookUrl ++ "/ameublement/espace-de-concertation")
 
         Sector.Object ->
-            Notice.info
-                [ Icon.info
-                , Markdown.simple [] "**Cette version est en cours de développement.**"
-                , """Contribuez via notre [forum utilisateur](https://chat.ecobalyse.fr/ecobalyse/channels/41_ameublement)"""
-                    |> Markdown.simple []
-                ]
+            text ""
 
         Sector.Veli ->
-            Notice.info
-                [ Icon.info
-                , Markdown.simple [] "**Cette version est en cours de développement.** Elle est réservée à des beta-testeurs."
-                ]
+            text ""
+
+
+simulatorNotice : String -> String -> Html msg
+simulatorNotice markdown url =
+    Notice.info
+        [ Icon.info
+        , markdown
+            |> String.replace "{url}" url
+            |> Markdown.simple []
+        ]
 
 
 notificationToAlertLevel : Notification.Level -> Alert.Level
