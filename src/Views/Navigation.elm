@@ -4,10 +4,12 @@ module Views.Navigation exposing
     , MenuLink(..)
     , backdrop
     , desktopSectorMenu
+    , exploreRoute
     , mobileSectorMenu
     , sectorMenuPanel
     )
 
+import Data.Dataset as Dataset
 import Data.Env as Env
 import Data.Sector as Sector exposing (GenericSector)
 import Data.Session as Session
@@ -50,7 +52,6 @@ type alias Config msg =
 
 type Badge
     = Beta
-    | Obsolete
 
 
 type alias Domain msg =
@@ -91,9 +92,6 @@ badgeView maybeBadge =
     case maybeBadge of
         Just Beta ->
             [ span [ class "badge badge-info" ] [ text "Beta" ] ]
-
-        Just Obsolete ->
-            [ span [ class "badge badge-danger" ] [ text "Obsolete" ] ]
 
         Nothing ->
             []
@@ -163,10 +161,6 @@ domains enabledSections =
             { badge = Nothing
             , link = External "Habillement (version stable 7.0.0)" (Env.stableTextileVersionPath ++ "#/textile/simulator")
             }
-        , addWhen enabledSections.textile
-            { badge = Nothing
-            , link = Internal [ text "Habillement" ] Route.TextileSimulatorHome TextileSimulator
-            }
         , addWhen enabledSections.apparel
             { badge = Just Beta
             , link = Internal [ text "Mode et linge de maison" ] (Route.GenericSimulatorHome Sector.Apparel) (Generic Sector.Apparel)
@@ -177,10 +171,6 @@ domains enabledSections =
       , [ addWhen enabledSections.food2
             { badge = Nothing
             , link = Internal [ text "Produits alimentaires" ] (Route.GenericSimulatorHome Sector.Food2) (Generic Sector.Food2)
-            }
-        , addWhen enabledSections.food
-            { badge = Just Obsolete
-            , link = Internal [ text "Produits alimentaires" ] Route.FoodBuilderHome Food
             }
         ]
       )
@@ -231,6 +221,15 @@ entryLink activePage { badge, link } =
         -- The sector menu is not recursive
         SectorMenu ->
             text ""
+
+
+exploreRoute : Session.EnabledSections -> Route.Route
+exploreRoute enabledSections =
+    let
+        sector =
+            Session.defaultExplorerSector enabledSections
+    in
+    Route.Explore sector (Dataset.defaultDatasetFor sector)
 
 
 group : Bool -> ActivePage -> Domain msg -> List (Html msg)
