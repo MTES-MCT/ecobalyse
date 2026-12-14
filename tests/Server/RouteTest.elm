@@ -23,27 +23,23 @@ import Server.Route as Route
 import Test exposing (..)
 import TestUtils
     exposing
-        ( asTest
-        , componentConfig
+        ( componentConfig
         , createServerRequest
-        , suiteFromResult
-        , suiteWithDb
+        , db
         , tShirtCotonFrance
         )
 
 
 suite : Test
 suite =
-    suiteWithDb "Route"
-        (\db ->
-            [ foodEndpoints db
-                |> describe "Food"
-            , genericEndpoints db
-                |> describe "Generic"
-            , textileEndpoints db
-                |> describe "Textile"
-            ]
-        )
+    describe "Route"
+        [ foodEndpoints db
+            |> describe "Food"
+        , genericEndpoints db
+            |> describe "Generic"
+        , textileEndpoints db
+            |> describe "Textile"
+        ]
 
 
 foodEndpoints : Db -> List Test
@@ -54,302 +50,315 @@ foodEndpoints db =
             |> Result.map .query
     of
         Err err ->
-            [ Expect.fail err
-                |> asTest "retrieve Royal Pizza example"
+            [ test "retrieve Royal Pizza example" <| \() -> Expect.fail err
             ]
 
         Ok royalPizza ->
             [ describe "POST endpoints"
-                [ FoodQuery.encode royalPizza
-                    |> testFoodEndpoint db
-                    |> Expect.equal (Just (Route.FoodPostRecipe (Ok royalPizza)))
-                    |> asTest "map the POST /food endpoint"
-                , Encode.null
-                    |> testFoodEndpoint db
-                    |> expectFoodValidationError "decoding" "Expecting an OBJECT with a field named `ingredients`"
-                    |> asTest "fail on invalid query passed"
-                , FoodQuery.encode royalPizza
-                    |> testFoodEndpoint db
-                    |> Expect.equal (Just (Route.FoodPostRecipe (Ok royalPizza)))
-                    |> asTest "map the POST /food endpoint with the body parsed as a valid query"
+                [ test "map the POST /food endpoint" <|
+                    \() ->
+                        FoodQuery.encode royalPizza
+                            |> testFoodEndpoint db
+                            |> Expect.equal (Just (Route.FoodPostRecipe (Ok royalPizza)))
+                , test "fail on invalid query passed" <|
+                    \() ->
+                        Encode.null
+                            |> testFoodEndpoint db
+                            |> expectFoodValidationError "decoding" "Expecting an OBJECT with a field named `ingredients`"
+                , test "map the POST /food endpoint with the body parsed as a valid query" <|
+                    \() ->
+                        FoodQuery.encode royalPizza
+                            |> testFoodEndpoint db
+                            |> Expect.equal (Just (Route.FoodPostRecipe (Ok royalPizza)))
                 ]
             , describe "validation"
-                [ FoodQuery.encode
-                    { royalPizza
-                        | ingredients =
-                            royalPizza.ingredients |> List.map (\i -> { i | mass = Mass.grams -1 })
-                    }
-                    |> testFoodEndpoint db
-                    |> expectFoodValidationError "ingredients" "La masse doit être supérieure à zéro"
-                    |> asTest "validate an ingredient invalid mass"
-                , FoodQuery.encode
-                    { royalPizza
-                        | ingredients =
-                            royalPizza.ingredients |> List.map (\i -> { i | country = Just <| CountryCode.fromString "XX" })
-                    }
-                    |> testFoodEndpoint db
-                    |> expectFoodValidationError "ingredients" "Code pays invalide: XX."
-                    |> asTest "validate an ingredient invalid country code"
-                , FoodQuery.encode
-                    { royalPizza
-                        | ingredients =
-                            royalPizza.ingredients |> List.map (\i -> { i | country = Just <| CountryCode.fromString "BD" })
-                    }
-                    |> testFoodEndpoint db
-                    |> expectFoodValidationError "ingredients" "Le code pays BD n’est pas utilisable dans un contexte Alimentaire."
-                    |> asTest "validate an ingredient incompatible country code"
-                , FoodQuery.encode
-                    { royalPizza
-                        | transform = royalPizza.transform |> Maybe.map (\t -> { t | mass = Mass.grams -1 })
-                    }
-                    |> testFoodEndpoint db
-                    |> expectFoodValidationError "transform" "La masse doit être supérieure à zéro"
-                    |> asTest "validate a transform mass"
-                , FoodQuery.encode
-                    { royalPizza
-                        | packaging = royalPizza.packaging |> List.map (\p -> { p | amount = PackagingAmount -1 })
-                    }
-                    |> testFoodEndpoint db
-                    |> expectFoodValidationError "packaging" "La quantité doit être supérieure à zéro"
-                    |> asTest "validate a packaging mass"
-                , FoodQuery.encode
-                    { royalPizza
-                        | preparation = Preparation.all |> List.map .id
-                    }
-                    |> testFoodEndpoint db
-                    |> expectFoodValidationError "preparation" "La liste 'preparation' doit contenir 2 élément(s) maximum."
-                    |> asTest "validate a preparation list length"
+                [ test "validate an ingredient invalid mass" <|
+                    \() ->
+                        FoodQuery.encode
+                            { royalPizza
+                                | ingredients =
+                                    royalPizza.ingredients |> List.map (\i -> { i | mass = Mass.grams -1 })
+                            }
+                            |> testFoodEndpoint db
+                            |> expectFoodValidationError "ingredients" "La masse doit être supérieure à zéro"
+                , test "validate an ingredient invalid country code" <|
+                    \() ->
+                        FoodQuery.encode
+                            { royalPizza
+                                | ingredients =
+                                    royalPizza.ingredients |> List.map (\i -> { i | country = Just <| CountryCode.fromString "XX" })
+                            }
+                            |> testFoodEndpoint db
+                            |> expectFoodValidationError "ingredients" "Code pays invalide: XX."
+                , test "validate an ingredient incompatible country code" <|
+                    \() ->
+                        FoodQuery.encode
+                            { royalPizza
+                                | ingredients =
+                                    royalPizza.ingredients |> List.map (\i -> { i | country = Just <| CountryCode.fromString "BD" })
+                            }
+                            |> testFoodEndpoint db
+                            |> expectFoodValidationError "ingredients" "Le code pays BD n’est pas utilisable dans un contexte Alimentaire."
+                , test "validate a transform mass" <|
+                    \() ->
+                        FoodQuery.encode
+                            { royalPizza
+                                | transform = royalPizza.transform |> Maybe.map (\t -> { t | mass = Mass.grams -1 })
+                            }
+                            |> testFoodEndpoint db
+                            |> expectFoodValidationError "transform" "La masse doit être supérieure à zéro"
+                , test "validate a packaging mass" <|
+                    \() ->
+                        FoodQuery.encode
+                            { royalPizza
+                                | packaging = royalPizza.packaging |> List.map (\p -> { p | amount = PackagingAmount -1 })
+                            }
+                            |> testFoodEndpoint db
+                            |> expectFoodValidationError "packaging" "La quantité doit être supérieure à zéro"
+                , test "validate a preparation list length" <|
+                    \() ->
+                        FoodQuery.encode
+                            { royalPizza
+                                | preparation = Preparation.all |> List.map .id
+                            }
+                            |> testFoodEndpoint db
+                            |> expectFoodValidationError "preparation" "La liste 'preparation' doit contenir 2 élément(s) maximum."
                 ]
             ]
 
 
 genericEndpoints : Db -> List Test
 genericEndpoints db =
-    [ suiteFromResult "Generic endpoints"
-        (db.generic.examples
-            |> Example.findByName "Boîte en plastique (1,2 kg)"
-            |> Result.map .query
-        )
-        (\query ->
-            [ describe "GET endpoints"
-                [ Encode.null
-                    |> testEndpoint db "GET" "/object/countries"
-                    |> Expect.equal (Just (Route.GenericGetCountryList Sector.Object))
-                    |> asTest "map GET /object/countries"
-                , Encode.null
-                    |> testEndpoint db "GET" "/food2/categories"
-                    |> Expect.equal (Just (Route.GenericGetCategoryList Sector.Food2))
-                    |> asTest "map GET /food2/categories"
-                , Encode.null
-                    |> testEndpoint db "GET" "/veli/catalog"
-                    |> Expect.equal (Just (Route.GenericGetCatalogList Sector.Veli))
-                    |> asTest "map GET /veli/catalog"
-                , Encode.null
-                    |> testEndpoint db "GET" "/object/processes/assembly"
-                    |> Expect.equal (Just (Route.GenericGetAssemblyList Sector.Object))
-                    |> asTest "map GET /object/processes/assembly"
-                , Encode.null
-                    |> testEndpoint db "GET" "/object/processes/transform/pp"
-                    |> Expect.equal (Just (Route.GenericGetTransformList Sector.Object (Ok ProcessCategory.PP)))
-                    |> asTest "map GET /object/processes/transform/{materialType}"
-                , Encode.null
-                    |> testEndpoint db "GET" "/food2/processes/transform/not-a-type"
-                    |> Expect.equal
-                        (Just
-                            (Route.GenericGetTransformList Sector.Food2
-                                (Err "Type de matière non supporté: not-a-type")
+    [ describe "Generic endpoints"
+        [ describe "GET endpoints"
+            [ test "map GET /object/countries" <|
+                \() ->
+                    Encode.null
+                        |> testEndpoint db "GET" "/object/countries"
+                        |> Expect.equal (Just (Route.GenericGetCountryList Sector.Object))
+            , test "map GET /food2/categories" <|
+                \() ->
+                    Encode.null
+                        |> testEndpoint db "GET" "/food2/categories"
+                        |> Expect.equal (Just (Route.GenericGetCategoryList Sector.Food2))
+            , test "map GET /veli/catalog" <|
+                \() ->
+                    Encode.null
+                        |> testEndpoint db "GET" "/veli/catalog"
+                        |> Expect.equal (Just (Route.GenericGetCatalogList Sector.Veli))
+            , test "map GET /object/processes/assembly" <|
+                \() ->
+                    Encode.null
+                        |> testEndpoint db "GET" "/object/processes/assembly"
+                        |> Expect.equal (Just (Route.GenericGetAssemblyList Sector.Object))
+            , test "map GET /object/processes/transform/{materialType}" <|
+                \() ->
+                    Encode.null
+                        |> testEndpoint db "GET" "/object/processes/transform/pp"
+                        |> Expect.equal (Just (Route.GenericGetTransformList Sector.Object (Ok ProcessCategory.PP)))
+            , test "map GET /{sector}/processes/transform with an invalid materialType" <|
+                \() ->
+                    Encode.null
+                        |> testEndpoint db "GET" "/food2/processes/transform/not-a-type"
+                        |> Expect.equal
+                            (Just
+                                (Route.GenericGetTransformList Sector.Food2
+                                    (Err "Type de matière non supporté: not-a-type")
+                                )
                             )
-                        )
-                    |> asTest "map GET /{sector}/processes/transform with an invalid materialType"
-                , Encode.null
-                    |> testEndpoint db "GET" "/object/processes/transform"
-                    |> Expect.equal Nothing
-                    |> asTest "reject GET /object/processes/transform without materialType"
-                ]
-            , describe "POST endpoints"
-                [ Query.encode query
-                    |> testGenericEndpoint db "/object/simulator"
-                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok query)))
-                    |> asTest "map POST /object/simulator"
-                , Encode.object []
-                    |> testGenericEndpoint db "/object/simulator"
-                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Query.empty)))
-                    |> asTest "accept an empty JSON object"
-                , Encode.object [ ( "components", Encode.list Encode.string [] ) ]
-                    |> testGenericEndpoint db "/object/simulator"
-                    |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Query.empty)))
-                    |> asTest "accept an empty components list"
-                , Encode.null
-                    |> testGenericEndpoint db "/object/simulator"
-                    |> expectGenericValidationError "decoding" "Expecting an OBJECT with a field named `components`"
-                    |> asTest "fail on invalid query passed"
-                ]
+            , test "reject GET /object/processes/transform without materialType" <|
+                \() ->
+                    Encode.null
+                        |> testEndpoint db "GET" "/object/processes/transform"
+                        |> Expect.equal Nothing
             ]
-        )
+        , describe "POST endpoints"
+            [ test "map POST /object/simulator" <|
+                \() ->
+                    let
+                        query =
+                            db.generic.examples
+                                |> Example.findByName "Boîte en plastique (1,2 kg)"
+                                |> Result.map .query
+                                |> TestUtils.orCrash "query"
+                    in
+                    Query.encode query
+                        |> testGenericEndpoint db "/object/simulator"
+                        |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok query)))
+            , test "accept an empty JSON object" <|
+                \() ->
+                    Encode.object []
+                        |> testGenericEndpoint db "/object/simulator"
+                        |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Query.empty)))
+            , test "accept an empty components list" <|
+                \() ->
+                    Encode.object [ ( "components", Encode.list Encode.string [] ) ]
+                        |> testGenericEndpoint db "/object/simulator"
+                        |> Expect.equal (Just (Route.GenericPostSimulator Sector.Object (Ok Query.empty)))
+            , test "fail on invalid query passed" <|
+                \() ->
+                    Encode.null
+                        |> testGenericEndpoint db "/object/simulator"
+                        |> expectGenericValidationError "decoding" "Expecting an OBJECT with a field named `components`"
+            ]
+        ]
     ]
 
 
 textileEndpoints : Db -> List Test
 textileEndpoints db =
     [ describe "POST endpoints"
-        [ suiteFromResult "should map the POST /textile/simulator endpoint with the body parsed as a valid query"
-            tShirtCotonFrance
-            (\query ->
-                [ TextileQuery.encode query
+        [ describe "should map the POST /textile/simulator endpoint with the body parsed as a valid query"
+            [ test "map the POST /textile/simulator endpoint with the body parsed as a valid query" <|
+                \() ->
+                    let
+                        query =
+                            tShirtCotonFrance
+                    in
+                    TextileQuery.encode query
+                        |> testTextileEndpoint db
+                        |> Expect.equal (Just (Route.TextilePostSimulator (Ok query)))
+            ]
+        , test "map the POST /textile/simulator endpoint with an error when json body is invalid" <|
+            \() ->
+                Encode.null
                     |> testTextileEndpoint db
-                    |> Expect.equal (Just (Route.TextilePostSimulator (Ok query)))
-                    |> asTest "map the POST /textile/simulator endpoint with the body parsed as a valid query"
-                ]
-            )
-        , Encode.null
-            |> testTextileEndpoint db
-            |> expectTextileValidationError "decoding" "Expecting an OBJECT with a field named `product`"
-            |> asTest "map the POST /textile/simulator endpoint with an error when json body is invalid"
-        , suiteFromResult "should reject invalid product"
-            tShirtCotonFrance
-            (\query ->
-                [ TextileQuery.encode
-                    { query
-                        | product = Product.idFromString "invalid"
-                    }
-                    |> testTextileEndpoint db
-                    |> expectTextileValidationError "product" "Produit non trouvé id=invalid."
-                    |> asTest "reject invalid product"
-                ]
-            )
-        , suiteFromResult "should reject invalid surfaceMass"
-            tShirtCotonFrance
-            (\query ->
-                [ TextileQuery.encode
-                    { query
-                        | surfaceMass =
-                            Just <| Unit.gramsPerSquareMeter 999
-                    }
-                    |> testTextileEndpoint db
-                    |> expectTextileValidationError "surfaceMass" "La masse surfacique doit être compris(e) entre 80 et 500."
-                    |> asTest "reject invalid surfaceMass"
-                ]
-            )
-        , suiteFromResult "should reject invalid physicalDurability"
-            tShirtCotonFrance
-            (\query ->
-                [ TextileQuery.encode
-                    { query
-                        | physicalDurability =
-                            Just <| Unit.physicalDurability 9900000
-                    }
-                    |> testTextileEndpoint db
-                    |> expectTextileValidationError "physicalDurability" "Le coefficient de durabilité physique doit être compris(e) entre 0.67 et 1.45."
-                    |> asTest "reject invalid physicalDurability"
-                ]
-            )
-        , suiteFromResult "should reject invalid spinning country"
-            tShirtCotonFrance
-            (\query ->
-                [ TextileQuery.encode
-                    { query
-                        | countrySpinning = Just (CountryCode.fromString "invalid")
-                    }
-                    |> testTextileEndpoint db
-                    |> expectTextileValidationError "countrySpinning" "Code pays invalide: invalid."
-                    |> asTest "reject invalid spinning country"
-                ]
-            )
-        , TestUtils.suiteFromResult2
-            "should reject invalid materials country"
-            tShirtCotonFrance
-            (Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
-            (\query decodedId ->
-                [ TextileQuery.encode
-                    { query
-                        | materials =
-                            [ { id = decodedId
-                              , share = Split.full
-                              , spinning = Nothing
-                              , country = Just (CountryCode.fromString "invalid")
-                              }
-                            ]
-                    }
-                    |> testTextileEndpoint db
-                    |> expectTextileValidationError "materials" "Code pays invalide: invalid."
-                    |> asTest "reject invalid materials country"
-                ]
-            )
+                    |> expectTextileValidationError "decoding" "Expecting an OBJECT with a field named `product`"
+        , describe "should reject invalid product"
+            [ test "reject invalid product" <|
+                \() ->
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | product = Product.idFromString "invalid"
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "product" "Produit non trouvé id=invalid."
+            ]
+        , describe "should reject invalid surfaceMass"
+            [ test "reject invalid surfaceMass" <|
+                \() ->
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | surfaceMass =
+                                Just <| Unit.gramsPerSquareMeter 999
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "surfaceMass" "La masse surfacique doit être compris(e) entre 80 et 500."
+            ]
+        , describe "should reject invalid physicalDurability"
+            [ test "reject invalid physicalDurability" <|
+                \() ->
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | physicalDurability =
+                                Just <| Unit.physicalDurability 9900000
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "physicalDurability" "Le coefficient de durabilité physique doit être compris(e) entre 0.67 et 1.45."
+            ]
+        , describe "should reject invalid spinning country"
+            [ test "reject invalid spinning country" <|
+                \() ->
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | countrySpinning = Just (CountryCode.fromString "invalid")
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "countrySpinning" "Code pays invalide: invalid."
+            ]
+        , describe "should reject invalid materials country"
+            [ test "reject invalid materials country" <|
+                \() ->
+                    let
+                        decodedId =
+                            Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84"
+                                |> TestUtils.orCrash "decodedId"
+                    in
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | materials =
+                                [ { id = decodedId
+                                  , share = Split.full
+                                  , spinning = Nothing
+                                  , country = Just (CountryCode.fromString "invalid")
+                                  }
+                                ]
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "materials" "Code pays invalide: invalid."
+            ]
         ]
     , describe "materials param checks"
-        [ suiteFromResult "should validate empty material list"
-            tShirtCotonFrance
-            (\query ->
-                [ TextileQuery.encode
-                    { query
-                        | materials = []
-                    }
-                    |> testTextileEndpoint db
-                    |> expectTextileValidationError "materials" "La liste 'materials' doit contenir 1 élément(s) minimum."
-                    |> asTest "validate empty material list"
-                ]
-            )
-        , TestUtils.suiteFromResult2
-            "should validate invalid material format"
-            tShirtCotonFrance
-            (Material.idFromString "1c686e00-6db8-469e-8d7f-3864bd3238bd")
-            (\query decodedId ->
-                [ TextileQuery.encode
-                    { query
-                        | materials =
-                            [ { id = decodedId
-                              , share = Split.full
-                              , spinning = Nothing
-                              , country = Nothing
-                              }
-                            ]
-                    }
-                    |> testTextileEndpoint db
-                    |> expectTextileValidationError "materials" "Matière non trouvée id=1c686e00-6db8-469e-8d7f-3864bd3238bd."
-                    |> asTest "validate invalid material format"
-                ]
-            )
-        , TestUtils.suiteFromResult2
-            "should validate a material country code"
-            tShirtCotonFrance
-            (Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84")
-            (\query decodedId ->
-                [ TextileQuery.encode
-                    { query
-                        | materials =
-                            [ { id = decodedId
-                              , share = Split.full
-                              , spinning = Nothing
-                              , country = Just (CountryCode.fromString "NotACountryCode")
-                              }
-                            ]
-                    }
-                    |> testTextileEndpoint db
-                    |> expectTextileValidationError "materials" "Code pays invalide: NotACountryCode."
-                    |> asTest "validate a material country code"
-                ]
-            )
-        , suiteFromResult "should validate that an ingredient country sector is valid"
-            tShirtCotonFrance
-            (\query ->
-                [ TextileQuery.encode
-                    { query
-                        | countryDyeing = Just <| CountryCode.fromString "US"
-                    }
-                    |> testTextileEndpoint db
-                    |> expectTextileValidationError "countryDyeing" "Le code pays US n’est pas utilisable dans un contexte Textile."
-                    |> asTest "validate that an ingredient country sector is valid"
-                ]
-            )
-        , suiteFromResult "should validate that a trim item id is valid"
-            tShirtCotonFrance
-            (\query ->
-                [ asTest "validate that a trim item id is valid" <|
+        [ describe "should validate empty material list"
+            [ test "validate empty material list" <|
+                \() ->
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | materials = []
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "materials" "La liste 'materials' doit contenir 1 élément(s) minimum."
+            ]
+        , describe "should validate invalid material format"
+            [ test "validate invalid material format" <|
+                \() ->
+                    let
+                        decodedId =
+                            Material.idFromString "1c686e00-6db8-469e-8d7f-3864bd3238bd"
+                                |> TestUtils.orCrash "decodedId"
+                    in
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | materials =
+                                [ { id = decodedId
+                                  , share = Split.full
+                                  , spinning = Nothing
+                                  , country = Nothing
+                                  }
+                                ]
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "materials" "Matière non trouvée id=1c686e00-6db8-469e-8d7f-3864bd3238bd."
+            ]
+        , describe "should validate a material country code"
+            [ test "validate a material country code" <|
+                \() ->
+                    let
+                        decodedId =
+                            Material.idFromString "62a4d6fb-3276-4ba5-93a3-889ecd3bff84"
+                                |> TestUtils.orCrash "decodedId"
+                    in
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | materials =
+                                [ { id = decodedId
+                                  , share = Split.full
+                                  , spinning = Nothing
+                                  , country = Just (CountryCode.fromString "NotACountryCode")
+                                  }
+                                ]
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "materials" "Code pays invalide: NotACountryCode."
+            ]
+        , describe "should validate that an ingredient country sector is valid"
+            [ test "validate that an ingredient country sector is valid" <|
+                \() ->
+                    TextileQuery.encode
+                        { tShirtCotonFrance
+                            | countryDyeing = Just <| CountryCode.fromString "US"
+                        }
+                        |> testTextileEndpoint db
+                        |> expectTextileValidationError "countryDyeing" "Le code pays US n’est pas utilisable dans un contexte Textile."
+            ]
+        , describe "should validate that a trim item id is valid"
+            [ test "validate that a trim item id is valid" <|
+                \() ->
                     -- Note: this component UUID doesn't exist
                     case Component.idFromString "ed3db03c-f56e-48a8-879c-df522c74d410" of
                         Ok nonExistentId ->
                             TextileQuery.encode
-                                { query
+                                { tShirtCotonFrance
                                     | trims =
                                         Just
                                             [ { custom = Nothing
@@ -364,16 +373,14 @@ textileEndpoints db =
 
                         Err err ->
                             Expect.fail err
-                ]
-            )
-        , suiteFromResult "should validate that a trim item quantity is a positive integer"
-            tShirtCotonFrance
-            (\query ->
-                [ asTest "validate that a trim item quantity is a positive integer" <|
+            ]
+        , describe "should validate that a trim item quantity is a positive integer"
+            [ test "validate that a trim item quantity is a positive integer" <|
+                \() ->
                     case Component.idFromString "0e8ea799-9b06-490c-a925-37564746c454" of
                         Ok id ->
                             TextileQuery.encode
-                                { query
+                                { tShirtCotonFrance
                                     | trims =
                                         Just
                                             [ { custom = Nothing
@@ -388,8 +395,7 @@ textileEndpoints db =
 
                         Err err ->
                             Expect.fail err
-                ]
-            )
+            ]
         ]
     ]
 
@@ -401,13 +407,8 @@ testEndpoint :
     -> Encode.Value
     -> Maybe Route.Route
 testEndpoint dbs method url body =
-    case componentConfig dbs of
-        Ok config ->
-            createServerRequest dbs method url body
-                |> Route.endpoint dbs config
-
-        Err _ ->
-            Nothing
+    createServerRequest dbs method url body
+        |> Route.endpoint dbs (componentConfig db)
 
 
 testFoodEndpoint : Db -> Encode.Value -> Maybe Route.Route
