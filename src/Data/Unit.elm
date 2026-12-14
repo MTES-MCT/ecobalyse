@@ -364,7 +364,7 @@ minSurfaceMass =
 
 maxSurfaceMass : SurfaceMass
 maxSurfaceMass =
-    gramsPerSquareMeter 500
+    gramsPerSquareMeter 700
 
 
 decodeSurfaceMass : Decoder SurfaceMass

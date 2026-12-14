@@ -54,7 +54,12 @@ getApiServerUrl { clientUrl } =
 
 changelog : List News
 changelog =
-    [ { date = "23 février 2026"
+    [ { date = "14 décembre 2026"
+      , level = "minor"
+      , domains = [ "Textile" ]
+      , md = """La borne supérieure du paramètre `surfaceMass` passe de 500 à 700\u{202F}g/m²."""
+      }
+    , { date = "23 février 2026"
       , level = "minor"
       , domains = [ "Textile" ]
       , md = """Ajout de l'impact des accessoires textiles dans les réponses de l’API."""
