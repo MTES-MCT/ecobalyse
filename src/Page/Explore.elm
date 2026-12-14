@@ -32,7 +32,7 @@ import Data.ImpactSet as ImpactSet
 import Data.Key as Key
 import Data.Process as Process exposing (Process)
 import Data.Sector as Sector exposing (Sector)
-import Data.Session exposing (Session)
+import Data.Session as Session exposing (Session)
 import Data.Textile.Material as Material exposing (Material)
 import Data.Textile.Product as Product exposing (Product)
 import Data.Textile.Query as TextileQuery
@@ -230,17 +230,9 @@ sectorsMenuView { enabledSections } model =
     div [ class "d-flex align-items-center gap-3" ]
         [ label [ class "fw-bold d-none d-sm-block", for "sector-selector" ]
             [ text "Secteur" ]
-        , [ ( Sector.Food, enabledSections.food )
-          , ( Sector.Generic Sector.Food2, enabledSections.food2 )
-          , ( Sector.Generic Sector.Object, enabledSections.objects )
-          , ( Sector.Textile, True )
-          , ( Sector.Generic Sector.Veli, enabledSections.veli )
-          , ( Sector.Generic Sector.Apparel, enabledSections.apparel )
-          , ( Sector.Generic Sector.Furniture, enabledSections.furniture )
-          ]
-            |> List.filter Tuple.second
+        , Session.explorerSectors enabledSections
             |> List.map
-                (\( sector, _ ) ->
+                (\sector ->
                     option
                         [ selected <| model.sector == sector
                         , value <| Sector.toString sector
@@ -253,7 +245,7 @@ sectorsMenuView { enabledSections } model =
                 , onInput
                     (Sector.fromString
                         >> Result.toMaybe
-                        >> Maybe.withDefault Sector.Textile
+                        >> Maybe.withDefault (Session.defaultExplorerSector enabledSections)
                         >> SectorChange
                     )
                 ]

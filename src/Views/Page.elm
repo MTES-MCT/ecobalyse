@@ -8,7 +8,6 @@ module Views.Page exposing
 
 import App
 import Browser exposing (Document)
-import Data.Dataset as Dataset
 import Data.Env as Env
 import Data.Notification as Notification exposing (Notification)
 import Data.Sector as Sector exposing (GenericSector)
@@ -79,7 +78,7 @@ getPageBody ({ activePage, sectorMenuOpened } as config) content =
       else
         text ""
     , div (inertWhen sectorMenuOpened)
-        [ commonNotices config.toMsg activePage
+        [ commonNotices activePage
         , termsNotice config
         , if config.mobileNavigationOpened then
             mobileNavigationView config
@@ -129,74 +128,51 @@ termsNotice config =
         text ""
 
 
-commonNotices : (App.Msg -> msg) -> ActivePage -> Html msg
-commonNotices msg activePage =
+commonNotices : ActivePage -> Html msg
+commonNotices activePage =
     case activePage of
-        Food ->
-            Notice.info
-                [ Icon.info
-                , Markdown.simple [] "**Méthodologie stabilisée.** Calculette en cours de développement"
-                ]
-
-        Generic genericPage ->
-            commonNoticesForGeneric genericPage
-
-        TextileSimulator ->
-            Notice.info
-                [ Icon.info
-                , Markdown.simple []
-                    """**Cette version est en cours de développement.** La version réglementaire est la v7.0.0.
-                    """
-
-                -- bypass the regular routing system to perform a full load to the stable version webapp
-                , button
-                    [ type_ "button"
-                    , class "btn btn-link p-0 m-0"
-                    , onClick <| msg <| App.LoadUrl (Env.stableTextileVersionPath ++ "#/textile/simulator")
-                    , class "ms-1"
-                    ]
-                    [ text "Accéder à la version réglementaire" ]
-                ]
+        Generic genericSector ->
+            commonGenericNotices genericSector
 
         _ ->
             text ""
 
 
-commonNoticesForGeneric : GenericSector -> Html msg
-commonNoticesForGeneric genericPage =
-    case genericPage of
+commonGenericNotices : GenericSector -> Html msg
+commonGenericNotices genericSector =
+    case genericSector of
         Sector.Apparel ->
-            Notice.info
-                [ Icon.info
-                , Markdown.simple [] "**Cette version est en cours de développement.** Elle est réservée à des beta-testeurs."
-                ]
+            simulatorNotice
+                """Ce simulateur est en cours de développement et intègre progressivement les retours de la concertation
+                   sur le textile. Pour suivre la concertation, rendez-vous [ici]({url})."""
+                (Env.gitbookUrl ++ "/textile/espace-de-concertation")
 
         Sector.Food2 ->
-            Notice.info
-                [ Icon.info
-                , Markdown.simple [] "**Méthodologie stabilisée. Cette version de la calculette remplacera à terme la version initiale.**"
-                , """Contribuez via notre [forum utilisateur](https://chat.ecobalyse.fr/ecobalyse/channels/02_alimentaire_general).""" |> Markdown.simple []
-                ]
+            simulatorNotice
+                """Méthodologie stabilisée. Pour consulter la documentation complète, rendez-vous [ici]({url})."""
+                (Env.gitbookUrl ++ "/alimentaire/impacts-consideres")
 
         Sector.Furniture ->
-            Notice.info
-                [ Icon.info
-                , Markdown.simple [] "**Cette version est en cours de développement.** Elle est réservée à des beta-testeurs."
-                ]
+            simulatorNotice
+                """Ce simulateur est en cours de développement et intègre progressivement les retours de la concertation
+                   sur l'ameublement. Pour suivre la concertation, rendez-vous [ici]({url})."""
+                (Env.gitbookUrl ++ "/ameublement/espace-de-concertation")
 
         Sector.Object ->
-            Notice.info
-                [ Icon.info
-                , Markdown.simple [] "**Cette version est en cours de développement.**"
-                , """Contribuez via notre [forum utilisateur](https://chat.ecobalyse.fr/ecobalyse/channels/41_ameublement)"""
-                    |> Markdown.simple []
-                ]
+            text ""
 
         Sector.Veli ->
-            Notice.info
-                [ Icon.info
-                , Markdown.simple [] "**Cette version est en cours de développement.** Elle est réservée à des beta-testeurs."
-                ]
+            text ""
+
+
+simulatorNotice : String -> String -> Html msg
+simulatorNotice markdown url =
+    Notice.info
+        [ Icon.info
+        , markdown
+            |> String.replace "{url}" url
+            |> Markdown.simple []
+        ]
 
 
 notificationToAlertLevel : Notification.Level -> Alert.Level
@@ -282,11 +258,11 @@ newVersionAlert { currentVersion, toMsg } =
             text ""
 
 
-mainNavigation : List (MenuLink msg)
-mainNavigation =
+mainNavigation : Session.EnabledSections -> List (MenuLink msg)
+mainNavigation enabledSections =
     [ Internal [ text "Accueil" ] Route.Home Home
     , SectorMenu
-    , Internal [ text "Explorateur" ] (Route.Explore Sector.Textile (Dataset.TextileExamples Nothing)) Explore
+    , Internal [ text "Explorateur" ] (Navigation.exploreRoute enabledSections) Explore
     , Internal [ text "API" ] Route.Api Api
     , MailTo "Contact" Env.contactEmail
     ]
@@ -302,16 +278,15 @@ secondaryNavigation =
     ]
 
 
-headerNavigation : List (MenuLink msg)
-headerNavigation =
-    mainNavigation
-        ++ [ External "Documentation" Env.gitbookUrl
-           ]
+headerNavigation : Session.EnabledSections -> List (MenuLink msg)
+headerNavigation enabledSections =
+    mainNavigation enabledSections
+        ++ [ External "Documentation" Env.gitbookUrl ]
 
 
 mobileNavigation : Config msg -> List (MenuLink msg)
-mobileNavigation { isAuthenticated } =
-    mainNavigation
+mobileNavigation { enabledSections, isAuthenticated } =
+    mainNavigation enabledSections
         ++ [ External "Documentation" Env.gitbookUrl
            , MailTo "Contact" Env.contactEmail
            , Internal
@@ -372,7 +347,7 @@ pageFooter ({ clientUrl } as config) =
             [ Container.centered []
                 [ div [ class "row" ]
                     [ div [ class "col-6 col-sm-4 col-md-3 col-lg-2" ]
-                        [ mainNavigation
+                        [ mainNavigation config.enabledSections
                             |> List.filterMap makeLink
                             |> List.map (List.singleton >> li [])
                             |> ul [ class "list-unstyled" ]
@@ -521,7 +496,7 @@ pageHeader ({ activePage, sectorMenuOpened, toMsg } as config) =
                     , attribute "role" "navigation"
                     , attribute "aria-label" "Menu principal"
                     ]
-                    [ headerNavigation
+                    [ headerNavigation config.enabledSections
                         |> List.map (viewNavigationElement InHeader config)
                         |> div [ class "HeaderNavigation d-none d-sm-flex navbar-nav flex-row overflow-auto" ]
                     ]

@@ -234,7 +234,7 @@ toLabelGeneric genericSector =
             "Habillement"
 
         Food2 ->
-            "Alimentaire BÉTA"
+            "Alimentaire"
 
         Furniture ->
             "Ameublement"

@@ -54,7 +54,7 @@ Le compilateur nous indique immédiatement de gérer les nouvelles branches intr
 
 198|#>#    case genericSector of
 199|#>#        Food2 ->
-200|#>#            "Alimentaire BÉTA"
+200|#>#            "Alimentaire"
 201|#>#
 202|#>#        Object ->
 203|#>#            "Objets"
@@ -80,7 +80,7 @@ toLabelGeneric genericSector =
             "Fleurs"
 
         Food2 ->
-            "Alimentaire BÉTA"
+            "Alimentaire"
         …
 ```
 
@@ -384,13 +384,12 @@ Les libellés et terminologies spécifiques à un secteur pour affichage dans l'
 
 ### Explorateur
 
-La fonction `sectorsMenuView` du module [`Page.Explore`](../src/Page/Explore.elm) doit également être mise à jour pour activer la nouvelle entrée `Fleurs` dans le sélecteur de verticale :
+La liste `explorerSectors` du module [`Data.Session`](../src/Data/Session.elm) alimente le sélecteur de verticale de l'explorateur. Ajouter l'entrée `Fleurs`, conditionnée par `enabledSections.flowers` :
 
 ```elm
-        , [ ( Sector.Food, enabledSections.food )
-          , ( Sector.Generic Sector.Flowers, enabledSections.flowers )
-          , ( Sector.Generic Sector.Food2, enabledSections.food2 )
-          , ( Sector.Generic Sector.Object, enabledSections.objects )
+    [ ( Sector.Generic Sector.Flowers, enabledSections.flowers )
+    , ( Sector.Generic Sector.Food2, enabledSections.food2 )
+    , ( Sector.Generic Sector.Object, enabledSections.objects )
 ```
 
 ## 4. Configuration, attribution des pays

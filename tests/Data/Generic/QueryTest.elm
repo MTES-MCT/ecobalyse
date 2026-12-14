@@ -326,7 +326,7 @@ suite =
                                             Just [ Consumption.consumption (Just (Amount.fromFloat 1)) sawingProcess.id ]
                                      }
                                         |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
-                                        |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString sawingProcess.id)
+                                        |> expectResultErrorContains ("Aucun procédé scopé Alimentaire avec cet id: " ++ Process.idToString sawingProcess.id)
                                     )
                                 , itFromResult "should reject a productmassdependent consumption with an amount"
                                     (GTU.findProcessByLabel requirements "Cuisson au four")
@@ -365,7 +365,7 @@ suite =
                                             ]
                                      }
                                         |> Query.validate { requirements | sector = Sector.Generic Sector.Food2 }
-                                        |> expectResultErrorContains ("Aucun procédé scopé Alimentaire BÉTA avec cet id: " ++ Process.idToString sawingProcess.id)
+                                        |> expectResultErrorContains ("Aucun procédé scopé Alimentaire avec cet id: " ++ Process.idToString sawingProcess.id)
                                     )
                                 ]
                             ]
