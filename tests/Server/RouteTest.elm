@@ -127,13 +127,23 @@ textileEndpoints db =
             |> testTextileEndpoint db
             |> expectTextileValidationError "product" "Produit non trouvé id=invalid."
             |> asTest "should reject invalid product"
+        , let
+            query =
+                { tShirtCotonFrance
+                    | surfaceMass = Just <| Unit.gramsPerSquareMeter 700
+                }
+          in
+          TextileQuery.encode query
+            |> testTextileEndpoint db
+            |> Expect.equal (Just (Route.TextilePostSimulator (Ok query)))
+            |> asTest "should accept surfaceMass at 700 g/m²"
         , TextileQuery.encode
             { tShirtCotonFrance
                 | surfaceMass =
                     Just <| Unit.gramsPerSquareMeter 999
             }
             |> testTextileEndpoint db
-            |> expectTextileValidationError "surfaceMass" "La masse surfacique doit être compris(e) entre 80 et 500."
+            |> expectTextileValidationError "surfaceMass" "La masse surfacique doit être compris(e) entre 80 et 700."
             |> asTest "should reject invalid surfaceMass"
         , TextileQuery.encode
             { tShirtCotonFrance

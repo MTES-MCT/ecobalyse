@@ -668,7 +668,7 @@ components:
 
             **⚠️ Sur les produits tricotés, ce paramètre n'impacte que l'impression.**
           minimum: 80
-          maximum: 500
+          maximum: 700
         trims:
           description: |
             Liste des accessoires du vêtement (boutons, zip, etc).
