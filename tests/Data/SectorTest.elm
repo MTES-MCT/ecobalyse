@@ -36,10 +36,10 @@ suite =
                         |> Expect.equal Sector.allGeneric
             ]
         , describe "toLabel"
-            [ test "labels the generic food sector as Alimentaire" <|
+            [ test "labels the generic food sector as Produits alimentaires" <|
                 \() ->
                     Sector.Generic Sector.Food2
                         |> Sector.toLabel
-                        |> Expect.equal "Alimentaire"
+                        |> Expect.equal "Produits alimentaires"
             ]
         ]

@@ -1668,7 +1668,7 @@ durabilityView componentConfig sector maybeDurability =
 
 view : Session -> Model -> ( String, List (Html Msg) )
 view session model =
-    ( "Simulateur"
+    ( Sector.toLabelGeneric model.genericSector
     , [ Container.centered [ class "Simulator pb-3" ]
             [ simulatorView session model
             , List.head model.modals

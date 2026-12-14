@@ -1191,7 +1191,7 @@ simulatorView session model ({ inputs, impacts } as simulator) =
     in
     div [ class "row" ]
         [ div [ class "col-lg-8 bg-white min-w-0" ]
-            [ h1 [ class "mb-3" ] [ text "Textile" ]
+            [ h1 [ class "mb-3" ] [ text <| Sector.toLabel Sector.Textile ]
             , div [ class "sticky-md-top bg-white pb-3" ]
                 [ ExampleView.view
                     { currentQuery = session.queries.textile
@@ -1462,7 +1462,7 @@ shouldTrackUsage msg =
 
 view : Session -> Model -> ( String, List (Html Msg) )
 view session model =
-    ( "Simulateur"
+    ( Sector.toLabel Sector.Textile
     , [ Container.centered [ class "Simulator pb-3" ]
             (case model.simulator of
                 Err error ->

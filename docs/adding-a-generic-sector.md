@@ -54,7 +54,7 @@ Le compilateur nous indique immédiatement de gérer les nouvelles branches intr
 
 198|#>#    case genericSector of
 199|#>#        Food2 ->
-200|#>#            "Alimentaire"
+200|#>#            "Produits alimentaires"
 201|#>#
 202|#>#        Object ->
 203|#>#            "Objets"
@@ -80,7 +80,7 @@ toLabelGeneric genericSector =
             "Fleurs"
 
         Food2 ->
-            "Alimentaire"
+            "Produits alimentaires"
         …
 ```
 
