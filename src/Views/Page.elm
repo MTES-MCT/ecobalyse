@@ -273,7 +273,6 @@ secondaryNavigation =
     [ Internal [ text "Dernières mises à jour" ] (Route.Editorial "maj") (Editorial "maj")
     , Internal [ text "Statistiques" ] Route.Stats Stats
     , External "Documentation" Env.gitbookUrl
-    , External "Communauté" Env.communityUrl
     , External "Code source" Env.githubUrl
     , External "CGU" Env.cguUrl
     ]
@@ -282,16 +281,13 @@ secondaryNavigation =
 headerNavigation : Session.EnabledSections -> List (MenuLink msg)
 headerNavigation enabledSections =
     mainNavigation enabledSections
-        ++ [ External "Communauté" Env.communityUrl
-           , External "Documentation" Env.gitbookUrl
-           ]
+        ++ [ External "Documentation" Env.gitbookUrl ]
 
 
 mobileNavigation : Config msg -> List (MenuLink msg)
 mobileNavigation { enabledSections, isAuthenticated } =
     mainNavigation enabledSections
         ++ [ External "Documentation" Env.gitbookUrl
-           , External "Communauté" Env.communityUrl
            , MailTo "Contact" Env.contactEmail
            , Internal
                 (if isAuthenticated then
