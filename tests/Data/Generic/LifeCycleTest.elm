@@ -1137,9 +1137,9 @@ suite =
                 , test "should decode a legacy assemblyCountry field" <|
                     \() ->
                         """{
-                                  "assemblyCountry": "FR",
-                                  "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]
-                                }"""
+                             "assemblyCountry": "FR",
+                             "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }]
+                           }"""
                             |> decodeJsonThen (Query.decode db.processes) Ok
                             |> TestUtils.expectOk
                                 (.assembly >> .country >> Expect.equal (Just CountryCode.france))
@@ -1202,32 +1202,32 @@ suite =
                     lifeCycle () =
                         -- no assembly operations, hence no assembly waste
                         """{
-                           "components": [
-                             { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 4 },
-                             { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
-                             { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
-                           ],
-                           "recyclable": true
-                         }"""
+                             "components": [
+                               { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 4 },
+                               { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
+                               { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
+                             ],
+                             "recyclable": true
+                           }"""
                             |> decodeAndComputeQueryThen requirements
                             |> TestUtils.orCrash "lifeCycle"
 
                     withAssemblyWaste () =
                         -- assembly operations featuring waste
                         """{
-                            "components": [
-                              { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 4 },
-                              { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
-                              { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
-                            ],
-                            "recyclable": true,
-                            "assembly": {
-                              "operations": [
-                                "b8d0dc25-170d-4c6a-93e5-ee31347316cc",
-                                "b8d0dc25-170d-4c6a-93e5-ee31347316cc"
-                              ]
-                            }
-                          }"""
+                             "components": [
+                               { "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 4 },
+                               { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
+                               { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
+                             ],
+                             "recyclable": true,
+                             "assembly": {
+                               "operations": [
+                                 "b8d0dc25-170d-4c6a-93e5-ee31347316cc",
+                                 "b8d0dc25-170d-4c6a-93e5-ee31347316cc"
+                               ]
+                             }
+                           }"""
                             |> decodeAndComputeQueryThen requirements
                             |> TestUtils.orCrash "withAssemblyWaste"
 
@@ -1344,12 +1344,12 @@ suite =
                             let
                                 productAssembledInFrance =
                                     """{
-                                      "assembly": { "country": "FR" },
-                                      "components": [
-                                        { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
-                                        { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
-                                      ]
-                                    }"""
+                                         "assembly": { "country": "FR" },
+                                         "components": [
+                                           { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
+                                           { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
+                                         ]
+                                       }"""
                                         |> decodeAndComputeQueryThen requirements
                                         |> TestUtils.orCrash "productAssembledInFrance"
                             in
@@ -1469,9 +1469,9 @@ suite =
                 , let
                     singleItemProduct () =
                         """{
-                          "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }],
-                          "transportOptions": { "byAir": 100 }
-                        }"""
+                             "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }],
+                             "transportOptions": { "byAir": 100 }
+                           }"""
                             |> decodeAndComputeQueryThen requirements
                             |> TestUtils.orCrash "singleItemProduct"
                   in
@@ -1496,13 +1496,13 @@ suite =
                 , let
                     multipleItemsProducts () =
                         """{
-                                  "components": [
-                                    { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
-                                    { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
-                                  ],
-                                  "assembly": { "country": "PT" },
-                                  "transportOptions": { "byAir": 100 }
-                                }"""
+                             "components": [
+                               { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
+                               { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
+                             ],
+                             "assembly": { "country": "PT" },
+                             "transportOptions": { "byAir": 100 }
+                           }"""
                             |> decodeAndComputeQueryThen requirements
                             |> TestUtils.orCrash "multipleItemsProducts"
                   in
@@ -1527,21 +1527,21 @@ suite =
                 , let
                     productAssembledInUnknownCountry () =
                         """{
-                                  "components": [
-                                    { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
-                                    { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
-                                  ]
-                                }"""
+                             "components": [
+                               { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
+                               { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 1 }
+                             ]
+                           }"""
                             |> decodeAndComputeQueryThen requirements
                             |> TestUtils.orCrash "productAssembledInUnknownCountry"
 
                     heavierProductAssembledInUnknownCountry () =
                         """{
-                                  "components": [
-                                    { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
-                                    { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 2 }
-                                  ]
-                                }"""
+                             "components": [
+                               { "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973", "quantity": 1 },
+                               { "id": "eda5dd7e-52e4-450f-8658-1876efc62bd6", "quantity": 2 }
+                             ]
+                           }"""
                             |> decodeAndComputeQueryThen requirements
                             |> TestUtils.orCrash "heavierProductAssembledInUnknownCountry"
                   in
@@ -1702,9 +1702,9 @@ suite =
                     , test "should not cool pre-assembly transport through the cooling option for a non-tagged material" <|
                         \() ->
                             """{
-                                      "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }],
-                                      "transportOptions": { "cooling": true }
-                                    }"""
+                                 "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }],
+                                 "transportOptions": { "cooling": true }
+                               }"""
                                 |> decodeAndComputeQueryThen requirements
                                 |> TestUtils.expectOk
                                     (\product ->
@@ -1715,9 +1715,9 @@ suite =
                     , test "should cool assembly to distribution transpoerts when the cooling option is enabled" <|
                         \() ->
                             """{
-                                      "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }],
-                                      "transportOptions": { "cooling": true }
-                                    }"""
+                                 "components": [{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1 }],
+                                 "transportOptions": { "cooling": true }
+                               }"""
                                 |> decodeAndComputeQueryThen requirements
                                 |> TestUtils.expectOk
                                     (\product ->
@@ -1920,17 +1920,17 @@ suite =
             , let
                 lifeCycle () =
                     """{
-                      "components": [
-                        { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1}
-                      ],
-                      "consumptions": [
-                        { "amount": 1, "processId": "931c9bb0-619a-5f75-b41b-ab8061e2ad92" }
-                      ],
-                      "packagings": [
-                        { "amount": 1, "processId": "4a80c078-9f86-4a7d-b402-73db3381e33b" }
-                      ],
-                      "recyclable": true
-                    }"""
+                         "components": [
+                           { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1}
+                         ],
+                         "consumptions": [
+                           { "amount": 1, "processId": "931c9bb0-619a-5f75-b41b-ab8061e2ad92" }
+                         ],
+                         "packagings": [
+                           { "amount": 1, "processId": "4a80c078-9f86-4a7d-b402-73db3381e33b" }
+                         ],
+                         "recyclable": true
+                       }"""
                         |> decodeAndComputeQueryThen requirements
                         |> TestUtils.orCrash "lifeCycle"
               in
@@ -1996,11 +1996,11 @@ suite =
                 [ test "should also compute end of life stage impacts when not recyclable" <|
                     \() ->
                         """{
-                              "components": [
-                                { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 }
-                              ],
-                              "recyclable": false
-                            }"""
+                             "components": [
+                               { "id": "8ca2ca05-8aec-4121-acaa-7cdcc03150a9", "quantity": 1 }
+                             ],
+                             "recyclable": false
+                           }"""
                             |> decodeAndComputeQueryThen requirements
                             |> TestUtils.orCrash "stagesImpacts"
                             |> LifeCycle.stagesImpacts

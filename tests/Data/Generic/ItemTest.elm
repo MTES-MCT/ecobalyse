@@ -236,19 +236,19 @@ suite =
                 , test "should decode an item with a custom material country override" <|
                     \() ->
                         """{
-                                  "quantity": 1,
-                                  "custom": {
-                                    "elements": [
-                                      {
-                                        "amount": 1,
-                                        "material": {
-                                          "id": "17431e06-2973-516e-b043-be9ad405e4fb",
-                                          "country": "CN"
-                                        }
-                                      }
-                                    ]
-                                  }
-                                }"""
+                             "quantity": 1,
+                             "custom": {
+                               "elements": [
+                                 {
+                                   "amount": 1,
+                                   "material": {
+                                     "id": "17431e06-2973-516e-b043-be9ad405e4fb",
+                                     "country": "CN"
+                                   }
+                                 }
+                               ]
+                             }
+                           }"""
                             |> decodeJsonThen Item.decode
                                 (.custom
                                     >> Maybe.andThen (.elements >> LE.getAt 0)
@@ -259,22 +259,22 @@ suite =
                 , test "should decode an item with a custom transform country override" <|
                     \() ->
                         """{
-                                  "quantity": 1,
-                                  "custom": {
-                                    "elements": [
-                                      {
-                                        "amount": 1,
-                                        "material": "17431e06-2973-516e-b043-be9ad405e4fb",
-                                        "transforms": [
-                                          {
-                                            "id": "931c9bb0-619a-5f75-b41b-ab8061e2ad92",
-                                            "country": "CN"
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  }
-                                }"""
+                             "quantity": 1,
+                             "custom": {
+                               "elements": [
+                                 {
+                                   "amount": 1,
+                                   "material": "17431e06-2973-516e-b043-be9ad405e4fb",
+                                   "transforms": [
+                                     {
+                                       "id": "931c9bb0-619a-5f75-b41b-ab8061e2ad92",
+                                       "country": "CN"
+                                     }
+                                   ]
+                                 }
+                               ]
+                             }
+                           }"""
                             |> decodeJsonThen Item.decode
                                 (.custom
                                     >> Maybe.andThen (.elements >> LE.getAt 0)
@@ -286,15 +286,15 @@ suite =
                 , test "should decode an item with name and elements at the root" <|
                     \() ->
                         """{
-                                  "quantity": 1,
-                                  "name": "Tomate FR",
-                                  "elements": [
-                                    {
-                                      "amount": 0.2,
-                                      "material": "17431e06-2973-516e-b043-be9ad405e4fb"
-                                    }
-                                  ]
-                                }"""
+                             "quantity": 1,
+                             "name": "Tomate FR",
+                             "elements": [
+                               {
+                                 "amount": 0.2,
+                                 "material": "17431e06-2973-516e-b043-be9ad405e4fb"
+                               }
+                             ]
+                           }"""
                             |> decodeJsonThen Item.decode
                                 (.custom
                                     >> Maybe.andThen .name
@@ -314,24 +314,24 @@ suite =
                 , test "should prefer a nested custom object over root elements" <|
                     \() ->
                         """{
-                                  "quantity": 1,
-                                  "name": "Flat name",
-                                  "elements": [
-                                    {
-                                      "amount": 1,
-                                      "material": "17431e06-2973-516e-b043-be9ad405e4fb"
-                                    }
-                                  ],
-                                  "custom": {
-                                    "name": "Nested name",
-                                    "elements": [
-                                      {
-                                        "amount": 0.5,
-                                        "material": "17431e06-2973-516e-b043-be9ad405e4fb"
-                                      }
-                                    ]
-                                  }
-                                }"""
+                             "quantity": 1,
+                             "name": "Flat name",
+                             "elements": [
+                               {
+                                 "amount": 1,
+                                 "material": "17431e06-2973-516e-b043-be9ad405e4fb"
+                               }
+                             ],
+                             "custom": {
+                               "name": "Nested name",
+                               "elements": [
+                                 {
+                                   "amount": 0.5,
+                                   "material": "17431e06-2973-516e-b043-be9ad405e4fb"
+                                 }
+                               ]
+                             }
+                           }"""
                             |> decodeJsonThen Item.decode
                                 (.custom
                                     >> Maybe.andThen .name
@@ -341,17 +341,17 @@ suite =
                 , test "should encode custom fields at the item root" <|
                     \() ->
                         """{
-                                  "quantity": 1,
-                                  "custom": {
-                                    "name": "Test",
-                                    "elements": [
-                                      {
-                                        "amount": 1,
-                                        "material": "17431e06-2973-516e-b043-be9ad405e4fb"
-                                      }
-                                    ]
-                                  }
-                                }"""
+                             "quantity": 1,
+                             "custom": {
+                               "name": "Test",
+                               "elements": [
+                                 {
+                                   "amount": 1,
+                                   "material": "17431e06-2973-516e-b043-be9ad405e4fb"
+                                 }
+                               ]
+                             }
+                           }"""
                             |> decodeJsonThen Item.decode
                                 (Item.encode >> Encode.encode 0 >> Ok)
                             |> TestUtils.expectOk
@@ -365,17 +365,17 @@ suite =
             , let
                 data () =
                     """{ "id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08",
-                                                     "quantity": 1,
-                                                     "custom": {
-                                                       "name": "custom name",
-                                                       "elements": [
-                                                         {
-                                                           "amount": 0.00044,
-                                                           "material": "17431e06-2973-516e-b043-be9ad405e4fb"
-                                                         }
-                                                       ]
-                                                     }
-                                                   }"""
+                         "quantity": 1,
+                         "custom": {
+                           "name": "custom name",
+                           "elements": [
+                             {
+                               "amount": 0.00044,
+                               "material": "17431e06-2973-516e-b043-be9ad405e4fb"
+                             }
+                           ]
+                         }
+                       }"""
                         |> decodeJson Item.decode
                         |> Result.andThen
                             (\item ->
@@ -621,23 +621,23 @@ unitMassTestSuite requirements fixtures =
         -- 1kg of wood, sawed with 50% waste
         sawedWood =
             """{ "quantity": 1,
-                     "elements": [
-                       { "amount": 1,
-                         "material": "17431e06-2973-516e-b043-be9ad405e4fb",
-                         "transforms": ["c172d131-b5d1-5d9b-822b-5762afb91c66"]
-                       }
-                     ]
-                   }"""
+                 "elements": [
+                   { "amount": 1,
+                     "material": "17431e06-2973-516e-b043-be9ad405e4fb",
+                     "transforms": ["c172d131-b5d1-5d9b-822b-5762afb91c66"]
+                   }
+                 ]
+               }"""
                 |> decodeJson Item.decode
 
         -- 1kg of steel with its unit mass overridden to 0.247kg
         steelWithCustomUnitMass =
             """{ "quantity": 1,
-                     "unitMass": 0.247,
-                     "elements": [
-                       { "amount": 1, "material": "6527710e-2434-5347-9bef-2205e0aa4f66" }
-                     ]
-                   }"""
+                 "unitMass": 0.247,
+                 "elements": [
+                   { "amount": 1, "material": "6527710e-2434-5347-9bef-2205e0aa4f66" }
+                 ]
+               }"""
                 |> decodeJson Item.decode
 
         -- Helpers
@@ -774,13 +774,13 @@ unitMassTestSuite requirements fixtures =
     , test "should keep unit mass equal to the requested value when a transform wastes half the amount" <|
         \() ->
             """{ "quantity": 1,
-                  "elements": [
-                     { "amount": 1,
-                       "material": "17431e06-2973-516e-b043-be9ad405e4fb",
-                       "transforms": ["c172d131-b5d1-5d9b-822b-5762afb91c66"]
-                     }
-                  ]
-                }"""
+                 "elements": [
+                    { "amount": 1,
+                      "material": "17431e06-2973-516e-b043-be9ad405e4fb",
+                      "transforms": ["c172d131-b5d1-5d9b-822b-5762afb91c66"]
+                    }
+                 ]
+               }"""
                 |> decodeJsonThen Item.decode
                     (\item ->
                         item
@@ -829,11 +829,11 @@ unitMassTestSuite requirements fixtures =
     , test "should fail to apply unitMass when element mass is zero" <|
         \() ->
             """{ "quantity": 1,
-                  "unitMass": 1,
-                  "elements": [
-                    { "amount": 1, "material": "17431e06-2973-516e-b043-be9ad405e4fb" }
-                  ]
-                }"""
+                 "unitMass": 1,
+                 "elements": [
+                   { "amount": 1, "material": "17431e06-2973-516e-b043-be9ad405e4fb" }
+                 ]
+               }"""
                 |> decodeJsonThen Item.decode
                     (\item ->
                         case fixtures.wood of
