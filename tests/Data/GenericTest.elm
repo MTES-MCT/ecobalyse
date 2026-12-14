@@ -1,11 +1,15 @@
 module Data.GenericTest exposing (..)
 
 import Data.Country.Code as CountryCode
+import Data.Generic as Generic
 import Data.Generic.Component as Component exposing (Component)
 import Data.Generic.Config as Config
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Query as Query
 import Data.Generic.Requirements exposing (Requirements)
+import Data.Impact as Impact
+import Data.Impact.Definition as Definition
+import Data.ImpactSet as ImpactSet
 import Data.Process as Process
 import Data.Sector as Sector
 import Data.Split as Split
@@ -34,7 +38,41 @@ suite =
                 |> TestUtils.orCrash "mashedTomato"
     in
     describe "Data.Generic"
-        [ describe "setupRequirements"
+        [ let
+            cotton sector =
+                """{"components":[{"quantity":1,"elements":[{"amount":1,"material":"62a4d6fb-3276-4ba5-93a3-889ecd3bff84"}]}]}"""
+                    |> decodeJson (Query.decode db.processes)
+                    |> Result.andThen (Generic.compute { requirements | sector = Sector.Generic sector })
+          in
+          describe "toStagesImpacts"
+            [ test "should include microfibers in the displayed material score only" <|
+                \() ->
+                    cotton Sector.Apparel
+                        |> TestUtils.expectOk
+                            (\lifeCycle ->
+                                ( (Generic.toStagesImpacts Definition.Ecs lifeCycle).materials
+                                , (LifeCycle.stagesImpacts lifeCycle).materials |> Maybe.map GTU.getEcsImpact
+                                )
+                                    |> Expect.equal ( Just (Impact.fromFloat (1674 + 42)), Just 1674 )
+                            )
+            , test "should leave physical impacts unchanged" <|
+                \() ->
+                    cotton Sector.Apparel
+                        |> TestUtils.expectOk
+                            (\lifeCycle ->
+                                (Generic.toStagesImpacts Definition.Cch lifeCycle).materials
+                                    |> Expect.equal (Maybe.map (ImpactSet.getImpact Definition.Cch) (LifeCycle.stagesImpacts lifeCycle).materials)
+                            )
+            , test "should leave the material score unchanged when microfibers are disabled" <|
+                \() ->
+                    cotton Sector.Object
+                        |> TestUtils.expectOk
+                            (\lifeCycle ->
+                                (Generic.toStagesImpacts Definition.Ecs lifeCycle).materials
+                                    |> Expect.equal (Just (Impact.fromFloat 1674))
+                            )
+            ]
+        , describe "setupRequirements"
             [ describe "applyDefaultOrigins"
                 [ describe "process default origin handling"
                     [ test "should pick the material process default origin" <|
