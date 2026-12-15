@@ -127,7 +127,10 @@ activityNameToString (ActivityName string) =
     string
 
 
-{-| Computes per-unit impacts for this process
+{-| Computes per-unit impacts for this process.
+
+It appears that process impacts can't be computed without the aquatic pollution ratio.
+
 -}
 computeImpacts : { elec : Process, heat : Process } -> Split -> Process -> Impacts
 computeImpacts { elec, heat } aquaticPollutionRatio process =
