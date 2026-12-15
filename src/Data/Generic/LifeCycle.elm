@@ -127,14 +127,15 @@ applyAssemblyOperations requirements maybeAssemblyCountry processes initialResul
                 requirements.db.countries
                     |> Country.resolveMaybe maybeAssemblyCountry
                     |> Result.andThen
-                        (loadEnergyMixes requirements.config
-                            >> Result.andThen
-                                (\mixes ->
-                                    List.foldl
-                                        (\process -> Result.map (applyProcessStep AssemblyStage process mixes))
-                                        (Ok initialResults)
-                                        processes
-                                )
+                        (\country ->
+                            loadEnergyMixes requirements.config country
+                                |> Result.andThen
+                                    (\mixes ->
+                                        List.foldl
+                                            (\process -> Result.map (applyProcessStep AssemblyStage process mixes))
+                                            (Ok initialResults)
+                                            processes
+                                    )
                         )
             )
 
