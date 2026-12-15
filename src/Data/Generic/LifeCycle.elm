@@ -127,12 +127,12 @@ applyAssemblyOperations requirements maybeAssemblyCountry processes initialResul
                 requirements.db.countries
                     |> Country.resolveMaybe maybeAssemblyCountry
                     |> Result.andThen
-                        (\country ->
-                            loadEnergyMixes requirements.config country
+                        (\maybeCountry ->
+                            loadEnergyMixes requirements.config maybeCountry
                                 |> Result.andThen
                                     (\mixes ->
                                         List.foldl
-                                            (\process -> Result.map (applyProcessStep AssemblyStage process mixes))
+                                            (\process -> Result.map (applyProcessStep AssemblyStage process mixes maybeCountry))
                                             (Ok initialResults)
                                             processes
                                     )
@@ -212,8 +212,8 @@ applyDurabilityToImpacts maybeDurability impacts =
 
 {-| Apply a process step to a results, computing its impacts and updating the results accordingly
 -}
-applyProcessStep : Stage -> Process -> EnergyMixes -> Results -> Results
-applyProcessStep stage process energyMixes (Results { amount, label, impacts, items, mass, complementsImpacts }) =
+applyProcessStep : Stage -> Process -> EnergyMixes -> Maybe Country -> Results -> Results
+applyProcessStep stage process energyMixes maybeCountry (Results { amount, label, impacts, items, mass, complementsImpacts }) =
     let
         stepImpacts =
             Process.computeImpacts energyMixes process
@@ -274,7 +274,7 @@ applyTransforms requirements transportOptions initialCountry unit transforms mat
                                         (Results.extractMass results)
                                         previousCountry
                                         country
-                                    |> Result.map (\results_ -> ( country, applyProcessStep TransformStage process mixes results_ ))
+                                    |> Result.map (\results_ -> ( country, applyProcessStep TransformStage process mixes country results_ ))
                             )
                 )
                 ( initialCountry, materialResults )
