@@ -3,7 +3,7 @@ import json
 from enum import StrEnum
 from pathlib import Path
 
-from data.common.export import export_json_with_precision
+from data.common.export import export_json_processes
 
 from common.infer_metadata import infer_base_ingredient, infer_raw_to_cooked_ratio
 from ecobalyse_data.bw.search import search_lci_activity
@@ -193,7 +193,7 @@ def activities_to_ingredients_json(
 
     ingredients_dicts.sort(key=lambda x: x["id"])
 
-    export_json_with_precision(ingredients_dicts, ingredients_path)
+    export_json_processes(ingredients_dicts, ingredients_path)
 
     logger.debug(
         f"-> Exported {len(ingredients_dicts)} 'ingredients' to {ingredients_path}"

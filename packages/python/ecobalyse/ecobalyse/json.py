@@ -159,7 +159,9 @@ def export_json(
     sort_fn=None,
     number_precision=None,
 ):
-    json_string = to_formatted_json_string(json_data, sort_fn, number_precision)
+    formatted_string = to_formatted_json_string(
+        json_data, sort_fn=sort_fn, number_precision=number_precision
+    )
 
-    with open(filename, "w", encoding="utf-8") as file:
-        file.write(json_string)
+    with open(filename, "w", encoding="utf-8") as fp:
+        fp.write(formatted_string)
