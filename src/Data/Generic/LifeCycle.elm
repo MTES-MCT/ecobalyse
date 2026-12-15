@@ -50,7 +50,6 @@ import Data.Stages exposing (Stages)
 import Data.Transport as Transport exposing (Transport)
 import Data.Unit as Unit exposing (QuantityVariationRatio)
 import Dict.Any as AnyDict
-import Energy
 import Json.Encode as Encode
 import List.Extra as LE
 import Mass exposing (Mass)
@@ -213,14 +212,10 @@ applyDurabilityToImpacts maybeDurability impacts =
 {-| Apply a process step to a results, computing its impacts and updating the results accordingly
 -}
 applyProcessStep : Stage -> Process -> EnergyMixes -> Results -> Results
-applyProcessStep stage process { elec, heat } (Results { amount, label, impacts, items, mass, complementsImpacts }) =
+applyProcessStep stage process energyMixes (Results { amount, label, impacts, items, mass, complementsImpacts }) =
     let
         stepImpacts =
-            [ process.impacts
-            , elec.impacts |> ImpactSet.multiplyBy (Energy.inKilowattHours process.elec)
-            , heat.impacts |> ImpactSet.multiplyBy (Energy.inMegajoules process.heat)
-            ]
-                |> ImpactSet.sumImpacts
+            Process.computeImpacts energyMixes process
                 -- Note: impacts are always computed from input amount
                 |> ImpactSet.multiplyBy (Amount.toFloat amount)
 
