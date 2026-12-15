@@ -141,7 +141,7 @@ computeImpacts { elec, heat } aquaticPollutionRatio process =
     --+ elec.impacts x Energy.inKilowattHours process.elec
     --+ heat.impacts × Energy.inMegajoules  process.heat )
     --    × Amount.toFloat amount
-    [ process.impacts
+    [ process.impacts |> ImpactSet.applyAquaticPollution aquaticPollutionRatio
     , elec.impacts |> ImpactSet.multiplyBy (Energy.inKilowattHours process.elec)
     , heat.impacts |> ImpactSet.multiplyBy (Energy.inMegajoules process.heat)
     ]

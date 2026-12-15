@@ -45,6 +45,7 @@ config =
         |> Rule.ignoreErrorsForFiles
             [ "src/Data/Generic/Config.elm"
             , "src/Data/Impact/Definition.elm"
+            , "src/Data/ImpactSet.elm"
             ]
     , NoUnsortedConstructors.rule
         |> Rule.ignoreErrorsForDirectories [ "tests/" ]
