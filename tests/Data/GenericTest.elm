@@ -29,6 +29,7 @@ import TestUtils
     exposing
         ( db
         , decodeJson
+        , expectAllSucceed
         )
 
 
@@ -199,8 +200,75 @@ toStagesImpactsTests requirements =
     let
         cottonId =
             "62a4d6fb-3276-4ba5-93a3-889ecd3bff84"
+
+        cottonEcs =
+            GTU.findProcessByUuidString requirements cottonId
+                |> TestUtils.orCrash "cotton"
+                |> .impacts
+                |> ImpactSet.getImpact Definition.Ecs
+
+        createCottonQuery quantity sector =
+            """
+            {
+              "components": [
+                {
+                  "quantity": {{quantity}},
+                  "elements": [
+                    {
+                      "amount": 1,
+                      "material": "{{cottonId}}"
+                    }
+                  ]
+                }
+              ]
+            }"""
+                |> String.replace "{{quantity}}" (String.fromInt quantity)
+                |> String.replace "{{cottonId}}" cottonId
+                |> decodeJson (Query.decode db.processes)
+                |> Result.andThen (Generic.compute { requirements | sector = Sector.Generic sector })
+
+        ecsMaterials lifeCycle =
+            (Generic.toStagesImpacts Definition.Ecs lifeCycle).materials
+
+        stageEcs maybeImpacts =
+            Maybe.map (ImpactSet.getImpact Definition.Ecs) maybeImpacts
+
+        withMicrofibers =
+            Quantity.plus (Impact.fromFloat 42)
     in
-    [ let
+    [ test "should include microfibers in the material score" <|
+        \() ->
+            createCottonQuery 1 Sector.Apparel
+                |> TestUtils.expectOk
+                    (\lifeCycle ->
+                        let
+                            stages =
+                                LifeCycle.stagesImpacts lifeCycle
+                        in
+                        expectAllSucceed
+                            [ ecsMaterials lifeCycle
+                                |> Expect.equal (Just (withMicrofibers cottonEcs))
+                            , stageEcs stages.materials
+                                |> Expect.equal (Just cottonEcs)
+                            ]
+                    )
+    , test "should scale the material score and its microfibers with item quantity" <|
+        \() ->
+            createCottonQuery 2 Sector.Apparel
+                |> TestUtils.expectOk
+                    (\lifeCycle ->
+                        let
+                            stages =
+                                LifeCycle.stagesImpacts lifeCycle
+                        in
+                        expectAllSucceed
+                            [ ecsMaterials lifeCycle
+                                |> Expect.equal (Just (withMicrofibers cottonEcs |> Quantity.multiplyBy 2))
+                            , stageEcs stages.materials
+                                |> Expect.equal (Just (cottonEcs |> Quantity.multiplyBy 2))
+                            ]
+                    )
+    , let
         cotton =
             GTU.findProcessByUuidString requirements cottonId
                 |> TestUtils.orCrash "cotton"
@@ -295,6 +363,40 @@ toStagesImpactsTests requirements =
                             |> TestUtils.expectFloatMostlyEqual (materialKilograms one * 3)
                     )
         ]
+    , test "should leave physical impacts free of microfibers" <|
+        \() ->
+            Result.map2 Tuple.pair
+                (createCottonQuery 1 Sector.Apparel)
+                (createCottonQuery 2 Sector.Apparel)
+                |> TestUtils.expectOk
+                    (\( one, two ) ->
+                        let
+                            cchMaterials lifeCycle =
+                                (Generic.toStagesImpacts Definition.Cch lifeCycle).materials
+
+                            stageCch lifeCycle =
+                                (LifeCycle.stagesImpacts lifeCycle).materials
+                                    |> Maybe.map (ImpactSet.getImpact Definition.Cch)
+                        in
+                        expectAllSucceed
+                            [ cchMaterials one |> Expect.equal (stageCch one)
+                            , cchMaterials two |> Expect.equal (stageCch two)
+                            , cchMaterials two
+                                |> Expect.equal (cchMaterials one |> Maybe.map (Quantity.multiplyBy 2))
+                            ]
+                    )
+    , test "should leave the material score unchanged when microfibers are disabled" <|
+        \() ->
+            Result.map2 Tuple.pair
+                (createCottonQuery 1 Sector.Object)
+                (createCottonQuery 2 Sector.Object)
+                |> TestUtils.expectOk
+                    (\( one, two ) ->
+                        expectAllSucceed
+                            [ ecsMaterials one |> Expect.equal (Just cottonEcs)
+                            , ecsMaterials two |> Expect.equal (Just (cottonEcs |> Quantity.multiplyBy 2))
+                            ]
+                    )
     ]
 
 
