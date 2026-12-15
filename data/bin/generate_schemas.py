@@ -7,10 +7,10 @@ fails when the committed schemas are not up to date.
 
 from pathlib import Path
 
-from ecobalyse.json import export_json
 from pydantic.json_schema import GenerateJsonSchema
 
 from config import DATA_ROOT_DIR
+from ecobalyse.json import export_json
 from models.lci import LciActivity
 from models.process import ProcessGeneric
 
