@@ -14,17 +14,16 @@ from ecobalyse_data.logging import logger
 from . import remove_detailed_impacts
 
 
-def export_json_with_sort_and_precision(data, path):
+def export_json_processes(data, path):
+    """Export data to json files using the default sorting and number_precision
+    for “processes_like” data."""
+    logger.debug(f"calling export_json_processes on {path}")
     export_json(
         data,
         path,
         sort_fn=activities_processes_sort_key,
         number_precision=settings.number_precision,
     )
-
-
-def export_json_with_precision(data, path):
-    export_json(data, path, number_precision=settings.number_precision)
 
 
 def validate_id(id: str) -> str:
@@ -182,7 +181,7 @@ def export_processes_to_dir(
 
     if extra_data is not None and extra_path is not None:
         extra_file = dir_to_export_to / extra_path
-        export_json_with_sort_and_precision(
+        export_json_processes(
             extra_data,
             extra_file,
         )
@@ -231,15 +230,14 @@ def export_processes_to_dir(
                 "scopes": [s for s in p["scopes"] if s not in GENERIC_SCOPES],
             }
         filtered.append(p)
-
-    export_json_with_precision(
+    export_json_processes(
         filtered,
         processes_impacts_absolute_path,
     )
     exported_files.append(processes_impacts_absolute_path)
 
     # Also update the aggregated file
-    export_json_with_precision(
+    export_json_processes(
         remove_detailed_impacts(filtered),
         processes_ecs_absolute_path,
     )
@@ -250,7 +248,7 @@ def export_processes_to_dir(
     full_impacts_path = (
         DATA_ROOT_DIR / settings.export_dir / full_impacts_relative_file_path
     )
-    export_json_with_precision(to_export, full_impacts_path)
+    export_json_processes(to_export, full_impacts_path)
 
     return exported_files
 
