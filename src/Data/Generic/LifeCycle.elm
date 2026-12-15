@@ -222,7 +222,8 @@ applyProcessStep config stage process energyMixes maybeCountry (Results { amount
                 |> AquaticPollution.ratio config.aquaticPollutionScenarios
 
         stepImpacts =
-            Process.computeImpacts energyMixes process
+            process
+                |> Process.computeImpacts energyMixes aquaticPollutionSplit
                 -- Note: impacts are always computed from input amount
                 |> ImpactSet.multiplyBy (Amount.toFloat amount)
 
@@ -866,6 +867,7 @@ computeUseImpacts ({ config, db } as requirements) query lifeCycle =
                                             { elec = config.use.defaultElecProcess
                                             , heat = config.use.defaultHeatProcess
                                             }
+                                            Split.full
                                         |> ImpactSet.multiplyBy
                                             (amount
                                                 |> useProcessAmount lifeCycle process

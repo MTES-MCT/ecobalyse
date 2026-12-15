@@ -36,6 +36,7 @@ import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Data.Process.Category as Category exposing (Category)
 import Data.Process.Metadata as Metadata exposing (Metadata)
 import Data.Sector as Sector exposing (Sector)
+import Data.Split exposing (Split)
 import Data.Text as Text
 import Data.Unit as Unit
 import Data.Uuid as Uuid exposing (Uuid)
@@ -128,8 +129,15 @@ activityNameToString (ActivityName string) =
 
 {-| Computes per-unit impacts for this process
 -}
-computeImpacts : { elec : Process, heat : Process } -> Process -> Impacts
-computeImpacts { elec, heat } process =
+computeImpacts : { elec : Process, heat : Process } -> Split -> Process -> Impacts
+computeImpacts { elec, heat } aquaticPollutionRatio process =
+    --( etf-c x aquaticPollutionRate
+    --+ htc-c x aquaticPollutionRate
+    --+ htn-c x aquaticPollutionRate
+    --+ autres impacts
+    --+ elec.impacts x Energy.inKilowattHours process.elec
+    --+ heat.impacts × Energy.inMegajoules  process.heat )
+    --    × Amount.toFloat amount
     [ process.impacts
     , elec.impacts |> ImpactSet.multiplyBy (Energy.inKilowattHours process.elec)
     , heat.impacts |> ImpactSet.multiplyBy (Energy.inMegajoules process.heat)
