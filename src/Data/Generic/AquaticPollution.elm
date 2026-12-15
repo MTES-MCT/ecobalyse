@@ -6,6 +6,7 @@ module Data.Generic.AquaticPollution exposing
     , scenarioDecoder
     , scenarioToString
     , textileRatio
+    , worst
     )
 
 import Data.Split as Split exposing (Split)
@@ -33,6 +34,11 @@ type Scenario
     = Average
     | Best
     | Worst
+
+
+worst : Scenario
+worst =
+    Worst
 
 
 scenarioDecoder : Decoder Scenario

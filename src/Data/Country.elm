@@ -1,5 +1,6 @@
 module Data.Country exposing
     ( Country
+    , aquaticPollutionScenario
     , decodeFromCode
     , decodeList
     , encode
@@ -129,3 +130,13 @@ validateForSector sector countries countryCode =
                         ++ "."
                         |> Err
             )
+
+
+aquaticPollutionScenario : Maybe Country -> AquaticPollution.Scenario
+aquaticPollutionScenario maybeCountry =
+    case maybeCountry of
+        Just country ->
+            country.aquaticPollutionScenario
+
+        Nothing ->
+            AquaticPollution.worst

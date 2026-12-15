@@ -32,6 +32,7 @@ import Data.Complement as Complement exposing (ComplementsImpacts, ComplementsRe
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Generic.Amount as Amount exposing (Amount)
+import Data.Generic.AquaticPollution as AquaticPollution
 import Data.Generic.Component as Component exposing (Component, Element, ExpandedElement, ExpandedLocalizedProcess)
 import Data.Generic.Config as Config exposing (Config, EndOfLifeStrategies, EndOfLifeStrategy)
 import Data.Generic.Item as Item exposing (ExpandedItem, Index, Item, Quantity)
@@ -132,7 +133,7 @@ applyAssemblyOperations requirements maybeAssemblyCountry processes initialResul
                                 |> Result.andThen
                                     (\mixes ->
                                         List.foldl
-                                            (\process -> Result.map (applyProcessStep AssemblyStage process mixes maybeCountry))
+                                            (\process -> Result.map (applyProcessStep requirements.config AssemblyStage process mixes maybeCountry))
                                             (Ok initialResults)
                                             processes
                                     )
@@ -212,9 +213,14 @@ applyDurabilityToImpacts maybeDurability impacts =
 
 {-| Apply a process step to a results, computing its impacts and updating the results accordingly
 -}
-applyProcessStep : Stage -> Process -> EnergyMixes -> Maybe Country -> Results -> Results
-applyProcessStep stage process energyMixes maybeCountry (Results { amount, label, impacts, items, mass, complementsImpacts }) =
+applyProcessStep : Config -> Stage -> Process -> EnergyMixes -> Maybe Country -> Results -> Results
+applyProcessStep config stage process energyMixes maybeCountry (Results { amount, label, impacts, items, mass, complementsImpacts }) =
     let
+        aquaticPollutionSplit : Split
+        aquaticPollutionSplit =
+            Country.aquaticPollutionScenario maybeCountry
+                |> AquaticPollution.ratio config.aquaticPollutionScenarios
+
         stepImpacts =
             Process.computeImpacts energyMixes process
                 -- Note: impacts are always computed from input amount
@@ -274,7 +280,7 @@ applyTransforms requirements transportOptions initialCountry unit transforms mat
                                         (Results.extractMass results)
                                         previousCountry
                                         country
-                                    |> Result.map (\results_ -> ( country, applyProcessStep TransformStage process mixes country results_ ))
+                                    |> Result.map (\results_ -> ( country, applyProcessStep requirements.config TransformStage process mixes country results_ ))
                             )
                 )
                 ( initialCountry, materialResults )
