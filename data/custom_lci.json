@@ -1317,54 +1317,6 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "petrol-e85",
-    "comment": "under construction - see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
-    "exchanges": [
-      {
-        "amount": 0.366,
-        "code": "349b29d1-3e58-4c66-98b9-9d1a076efd2e",
-        "database": "biosphere3",
-        "name": "Carbon dioxide, fossil"
-      },
-      {
-        "amount": 0.014,
-        "code": "6edcc2df-88a3-48e1-83d8-ffc38d31c35b",
-        "database": "biosphere3",
-        "name": "Carbon monoxide, fossil"
-      },
-      {
-        "amount": 0.0014,
-        "code": "175baa64-d985-4c5e-84ef-67cc3a1cf952",
-        "database": "biosphere3",
-        "name": "NMVOC, non-methane volatile organic compounds"
-      },
-      {
-        "amount": 0.0009,
-        "code": "d068f3e2-b033-417b-a359-ca4f25da9731",
-        "database": "biosphere3",
-        "name": "Nitrogen oxides"
-      },
-      {
-        "amount": 6.5e-05,
-        "code": "230d8a0a-517c-43fe-8357-1818dd12997a",
-        "database": "biosphere3",
-        "name": "Particulate Matter, < 2.5 um"
-      },
-      {
-        "amount": 0.666,
-        "database": "BAFU 2025v2",
-        "name": "Ethyl tert-butyl ether, from bioethanol, at plant {RER} U"
-      },
-      {
-        "amount": 0.118,
-        "database": "BAFU 2025v2",
-        "name": "Petrol, at regional storage {RER} U"
-      }
-    ],
-    "newName": "petrol, E85"
-  },
-  {
-    "activityCreationType": "from_scratch",
     "alias": "battery-li-ion-glo",
     "comment": "",
     "database": "BAFU 2025v2",
@@ -9465,6 +9417,66 @@
   },
   {
     "activityCreationType": "from_scratch",
+    "alias": "product-use-petrol-E10-upstream",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 0.68, "name": "Petrol, at regional storage {RER} U" },
+      {
+        "amount": 0.075,
+        "name": "Ethyl tert-butyl ether, from bioethanol, at plant {RER} U"
+      }
+    ],
+    "newName": "Petrol E10, upstream, 1L"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "product-use-petrol-E85-upstream",
+    "comment": "under construction - see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "exchanges": [
+      {
+        "amount": 0.666,
+        "database": "BAFU 2025v2",
+        "name": "Ethyl tert-butyl ether, from bioethanol, at plant {RER} U"
+      },
+      {
+        "amount": 0.118,
+        "database": "BAFU 2025v2",
+        "name": "Petrol, at regional storage {RER} U"
+      }
+    ],
+    "newName": "petrol, E85, upstream, 1L"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "product-use-petrol-E10-direct-co2-emissions",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "biosphere3",
+    "exchanges": [
+      {
+        "amount": 2.19,
+        "code": "349b29d1-3e58-4c66-98b9-9d1a076efd2e",
+        "name": "Carbon dioxide, fossil"
+      }
+    ],
+    "newName": "Petrol E10, direct CO2 emissions, 1L"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "product-use-petrol-E85-direct-co2-emissions",
+    "comment": "under construction - see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "exchanges": [
+      {
+        "amount": 0.366,
+        "code": "349b29d1-3e58-4c66-98b9-9d1a076efd2e",
+        "database": "biosphere3",
+        "name": "Carbon dioxide, fossil"
+      }
+    ],
+    "newName": "petrol, E85, direct CO2 emissions, 1L"
+  },
+  {
+    "activityCreationType": "from_scratch",
     "alias": "vehicle-use-diesel-upstream-200kkm",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "BAFU 2025v2",
@@ -9565,20 +9577,6 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "product-use-petrol-upstream",
-    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
-    "database": "BAFU 2025v2",
-    "exchanges": [
-      { "amount": 0.68, "name": "Petrol, at regional storage {RER} U" },
-      {
-        "amount": 0.075,
-        "name": "Ethyl tert-butyl ether, from bioethanol, at plant {RER} U"
-      }
-    ],
-    "newName": "Petrol E10, upstream, 1L"
-  },
-  {
-    "activityCreationType": "from_scratch",
     "alias": "vehicle-use-petrol-direct-co2-emissions-200kkm",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "biosphere3",
@@ -9590,20 +9588,6 @@
       }
     ],
     "newName": "Petrol E10, direct CO2 emissions, 200 000 km"
-  },
-  {
-    "activityCreationType": "from_scratch",
-    "alias": "product-use-petrol-direct-co2-emissions",
-    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
-    "database": "biosphere3",
-    "exchanges": [
-      {
-        "amount": 2.19,
-        "code": "349b29d1-3e58-4c66-98b9-9d1a076efd2e",
-        "name": "Carbon dioxide, fossil"
-      }
-    ],
-    "newName": "Petrol E10, direct CO2 emissions, 1L"
   },
   {
     "activityCreationType": "from_scratch",
