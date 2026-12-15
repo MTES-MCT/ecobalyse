@@ -1269,49 +1269,55 @@ loadEnergyMixes config =
 
 stagesImpacts : LifeCycle -> Stages (Maybe Impacts)
 stagesImpacts lifeCycle =
-    lifeCycle.production
-        |> Results.extractItems
-        -- component level
-        |> List.concatMap Results.extractItems
-        -- element level
-        |> List.concatMap Results.extractItems
-        |> List.foldl
-            (\(Results { impacts, stage }) acc ->
-                case stage of
-                    Just AssemblyStage ->
-                        { acc | assembly = acc.assembly |> Maybe.map (\i -> ImpactSet.sumImpacts [ i, impacts ]) }
+    let
+        addScaledImpacts quantity impacts =
+            Maybe.map
+                (\current ->
+                    ImpactSet.sumImpacts
+                        [ current
+                        , impacts |> ImpactSet.multiplyBy (toFloat quantity)
+                        ]
+                )
 
-                    Just MaterialStage ->
-                        { acc | materials = acc.materials |> Maybe.map (\i -> ImpactSet.sumImpacts [ i, impacts ]) }
+        addStage quantity (Results { impacts, stage }) acc =
+            case stage of
+                Just AssemblyStage ->
+                    { acc | assembly = acc.assembly |> addScaledImpacts quantity impacts }
 
-                    Just TransformStage ->
-                        { acc | transform = acc.transform |> Maybe.map (\i -> ImpactSet.sumImpacts [ i, impacts ]) }
+                Just MaterialStage ->
+                    { acc | materials = acc.materials |> addScaledImpacts quantity impacts }
 
-                    Just TransportStage ->
-                        { acc | transports = acc.transports |> Maybe.map (\i -> ImpactSet.sumImpacts [ i, impacts ]) }
+                Just TransformStage ->
+                    { acc | transform = acc.transform |> addScaledImpacts quantity impacts }
 
-                    Nothing ->
-                        acc
-            )
-            { assembly =
-                lifeCycle.assembly
-                    |> Results.extractImpacts
-                    |> (\impacts ->
-                            if impacts == ImpactSet.empty then
-                                Nothing
+                Just TransportStage ->
+                    { acc | transports = acc.transports |> addScaledImpacts quantity impacts }
 
-                            else
-                                Just impacts
-                       )
-            , distribution = lifeCycle.distribution.impacts |> Just
-            , endOfLife = lifeCycle.endOfLife |> Just
-            , materials = Just ImpactSet.empty
-            , packaging = lifeCycle.packaging |> ImpactSet.sumImpacts |> Just
-            , transform = Just ImpactSet.empty
-            , transports = getTotalTransportImpacts lifeCycle.transports |> Just
-            , trims = Nothing
-            , usage = lifeCycle |> sumUseStageImpacts |> Just
-            }
+                Nothing ->
+                    acc
+    in
+    Results.foldStageNodes
+        (\{ node, quantity } -> addStage quantity node)
+        { assembly =
+            lifeCycle.assembly
+                |> Results.extractImpacts
+                |> (\impacts ->
+                        if impacts == ImpactSet.empty then
+                            Nothing
+
+                        else
+                            Just impacts
+                   )
+        , distribution = lifeCycle.distribution.impacts |> Just
+        , endOfLife = lifeCycle.endOfLife |> Just
+        , materials = Just ImpactSet.empty
+        , packaging = lifeCycle.packaging |> ImpactSet.sumImpacts |> Just
+        , transform = Just ImpactSet.empty
+        , transports = getTotalTransportImpacts lifeCycle.transports |> Just
+        , trims = Nothing
+        , usage = lifeCycle |> sumUseStageImpacts |> Just
+        }
+        lifeCycle.production
 
 
 sumAllImpacts : LifeCycle -> Impacts

@@ -1,14 +1,23 @@
 module Data.GenericTest exposing (..)
 
 import Data.Country.Code as CountryCode
+import Data.Db exposing (Db)
+import Data.Generic as Generic
+import Data.Generic.Amount as Amount
 import Data.Generic.Component as Component exposing (Component)
 import Data.Generic.Config as Config
+import Data.Generic.Item as Item
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.Query as Query
 import Data.Generic.Requirements exposing (Requirements)
+import Data.Generic.Results as Results
+import Data.Impact as Impact
+import Data.Impact.Definition as Definition
+import Data.ImpactSet as ImpactSet
 import Data.Process as Process
 import Data.Sector as Sector
 import Data.Split as Split
+import Dict.Any as AnyDict
 import Expect
 import GenericTestUtils as GTU
 import List.Extra as LE
@@ -180,7 +189,113 @@ suite =
                         |> Config.getDocLink requirements.config (Sector.Generic Sector.Object)
                         |> Expect.equal Nothing
             ]
+        , describe "toStagesImpacts" <|
+            toStagesImpactsTests requirements
         ]
+
+
+toStagesImpactsTests : Requirements Db -> List Test
+toStagesImpactsTests requirements =
+    let
+        cottonId =
+            "62a4d6fb-3276-4ba5-93a3-889ecd3bff84"
+    in
+    [ let
+        cotton =
+            GTU.findProcessByUuidString requirements cottonId
+                |> TestUtils.orCrash "cotton"
+
+        knitting =
+            GTU.findProcessByLabel requirements "Tricotage circulaire"
+                |> TestUtils.orCrash "knitting"
+
+        cottonKnitItem quantity =
+            { custom =
+                Just
+                    { elements =
+                        [ { amount = Amount.fromFloat 1
+                          , material = Component.nonLocalizedProcess cotton.id
+                          , transforms = [ Component.nonLocalizedProcess knitting.id ]
+                          }
+                        ]
+                    , name = Nothing
+                    }
+            , id = Nothing
+            , quantity = Item.quantityFromInt quantity
+            , unitMass = Nothing
+            }
+
+        computeItems quantities =
+            Query.empty
+                |> Query.setItems (List.map cottonKnitItem quantities)
+                |> Generic.compute { requirements | sector = Sector.Generic Sector.Apparel }
+
+        scaledStageEcs pick lifeCycle =
+            lifeCycle
+                |> LifeCycle.stagesImpacts
+                |> pick
+                |> Maybe.map (ImpactSet.getImpact Definition.Ecs)
+
+        materialKilograms lifeCycle =
+            lifeCycle.production
+                |> Results.getMaterialDistribution
+                |> AnyDict.values
+                |> Quantity.sum
+                |> Mass.inKilograms
+
+        ecsAboveZero pick lifeCycle =
+            scaledStageEcs pick lifeCycle
+                |> Maybe.map Impact.toFloat
+                |> Maybe.withDefault 0
+                |> Expect.greaterThan 0
+
+        expectOne check =
+            computeItems [ 1 ]
+                |> TestUtils.expectOk check
+
+        expectOneAndMixed check =
+            Result.map2 Tuple.pair
+                (computeItems [ 1 ])
+                (computeItems [ 1, 2 ])
+                |> TestUtils.expectOk check
+      in
+      describe "distinct item quantities"
+        [ test "should give a single item a material score" <|
+            \() ->
+                expectOne (ecsAboveZero .materials)
+        , test "should give a single item a transform score" <|
+            \() ->
+                expectOne (ecsAboveZero .transform)
+        , test "should scale the material score by each item quantity" <|
+            \() ->
+                expectOneAndMixed
+                    (\( one, mixed ) ->
+                        scaledStageEcs .materials mixed
+                            |> Expect.equal (scaledStageEcs .materials one |> Maybe.map (Quantity.multiplyBy 3))
+                    )
+        , test "should scale the transform score by each item quantity" <|
+            \() ->
+                expectOneAndMixed
+                    (\( one, mixed ) ->
+                        scaledStageEcs .transform mixed
+                            |> Expect.equal (scaledStageEcs .transform one |> Maybe.map (Quantity.multiplyBy 3))
+                    )
+        , test "should give a single item a material mass" <|
+            \() ->
+                expectOne
+                    (\one ->
+                        materialKilograms one
+                            |> Expect.greaterThan 0
+                    )
+        , test "should scale the material mass by each item quantity" <|
+            \() ->
+                expectOneAndMixed
+                    (\( one, mixed ) ->
+                        materialKilograms mixed
+                            |> TestUtils.expectFloatMostlyEqual (materialKilograms one * 3)
+                    )
+        ]
+    ]
 
 
 
