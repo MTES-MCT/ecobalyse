@@ -34,155 +34,157 @@ suite =
                 |> TestUtils.orCrash "mashedTomato"
     in
     describe "Data.Generic"
-        [ describe "setupRequirements"
-            [ describe "applyDefaultOrigins"
-                [ describe "process default origin handling"
-                    [ test "should pick the material process default origin" <|
-                        \() ->
-                            mashedTomato.elements
-                                |> List.head
-                                |> Maybe.map (.material >> .country)
-                                |> Expect.equal (Just (Just CountryCode.france))
-                    , test "should leave a transform without a default origin unset" <|
-                        \() ->
-                            mashedTomato.elements
-                                |> List.head
-                                |> Maybe.andThen (.transforms >> List.head)
-                                |> Maybe.map .country
-                                |> Expect.equal (Just Nothing)
-                    , test "should expose that origin once the component is expanded" <|
-                        \() ->
-                            Component.expandElements requirements.db mashedTomato.elements
-                                |> TestUtils.expectOk
-                                    (List.head
-                                        >> Maybe.andThen (.material >> .country)
-                                        >> Maybe.map (\country -> ( country.code, country.name ))
-                                        >> Expect.equal (Just ( CountryCode.france, "France" ))
-                                    )
-                    , test "should include that origin in the component score" <|
-                        \() ->
-                            Result.map2 Tuple.pair
-                                (mashedTomato
-                                    |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
-                                    |> Result.map GTU.extractEcsImpact
+        [ describe "applyDefaultOrigins"
+            [ describe "process default origin handling"
+                [ test "should pick the material process default origin" <|
+                    \() ->
+                        mashedTomato.elements
+                            |> List.head
+                            |> Maybe.map (.material >> .country)
+                            |> Expect.equal (Just (Just CountryCode.france))
+                , test "should leave a transform without a default origin unset" <|
+                    \() ->
+                        mashedTomato.elements
+                            |> List.head
+                            |> Maybe.andThen (.transforms >> List.head)
+                            |> Maybe.map .country
+                            |> Expect.equal (Just Nothing)
+                , test "should expose that origin once the component is expanded" <|
+                    \() ->
+                        Component.expandElements requirements.db mashedTomato.elements
+                            |> TestUtils.expectOk
+                                (List.head
+                                    >> Maybe.andThen (.material >> .country)
+                                    >> Maybe.map (\country -> ( country.code, country.name ))
+                                    >> Expect.equal (Just ( CountryCode.france, "France" ))
                                 )
-                                ({ mashedTomato
-                                    | elements =
-                                        mashedTomato.elements
-                                            |> List.map
-                                                (\element ->
-                                                    { element
-                                                        | material =
-                                                            { country = Nothing
-                                                            , id = element.material.id
-                                                            }
-                                                    }
-                                                )
-                                 }
-                                    |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
-                                    |> Result.map GTU.extractEcsImpact
-                                )
-                                |> TestUtils.expectOk
-                                    (\( withDefaultOrigin, withoutOrigin ) ->
-                                        withoutOrigin
-                                            |> Expect.greaterThan withDefaultOrigin
-                                    )
-                    ]
-                , let
-                    fixture () =
-                        Ok
-                            (\tomato cooking ->
-                                """
-                                            {
-                                              "elements": [
-                                                { "amount": 1, "material": "{{tomatoId}}", "transforms": ["{{cookingId}}"] },
-                                                {
-                                                  "amount": 1,
-                                                  "material": { "country": "CN", "id": "{{tomatoId}}" },
-                                                  "transforms": [{ "country": "DE", "id": "{{cookingId}}" }]
-                                                },
-                                                { "amount": 1, "material": "{{cookingId}}", "transforms": ["{{unknownId}}"] }
-                                              ],
-                                              "name": "fixture",
-                                              "scopes": ["food2"]
-                                            }
-                                            """
-                                    |> String.replace "{{tomatoId}}" (Process.idToString tomato.id)
-                                    |> String.replace "{{cookingId}}" (Process.idToString cooking.id)
-                                    |> String.replace "{{unknownId}}" GTU.nonExistentUuid
+                , test "should include that origin in the component score" <|
+                    \() ->
+                        Result.map2 Tuple.pair
+                            (mashedTomato
+                                |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
+                                |> Result.map GTU.extractEcsImpact
                             )
-                            |> RE.andMap (GTU.findProcessByLabel requirements "Tomate FR")
-                            |> RE.andMap (GTU.findProcessByLabel requirements "Cuisson des fruits et légumes frais")
-                            |> Result.andThen (decodeJson Component.decode)
-                            |> TestUtils.orCrash "fixture"
+                            ({ mashedTomato
+                                | elements =
+                                    mashedTomato.elements
+                                        |> List.map
+                                            (\element ->
+                                                { element
+                                                    | material =
+                                                        { country = Nothing
+                                                        , id = element.material.id
+                                                        }
+                                                }
+                                            )
+                             }
+                                |> LifeCycle.computeImpacts requirements Query.defaultTransportOptions
+                                |> Result.map GTU.extractEcsImpact
+                            )
+                            |> TestUtils.expectOk
+                                (\( withDefaultOrigin, withoutOrigin ) ->
+                                    withoutOrigin
+                                        |> Expect.greaterThan withDefaultOrigin
+                                )
+                ]
+            , let
+                fixture () =
+                    Ok
+                        (\tomato cooking ->
+                            """
+                            {
+                              "elements": [
+                                { "amount": 1, "material": "{{tomatoId}}", "transforms": ["{{cookingId}}"] },
+                                {
+                                  "amount": 1,
+                                  "material": { "country": "CN", "id": "{{tomatoId}}" },
+                                  "transforms": [{ "country": "DE", "id": "{{cookingId}}" }]
+                                },
+                                { "amount": 1, "material": "{{cookingId}}", "transforms": ["{{unknownId}}"] }
+                              ],
+                              "name": "fixture",
+                              "scopes": ["food2"]
+                            }
+                            """
+                                |> String.replace "{{tomatoId}}" (Process.idToString tomato.id)
+                                |> String.replace "{{cookingId}}" (Process.idToString cooking.id)
+                                |> String.replace "{{unknownId}}" GTU.nonExistentUuid
+                        )
+                        |> RE.andMap (GTU.findProcessByLabel requirements "Tomate FR")
+                        |> RE.andMap (GTU.findProcessByLabel requirements "Cuisson des fruits et légumes frais")
+                        |> Result.andThen (decodeJson Component.decode)
+                        |> TestUtils.orCrash "fixture"
 
-                    countryAt elementIndex selector =
-                        fixture ()
-                            |> Component.applyDefaultOrigins requirements.db.processes
-                            |> .elements
-                            |> LE.getAt elementIndex
-                            |> Maybe.andThen selector
-                  in
-                  describe "explicit countries and missing defaults"
-                    [ test "should copy a default origin onto an unset material" <|
-                        \() ->
-                            countryAt 0 (.material >> .country)
-                                |> Expect.equal (Just CountryCode.france)
-                    , test "should keep an explicit material country" <|
-                        \() ->
-                            countryAt 1 (.material >> .country)
-                                |> Expect.equal (Just (CountryCode.fromString "CN"))
-                    , test "should keep an explicit transform country" <|
-                        \() ->
-                            countryAt 1 (.transforms >> List.head >> Maybe.andThen .country)
-                                |> Expect.equal (Just (CountryCode.fromString "DE"))
-                    , test "should leave a process with no default origin unset" <|
-                        \() ->
-                            countryAt 0 (.transforms >> List.head >> Maybe.map .country)
-                                |> Expect.equal (Just Nothing)
-                    , test "should leave an unknown process id unset" <|
-                        \() ->
-                            countryAt 2 (.transforms >> List.head >> Maybe.map .country)
-                                |> Expect.equal (Just Nothing)
-                    ]
-                ]
-            , describe "elementMassShare"
-                [ test "should be 50% when element mass is half of unit mass" <|
+                countryAt elementIndex selector =
+                    fixture ()
+                        |> Component.applyDefaultOrigins requirements.db.processes
+                        |> .elements
+                        |> LE.getAt elementIndex
+                        |> Maybe.andThen selector
+              in
+              describe "explicit countries and missing defaults"
+                [ test "should copy a default origin onto an unset material" <|
                     \() ->
-                        Component.elementMassShare (Mass.kilograms 1) (Mass.kilograms 2)
-                            |> Expect.equal Split.half
-                , test "should be 0 when unit mass is 0" <|
+                        countryAt 0 (.material >> .country)
+                            |> Expect.equal (Just CountryCode.france)
+                , test "should keep an explicit material country" <|
                     \() ->
-                        Component.elementMassShare (Mass.kilograms 1) Quantity.zero
-                            |> Expect.equal Split.zero
-                , test "should be 0 when element mass is 0" <|
+                        countryAt 1 (.material >> .country)
+                            |> Expect.equal (Just (CountryCode.fromString "CN"))
+                , test "should keep an explicit transform country" <|
                     \() ->
-                        Component.elementMassShare Quantity.zero (Mass.kilograms 2)
-                            |> Expect.equal Split.zero
-                , test "should be 100% when element mass equals unit mass" <|
+                        countryAt 1 (.transforms >> List.head >> Maybe.andThen .country)
+                            |> Expect.equal (Just (CountryCode.fromString "DE"))
+                , test "should leave a process with no default origin unset" <|
                     \() ->
-                        Component.elementMassShare (Mass.kilograms 2) (Mass.kilograms 2)
-                            |> Expect.equal Split.full
-                ]
-            , describe "getDocLink"
-                [ test "should retrieve a sectored documentation link" <|
+                        countryAt 0 (.transforms >> List.head >> Maybe.map .country)
+                            |> Expect.equal (Just Nothing)
+                , test "should leave an unknown process id unset" <|
                     \() ->
-                        "assembly"
-                            |> Config.getDocLink requirements.config (Sector.Generic Sector.Veli)
-                            |> Expect.equal (Just "https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/assemblage")
-                , test "should fallback to a default documentation link when no sectored link exists" <|
-                    \() ->
-                        "assembly"
-                            |> Config.getDocLink requirements.config (Sector.Generic Sector.Object)
-                            |> Expect.equal (Just "https://fabrique-numerique.gitbook.io/ecobalyse/methodes-transverses/assemblage")
-                , test "should retrieve Nothing when no doc link exists" <|
-                    \() ->
-                        "invalid"
-                            |> Config.getDocLink requirements.config (Sector.Generic Sector.Object)
-                            |> Expect.equal Nothing
+                        countryAt 2 (.transforms >> List.head >> Maybe.map .country)
+                            |> Expect.equal (Just Nothing)
                 ]
             ]
+        , describe "elementMassShare"
+            [ test "should be 50% when element mass is half of unit mass" <|
+                \() ->
+                    Component.elementMassShare (Mass.kilograms 1) (Mass.kilograms 2)
+                        |> Expect.equal Split.half
+            , test "should be 0 when unit mass is 0" <|
+                \() ->
+                    Component.elementMassShare (Mass.kilograms 1) Quantity.zero
+                        |> Expect.equal Split.zero
+            , test "should be 0 when element mass is 0" <|
+                \() ->
+                    Component.elementMassShare Quantity.zero (Mass.kilograms 2)
+                        |> Expect.equal Split.zero
+            , test "should be 100% when element mass equals unit mass" <|
+                \() ->
+                    Component.elementMassShare (Mass.kilograms 2) (Mass.kilograms 2)
+                        |> Expect.equal Split.full
+            ]
+        , describe "getDocLink"
+            [ test "should retrieve a sectored documentation link" <|
+                \() ->
+                    "assembly"
+                        |> Config.getDocLink requirements.config (Sector.Generic Sector.Veli)
+                        |> Expect.equal (Just "https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/assemblage")
+            , test "should fallback to a default documentation link when no sectored link exists" <|
+                \() ->
+                    "assembly"
+                        |> Config.getDocLink requirements.config (Sector.Generic Sector.Object)
+                        |> Expect.equal (Just "https://fabrique-numerique.gitbook.io/ecobalyse/methodes-transverses/assemblage")
+            , test "should retrieve Nothing when no doc link exists" <|
+                \() ->
+                    "invalid"
+                        |> Config.getDocLink requirements.config (Sector.Generic Sector.Object)
+                        |> Expect.equal Nothing
+            ]
         ]
+
+
+
+-- Helpers
 
 
 findComponentByName : Requirements db -> String -> Result String Component
