@@ -37,7 +37,7 @@ suite =
             , test "should reject a country unavailable in the sector" <|
                 \() ->
                     Country.validateForSector Sector.Textile db.countries (CountryCode.fromString "RMA")
-                        |> expectResultErrorContains "n’est pas utilisable dans un contexte Textile"
+                        |> expectResultErrorContains ("n’est pas utilisable dans un contexte " ++ Sector.toLabel Sector.Textile)
             , test "should fail when the country code is unknown" <|
                 \() ->
                     Country.validateForSector Sector.Textile db.countries (CountryCode.fromString "ZZ")

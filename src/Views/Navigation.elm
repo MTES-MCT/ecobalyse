@@ -144,15 +144,21 @@ domains enabledSections =
     [ ( "Objets"
       , [ addWhen enabledSections.furniture
             { badge = Nothing
-            , link = Internal [ text "Ameublement" ] (Route.GenericSimulatorHome Sector.Furniture) (Generic Sector.Furniture)
+            , link =
+                Generic Sector.Furniture
+                    |> Internal [ text <| Sector.toLabelGeneric Sector.Furniture ] (Route.GenericSimulatorHome Sector.Furniture)
             }
         , addWhen enabledSections.veli
             { badge = Nothing
-            , link = Internal [ text "Mobilité" ] (Route.GenericSimulatorHome Sector.Veli) (Generic Sector.Veli)
+            , link =
+                Generic Sector.Veli
+                    |> Internal [ text <| Sector.toLabelGeneric Sector.Veli ] (Route.GenericSimulatorHome Sector.Veli)
             }
         , addWhen enabledSections.objects
             { badge = Nothing
-            , link = Internal [ text "Autres" ] (Route.GenericSimulatorHome Sector.Object) (Generic Sector.Object)
+            , link =
+                Generic Sector.Object
+                    |> Internal [ text "Autres" ] (Route.GenericSimulatorHome Sector.Object)
             }
         ]
       )
@@ -163,14 +169,18 @@ domains enabledSections =
             }
         , addWhen enabledSections.apparel
             { badge = Just Beta
-            , link = Internal [ text "Mode et linge de maison" ] (Route.GenericSimulatorHome Sector.Apparel) (Generic Sector.Apparel)
+            , link =
+                Generic Sector.Apparel
+                    |> Internal [ text <| Sector.toLabelGeneric Sector.Apparel ] (Route.GenericSimulatorHome Sector.Apparel)
             }
         ]
       )
     , ( "Alimentaire"
       , [ addWhen enabledSections.food2
             { badge = Nothing
-            , link = Internal [ text "Produits alimentaires" ] (Route.GenericSimulatorHome Sector.Food2) (Generic Sector.Food2)
+            , link =
+                Generic Sector.Food2
+                    |> Internal [ text <| Sector.toLabelGeneric Sector.Food2 ] (Route.GenericSimulatorHome Sector.Food2)
             }
         ]
       )

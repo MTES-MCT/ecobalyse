@@ -98,7 +98,11 @@ foodEndpoints db =
                                     royalPizza.ingredients |> List.map (\i -> { i | country = Just <| CountryCode.fromString "BD" })
                             }
                             |> testFoodEndpoint db
-                            |> expectFoodValidationError "ingredients" "Le code pays BD n’est pas utilisable dans un contexte Alimentaire."
+                            |> expectFoodValidationError "ingredients"
+                                ("Le code pays BD n’est pas utilisable dans un contexte "
+                                    ++ Sector.toLabel Sector.Food
+                                    ++ "."
+                                )
                 , test "validate a transform mass" <|
                     \() ->
                         FoodQuery.encode
@@ -349,7 +353,11 @@ textileEndpoints db =
                             | countryDyeing = Just <| CountryCode.fromString "US"
                         }
                         |> testTextileEndpoint db
-                        |> expectTextileValidationError "countryDyeing" "Le code pays US n’est pas utilisable dans un contexte Textile."
+                        |> expectTextileValidationError "countryDyeing"
+                            ("Le code pays US n’est pas utilisable dans un contexte "
+                                ++ Sector.toLabel Sector.Textile
+                                ++ "."
+                            )
             ]
         , describe "should validate that a trim item id is valid"
             [ test "validate that a trim item id is valid" <|
