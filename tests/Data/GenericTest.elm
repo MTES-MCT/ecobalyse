@@ -14,7 +14,6 @@ import Data.Generic.Results as Results
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition
 import Data.ImpactSet as ImpactSet
-import Data.Process as Process
 import Data.Sector as Sector
 import Data.Split as Split
 import Dict.Any as AnyDict
@@ -23,12 +22,10 @@ import GenericTestUtils as GTU
 import List.Extra as LE
 import Mass
 import Quantity
-import Result.Extra as RE
 import Test exposing (..)
 import TestUtils
     exposing
         ( db
-        , decodeJson
         , expectAllSucceed
         )
 
@@ -99,31 +96,40 @@ suite =
                 ]
             , let
                 fixture () =
-                    Ok
-                        (\tomato cooking ->
-                            """
-                            {
-                              "elements": [
-                                { "amount": 1, "material": "{{tomatoId}}", "transforms": ["{{cookingId}}"] },
-                                {
-                                  "amount": 1,
-                                  "material": { "country": "CN", "id": "{{tomatoId}}" },
-                                  "transforms": [{ "country": "DE", "id": "{{cookingId}}" }]
-                                },
-                                { "amount": 1, "material": "{{cookingId}}", "transforms": ["{{unknownId}}"] }
-                              ],
-                              "name": "fixture",
-                              "scopes": ["food2"]
-                            }
-                            """
-                                |> String.replace "{{tomatoId}}" (Process.idToString tomato.id)
-                                |> String.replace "{{cookingId}}" (Process.idToString cooking.id)
-                                |> String.replace "{{unknownId}}" GTU.nonExistentUuid
-                        )
-                        |> RE.andMap (GTU.findProcessByLabel requirements "Tomate FR")
-                        |> RE.andMap (GTU.findProcessByLabel requirements "Cuisson des fruits et légumes frais")
-                        |> Result.andThen (decodeJson Component.decode)
-                        |> TestUtils.orCrash "fixture"
+                    TestUtils.orCrash "fixture" <|
+                        Result.map2
+                            (\tomato cooking ->
+                                { comment = Nothing
+                                , elements =
+                                    [ { amount = Amount.fromFloat 1
+                                      , material = Component.nonLocalizedProcess tomato.id
+                                      , transforms = [ Component.nonLocalizedProcess cooking.id ]
+                                      }
+                                    , { amount = Amount.fromFloat 1
+                                      , material =
+                                            { country = Just (CountryCode.fromString "CN")
+                                            , id = tomato.id
+                                            }
+                                      , transforms =
+                                            [ { country = Just (CountryCode.fromString "DE")
+                                              , id = cooking.id
+                                              }
+                                            ]
+                                      }
+                                    , { amount = Amount.fromFloat 1
+                                      , material = Component.nonLocalizedProcess cooking.id
+                                      , transforms =
+                                            [ Component.nonLocalizedProcess (GTU.nonExistentProcessId ()) ]
+                                      }
+                                    ]
+                                , id = Nothing
+                                , name = "fixture"
+                                , published = True
+                                , sectors = [ Sector.Generic Sector.Food2 ]
+                                }
+                            )
+                            (GTU.findProcessByLabel requirements "Tomate FR")
+                            (GTU.findProcessByLabel requirements "Cuisson des fruits et légumes frais")
 
                 countryAt elementIndex selector =
                     fixture ()
@@ -201,31 +207,33 @@ toStagesImpactsTests requirements =
         cottonId =
             "62a4d6fb-3276-4ba5-93a3-889ecd3bff84"
 
-        cottonEcs =
+        cotton =
             GTU.findProcessByUuidString requirements cottonId
                 |> TestUtils.orCrash "cotton"
-                |> .impacts
+
+        cottonEcs =
+            cotton.impacts
                 |> ImpactSet.getImpact Definition.Ecs
 
         createCottonQuery quantity sector =
-            """
-            {
-              "components": [
-                {
-                  "quantity": {{quantity}},
-                  "elements": [
-                    {
-                      "amount": 1,
-                      "material": "{{cottonId}}"
-                    }
-                  ]
-                }
-              ]
-            }"""
-                |> String.replace "{{quantity}}" (String.fromInt quantity)
-                |> String.replace "{{cottonId}}" cottonId
-                |> decodeJson (Query.decode db.processes)
-                |> Result.andThen (Generic.compute { requirements | sector = Sector.Generic sector })
+            Query.empty
+                |> Query.setItems
+                    [ { custom =
+                            Just
+                                { elements =
+                                    [ { amount = Amount.fromFloat 1
+                                      , material = Component.nonLocalizedProcess cotton.id
+                                      , transforms = []
+                                      }
+                                    ]
+                                , name = Nothing
+                                }
+                      , id = Nothing
+                      , quantity = Item.quantityFromInt quantity
+                      , unitMass = Nothing
+                      }
+                    ]
+                |> Generic.compute { requirements | sector = Sector.Generic sector }
 
         ecsMaterials lifeCycle =
             (Generic.toStagesImpacts Definition.Ecs lifeCycle).materials
@@ -269,10 +277,6 @@ toStagesImpactsTests requirements =
                             ]
                     )
     , let
-        cotton =
-            GTU.findProcessByUuidString requirements cottonId
-                |> TestUtils.orCrash "cotton"
-
         knitting =
             GTU.findProcessByLabel requirements "Tricotage circulaire"
                 |> TestUtils.orCrash "knitting"
