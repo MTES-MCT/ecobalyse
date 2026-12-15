@@ -7,10 +7,10 @@ from typing import Annotated
 
 import typer
 from bw2data.project import projects
-from ecobalyse.logging import logger
 
 from bin.generate_taxonomy_with_aliases import write_taxonomy_with_aliases
 from config import DATA_ROOT_DIR, settings
+from ecobalyse.logging import logger
 from ecobalyse_data.export import export_generic
 from ecobalyse_data.export import food as export_food
 from ecobalyse_data.export import process as export_process

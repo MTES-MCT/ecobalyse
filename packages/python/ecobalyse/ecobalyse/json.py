@@ -1,5 +1,6 @@
 # Please only pure functions here
 import json
+from enum import Enum
 from typing import Any
 from uuid import UUID
 
@@ -64,6 +65,9 @@ class CompactJSONEncoder(json.JSONEncoder):
             return [self._format_value(v) for v in o]
         elif isinstance(o, UUID):
             return str(o)
+        elif isinstance(o, Enum):
+            # Serialize enum as their values
+            return self._format_value(o.value)
         else:
             return o
 
@@ -128,7 +132,7 @@ class CompactJSONEncoder(json.JSONEncoder):
             )
 
 
-def dict_to_json_string(
+def to_formatted_json_string(
     json_data: dict[str, Any] | list[dict[str, Any]],
     sort_fn=None,
     number_precision=None,
@@ -136,13 +140,16 @@ def dict_to_json_string(
     if sort_fn is not None and isinstance(json_data, list):
         json_data.sort(key=sort_fn)
 
-    return json.dumps(
-        json_data,
-        indent=2,
-        ensure_ascii=False,
-        cls=CompactJSONEncoder,
-        sort_keys=True,
-        number_precision=number_precision,
+    return (
+        json.dumps(
+            json_data,
+            indent=2,
+            ensure_ascii=False,
+            cls=CompactJSONEncoder,
+            sort_keys=True,
+            number_precision=number_precision,
+        )
+        + "\n"
     )
 
 
@@ -152,8 +159,7 @@ def export_json(
     sort_fn=None,
     number_precision=None,
 ):
-    json_string = dict_to_json_string(json_data, sort_fn, number_precision)
+    json_string = to_formatted_json_string(json_data, sort_fn, number_precision)
 
     with open(filename, "w", encoding="utf-8") as file:
         file.write(json_string)
-        file.write("\n")  # Add a newline at the end of the file
