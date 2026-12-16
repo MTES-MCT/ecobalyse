@@ -1,0 +1,51 @@
+{
+  "categories": ["transformation", "assembly"],
+  "comment": "Valeurs issues d’Agribalyse 3.2 suite à la décomposition des ingrédients surgelés",
+  "displayName": "Surgélation",
+  "elecKwh": 0.278,
+  "heatMJ": 0.8136,
+  "id": "b85a1553-3533-4807-a9e4-a302b31bb9c5",
+  "impacts": {
+    "acd": 0,
+    "cch": 0,
+    "etf": 0,
+    "etf-c": 0,
+    "fru": 0,
+    "fwe": 0,
+    "htc": 0,
+    "htc-c": 0,
+    "htn": 0,
+    "htn-c": 0,
+    "ior": 0,
+    "ldu": 0,
+    "mru": 0,
+    "ozd": 0,
+    "pco": 0,
+    "pma": 0,
+    "swe": 0,
+    "tre": 0,
+    "wtu": 0
+  },
+  "location": "FR",
+  "metadata": [
+    {
+      "categories": ["transformation", "material_type:fruits_and_vegetables"],
+      "id": "15c732db-e9a9-4dc2-bc46-69830c58236f",
+      "scopes": ["food2"]
+    },
+    {
+      "categories": ["transformation", "material_type:legumes"],
+      "id": "828c1c09-6164-434c-a526-d90036824aca",
+      "scopes": ["food2"]
+    },
+    {
+      "categories": ["assembly"],
+      "id": "d755cbd2-66ca-4410-9a90-f9d593575262",
+      "scopes": ["food2"]
+    }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["food2"],
+  "source": "Ecobalyse_manual_lcia",
+  "unit": "kg"
+}
