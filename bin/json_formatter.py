@@ -28,7 +28,7 @@ def load_ignore_spec(lines: list[str]) -> pathspec.PathSpec:
 
 SPECIFIC_FORMATS = [
     {
-        "regex": r"(forwast|ingredients|materials|processes.+)\.json",
+        "regex": r"(forwast|ingredients|materials|processes.*)\.json",
         "fix_precision": True,
         "sort_fn": activities_processes_sort_key,
     }
