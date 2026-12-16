@@ -68,3 +68,11 @@ repos:
         types_or: [json]
         entry: |
           bash -c 'just check-processes'
+
+      - id: generate-json-schemas
+        name: generate json schemas
+        language: system
+        files: ^(data/(models/|common/impacts\.py|bin/generate_schemas\.py|settings\.toml)|public/data/impacts\.json)
+        pass_filenames: false
+        entry: |
+          bash -c 'just generate-schemas'

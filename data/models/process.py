@@ -21,6 +21,7 @@ from common.export import (
     validate_id,
 )
 from common.impacts import IMPACT_TRIGRAMS
+from config import settings
 
 
 class Scope(str, Enum):
@@ -36,17 +37,18 @@ class Scope(str, Enum):
 class Source(str, Enum):
     """Databases the activities of the LCI catalog come from."""
 
-    agribalyse_3_2 = "Agribalyse 3.2"
-    bafu_2025_v2 = "BAFU 2025v2"
-    ecobalyse_custom_lci = "Ecobalyse_custom_lci"
-    ecobalyse_manual_lcia = "Ecobalyse_manual_lcia"
-    ecoinvent_3_9_1 = "Ecoinvent 3.9.1"
-    ecoinvent_3_11 = "Ecoinvent 3.11"
-    forwast = "forwast"
-    ginko_2025 = "Ginko 2025"
-    pasto_eco = "PastoEco"
-    wfldb = "WFLDB"
-    woolmark = "Woolmark"
+    # Names configured in the `bw` section of `settings.toml`
+    agribalyse_3_2 = settings.bw.AGRIBALYSE
+    bafu_2025_v2 = settings.bw.BAFU
+    ecobalyse_custom_lci = settings.bw.CUSTOM_LCI
+    ecobalyse_manual_lcia = settings.bw.MANUAL_LCIA
+    ecoinvent_3_9_1 = settings.bw.ECOINVENT
+    ecoinvent_3_11 = settings.bw.ECOINVENT_311
+    forwast = settings.bw.FORWAST
+    ginko_2025 = settings.bw.GINKO
+    pasto_eco = settings.bw.PASTOECO
+    wfldb = settings.bw.WFLDB
+    woolmark = settings.bw.WOOLMARK
 
 
 class GenericScope(str, Enum):
