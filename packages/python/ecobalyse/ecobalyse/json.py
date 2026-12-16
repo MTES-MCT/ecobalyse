@@ -1,11 +1,10 @@
 # Please only pure functions here
 import json
-import os
 from enum import Enum
 from typing import Any
 from uuid import UUID
 
-import icu
+from pyuca import Collator
 
 # See this gist for inspiration
 # https://gist.github.com/jannismain/e96666ca4f059c3e5bc28abb711b5c92
@@ -13,14 +12,11 @@ import icu
 
 def get_collated_sort_key(key: str | list[str | None]) -> str | list[str | None]:
     "Ensure accented characters are sorted properly"
-    # FIXME: it’d be nice to use Dynaconf for that, but at the moment it’s
-    # only configured in the data folder
-    locale = os.environ.get("SORT_LOCALE", "fr_FR.utf-8")
-    collator = icu.Collator.createInstance(icu.Locale(locale))  # ty: ignore[missing-attribute]
+    collator = Collator()
 
     if isinstance(key, tuple):
-        return [collator.getSortKey(k) if k is not None else None for k in key]
-    return collator.getSortKey(key)
+        return [collator.sort_key(k) if k is not None else None for k in key]
+    return collator.sort_key(key)
 
 
 class CompactJSONEncoder(json.JSONEncoder):
