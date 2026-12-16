@@ -7,15 +7,15 @@ from pytest import approx
 
 from bin import export_bw_db, export_lcia, lcia_info
 from config import settings
+from ecobalyse.json import to_formatted_json_string
 from ecobalyse_data.bw import ecospold_export
 from models.process import ComputedBy, Impacts
 
 
 def _round_impacts(impacts: dict[str, float]) -> dict[str, float]:
-    return {
-        key: float(f"{value:.{settings.number_precision}g}")
-        for key, value in impacts.items()
-    }
+    return json.loads(
+        to_formatted_json_string(impacts, number_precision=settings.number_precision)
+    )
 
 
 # Basic test to see if the script compiles
