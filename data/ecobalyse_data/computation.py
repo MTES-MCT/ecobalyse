@@ -39,7 +39,7 @@ def check_duplicate_activities(activities: list[LciActivity]) -> None:
         # Skip activities with hardcoded impacts (source = "Ecobalyse_manual_lcia") as they don't reference a BW activity
         if activity.has_hardcoded_impacts:
             continue
-        key = (activity.source, activity.activity_name, activity.location)
+        key = (activity.source.value, activity.activity_name, activity.location)
         keys.append((key, activity.display_name))
 
     key_counts = {}
@@ -72,7 +72,8 @@ def compute_process_for_bw_activity(bw_activity) -> Process:
     process = activity_to_process_with_impacts(
         # Create a minimal activity since we only have a bw_activity
         # the id here is a placeholder
-        activity=LciActivity(
+        # Not validated: the source can be any Brightway database here
+        activity=LciActivity.model_construct(
             id="aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
             display_name=bw_activity.get("name", "Unknown activity"),
             source=bw_activity.get("database"),

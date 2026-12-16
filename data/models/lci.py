@@ -8,7 +8,7 @@ from pydantic.alias_generators import to_camel
 
 from common.export import validate_id
 from common.infer_metadata import MATERIAL_TYPE_PREFIX
-from models.process import ForestManagement, Scope, TextileOrigin, UnitEnum
+from models.process import ForestManagement, Scope, Source, TextileOrigin, UnitEnum
 
 
 def validate_uuid(value: str) -> str:
@@ -127,7 +127,7 @@ class LciActivity(LciModel):
 
     id: UuidStr
     display_name: str
-    source: str
+    source: Source
     scopes: list[Scope]
     categories: list[str]
     metadata: list[LciMetadata] = []
@@ -143,7 +143,7 @@ class LciActivity(LciModel):
     qty_variation_ratio: float | None = None
     unit: UnitEnum | None = None
 
-    # Not in the catalog files: computed with Brightway during the export
+    # Computed with Brightway during the export, unless hardcoded
     land_occupation: Annotated[float | None, Field(exclude=True)] = None
 
     @model_validator(mode="after")

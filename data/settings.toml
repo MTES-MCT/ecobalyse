@@ -58,12 +58,21 @@ WFLDB_MD5 = "f619341f47c971b0d53ad28bd985fade"
 
 [default.bw]
 METHOD = "Environmental Footprint 3.1 (adapted)"
+BIOSPHERE = "biosphere3"
+PROJECT = "ecobalyse"
+# Databases, also the allowed `source` of the LCI catalog activities (`Source` enum)
 AGRIBALYSE = "Agribalyse 3.2"
 BAFU = "BAFU 2025v2"
 BAFU_ECOSPOLD = "BAFU 2026v1"
-BIOSPHERE = "biosphere3"
+CUSTOM_LCI = "Ecobalyse_custom_lci"
 ECOINVENT = "Ecoinvent 3.9.1"
-PROJECT = "ecobalyse"
+ECOINVENT_311 = "Ecoinvent 3.11"
+FORWAST = "forwast"
+GINKO = "Ginko 2025"
+MANUAL_LCIA = "Ecobalyse_manual_lcia"
+PASTOECO = "PastoEco"
+WFLDB = "WFLDB"
+WOOLMARK = "Woolmark"
 
 [default.scopes.food]
 DIRNAME = "food"
@@ -89,6 +98,7 @@ DIRNAME = "veli"
 ENV_NAME = "testing"  # Do not override this value, it's used by the unit tests
 
 [testing.bw]
+dynaconf_merge = true  # Keep the database names of `default.bw`
 METHOD = "Environmental Footprint 3.1 (adapted)"
 BIOSPHERE = "ecoinvent-3.9.1-biosphere"
 PROJECT = "forwast"
