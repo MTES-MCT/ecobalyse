@@ -433,5 +433,884 @@
       "wearsPerCycle": 1
     },
     "yarnSize": 40
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 5,
+      "repairCost": 14
+    },
+    "endOfLife": {
+      "volume": 0.000845
+    },
+    "fabric": "weaving",
+    "id": "taie-oreiller",
+    "making": {
+      "complexity": "very-low",
+      "pcrWaste": 0.03
+    },
+    "name": "Taie d'oreiller",
+    "surfaceMass": 110,
+    "trims": [],
+    "use": {
+      "daysOfWear": 1825,
+      "defaultNbCycles": 100,
+      "ironingElecInMJ": 0.135,
+      "nonIroningProcessUuid": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+      "ratioDryer": 0.5,
+      "ratioIroning": 0.5,
+      "timeIroning": 0.05,
+      "wearsPerCycle": 18
+    },
+    "yarnSize": 50
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 30,
+      "repairCost": 14
+    },
+    "endOfLife": {
+      "volume": 0.0096
+    },
+    "fabric": "weaving",
+    "id": "housse-de-protection",
+    "making": {
+      "complexity": "very-low",
+      "pcrWaste": 0.03
+    },
+    "name": "Housse de protection",
+    "surfaceMass": 220,
+    "trims": [],
+    "use": {
+      "daysOfWear": 3650,
+      "defaultNbCycles": 100,
+      "ironingElecInMJ": 0,
+      "nonIroningProcessUuid": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+      "ratioDryer": 0.5,
+      "ratioIroning": 0,
+      "timeIroning": 0,
+      "wearsPerCycle": 37
+    },
+    "yarnSize": 40
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 14,
+      "repairCost": 14
+    },
+    "endOfLife": {
+      "volume": 0.01248
+    },
+    "fabric": "weaving",
+    "id": "drap",
+    "making": {
+      "complexity": "very-low",
+      "pcrWaste": 0.03
+    },
+    "name": "Drap",
+    "surfaceMass": 110,
+    "trims": [],
+    "use": {
+      "daysOfWear": 1825,
+      "defaultNbCycles": 100,
+      "ironingElecInMJ": 0.22,
+      "nonIroningProcessUuid": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+      "ratioDryer": 0.5,
+      "ratioIroning": 0.5,
+      "timeIroning": 0.083,
+      "wearsPerCycle": 18
+    },
+    "yarnSize": 50
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 25,
+      "repairCost": 14
+    },
+    "endOfLife": {
+      "volume": 0.01056
+    },
+    "fabric": "weaving",
+    "id": "housse-de-couette",
+    "making": {
+      "complexity": "low",
+      "pcrWaste": 0.03
+    },
+    "name": "Housse de couette",
+    "surfaceMass": 110,
+    "trims": [
+      {
+        "id": "d56bb0d5-7999-4b8b-b076-94d79099b56a",
+        "quantity": 7
+      }
+    ],
+    "use": {
+      "daysOfWear": 1825,
+      "defaultNbCycles": 100,
+      "ironingElecInMJ": 0.22,
+      "nonIroningProcessUuid": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+      "ratioDryer": 0.5,
+      "ratioIroning": 0.5,
+      "timeIroning": 0.083,
+      "wearsPerCycle": 18
+    },
+    "yarnSize": 50
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 30,
+      "repairCost": 20
+    },
+    "endOfLife": {
+      "volume": 0.1056
+    },
+    "fabric": "weaving",
+    "id": "couverture",
+    "making": {
+      "complexity": "medium",
+      "pcrWaste": 0.03
+    },
+    "name": "Couverture",
+    "surfaceMass": 350,
+    "trims": [],
+    "use": {
+      "daysOfWear": 1825,
+      "defaultNbCycles": 10,
+      "ironingElecInMJ": 0,
+      "nonIroningProcessUuid": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+      "ratioDryer": 0.5,
+      "ratioIroning": 0,
+      "timeIroning": 0,
+      "wearsPerCycle": 183
+    },
+    "yarnSize": 30
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 10,
+      "repairCost": 12
+    },
+    "endOfLife": {
+      "volume": 0.0098
+    },
+    "fabric": "weaving",
+    "id": "serviette",
+    "making": {
+      "complexity": "very-low",
+      "pcrWaste": 0.03
+    },
+    "name": "Serviette",
+    "surfaceMass": 500,
+    "trims": [],
+    "use": {
+      "daysOfWear": 1825,
+      "defaultNbCycles": 100,
+      "ironingElecInMJ": 0,
+      "nonIroningProcessUuid": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+      "ratioDryer": 0.5,
+      "ratioIroning": 0,
+      "timeIroning": 0,
+      "wearsPerCycle": 18
+    },
+    "yarnSize": 25
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 20,
+      "repairCost": 12
+    },
+    "endOfLife": {
+      "volume": 0.0012
+    },
+    "fabric": "weaving",
+    "id": "peignoir",
+    "making": {
+      "complexity": "low",
+      "pcrWaste": 0.15
+    },
+    "name": "Peignoir",
+    "surfaceMass": 500,
+    "trims": [],
+    "use": {
+      "daysOfWear": 1825,
+      "defaultNbCycles": 100,
+      "ironingElecInMJ": 0,
+      "nonIroningProcessUuid": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+      "ratioDryer": 0.5,
+      "ratioIroning": 0,
+      "timeIroning": 0,
+      "wearsPerCycle": 18
+    },
+    "yarnSize": 25
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 8,
+      "repairCost": 12
+    },
+    "endOfLife": {
+      "volume": 0.012
+    },
+    "fabric": "weaving",
+    "id": "tapis",
+    "making": {
+      "complexity": "low",
+      "pcrWaste": 0.03
+    },
+    "name": "Tapis",
+    "surfaceMass": 700,
+    "trims": [],
+    "use": {
+      "daysOfWear": 1825,
+      "defaultNbCycles": 100,
+      "ironingElecInMJ": 0,
+      "nonIroningProcessUuid": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+      "ratioDryer": 0.5,
+      "ratioIroning": 0,
+      "timeIroning": 0,
+      "wearsPerCycle": 18
+    },
+    "yarnSize": 25
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 2,
+      "repairCost": 12
+    },
+    "endOfLife": {
+      "volume": 0.0004
+    },
+    "fabric": "weaving",
+    "id": "gant-de-toilette",
+    "making": {
+      "complexity": "low",
+      "pcrWaste": 0.03
+    },
+    "name": "Gant de toilette",
+    "surfaceMass": 450,
+    "trims": [],
+    "use": {
+      "daysOfWear": 1825,
+      "defaultNbCycles": 100,
+      "ironingElecInMJ": 0,
+      "nonIroningProcessUuid": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+      "ratioDryer": 0.5,
+      "ratioIroning": 0,
+      "timeIroning": 0,
+      "wearsPerCycle": 18
+    },
+    "yarnSize": 30
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 18,
+      "repairCost": 20
+    },
+    "endOfLife": {
+      "volume": 0.0056
+    },
+    "fabric": "weaving",
+    "id": "nappe",
+    "making": {
+      "complexity": "medium",
+      "pcrWaste": 0.1
+    },
+    "name": "Nappe",
+    "surfaceMass": 200,
+    "trims": [],
+    "use": {
+      "daysOfWear": 1825,
+      "defaultNbCycles": 100,
+      "ironingElecInMJ": 0.22,
+      "nonIroningProcessUuid": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+      "ratioDryer": 0.5,
+      "ratioIroning": 0.5,
+      "timeIroning": 0.083,
+      "wearsPerCycle": 18
+    },
+    "yarnSize": 40
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 6,
+      "repairCost": 20
+    },
+    "endOfLife": {
+      "volume": 0.00048
+    },
+    "fabric": "weaving",
+    "id": "serviette-de-table",
+    "making": {
+      "complexity": "very-low",
+      "pcrWaste": 0.03
+    },
+    "name": "Serviette de table",
+    "surfaceMass": 200,
+    "trims": [],
+    "use": {
+      "daysOfWear": 1000,
+      "defaultNbCycles": 100,
+      "ironingElecInMJ": 0.14,
+      "nonIroningProcessUuid": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+      "ratioDryer": 0.5,
+      "ratioIroning": 0.5,
+      "timeIroning": 0.05,
+      "wearsPerCycle": 10
+    },
+    "yarnSize": 40
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 3,
+      "repairCost": 5
+    },
+    "endOfLife": {
+      "volume": 0.0007
+    },
+    "fabric": "weaving",
+    "id": "torchon",
+    "making": {
+      "complexity": "very-low",
+      "pcrWaste": 0.03
+    },
+    "name": "Torchon",
+    "surfaceMass": 200,
+    "trims": [],
+    "use": {
+      "daysOfWear": 500,
+      "defaultNbCycles": 100,
+      "ironingElecInMJ": 0,
+      "nonIroningProcessUuid": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+      "ratioDryer": 0.5,
+      "ratioIroning": 0,
+      "timeIroning": 0,
+      "wearsPerCycle": 5
+    },
+    "yarnSize": 40
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 5,
+      "repairCost": 5
+    },
+    "endOfLife": {
+      "volume": 0.0024
+    },
+    "fabric": "weaving",
+    "id": "serpillere",
+    "making": {
+      "complexity": "very-low",
+      "pcrWaste": 0.03
+    },
+    "name": "Serpillère",
+    "surfaceMass": 400,
+    "trims": [],
+    "use": {
+      "daysOfWear": 100,
+      "defaultNbCycles": 100,
+      "ironingElecInMJ": 0,
+      "nonIroningProcessUuid": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+      "ratioDryer": 0.5,
+      "ratioIroning": 0,
+      "timeIroning": 0,
+      "wearsPerCycle": 1
+    },
+    "yarnSize": 30
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 10,
+      "repairCost": 15
+    },
+    "endOfLife": {
+      "volume": 0.0012
+    },
+    "fabric": "weaving",
+    "id": "tablier",
+    "making": {
+      "complexity": "medium",
+      "pcrWaste": 0.15
+    },
+    "name": "Tablier",
+    "surfaceMass": 200,
+    "trims": [],
+    "use": {
+      "daysOfWear": 1825,
+      "defaultNbCycles": 100,
+      "ironingElecInMJ": 0,
+      "nonIroningProcessUuid": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+      "ratioDryer": 0.5,
+      "ratioIroning": 0,
+      "timeIroning": 0,
+      "wearsPerCycle": 18
+    },
+    "yarnSize": 40
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 7,
+      "repairCost": 12
+    },
+    "endOfLife": {
+      "volume": 0.0018
+    },
+    "fabric": "weaving",
+    "id": "gant-de-cuisine",
+    "making": {
+      "complexity": "low",
+      "pcrWaste": 0.25
+    },
+    "name": "Gant de cuisine",
+    "surfaceMass": 450,
+    "trims": [],
+    "use": {
+      "daysOfWear": 3650,
+      "defaultNbCycles": 100,
+      "ironingElecInMJ": 0,
+      "nonIroningProcessUuid": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+      "ratioDryer": 0.5,
+      "ratioIroning": 0,
+      "timeIroning": 0,
+      "wearsPerCycle": 37
+    },
+    "yarnSize": 30
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 20,
+      "repairCost": 9
+    },
+    "endOfLife": {
+      "volume": 0.0216
+    },
+    "fabric": "weaving",
+    "id": "gigoteuse-non-rembourree",
+    "making": {
+      "complexity": "high",
+      "pcrWaste": 0.2
+    },
+    "name": "Gigoteuse non rembourrée",
+    "surfaceMass": 200,
+    "trims": [
+      {
+        "id": "86b877ff-0d59-482f-bb34-3ff306b07496",
+        "quantity": 1
+      },
+      {
+        "id": "d56bb0d5-7999-4b8b-b076-94d79099b56a",
+        "quantity": 2
+      }
+    ],
+    "use": {
+      "daysOfWear": 1000,
+      "defaultNbCycles": 100,
+      "ironingElecInMJ": 0,
+      "nonIroningProcessUuid": "ed553e06-f93d-4650-87ae-1af61ec88cee",
+      "ratioDryer": 0.5,
+      "ratioIroning": 0,
+      "timeIroning": 0,
+      "wearsPerCycle": 10
+    },
+    "yarnSize": 40
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 10,
+      "repairCost": 9
+    },
+    "endOfLife": {
+      "volume": 0.0012
+    },
+    "fabric": "knitting-circular",
+    "id": "bonnet",
+    "making": {
+      "complexity": "very-low",
+      "pcrWaste": 0.1
+    },
+    "name": "Bonnet",
+    "surfaceMass": 300,
+    "trims": [],
+    "use": {
+      "daysOfWear": 100,
+      "defaultNbCycles": 5,
+      "ironingElecInMJ": 0.04,
+      "nonIroningProcessUuid": "d306280e-27e5-475c-ae4d-6462c43ff684",
+      "ratioDryer": 0.12,
+      "ratioIroning": 0.25,
+      "timeIroning": 0.033,
+      "wearsPerCycle": 20
+    },
+    "yarnSize": 30
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 10,
+      "repairCost": 9
+    },
+    "endOfLife": {
+      "volume": 0.0012
+    },
+    "fabric": "weaving",
+    "id": "casquette",
+    "making": {
+      "complexity": "low",
+      "pcrWaste": 0.2
+    },
+    "name": "Casquette",
+    "surfaceMass": 220,
+    "trims": [
+      {
+        "id": "530b2484-012f-4a6d-ab78-8d7458985712",
+        "quantity": 1
+      }
+    ],
+    "use": {
+      "daysOfWear": 100,
+      "defaultNbCycles": 5,
+      "ironingElecInMJ": 0.04,
+      "nonIroningProcessUuid": "d306280e-27e5-475c-ae4d-6462c43ff684",
+      "ratioDryer": 0.12,
+      "ratioIroning": 0.25,
+      "timeIroning": 0.033,
+      "wearsPerCycle": 20
+    },
+    "yarnSize": 40
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 10,
+      "repairCost": 9
+    },
+    "endOfLife": {
+      "volume": 0.0012
+    },
+    "fabric": "weaving",
+    "id": "voile",
+    "making": {
+      "complexity": "very-low",
+      "pcrWaste": 0.1
+    },
+    "name": "Voile",
+    "surfaceMass": 100,
+    "trims": [],
+    "use": {
+      "daysOfWear": 100,
+      "defaultNbCycles": 5,
+      "ironingElecInMJ": 0.04,
+      "nonIroningProcessUuid": "d306280e-27e5-475c-ae4d-6462c43ff684",
+      "ratioDryer": 0.12,
+      "ratioIroning": 0.25,
+      "timeIroning": 0.033,
+      "wearsPerCycle": 20
+    },
+    "yarnSize": 50
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 10,
+      "repairCost": 9
+    },
+    "endOfLife": {
+      "volume": 0.0012
+    },
+    "fabric": "knitting-straight",
+    "id": "bandeau",
+    "making": {
+      "complexity": "very-low",
+      "pcrWaste": 0.1
+    },
+    "name": "Bandeau",
+    "surfaceMass": 150,
+    "trims": [],
+    "use": {
+      "daysOfWear": 100,
+      "defaultNbCycles": 5,
+      "ironingElecInMJ": 0.04,
+      "nonIroningProcessUuid": "d306280e-27e5-475c-ae4d-6462c43ff684",
+      "ratioDryer": 0.12,
+      "ratioIroning": 0.25,
+      "timeIroning": 0.033,
+      "wearsPerCycle": 20
+    },
+    "yarnSize": 50
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 15,
+      "repairCost": 9
+    },
+    "endOfLife": {
+      "volume": 0.0012
+    },
+    "fabric": "knitting-straight",
+    "id": "echarpe",
+    "making": {
+      "complexity": "very-low",
+      "pcrWaste": 0.1
+    },
+    "name": "Écharpe",
+    "surfaceMass": 300,
+    "trims": [],
+    "use": {
+      "daysOfWear": 100,
+      "defaultNbCycles": 5,
+      "ironingElecInMJ": 0.04,
+      "nonIroningProcessUuid": "d306280e-27e5-475c-ae4d-6462c43ff684",
+      "ratioDryer": 0.12,
+      "ratioIroning": 0.25,
+      "timeIroning": 0.033,
+      "wearsPerCycle": 20
+    },
+    "yarnSize": 30
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 10,
+      "repairCost": 9
+    },
+    "endOfLife": {
+      "volume": 0.0012
+    },
+    "fabric": "weaving",
+    "id": "cravate-accessoires-formels",
+    "making": {
+      "complexity": "medium",
+      "pcrWaste": 0.25
+    },
+    "name": "Cravate & accessoires formels",
+    "surfaceMass": 100,
+    "trims": [
+      {
+        "id": "770f7020-5954-4c2c-a5ba-4212b987835b",
+        "quantity": 1
+      }
+    ],
+    "use": {
+      "daysOfWear": 100,
+      "defaultNbCycles": 5,
+      "ironingElecInMJ": 0.04,
+      "nonIroningProcessUuid": "d306280e-27e5-475c-ae4d-6462c43ff684",
+      "ratioDryer": 0.12,
+      "ratioIroning": 0.25,
+      "timeIroning": 0.033,
+      "wearsPerCycle": 20
+    },
+    "yarnSize": 50
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 5,
+      "repairCost": 9
+    },
+    "endOfLife": {
+      "volume": 0.0012
+    },
+    "fabric": "knitting-fully-fashioned",
+    "id": "gants-moufles",
+    "making": {
+      "complexity": "medium",
+      "pcrWaste": 0.25
+    },
+    "name": "Gants & moufles",
+    "surfaceMass": 250,
+    "trims": [],
+    "use": {
+      "daysOfWear": 100,
+      "defaultNbCycles": 5,
+      "ironingElecInMJ": 0.04,
+      "nonIroningProcessUuid": "d306280e-27e5-475c-ae4d-6462c43ff684",
+      "ratioDryer": 0.12,
+      "ratioIroning": 0.25,
+      "timeIroning": 0.033,
+      "wearsPerCycle": 20
+    },
+    "yarnSize": 40
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 10,
+      "repairCost": 9
+    },
+    "endOfLife": {
+      "volume": 0.0012
+    },
+    "fabric": "weaving",
+    "id": "ceinture",
+    "making": {
+      "complexity": "low",
+      "pcrWaste": 0.1
+    },
+    "name": "Ceinture",
+    "surfaceMass": 450,
+    "trims": [
+      {
+        "id": "14b7050f-2e86-43b0-a19c-ebfc865f9beb",
+        "quantity": 1
+      }
+    ],
+    "use": {
+      "daysOfWear": 100,
+      "defaultNbCycles": 5,
+      "ironingElecInMJ": 0.04,
+      "nonIroningProcessUuid": "d306280e-27e5-475c-ae4d-6462c43ff684",
+      "ratioDryer": 0.12,
+      "ratioIroning": 0.25,
+      "timeIroning": 0.033,
+      "wearsPerCycle": 20
+    },
+    "yarnSize": 30
+  },
+  {
+    "dyeing": {
+      "defaultMedium": "fabric"
+    },
+    "economics": {
+      "business": "large-business-without-services",
+      "numberOfReferences": 100000,
+      "price": 5,
+      "repairCost": 9
+    },
+    "endOfLife": {
+      "volume": 0.0012
+    },
+    "fabric": "weaving",
+    "id": "tote-bag",
+    "making": {
+      "complexity": "very-low",
+      "pcrWaste": 0.1
+    },
+    "name": "Tote bag",
+    "surfaceMass": 280,
+    "trims": [],
+    "use": {
+      "daysOfWear": 100,
+      "defaultNbCycles": 5,
+      "ironingElecInMJ": 0.04,
+      "nonIroningProcessUuid": "d306280e-27e5-475c-ae4d-6462c43ff684",
+      "ratioDryer": 0.12,
+      "ratioIroning": 0.25,
+      "timeIroning": 0.033,
+      "wearsPerCycle": 20
+    },
+    "yarnSize": 40
   }
 ]
