@@ -135,12 +135,13 @@ async def create_example_contrib_pr(
                 "scope": data.scope.value,
             },
         ]
-
-        # Note: we keep examples sorted by name to prevent constant merge conflicts
-        # between concurrent contributions (see #2564).
+        # Note: we keep examples sorted by category, then name to prevent constant
+        # merge conflicts between concurrent contributions (see #2564).
         # Ideally we would use `components_and_examples_sort_key` from `data.ecobalyse_data.json`
         updated_examples_json = to_formatted_json_string(
-            examples, sort_fn=lambda item: item["name"], use_collation=True
+            examples,
+            sort_fn=lambda entry: (entry.get("category", ""), entry["name"]),
+            use_collation=True,
         )
         updated_examples_base64 = base64.b64encode(
             updated_examples_json.encode("utf-8")

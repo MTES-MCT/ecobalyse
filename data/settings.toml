@@ -2,8 +2,6 @@
 ENV_NAME = "default"  # Do not override this value, it’s used by the unit tests
 LOG_LEVEL = "INFO"
 
-LOCALE = "fr_FR.UTF-8"
-
 FRONTEND_DATA_DIR = "../public/data"
 EXPORT_DIR = "./export"
 
