@@ -1833,6 +1833,45 @@
     "scope": "veli"
   },
   {
+    "category": "",
+    "id": "7d8b5522-fabe-4878-9163-fd64b4f71432",
+    "name": "àca",
+    "query": {
+      "assembly": { "country": "RAS", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
+      "components": [
+        {
+          "elements": [
+            {
+              "amount": 0.85,
+              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
+              "transforms": [
+                { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+                { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
+                { "country": "RAS", "id": "2e1cabad-3987-4810-84fa-4c752fc10ae0" }
+              ]
+            },
+            {
+              "amount": 0.05,
+              "material": { "country": "RAS", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+              "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
+            }
+          ],
+          "id": "128b5347-386e-4e10-9112-41d0309a3024",
+          "name": "Béquille, Aluminium",
+          "quantity": 1,
+          "unitMass": 0.35
+        }
+      ],
+      "consumptions": [
+        { "amount": 150, "processId": "eec31f13-d00a-4741-a84f-85d887026f8c" }
+      ],
+      "product": "b87cbaf5-4ad5-4bc6-84b6-b63c934e1d60",
+      "recyclable": true
+    },
+    "scope": "veli"
+  },
+  {
     "category": "Vélo",
     "id": "e5fc4df5-e0be-49a0-a661-10f6e15773f1",
     "name": "Vélo de ville, cadre aluminium - France",
