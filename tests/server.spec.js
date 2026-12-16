@@ -15,14 +15,24 @@ describe("Env", () => {
 });
 
 describe("Examples data", () => {
-  const exampleFiles = ["apparel/examples.json", "food2/examples.json", "furniture/examples.json", "object/examples.json", "veli/examples.json"];
+  const exampleFiles = [
+    "apparel/examples.json",
+    "food2/examples.json",
+    "furniture/examples.json",
+    "object/examples.json",
+    "veli/examples.json",
+  ];
 
   for (const exampleFile of exampleFiles) {
     it(`${exampleFile} should be sorted by ascending category, then name`, () => {
       const examples = require(`${__dirname}/../public/data/${exampleFile}`);
-      const sort_keys = examples.map(example => [example.category, example.name]);
+      const sort_keys = examples.map((example) => [example.category, example.name]);
 
-      expect(sort_keys).toEqual([...sort_keys].sort((a, b)=> a[0].localeCompare(b[0], "fr") || a[1].localeCompare(b[1], "fr")));
+      expect(sort_keys).toEqual(
+        [...sort_keys].sort(
+          (a, b) => a[0].localeCompare(b[0], "fr") || a[1].localeCompare(b[1], "fr"),
+        ),
+      );
     });
   }
 });
