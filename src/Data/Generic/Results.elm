@@ -11,6 +11,7 @@ module Data.Generic.Results exposing
     , extractMass
     , extractStage
     , extractUnitMass
+    , foldStageNodes
     , getMaterialDistribution
     , getTotalImpacts
     , setAmount
@@ -179,40 +180,58 @@ extractUnitMass (Results { mass, quantity }) =
         mass |> Quantity.divideBy (toFloat quantity)
 
 
+{-| Fold each stage node under an item wrapper.
+-}
+foldStageNodes : ({ node : Results, quantity : Int, unitMass : Mass } -> a -> a) -> a -> Results -> a
+foldStageNodes step initial (Results { items }) =
+    items
+        |> List.foldl
+            (\(Results item) acc ->
+                item.items
+                    |> List.foldl
+                        (\(Results element) innerAcc ->
+                            element.items
+                                |> List.foldl
+                                    (\node ->
+                                        step
+                                            { node = node
+                                            , quantity = item.quantity
+                                            , unitMass = element.mass
+                                            }
+                                    )
+                                    innerAcc
+                        )
+                        acc
+            )
+            initial
+
+
 {-| Compute mass distribution by material types
 -}
 getMaterialDistribution : Results -> MaterialDict Mass
-getMaterialDistribution (Results results) =
-    results.items
-        -- component level
-        -- propagate component quantity to children elements
-        |> List.concatMap
-            (\(Results { quantity, items }) -> items |> List.map (\item -> ( quantity, item )))
-        -- element level
-        -- propagate element unit mass to material children
-        |> List.concatMap
-            (\( quantity, Results { items, mass } ) -> items |> List.map (\item -> ( quantity, mass, item )))
-        -- exclude whatever doesn't have a material type and isn't tagged as material
-        |> List.filter
-            (\( _, _, Results { materialType, stage } ) -> materialType /= Nothing && stage == Just MaterialStage)
-        -- sum masses per material types
-        |> List.foldl
-            (\( quantity, unitMass, Results { materialType } ) acc ->
-                let
-                    materialCategory =
-                        materialType |> Maybe.withDefault Category.OtherMaterial
+getMaterialDistribution results =
+    foldStageNodes
+        (\{ node, quantity, unitMass } acc ->
+            case node of
+                Results { materialType, stage } ->
+                    case ( materialType, stage ) of
+                        ( Just materialCategory, Just MaterialStage ) ->
+                            let
+                                totalMass =
+                                    Quantity.multiplyBy (toFloat quantity) unitMass
+                            in
+                            acc
+                                |> AnyDict.update materialCategory
+                                    (Maybe.map (Quantity.plus totalMass)
+                                        >> Maybe.withDefault totalMass
+                                        >> Just
+                                    )
 
-                    totalMass =
-                        unitMass |> Quantity.multiplyBy (toFloat quantity)
-                in
-                acc
-                    |> AnyDict.update materialCategory
-                        (Maybe.map (Quantity.plus totalMass)
-                            >> Maybe.withDefault totalMass
-                            >> Just
-                        )
-            )
-            (AnyDict.empty Category.materialTypeToString)
+                        _ ->
+                            acc
+        )
+        (AnyDict.empty Category.materialTypeToString)
+        results
 
 
 getTotalImpacts : Results -> Impacts

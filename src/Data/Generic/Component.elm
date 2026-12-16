@@ -6,7 +6,6 @@ module Data.Generic.Component exposing
     , Id
     , amountProcessToString
     , applyDefaultOrigins
-    , decode
     , decodeElement
     , decodeId
     , decodeListFromJsonString
