@@ -27,6 +27,7 @@ dependencies = [
     # advanced-alchemy relies on `sqlalchemy.util.portable_instancemethod`,
     # removed in SQLAlchemy 2.1. Remove this contraint once advanced-alchemy supports 2.1.
     "sqlalchemy>=2.0.52,<2.1",
+    "pyicu>=2.17",
 ]
 
 [build-system]
