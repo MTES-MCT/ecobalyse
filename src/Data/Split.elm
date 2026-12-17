@@ -22,12 +22,13 @@ module Data.Split exposing
     , toFloatString
     , toPercent
     , toPercentString
+    , toPercentValueString
     , twenty
     , two
     , zero
     )
 
-{-|
+{-| A share in `[0, 1]`, rounded to 6 decimal places.
 
     This module manages splits, or "shares", eg: 0.33, or 33%, or a third. Also, the precision will be up to two decimals, so the equivalent of a percent.
     0.121 or 1.119 will both be rounded to 0.12 or 12%.
@@ -53,57 +54,73 @@ zero =
 
 two : Split
 two =
-    Split 2
+    Split 0.02
 
 
 tenth : Split
 tenth =
-    Split 10
+    Split 0.1
 
 
 fifteen : Split
 fifteen =
-    Split 15
+    Split 0.15
 
 
 twenty : Split
 twenty =
-    Split 20
+    Split 0.2
 
 
 quarter : Split
 quarter =
-    Split 25
+    Split 0.25
 
 
 thirty : Split
 thirty =
-    Split 30
+    Split 0.3
 
 
 third : Split
 third =
-    Split 33
+    Split 0.33
 
 
 fourty : Split
 fourty =
-    Split 40
+    Split 0.4
 
 
 half : Split
 half =
-    Split 50
+    Split 0.5
 
 
 sixty : Split
 sixty =
-    Split 60
+    Split 0.6
 
 
 full : Split
 full =
-    Split 100
+    Split 1
+
+
+{-| Decimal places kept on a ratio. A percent keeps two fewer (`92.8` is `0.928`)
+-}
+ratioDecimals : Int
+ratioDecimals =
+    6
+
+
+roundTo : Int -> Float -> Float
+roundTo decimals n =
+    let
+        factor =
+            Basics.toFloat (10 ^ decimals)
+    in
+    Basics.toFloat (round (n * factor)) / factor
 
 
 fromFloat : Float -> Result String Split
@@ -126,7 +143,7 @@ fromBoundedFloat min max float =
 
     else
         float
-            |> (*) 100
+            |> roundTo ratioDecimals
             |> Split
             |> Ok
 
@@ -146,17 +163,21 @@ fromPercent float =
         Err ("Une part (en pourcentage) doit être comprise entre 0 et 100 inclus (ici\u{202F}: " ++ String.fromFloat float ++ ")")
 
     else
-        Ok (Split clamped)
+        clamped
+            / 100
+            |> roundTo ratioDecimals
+            |> Split
+            |> Ok
 
 
 toFloat : Split -> Float
 toFloat (Split float) =
-    float / 100
+    float
 
 
 toPercent : Split -> Float
 toPercent (Split float) =
-    float
+    float * 100
 
 
 toFloatString : Split -> String
@@ -169,9 +190,14 @@ toPercentString decimals =
     toPercent >> FormatNumber.format { frenchLocale | decimals = Exact decimals }
 
 
+toPercentValueString : Split -> String
+toPercentValueString =
+    toPercent >> roundTo (ratioDecimals - 2) >> String.fromFloat
+
+
 complement : Split -> Split
 complement (Split float) =
-    Split (100 - float)
+    Split (roundTo ratioDecimals (1 - float))
 
 
 apply : Float -> Split -> Float

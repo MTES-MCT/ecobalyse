@@ -160,5 +160,34 @@ suite =
                 |> Result.map (Encode.encode 0)
                 |> Expect.equal (Ok "0.12")
                 |> asTest "should provide an encoder"
+            , Split.fromFloat 0.9280000000000002
+                |> Result.map Split.encodeFloat
+                |> Result.map (Encode.encode 0)
+                |> Expect.equal (Ok "0.928")
+                |> asTest "should encode a percent round-trip as the original ratio"
+            , Split.fromPercent 92.8
+                |> Result.map Split.encodeFloat
+                |> Result.map (Encode.encode 0)
+                |> Expect.equal (Ok "0.928")
+                |> asTest "should encode a typed 92.8% as the ratio 0.928"
+            ]
+        , describe "rounded ratio"
+            [ Split.fromFloat 0.9280000000000002
+                |> Expect.equal (Split.fromFloat 0.928)
+                |> asTest "should round a ratio to 6 decimal places"
+            , Split.fromPercent 92.8
+                |> Expect.equal (Split.fromFloat 0.928)
+                |> asTest "should store a typed 92.8% as a 0.928 ratio‹"
+            , Split.fromPercent 7.2
+                |> Expect.equal (Split.fromFloat 0.072)
+                |> asTest "should store a typed 7.2% as a 0.072 ratio "
+            , Split.fromFloat 0.928
+                |> Result.map Split.toPercentValueString
+                |> Expect.equal (Ok "92.8")
+                |> asTest "should render the percent without binary noise"
+            , Split.fromPercent 7.2
+                |> Result.map Split.toPercentValueString
+                |> Expect.equal (Ok "7.2")
+                |> asTest "should render a typed 7.2% as 7.2"
             ]
         ]
