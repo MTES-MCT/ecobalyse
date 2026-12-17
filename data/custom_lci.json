@@ -9430,7 +9430,7 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "product-use-petrol-E10-upstream",
+    "alias": "product-use-petrol-e10-upstream",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "BAFU 2025v2",
     "exchanges": [
@@ -9444,7 +9444,7 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "product-use-petrol-E85-upstream",
+    "alias": "product-use-petrol-e85-upstream",
     "comment": "under construction - see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "exchanges": [
       {
@@ -9476,7 +9476,7 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "product-use-petrol-E10-direct-co2-emissions",
+    "alias": "product-use-petrol-e10-direct-co2-emissions",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "biosphere3",
     "exchanges": [
@@ -9490,7 +9490,7 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "product-use-petrol-E85-direct-co2-emissions",
+    "alias": "product-use-petrol-e85-direct-co2-emissions",
     "comment": "under construction - see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "exchanges": [
       {
