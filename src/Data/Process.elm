@@ -134,9 +134,13 @@ It appears that process impacts can't be computed without the aquatic pollution 
 -}
 computeImpacts : { elec : Process, heat : Process } -> Split -> Process -> Impacts
 computeImpacts { elec, heat } aquaticPollutionRatio process =
-    [ -- We apply the ratio to all of the impacts because for aquatic pollution processes
-      -- all unrelated impacts are set to zero.
-      process.impacts |> ImpactSet.multiplyBy (Split.toFloat aquaticPollutionRatio)
+    [ if List.member Category.AquaticPollutionDependent process.categories then
+        -- We apply the ratio to all of the impacts because for aquatic pollution processes
+        -- all unrelated impacts are set to zero.
+        process.impacts |> ImpactSet.multiplyBy (Split.toFloat aquaticPollutionRatio)
+
+      else
+        process.impacts
     , elec.impacts |> ImpactSet.multiplyBy (Energy.inKilowattHours process.elec)
     , heat.impacts |> ImpactSet.multiplyBy (Energy.inMegajoules process.heat)
     ]
