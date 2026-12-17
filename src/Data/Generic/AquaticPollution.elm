@@ -25,9 +25,9 @@ type alias Config =
 configDecoder : Decoder Config
 configDecoder =
     Decode.succeed Config
-        |> Decode.required "Average" Split.decodePercent
-        |> Decode.required "Best" Split.decodePercent
-        |> Decode.required "Worst" Split.decodePercent
+        |> Decode.required "Average" Split.decodeFloat
+        |> Decode.required "Best" Split.decodeFloat
+        |> Decode.required "Worst" Split.decodeFloat
 
 
 type Scenario
