@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "consumptions": [],
+    "cooling": false,
+    "deadstocks": 15,
+    "id": "22d397f4-ee7c-45d2-b14f-8a76edee6b0d",
+    "label": "T-shirt/Polo",
+    "scope": "apparel"
+  }
+]

@@ -1,17 +1,21 @@
 module Data.Complement exposing
     ( AbstractComplements
+    , ComplementsEnabled
     , ComplementsImpacts
     , ComplementsResultsImpacts
     , addComplementsImpacts
     , allComplementsFields
     , allComplementsToList
     , applyComplementsToImpacts
+    , applyEnabled
     , complementsImpactAsChartEntries
+    , decodeAbstractComplements
     , decodeComplementsImpacts
     , divideComplementsImpactsBy
     , emptyComplementsResultsImpacts
     , encodeComplementsImpacts
     , encodeComplementsResultsAs
+    , formatComplementsResultsImpacts
     , getTotalComplementsImpacts
     , impactsWithComplements
     , labels
@@ -25,10 +29,11 @@ module Data.Complement exposing
 
 import Data.Common.DecodeUtils as DU
 import Data.Common.EncodeUtils as EU
-import Data.Impact as Impact exposing (Impacts)
-import Data.Impact.Definition as Definition
-import Data.Unit as Unit
+import Data.Impact as Impact exposing (Impact)
+import Data.Impact.Definition as Definition exposing (Definition)
+import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Json.Decode as Decode exposing (Decoder)
+import Json.Decode.Pipeline as Decode
 import Json.Encode as Encode
 import Quantity
 
@@ -48,8 +53,12 @@ type alias AbstractComplements a =
     }
 
 
+type alias ComplementsEnabled =
+    AbstractComplements Bool
+
+
 type alias ComplementsImpacts =
-    AbstractComplements (Maybe Unit.Impact)
+    AbstractComplements (Maybe Impact)
 
 
 type alias ComplementsLabels =
@@ -102,38 +111,80 @@ allComplementsToList complements =
         |> List.map (\fn -> fn complements)
 
 
-applyComplementsToImpacts : Unit.Impact -> Impacts -> Impacts
+applyComplementsToImpacts : Impact -> Impacts -> Impacts
 applyComplementsToImpacts complement impacts =
     let
         ecoScore =
-            Impact.getImpact Definition.Ecs impacts
+            ImpactSet.getImpact Definition.Ecs impacts
     in
     impacts
-        |> Impact.insertWithoutAggregateComputation Definition.Ecs
+        |> ImpactSet.insertWithoutAggregateComputation Definition.Ecs
             (Quantity.plus ecoScore complement)
+
+
+{-| Only return complement impacts if they're enabled
+-}
+applyEnabled : ComplementsEnabled -> ComplementsImpacts -> ComplementsImpacts
+applyEnabled enabledComplements =
+    mapComplements2
+        (\enabled maybeImpact ->
+            if enabled then
+                maybeImpact
+
+            else
+                Nothing
+        )
+        enabledComplements
 
 
 complementsImpactAsChartEntries : ComplementsImpacts -> List { color : String, name : String, value : Float }
 complementsImpactAsChartEntries c =
     -- Notes:
     -- - We want to sum ecosystemic service components impacts to only have a single entry in the charts
-    [ { color = "#606060", name = "Services écosystémiques", value = Unit.impactToFloat (sumEcosystemicImpacts c) }
-    , { color = "#c0c0c0", name = "Complément microfibres", value = c.microfibers |> Maybe.map Unit.impactToFloat |> Maybe.withDefault 0 }
-    , { color = "#e0e0e0", name = "Complément export hors-Europe", value = c.outOfEuropeEOL |> Maybe.map Unit.impactToFloat |> Maybe.withDefault 0 }
-    , { color = "#f1f1f1", name = "Complément " ++ labels.forest, value = c.forest |> Maybe.map Unit.impactToFloat |> Maybe.withDefault 0 }
+    [ { color = "#606060", name = "Services écosystémiques", value = Impact.toFloat (sumEcosystemicImpacts c) }
+    , { color = "#c0c0c0", name = "Complément microfibres", value = c.microfibers |> Maybe.map Impact.toFloat |> Maybe.withDefault 0 }
+    , { color = "#e0e0e0", name = "Complément export hors-Europe", value = c.outOfEuropeEOL |> Maybe.map Impact.toFloat |> Maybe.withDefault 0 }
+    , { color = "#f1f1f1", name = "Complément " ++ labels.forest, value = c.forest |> Maybe.map Impact.toFloat |> Maybe.withDefault 0 }
     ]
+
+
+{-| Decode an abstract complements record with optional defaults:
+
+  - `Nothing` requires every field;
+  - `Just defaults` fills each omitted field from that record.
+
+-}
+decodeAbstractComplements : Decoder a -> Maybe (AbstractComplements a) -> Decoder (AbstractComplements a)
+decodeAbstractComplements decoder maybeDefaults =
+    let
+        decodeField fieldName getDefault =
+            case maybeDefaults of
+                Just defaults ->
+                    DU.strictOptionalWithDefault fieldName decoder (getDefault defaults)
+
+                Nothing ->
+                    Decode.required fieldName decoder
+    in
+    Decode.succeed AbstractComplements
+        |> decodeField "cropDiversity" .cropDiversity
+        |> decodeField "forest" .forest
+        |> decodeField "hedges" .hedges
+        |> decodeField "microfibers" .microfibers
+        |> decodeField "outOfEuropeEOL" .outOfEuropeEOL
+        |> decodeField "permanentPasture" .permanentPasture
+        |> decodeField "plotSize" .plotSize
 
 
 decodeComplementsImpacts : Decoder ComplementsImpacts
 decodeComplementsImpacts =
     Decode.succeed AbstractComplements
-        |> DU.strictOptional "cropDiversity" Unit.decodeImpact
-        |> DU.strictOptional "forest" Unit.decodeImpact
-        |> DU.strictOptional "hedges" Unit.decodeImpact
-        |> DU.strictOptional "microfibers" Unit.decodeImpact
-        |> DU.strictOptional "outOfEuropeEOL" Unit.decodeImpact
-        |> DU.strictOptional "permanentPasture" Unit.decodeImpact
-        |> DU.strictOptional "plotSize" Unit.decodeImpact
+        |> DU.strictOptional "cropDiversity" Impact.decoder
+        |> DU.strictOptional "forest" Impact.decoder
+        |> DU.strictOptional "hedges" Impact.decoder
+        |> DU.strictOptional "microfibers" Impact.decoder
+        |> DU.strictOptional "outOfEuropeEOL" Impact.decoder
+        |> DU.strictOptional "permanentPasture" Impact.decoder
+        |> DU.strictOptional "plotSize" Impact.decoder
 
 
 divideComplementsImpactsBy : Float -> ComplementsImpacts -> ComplementsImpacts
@@ -157,7 +208,7 @@ encodeComplementsImpacts : ComplementsImpacts -> Encode.Value
 encodeComplementsImpacts =
     let
         encodeTuple label maybeComplement =
-            ( label, maybeComplement |> Maybe.map Unit.encodeImpact )
+            ( label, maybeComplement |> Maybe.map Impact.encode )
     in
     allComplementsToList
         >> List.map2 encodeTuple (allComplementsToList identifiers)
@@ -170,7 +221,7 @@ encodeComplementsResultsAs trigram =
         encodeTuple label maybeImpacts =
             ( label
             , maybeImpacts
-                |> Maybe.map (Impact.getImpact trigram >> Unit.encodeImpact)
+                |> Maybe.map (ImpactSet.getImpact trigram >> Impact.encode)
             )
     in
     allComplementsToList
@@ -178,10 +229,25 @@ encodeComplementsResultsAs trigram =
         >> EU.optionalPropertiesObject
 
 
-getTotalComplementsImpacts : ComplementsImpacts -> Unit.Impact
+formatComplement : Definition -> Maybe Impacts -> String -> Maybe String
+formatComplement definition maybeComplement label =
+    maybeComplement
+        |> Maybe.map (ImpactSet.format definition >> (++) (label ++ "\u{00A0}: "))
+
+
+formatComplementsResultsImpacts : Definition -> ComplementsResultsImpacts -> String
+formatComplementsResultsImpacts impact complementsResultsImpacts =
+    List.map2 (formatComplement impact)
+        (allComplementsToList complementsResultsImpacts)
+        (allComplementsToList labels)
+        |> List.filterMap identity
+        |> String.join "\n"
+
+
+getTotalComplementsImpacts : ComplementsImpacts -> Impact
 getTotalComplementsImpacts =
     allComplementsToList
-        >> List.map (Maybe.withDefault Unit.noImpacts)
+        >> List.map (Maybe.withDefault Impact.none)
         >> Quantity.sum
 
 
@@ -192,12 +258,12 @@ impactsWithComplements complementsImpacts impacts =
             getTotalComplementsImpacts complementsImpacts
 
         ecsWithComplements =
-            Impact.getImpact Definition.Ecs impacts
+            ImpactSet.getImpact Definition.Ecs impacts
                 -- Reminder: substracting a malus — a.k.a negative complement — adds to the total impact
                 |> Quantity.plus complementsImpact
     in
     impacts
-        |> Impact.insertWithoutAggregateComputation Definition.Ecs ecsWithComplements
+        |> ImpactSet.insertWithoutAggregateComputation Definition.Ecs ecsWithComplements
 
 
 identifiers : ComplementsIdentifiers
@@ -252,7 +318,7 @@ mergeComplementsResultsImpacts : ComplementsResultsImpacts -> Impacts
 mergeComplementsResultsImpacts =
     allComplementsToList
         >> List.filterMap identity
-        >> Impact.sumImpacts
+        >> ImpactSet.sumImpacts
 
 
 noComplementsImpacts : ComplementsImpacts
@@ -271,10 +337,10 @@ sumComplementsResultsImpacts : List ComplementsResultsImpacts -> ComplementsResu
 sumComplementsResultsImpacts =
     let
         sumImpacts complementsResultsImpacts complement =
-            Impact.mapImpacts
+            ImpactSet.mapImpacts
                 (\trigram impact ->
                     Quantity.sum
-                        [ Impact.getImpact trigram (complementsResultsImpacts |> complement |> Maybe.withDefault Impact.empty)
+                        [ ImpactSet.getImpact trigram (complementsResultsImpacts |> complement |> Maybe.withDefault ImpactSet.empty)
                         , impact
                         ]
                 )
@@ -284,10 +350,10 @@ sumComplementsResultsImpacts =
                 newImpact =
                     acc
                         |> complement
-                        |> Maybe.withDefault Impact.empty
+                        |> Maybe.withDefault ImpactSet.empty
                         |> sumImpacts results complement
             in
-            if newImpact == Impact.empty then
+            if newImpact == ImpactSet.empty then
                 Nothing
 
             else
@@ -307,13 +373,13 @@ sumComplementsResultsImpacts =
         emptyComplementsResultsImpacts
 
 
-sumEcosystemicImpacts : ComplementsImpacts -> Unit.Impact
+sumEcosystemicImpacts : ComplementsImpacts -> Impact
 sumEcosystemicImpacts c =
     Quantity.sum
-        [ c.cropDiversity |> Maybe.withDefault Unit.noImpacts
-        , c.hedges |> Maybe.withDefault Unit.noImpacts
-        , c.permanentPasture |> Maybe.withDefault Unit.noImpacts
-        , c.plotSize |> Maybe.withDefault Unit.noImpacts
+        [ c.cropDiversity |> Maybe.withDefault Impact.none
+        , c.hedges |> Maybe.withDefault Impact.none
+        , c.permanentPasture |> Maybe.withDefault Impact.none
+        , c.plotSize |> Maybe.withDefault Impact.none
         ]
 
 
@@ -321,5 +387,5 @@ totalComplementsImpactAsChartEntry : ComplementsImpacts -> { color : String, nam
 totalComplementsImpactAsChartEntry complementsImpacts =
     { color = "#808080"
     , name = "Compléments"
-    , value = Unit.impactToFloat (getTotalComplementsImpacts complementsImpacts)
+    , value = Impact.toFloat (getTotalComplementsImpacts complementsImpacts)
     }

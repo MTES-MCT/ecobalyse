@@ -4,13 +4,13 @@ import App exposing (PageUpdate)
 import Browser exposing (Document)
 import Browser.Events
 import Browser.Navigation as Nav
-import Data.Component as Component
-import Data.Component.Config as ComponentConfig
 import Data.Db exposing (Db, RawJsonString)
 import Data.Env as Env
 import Data.Example as Example
 import Data.Food.Query as FoodQuery
-import Data.Impact as Impact
+import Data.Generic.Config as GenericConfig exposing (Config)
+import Data.Generic.Query as GenericQuery
+import Data.ImpactSet as ImpactSet
 import Data.Key as Key
 import Data.Notification as Notification exposing (Notification)
 import Data.Plausible as Plausible
@@ -211,7 +211,7 @@ sectorGenericLoadData sector =
             ]
 
 
-setupSession : SessionConfig -> LoadingState -> Db -> String -> Component.Config -> Session
+setupSession : SessionConfig -> LoadingState -> Db -> String -> Config -> Session
 setupSession { flags, navKey } dbLoadingState db componentRawConfig componentConfig =
     Session.decodeRawStore flags.rawStore
         { clientUrl = flags.clientUrl
@@ -225,17 +225,17 @@ setupSession { flags, navKey } dbLoadingState db componentRawConfig componentCon
         , notifications = []
         , plausible = flags.plausible
         , queries =
-            { apparel = Component.emptyQuery
+            { apparel = GenericQuery.empty
             , food = FoodQuery.empty
-            , food2 = Component.emptyQuery
-            , furniture = Component.emptyQuery
-            , object = Component.emptyQuery
+            , food2 = GenericQuery.empty
+            , furniture = GenericQuery.empty
+            , object = GenericQuery.empty
             , textile =
                 db.textile.examples
                     |> Example.findByName "Tshirt coton (150g) - Majorant par défaut"
                     |> Result.map .query
                     |> Result.withDefault TextileQuery.default
-            , veli = Component.emptyQuery
+            , veli = GenericQuery.empty
             }
         , rawData =
             { config = componentRawConfig
@@ -334,7 +334,7 @@ setRoute url session currentPage ( model, cmds ) =
                 |> toPage model cmds FoodBuilderPage FoodBuilderMsg
 
         Just Route.FoodBuilderHome ->
-            FoodBuilder.init session Impact.default Nothing
+            FoodBuilder.init session ImpactSet.default Nothing
                 |> toPage model cmds FoodBuilderPage FoodBuilderMsg
 
         Just (Route.GenericSimulator genericSector trigram maybeQuery) ->
@@ -350,7 +350,7 @@ setRoute url session currentPage ( model, cmds ) =
                 |> toPage model cmds HomePage HomeMsg
 
         Just (Route.GenericSimulatorHome genericSector) ->
-            GenericSimulator.init genericSector Impact.default Nothing session
+            GenericSimulator.init genericSector ImpactSet.default Nothing session
                 |> toPage model cmds GenericSimulatorPage GenericSimulatorMsg
 
         Just Route.Stats ->
@@ -366,7 +366,7 @@ setRoute url session currentPage ( model, cmds ) =
                 |> toPage model cmds TextileSimulatorPage TextileSimulatorMsg
 
         Just Route.TextileSimulatorHome ->
-            TextileSimulator.init Impact.default Nothing session
+            TextileSimulator.init ImpactSet.default Nothing session
                 |> toPage model cmds TextileSimulatorPage TextileSimulatorMsg
 
         Nothing ->
@@ -421,7 +421,7 @@ updateInitializing initMsg model =
                     ( model, Cmd.none )
 
                 RemoteData.Success componentRawConfig ->
-                    case ComponentConfig.parse db componentRawConfig of
+                    case GenericConfig.parse db componentRawConfig of
                         Err error ->
                             ( { model | state = Errored <| configLoadingError error }
                             , Cmd.none

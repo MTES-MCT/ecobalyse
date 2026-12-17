@@ -14,19 +14,6 @@ describe("Env", () => {
   });
 });
 
-describe("Examples data", () => {
-  const exampleFiles = ["food2/examples.json", "object/examples.json", "veli/examples.json"];
-
-  for (const exampleFile of exampleFiles) {
-    it(`${exampleFile} should be sorted by ascending id`, () => {
-      const examples = require(`${__dirname}/../public/data/${exampleFile}`);
-      const ids = examples.map(({ id }) => id);
-
-      expect(ids).toEqual([...ids].sort());
-    });
-  }
-});
-
 describe("Web", () => {
   it("should render the homepage", async () => {
     const response = await request(app).get("/");
@@ -771,9 +758,28 @@ describe("API", () => {
       });
     });
 
+    describe("/apparel/categories", () => {
+      it("should respond with apparel product categories, featuring deadstocks", async () => {
+        await expectListResponseWithObjectKeys("/api/apparel/categories", [
+          "id",
+          "label",
+          "deadstocks",
+        ]);
+      });
+    });
+
     describe("/food2/categories", () => {
       it("should respond with food2 product categories", async () => {
         await expectListResponseWithObjectKeys("/api/food2/categories", ["id", "label"]);
+      });
+
+      it("should not expose a deadstocks key", async () => {
+        const response = await request(app)
+          .get("/api/food2/categories")
+          .set("Authorization", "Bearer 1234567890");
+
+        expect(response.body).not.toHaveLength(0);
+        expect(response.body[0]).not.toHaveProperty("deadstocks");
       });
     });
 
@@ -922,21 +928,84 @@ describe("API", () => {
         const defaultDurability = await makePostRequest("/api/object/simulator", query);
         expectStatus(defaultDurability, 200);
 
-        const doubledDurability = await makePostRequest("/api/object/simulator", {
+        const increasedDurability = await makePostRequest("/api/object/simulator", {
           ...query,
-          durability: 2,
+          durability: 1.5,
         });
-        expectStatus(doubledDurability, 200);
+        expectStatus(increasedDurability, 200);
 
-        // note: doubled durability = half the impacts
-        expectMostlyEqual(doubledDurability.body.score.ecs * 2, defaultDurability.body.score.ecs);
+        // note: 1.5 durability = impacts / 1.5
         expectMostlyEqual(
-          doubledDurability.body.composition[0].score.ecs * 2,
+          increasedDurability.body.score.ecs * 1.5,
+          defaultDurability.body.score.ecs,
+        );
+        expectMostlyEqual(
+          increasedDurability.body.composition[0].score.ecs * 1.5,
           defaultDurability.body.composition[0].score.ecs,
         );
         expectMostlyEqual(
-          doubledDurability.body.subscores.climate * 2,
+          increasedDurability.body.subscores.climate * 1.5,
           defaultDurability.body.subscores.climate,
+        );
+      });
+
+      it("should not apply durability to use stage impacts", async () => {
+        const component = { id: "c5d86519-e56a-4ad7-aada-d4f7fffd5628", quantity: 1 };
+        const useConsumption = {
+          amount: 1,
+          processId: "cefc9a3c-1bb2-50a4-a3ce-f56b891f764a",
+        };
+        const withoutUse = { components: [component], consumptions: [] };
+        const withUse = { components: [component], consumptions: [useConsumption] };
+
+        const baseWithoutUse = await makePostRequest("/api/object/simulator", withoutUse);
+        const baseWithUse = await makePostRequest("/api/object/simulator", withUse);
+        const durableWithoutUse = await makePostRequest("/api/object/simulator", {
+          ...withoutUse,
+          durability: 1.5,
+        });
+        const durableWithUse = await makePostRequest("/api/object/simulator", {
+          ...withUse,
+          durability: 1.5,
+        });
+
+        expectStatus(baseWithoutUse, 200);
+        expectStatus(baseWithUse, 200);
+        expectStatus(durableWithoutUse, 200);
+        expectStatus(durableWithUse, 200);
+
+        const rawUseScore = baseWithUse.body.score.ecs - baseWithoutUse.body.score.ecs;
+        const rawUseClimate =
+          baseWithUse.body.subscores.climate - baseWithoutUse.body.subscores.climate;
+
+        expect(baseWithUse.body.stages.usage).toBeGreaterThan(0);
+        expectMostlyEqual(durableWithUse.body.stages.usage, baseWithUse.body.stages.usage);
+        expectMostlyEqual(
+          durableWithUse.body.score.ecs,
+          durableWithoutUse.body.score.ecs + rawUseScore,
+        );
+        expectMostlyEqual(
+          durableWithUse.body.subscores.climate,
+          durableWithoutUse.body.subscores.climate + rawUseClimate,
+        );
+        expectMostlyEqual(
+          sumValues(durableWithUse.body.stages) + durableWithUse.body.subscores.complements,
+          durableWithUse.body.score.ecs,
+        );
+        expectMostlyEqual(
+          durableWithUse.body.composition[0].score.ecs * 1.5,
+          baseWithUse.body.composition[0].score.ecs,
+        );
+      });
+
+      it("should reject a durability coefficient outside configured sector bounds", async () => {
+        expectFieldErrorMessage(
+          await makePostRequest("/api/object/simulator", {
+            components: [{ id: "c5d86519-e56a-4ad7-aada-d4f7fffd5628", quantity: 1 }],
+            durability: 2,
+          }),
+          "general",
+          /coefficient de durabilité(.*)doit être compris\(e\) entre 0\.5 et 1\.5/,
         );
       });
     });

@@ -1,0 +1,19 @@
+{
+  "activityName": "Glass fibre reinforced plastic, polyester resin, hand lay-up, at plant {RER} U",
+  "categories": ["material", "material_type:composites"],
+  "comment": "",
+  "displayName": "Plastique renforcé fibre de verre, polyester",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "9b12e531-699d-46ae-89ef-b4e7c14764a2",
+  "metadata": [
+    {
+      "id": "8d010791-0e92-40a7-97f1-1610d98e962e",
+      "scopes": ["furniture", "object", "veli"]
+    }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object", "veli"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

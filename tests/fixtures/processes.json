@@ -2601,7 +2601,7 @@
     "activityName": "fake assembly process",
     "categories": ["assembly"],
     "comment": "note: individual impacts are tweaked for testing",
-    "displayName": "Fake assembly process",
+    "displayName": "Fake assembly process with 50% waste",
     "elecKwh": 1.5,
     "heatMJ": 3.0,
     "id": "b8d0dc25-170d-4c6a-93e5-ee31347316cc",
@@ -3517,7 +3517,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Impression (pigmentaire)",
     "elecKwh": 0,
@@ -3554,7 +3554,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Impression fixé-lavé (colorants)",
     "elecKwh": 0,
@@ -3591,7 +3591,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Impression fixé-lavé, procédé représentatif, traitement moyen des eaux usées",
     "elecKwh": 1.45,
@@ -3628,7 +3628,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Impression pigmentaire, procédé représentatif, traitement moyen des eaux usées",
     "elecKwh": 1.267,
@@ -3977,7 +3977,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Teinture en continu",
     "elecKwh": 0.8,
@@ -4014,7 +4014,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Teinture en discontinu",
     "elecKwh": 1.2,
@@ -4051,7 +4051,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Teinture fibres cellulosiques",
     "elecKwh": 0,
@@ -4088,7 +4088,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Teinture fibres synthétiques",
     "elecKwh": 0,
@@ -4125,7 +4125,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "aquaticPollutionDependent"],
     "comment": "",
     "displayName": "Teinture moyenne",
     "elecKwh": 1.0,
@@ -4493,7 +4493,7 @@
     "location": null,
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
-    "scopes": ["textile"],
+    "scopes": ["object", "textile"],
     "source": "Ecobalyse_manual_lcia",
     "unit": "kg"
   },
@@ -5570,9 +5570,9 @@
     "landOccupation": null,
     "location": "RoW",
     "massPerUnit": null,
-    "metadata": { "defaultOrigin": null },
+    "metadata": { "complements": { "microfibers": 42.0 }, "defaultOrigin": null },
     "qtyVariationRatio": 1.0,
-    "scopes": ["object"],
+    "scopes": ["apparel", "object", "furniture"],
     "source": "Ecoinvent 3.9.1",
     "unit": "kg",
     "visible": true

@@ -20,7 +20,7 @@ import statistics
 import sys
 import tempfile
 import time
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Generator, Sequence
 from contextlib import contextmanager, redirect_stderr
 from math import log
 from pathlib import Path
@@ -30,13 +30,7 @@ import matplotlib.pyplot as plt
 import volca
 from volca import Client, Server, VoLCAError
 
-from common import (
-    calculate_aggregate,
-    correct_process_impacts,
-    get_normalization_weighting_factors,
-)
-from common.export import IMPACTS_JSON
-from common.impacts import impacts
+from common.impacts import finalize_impacts, impacts
 from config import DATA_ROOT_DIR, settings
 from ecobalyse_data import s3
 from ecobalyse_data.bw.migration import (
@@ -102,8 +96,6 @@ UnitTable = dict[str, tuple[str, float]]
 # what a phase says of itself, before it starts and once it is over
 Phase = Callable[[str], None]
 TRIGRAMS = {category: trigram for trigram, (_, category) in impacts.items()}
-CORRECTIONS = {k: v["correction"] for k, v in IMPACTS_JSON.items() if "correction" in v}
-FACTORS = get_normalization_weighting_factors(IMPACTS_JSON)
 PROCESSES = (
     DATA_ROOT_DIR / settings.frontend_data_dir / settings.processes_merged_impacts_file
 )
@@ -302,8 +294,7 @@ def volca_impacts(scored: volca.ScoredActivity, factor: float) -> dict[str, floa
         for r in scored.impacts.results
         if r.category in TRIGRAMS
     }
-    correct_process_impacts(scores, CORRECTIONS)
-    scores["ecs"] = calculate_aggregate("ecs", scores, FACTORS)
+    finalize_impacts(scores)
     return {trigram: value * factor for trigram, value in scores.items()}
 
 
@@ -395,7 +386,7 @@ def draw(rows: list[dict], path: Path) -> None:
 
 
 @contextmanager
-def engine(binary: str) -> Iterator[Server]:
+def engine(binary: str) -> Generator[Server, None, None]:
     """Start an engine of this tool's own, on a free port, on the files the import reads.
 
     Takes the engine binary's path. Yields the running server, and stops it on the way out.

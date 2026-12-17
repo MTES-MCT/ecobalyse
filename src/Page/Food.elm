@@ -30,13 +30,13 @@ import Data.Food.WellKnown exposing (WellKnown)
 import Data.Gitbook as Gitbook
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition)
+import Data.ImpactSet as ImpactSet
 import Data.Key as Key
 import Data.Plausible as Plausible
 import Data.Process as Process exposing (Process)
 import Data.Process.Category as ProcessCategory
 import Data.Sector as Sector
 import Data.Session as Session exposing (Session)
-import Data.Unit as Unit
 import Data.Uuid exposing (Uuid)
 import Html exposing (..)
 import Html.Attributes as Attr exposing (..)
@@ -60,17 +60,17 @@ import Views.Bookmark as BookmarkView
 import Views.Button as Button
 import Views.Comparator as ComparatorView
 import Views.ComplementsDetails as ComplementsDetails
-import Views.Component.DownArrow as DownArrow
-import Views.Component.MassInput as MassInput
-import Views.Component.StagesBorder as StagesBorder
 import Views.Container as Container
+import Views.DownArrow as DownArrow
 import Views.Example as ExampleView
-import Views.Format as Format
+import Views.Format as RichFormat
 import Views.Icon as Icon
 import Views.ImpactTabs as ImpactTabs
 import Views.Link as Link
+import Views.MassInput as MassInput
 import Views.Modal as ModalView
 import Views.Sidebar as SidebarView
+import Views.StagesBorder as StagesBorder
 import Views.Transport as TransportView
 
 
@@ -975,7 +975,7 @@ updatePackagingFormView { autocompleteState, packaging, impact, updateEvent, del
 type alias UpdateIngredientConfig =
     { excluded : List Ingredient.Id
     , recipeIngredient : Recipe.RecipeIngredient
-    , impact : Impact.Impacts
+    , impact : ImpactSet.Impacts
     , selectedImpact : Definition
     , transportImpact : Html Msg
     }
@@ -1059,16 +1059,16 @@ updateIngredientFormView db ({ recipeIngredient, selectedImpact, transportImpact
                                 |> Recipe.computeIngredientComplementsImpacts ingredient.ecosystemicServices
                     in
                     [ { name = EcosystemicServices.labels.hedges
-                      , computedImpact = complementsImpacts.hedges |> Maybe.withDefault Unit.noImpacts
+                      , computedImpact = complementsImpacts.hedges |> Maybe.withDefault Impact.none
                       }
                     , { name = EcosystemicServices.labels.plotSize
-                      , computedImpact = complementsImpacts.plotSize |> Maybe.withDefault Unit.noImpacts
+                      , computedImpact = complementsImpacts.plotSize |> Maybe.withDefault Impact.none
                       }
                     , { name = EcosystemicServices.labels.cropDiversity
-                      , computedImpact = complementsImpacts.cropDiversity |> Maybe.withDefault Unit.noImpacts
+                      , computedImpact = complementsImpacts.cropDiversity |> Maybe.withDefault Impact.none
                       }
                     , { name = EcosystemicServices.labels.permanentPasture
-                      , computedImpact = complementsImpacts.permanentPasture |> Maybe.withDefault Unit.noImpacts
+                      , computedImpact = complementsImpacts.permanentPasture |> Maybe.withDefault Impact.none
                       }
                     ]
                         |> List.map
@@ -1089,7 +1089,7 @@ updateIngredientFormView db ({ recipeIngredient, selectedImpact, transportImpact
                                         []
                                     , div [ class "ComplementImpact text-black-50 text-muted text-end" ]
                                         [ text "("
-                                        , Format.complement computedImpact
+                                        , RichFormat.complement computedImpact
                                         , text ")"
                                         ]
                                     ]
@@ -1156,15 +1156,15 @@ displayTransportDistances db ingredient ingredientQuery event =
                     ]
                 , if isByPlane then
                     span [ class "ps-1 align-items-center gap-1", title "Tranport aérien" ]
-                        [ Format.km air ]
+                        [ RichFormat.km air ]
 
                   else if needsCooling then
                     span [ class "ps-1 align-items-center gap-1", title "Tranport maritime réfrigéré" ]
-                        [ Format.km seaCooled ]
+                        [ RichFormat.km seaCooled ]
 
                   else
                     span [ class "ps-1 align-items-center gap-1", title "Tranport maritime" ]
-                        [ Format.km sea ]
+                        [ RichFormat.km sea ]
                 ]
             , if road /= Length.kilometers 0 then
                 TransportView.entry { onlyIcons = False, distance = road, icon = Icon.bus, label = "Transport routier" }
@@ -1241,7 +1241,7 @@ ingredientListView db selectedImpact recipe results =
     in
     [ div
         [ class "card-header d-flex align-items-center justify-content-between"
-        , StagesBorder.style Impact.stagesColors.materials
+        , StagesBorder.style ImpactSet.stagesColors.materials
         ]
         [ h2
             [ class "h5 mb-0"
@@ -1257,7 +1257,7 @@ ingredientListView db selectedImpact recipe results =
             ]
         , span []
             [ results.recipe.ingredientsTotal
-                |> Format.formatImpact selectedImpact
+                |> RichFormat.impact selectedImpact
             , Button.docsPillLink
                 [ class "btn btn-secondary ms-2 py-1"
                 , href (Gitbook.publicUrlFromPath Gitbook.FoodIngredients)
@@ -1282,13 +1282,13 @@ ingredientListView db selectedImpact recipe results =
                                 results.recipe.ingredients
                                     |> LE.find (\( recipeIngredient, _ ) -> recipeIngredient == ingredient)
                                     |> Maybe.map Tuple.second
-                                    |> Maybe.withDefault Impact.empty
+                                    |> Maybe.withDefault ImpactSet.empty
                             , selectedImpact = selectedImpact
                             , transportImpact =
                                 ingredient
                                     |> Recipe.computeIngredientTransport db
                                     |> .impacts
-                                    |> Format.formatImpact selectedImpact
+                                    |> RichFormat.impact selectedImpact
                             }
                     )
          )
@@ -1326,7 +1326,7 @@ packagingListView db selectedImpact recipe results =
     in
     [ div
         [ class "card-header d-flex align-items-center justify-content-between"
-        , StagesBorder.style Impact.stagesColors.packaging
+        , StagesBorder.style ImpactSet.stagesColors.packaging
         ]
         [ h2
             [ class "h5 mb-0"
@@ -1335,7 +1335,7 @@ packagingListView db selectedImpact recipe results =
             [ text "Emballage" ]
         , span []
             [ results.packaging
-                |> Format.formatImpact selectedImpact
+                |> RichFormat.impact selectedImpact
             , Button.docsPillLink
                 [ class "btn btn-secondary ms-2 py-1"
                 , href (Gitbook.publicUrlFromPath Gitbook.FoodPackaging)
@@ -1360,7 +1360,7 @@ packagingListView db selectedImpact recipe results =
                             , impact =
                                 packaging
                                     |> Recipe.computePackagingImpacts
-                                    |> Format.formatImpact selectedImpact
+                                    |> RichFormat.impact selectedImpact
                             , packaging = packaging
                             , processes =
                                 db.processes
@@ -1393,7 +1393,7 @@ transportToTransformationView selectedImpact results =
         []
         [ div []
             [ text "Masse : "
-            , Format.kg results.recipe.initialMass
+            , RichFormat.kilograms results.recipe.initialMass
             ]
         , div [ class "d-flex justify-content-between" ]
             [ div [ class "d-flex justify-content-between gap-3" ]
@@ -1408,7 +1408,7 @@ transportToTransformationView selectedImpact results =
                         }
                 )
             , span []
-                [ Format.formatImpact selectedImpact results.recipe.transports.impacts
+                [ RichFormat.impact selectedImpact results.recipe.transports.impacts
                 , Button.smallPillLink
                     [ href (Gitbook.publicUrlFromPath Gitbook.FoodTransport)
                     , target "_blank"
@@ -1425,7 +1425,7 @@ transportToPackagingView wellKnown recipe results =
         []
         [ div []
             [ text "Masse comestible\u{00A0}: "
-            , Format.kg results.recipe.edibleMass
+            , RichFormat.kilograms results.recipe.edibleMass
             , Link.smallPillExternal
                 [ href (Gitbook.publicUrlFromPath Gitbook.FoodInediblePart)
                 , title "Accéder à la documentation"
@@ -1440,7 +1440,7 @@ transportToPackagingView wellKnown recipe results =
                         [ title <| "(" ++ Process.getDisplayName transform.process ++ ")" ]
                         [ text "Masse après transformation : " ]
                     , Recipe.getTransformedIngredientsMass wellKnown recipe
-                        |> Format.kg
+                        |> RichFormat.kilograms
                     , Link.smallPillExternal
                         [ href (Gitbook.publicUrlFromPath Gitbook.FoodRawToCookedRatio)
                         , title "Accéder à la documentation"
@@ -1461,7 +1461,7 @@ transportToDistributionView wellKnown selectedImpact recipe results =
         [ div []
             ([ text "Masse : "
              , Recipe.getTransformedIngredientsMass wellKnown recipe
-                |> Format.kg
+                |> RichFormat.kilograms
              ]
                 ++ packagingMassView recipe
             )
@@ -1478,7 +1478,7 @@ transportToDistributionView wellKnown selectedImpact recipe results =
                         }
                 )
             , span []
-                [ Format.formatImpact selectedImpact results.distribution.transports.impacts
+                [ RichFormat.impact selectedImpact results.distribution.transports.impacts
                 , Button.smallPillLink
                     [ href (Gitbook.publicUrlFromPath Gitbook.FoodTransport)
                     , target "_blank"
@@ -1495,7 +1495,7 @@ transportToConsumptionView wellKnown recipe =
         []
         ([ text <| "Masse : "
          , Recipe.getTransformedIngredientsMass wellKnown recipe
-            |> Format.kg
+            |> RichFormat.kilograms
          ]
             ++ packagingMassView recipe
         )
@@ -1506,7 +1506,7 @@ transportAfterConsumptionView recipe result =
     DownArrow.view
         []
         ([ text <| "Masse : "
-         , Format.kg result.preparedMass
+         , RichFormat.kilograms result.preparedMass
          ]
             ++ packagingMassView recipe
         )
@@ -1514,7 +1514,7 @@ transportAfterConsumptionView recipe result =
 
 packagingMassView : Recipe -> List (Html Msg)
 packagingMassView recipe =
-    [ text " + Emballage : ", Recipe.getPackagingMass recipe |> Format.kg ]
+    [ text " + Emballage : ", Recipe.getPackagingMass recipe |> RichFormat.kilograms ]
 
 
 distributionView : Definition -> Recipe -> Recipe.Results -> List (Html Msg)
@@ -1522,11 +1522,11 @@ distributionView selectedImpact recipe results =
     let
         impact =
             results.distribution.total
-                |> Format.formatImpact selectedImpact
+                |> RichFormat.impact selectedImpact
     in
     [ div
         [ class "card-header d-flex align-items-center justify-content-between"
-        , StagesBorder.style Impact.stagesColors.distribution
+        , StagesBorder.style ImpactSet.stagesColors.distribution
         ]
         [ h2
             [ class "h5 mb-0"
@@ -1535,7 +1535,7 @@ distributionView selectedImpact recipe results =
             [ text "Distribution" ]
         , span []
             [ results.distribution.total
-                |> Format.formatImpact selectedImpact
+                |> RichFormat.impact selectedImpact
             , Button.docsPillLink
                 [ class "btn btn-secondary ms-2 py-1"
                 , href (Gitbook.publicUrlFromPath Gitbook.FoodDistribution)
@@ -1589,7 +1589,7 @@ consumptionView : Db -> Definition -> Recipe -> Recipe.Results -> List (Html Msg
 consumptionView { food } selectedImpact recipe results =
     [ div
         [ class "card-header d-flex align-items-center justify-content-between"
-        , StagesBorder.style Impact.stagesColors.usage
+        , StagesBorder.style ImpactSet.stagesColors.usage
         ]
         [ h2
             [ class "h5 mb-0"
@@ -1598,7 +1598,7 @@ consumptionView { food } selectedImpact recipe results =
             [ text "Consommation" ]
         , span []
             [ results.preparation
-                |> Format.formatImpact selectedImpact
+                |> RichFormat.impact selectedImpact
             , Button.docsPillLink
                 [ class "btn btn-secondary ms-2 py-1"
                 , href (Gitbook.publicUrlFromPath Gitbook.FoodUse)
@@ -1635,7 +1635,7 @@ consumptionView { food } selectedImpact recipe results =
                             , span [ class "w-50 text-end" ]
                                 [ usedPreparation
                                     |> Preparation.apply food.wellKnown results.recipe.transformedMass
-                                    |> Format.formatImpact selectedImpact
+                                    |> RichFormat.impact selectedImpact
                                 ]
                             , BaseElement.deleteItemButton { disabled = False } (DeletePreparation usedPreparation.id)
                             ]
@@ -1659,8 +1659,8 @@ mainView ({ db } as session) model =
                 |> Recipe.compute db
     in
     div [ class "row gap-3 gap-lg-0" ]
-        [ div [ class "col-lg-8 d-flex flex-column gap-3" ]
-            [ h1 [ class "mb-3" ] [ text "Alimentaire" ]
+        [ div [ class "col-lg-8 d-flex flex-column gap-3 min-w-0" ]
+            [ h1 [ class "mb-3" ] [ text <| Sector.toLabel Sector.Food ]
             , ExampleView.view
                 { currentQuery = session.queries.food
                 , emptyQuery = Query.empty
@@ -1822,11 +1822,11 @@ transformView db selectedImpact recipe results =
     let
         impact =
             results.recipe.transform
-                |> Format.formatImpact selectedImpact
+                |> RichFormat.impact selectedImpact
     in
     [ div
         [ class "card-header d-flex align-items-center justify-content-between"
-        , StagesBorder.style Impact.stagesColors.transform
+        , StagesBorder.style ImpactSet.stagesColors.transform
         ]
         [ h2
             [ class "h5 mb-0"

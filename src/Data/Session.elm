@@ -8,8 +8,10 @@ module Data.Session exposing
     , clearNotifications
     , closeNotification
     , decodeRawStore
+    , defaultExplorerSector
     , defaultStore
     , deleteBookmark
+    , explorerSectors
     , genericQuery
     , getAccessToken
     , getAuth
@@ -38,10 +40,10 @@ module Data.Session exposing
 import Browser.Navigation as Nav
 import Data.Bookmark as Bookmark exposing (Bookmark)
 import Data.Common.DecodeUtils as DU
-import Data.Component as Component
-import Data.Component.Config as ComponentConfig
 import Data.Db as Db exposing (Db)
 import Data.Food.Query as FoodQuery
+import Data.Generic.Config as Config exposing (Config)
+import Data.Generic.Query as GenericQuery
 import Data.Sector as Sector exposing (GenericSector)
 import Data.Textile.Query as TextileQuery
 import Data.User as User
@@ -55,13 +57,13 @@ import Set exposing (Set)
 
 
 type alias Queries =
-    { apparel : Component.Query
+    { apparel : GenericQuery.Query
     , food : FoodQuery.Query
-    , food2 : Component.Query
-    , furniture : Component.Query
-    , object : Component.Query
+    , food2 : GenericQuery.Query
+    , furniture : GenericQuery.Query
+    , object : GenericQuery.Query
     , textile : TextileQuery.Query
-    , veli : Component.Query
+    , veli : GenericQuery.Query
     }
 
 
@@ -73,7 +75,7 @@ type alias RawData =
 
 type alias Session =
     { clientUrl : String
-    , componentConfig : Component.Config
+    , componentConfig : Config
     , currentVersion : Version
 
     -- FIXME: db and detailedImpacts may be desynced; we should rather use a type
@@ -206,7 +208,7 @@ saveBookmark bookmark =
 -- Queries
 
 
-genericQuery : GenericSector -> Session -> Component.Query
+genericQuery : GenericSector -> Session -> GenericQuery.Query
 genericQuery genericSector session =
     case genericSector of
         Sector.Apparel ->
@@ -230,7 +232,7 @@ updateFoodQuery foodQuery ({ queries } as session) =
     { session | queries = { queries | food = foodQuery } }
 
 
-updateGenericQuery : GenericSector -> Component.Query -> Session -> Session
+updateGenericQuery : GenericSector -> GenericQuery.Query -> Session -> Session
 updateGenericQuery genericSector query ({ queries } as session) =
     case genericSector of
         Sector.Apparel ->
@@ -390,7 +392,7 @@ logout =
 loadDb : Session -> { detailedImpacts : Bool } -> Db -> Result String Session
 loadDb session { detailedImpacts } db =
     session.rawData.config
-        |> ComponentConfig.parse db
+        |> Config.parse db
         |> Result.map
             (\componentConfig ->
                 { session
@@ -511,3 +513,36 @@ updateDbProcesses rawDetailedProcessesJson session =
 updateStore : (Store -> Store) -> Session -> Session
 updateStore update session =
     { session | store = update session.store }
+
+
+
+-- Explorer sectors
+
+
+defaultExplorerSector : EnabledSections -> Sector.Sector
+defaultExplorerSector enabledSections =
+    case explorerSectors enabledSections of
+        [] ->
+            -- Fallback to generic food when no sectors are enabled
+            Sector.Generic Sector.Food2
+
+        sector :: _ ->
+            sector
+
+
+explorerSectors : EnabledSections -> List Sector.Sector
+explorerSectors enabledSections =
+    [ ( Sector.Generic Sector.Food2, .food2 )
+    , ( Sector.Generic Sector.Object, .objects )
+    , ( Sector.Generic Sector.Veli, .veli )
+    , ( Sector.Generic Sector.Apparel, .apparel )
+    , ( Sector.Generic Sector.Furniture, .furniture )
+    ]
+        |> List.filterMap
+            (\( sector, isEnabled ) ->
+                if isEnabled enabledSections then
+                    Just sector
+
+                else
+                    Nothing
+            )

@@ -1,0 +1,19 @@
+{
+  "activityName": "Alkyd paint, white, 60% in solvent, at plant {RER} U",
+  "categories": ["material", "material_type:other"],
+  "comment": "",
+  "displayName": "Peinture alkyde blanche, 60 % au solvant",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "2ba84000-5fac-4e4a-9c46-9597083706c2",
+  "metadata": [
+    {
+      "id": "2fd91747-0e97-40cd-bf1a-7e92a1a7eb62",
+      "scopes": ["furniture", "object", "veli"]
+    }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object", "veli"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

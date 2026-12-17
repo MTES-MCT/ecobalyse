@@ -4,15 +4,19 @@
 import json
 import os
 import posixpath
+import re
 from pathlib import Path
 from typing import Annotated
 
 import pathspec
 import typer
-from ecobalyse.json import CompactJSONEncoder
-from ecobalyse.logging import logger
 
-from ecobalyse_data.json import activities_processes_sort_key
+from ecobalyse.json import to_formatted_json_string
+from ecobalyse.logging import logger
+from ecobalyse_data.json import (
+    activities_processes_sort_key,
+    components_and_examples_sort_key,
+)
 
 
 def load_ignore_spec_file(ignore_file: Path) -> pathspec.PathSpec:
@@ -25,11 +29,19 @@ def load_ignore_spec(lines: list[str]) -> pathspec.PathSpec:
     return pathspec.GitIgnoreSpec.from_lines("gitignore", lines)
 
 
-SORT_PATHS = [
-    "processes.json",
-    "processes_impacts.json",
-    "processes_generic.json",
-    "processes_generic_impacts.json",
+SPECIFIC_FORMATS = [
+    {
+        "regex": r"(forwast|ingredients|materials|processes.*)\.json",
+        "fix_precision": True,
+        "sort_fn": activities_processes_sort_key,
+        "use_collation": False,
+    },
+    {
+        "regex": r"(examples|components)\.json",
+        "fix_precision": False,
+        "sort_fn": components_and_examples_sort_key,
+        "use_collation": True,
+    },
 ]
 
 
@@ -42,30 +54,30 @@ def lint_and_fix(path: Path, fix: bool, number_precision: int):
         assert src_data is not None
         try:
             input_data = json.loads(src_data)
-
             precision = None
-            if path.name in SORT_PATHS:
-                input_data.sort(key=activities_processes_sort_key)
-                # Only apply precision number to processes files
-                precision = number_precision
-
-            formatted_data = json.dumps(
+            sort_fn = None
+            use_collation = False
+            for format in SPECIFIC_FORMATS:
+                if re.match(format["regex"], path.name):  # ty: ignore[no-matching-overload]
+                    sort_fn = format["sort_fn"]
+                    if format["fix_precision"]:
+                        precision = number_precision
+                    use_collation = format["use_collation"]
+                    break
+            formatted_string = to_formatted_json_string(
                 input_data,
-                ensure_ascii=False,
-                sort_keys=True,
-                indent=2,
-                cls=CompactJSONEncoder,
+                sort_fn=sort_fn,
+                use_collation=use_collation,
                 number_precision=precision,
             )
-            formatted_data += "\n"
 
-            if formatted_data == src_data:
+            if formatted_string == src_data:
                 logger.debug(f"{path} is already properly formatted")
                 return True
             elif fix:
                 logger.info(f"Reformatting {path}")
                 with open(path, "w", encoding="utf-8") as fp:
-                    fp.write(formatted_data)
+                    fp.write(formatted_string)
                     return True
             logger.error(f"{path} needs formatting")
         except Exception:
@@ -137,7 +149,7 @@ def main(
         typer.Option(
             help="Float precision to apply to process files",
         ),
-    ] = 4,
+    ] = 4,  # FIXME: we’d like to use settings.NUMBER_PRECISION instead
     fix: Annotated[
         bool,
         typer.Option(

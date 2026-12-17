@@ -1,0 +1,19 @@
+{
+  "activityName": "Polyurethane, flexible foam, at plant {RER} U",
+  "categories": ["material", "material_type:pur_foam"],
+  "comment": "",
+  "displayName": "Mousse souple, PUR",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "1ec85c2d-1c9b-4ff8-9f46-a12e5fe7082c",
+  "metadata": [
+    {
+      "id": "75d9e64d-708f-486d-95b5-81efae43b964",
+      "scopes": ["furniture", "object", "veli"]
+    }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object", "veli"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

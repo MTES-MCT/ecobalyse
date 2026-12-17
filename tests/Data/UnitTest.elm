@@ -1,5 +1,6 @@
 module Data.UnitTest exposing (..)
 
+import Data.Impact as Impact exposing (Impact)
 import Data.Split as Split
 import Data.Unit as Unit
 import Energy
@@ -8,12 +9,11 @@ import Json.Decode as Decode
 import Length
 import Mass
 import Test exposing (..)
-import TestUtils exposing (asTest)
 
 
-expectImpactFloat : Float -> Unit.Impact -> Expectation
+expectImpactFloat : Float -> Impact -> Expectation
 expectImpactFloat value =
-    Unit.impactToFloat >> Expect.within (Expect.Absolute 0.01) value
+    Impact.toFloat >> Expect.within (Expect.Absolute 0.01) value
 
 
 suite : Test
@@ -21,84 +21,99 @@ suite =
     describe "Data.Unit"
         [ describe "Impact"
             [ describe "Unit.impactFromFloat"
-                [ Unit.impact 1
-                    |> Unit.impactToFloat
-                    |> Expect.equal 1
-                    |> asTest "should convert impact to float and the other way around"
+                [ test "should convert impact to float and the other way around" <|
+                    \() ->
+                        Impact.fromFloat 1
+                            |> Impact.toFloat
+                            |> Expect.equal 1
                 ]
-            , describe "Unit.impactAggregateScore"
-                [ Unit.impact 1
-                    |> Unit.impactAggregateScore (Unit.impact 1) Split.full
-                    |> Expect.equal (Unit.impact 1000000)
-                    |> asTest "should compute impact aggregate score (1, 1)"
-                , Unit.impact 1
-                    |> Unit.impactAggregateScore (Unit.impact 2) Split.half
-                    |> Expect.equal (Unit.impact 250000)
-                    |> asTest "should compute impact aggregate score (1, 0.5)"
-                , Unit.impact 1
-                    |> Unit.impactAggregateScore (Unit.impact 0.25) (Split.fromFloat 0.75 |> Result.withDefault Split.zero)
-                    |> Expect.equal (Unit.impact 3000000)
-                    |> asTest "should compute impact aggregate score (0.25, 0.75)"
+            , describe "Impact.aggregateScore"
+                [ test "should compute impact aggregate score (1, 1)" <|
+                    \() ->
+                        Impact.fromFloat 1
+                            |> Impact.aggregateScore (Impact.fromFloat 1) Split.full
+                            |> Expect.equal (Impact.fromFloat 1000000)
+                , test "should compute impact aggregate score (1, 0.5)" <|
+                    \() ->
+                        Impact.fromFloat 1
+                            |> Impact.aggregateScore (Impact.fromFloat 2) Split.half
+                            |> Expect.equal (Impact.fromFloat 250000)
+                , test "should compute impact aggregate score (0.25, 0.75)" <|
+                    \() ->
+                        Impact.fromFloat 1
+                            |> Impact.aggregateScore (Impact.fromFloat 0.25) (Split.fromFloat 0.75 |> Result.withDefault Split.zero)
+                            |> Expect.equal (Impact.fromFloat 3000000)
                 ]
             , describe "Unit.forKg"
-                [ Mass.kilograms 0.17
-                    |> Unit.forKg (Unit.impact 0.2)
-                    |> Expect.equal (Unit.impact 0.034)
-                    |> asTest "should compute impact for mass"
-                , Mass.grams 170
-                    |> Unit.forKg (Unit.impact 0.2)
-                    |> Expect.equal (Unit.impact 0.034)
-                    |> asTest "should compute impact for mass from other scale unit"
-                , Mass.grams 170
-                    |> Unit.forKg (Unit.impact -0.2)
-                    |> Expect.equal (Unit.impact -0.034)
-                    |> asTest "should compute negative impact for mass"
+                [ test "should compute impact for mass" <|
+                    \() ->
+                        Mass.kilograms 0.17
+                            |> Unit.forKg (Impact.fromFloat 0.2)
+                            |> Expect.equal (Impact.fromFloat 0.034)
+                , test "should compute impact for mass from other scale unit" <|
+                    \() ->
+                        Mass.grams 170
+                            |> Unit.forKg (Impact.fromFloat 0.2)
+                            |> Expect.equal (Impact.fromFloat 0.034)
+                , test "should compute negative impact for mass" <|
+                    \() ->
+                        Mass.grams 170
+                            |> Unit.forKg (Impact.fromFloat -0.2)
+                            |> Expect.equal (Impact.fromFloat -0.034)
                 ]
             , describe "Unit.forKgAndDistance"
-                [ Mass.kilograms 1
-                    |> Unit.forKgAndDistance (Unit.impact 0.2) (Length.kilometers 2000)
-                    |> Expect.equal (Unit.impact 0.4)
-                    |> asTest "should compute impact for mass and distance"
+                [ test "should compute impact for mass and distance" <|
+                    \() ->
+                        Mass.kilograms 1
+                            |> Unit.forKgAndDistance (Impact.fromFloat 0.2) (Length.kilometers 2000)
+                            |> Expect.equal (Impact.fromFloat 0.4)
                 ]
             , describe "Unit.forKWh"
-                [ Energy.kilowattHours 1
-                    |> Unit.forKWh (Unit.impact 0.2)
-                    |> expectImpactFloat 0.2
-                    |> asTest "should compute impact for energy expressed in KWh"
+                [ test "should compute impact for energy expressed in KWh" <|
+                    \() ->
+                        Energy.kilowattHours 1
+                            |> Unit.forKWh (Impact.fromFloat 0.2)
+                            |> expectImpactFloat 0.2
                 ]
             , describe "Unit.forMJ"
-                [ Energy.megajoules 1
-                    |> Unit.forMJ (Unit.impact 0.2)
-                    |> expectImpactFloat 0.2
-                    |> asTest "should compute impact for energy expressed in MJ"
+                [ test "should compute impact for energy expressed in MJ" <|
+                    \() ->
+                        Energy.megajoules 1
+                            |> Unit.forMJ (Impact.fromFloat 0.2)
+                            |> expectImpactFloat 0.2
                 ]
             , describe "Unit.ratioedForKg"
-                [ Mass.kilograms 1
-                    |> Unit.ratioedForKg ( Unit.impact 0.25, Unit.impact 0.75 ) (Unit.Ratio 0.5)
-                    |> expectImpactFloat 0.5
-                    |> asTest "should compute impact from ratioed impact and mass"
+                [ test "should compute impact from ratioed impact and mass" <|
+                    \() ->
+                        Mass.kilograms 1
+                            |> Unit.ratioedForKg ( Impact.fromFloat 0.25, Impact.fromFloat 0.75 ) (Unit.Ratio 0.5)
+                            |> expectImpactFloat 0.5
                 ]
             , describe "Unit.ratioedForKWh"
-                [ Energy.kilowattHours 1
-                    |> Unit.ratioedForKWh ( Unit.impact 0.25, Unit.impact 0.75 ) (Unit.Ratio 0.5)
-                    |> expectImpactFloat 0.5
-                    |> asTest "should compute impact from ratioed impact and energy in KWh"
+                [ test "should compute impact from ratioed impact and energy in KWh" <|
+                    \() ->
+                        Energy.kilowattHours 1
+                            |> Unit.ratioedForKWh ( Impact.fromFloat 0.25, Impact.fromFloat 0.75 ) (Unit.Ratio 0.5)
+                            |> expectImpactFloat 0.5
                 ]
             , describe "Unit.ratioedForMJ"
-                [ Energy.megajoules 1
-                    |> Unit.ratioedForMJ ( Unit.impact 0.25, Unit.impact 0.75 ) (Unit.Ratio 0.5)
-                    |> expectImpactFloat 0.5
-                    |> asTest "should compute impact from ratioed impact and energy in MJ"
+                [ test "should compute impact from ratioed impact and energy in MJ" <|
+                    \() ->
+                        Energy.megajoules 1
+                            |> Unit.ratioedForMJ ( Impact.fromFloat 0.25, Impact.fromFloat 0.75 ) (Unit.Ratio 0.5)
+                            |> expectImpactFloat 0.5
                 ]
             , describe "Unit.decodeYarnSize"
-                [ "27"
-                    |> Decode.decodeString Unit.decodeYarnSize
-                    |> Expect.equal (Ok (Unit.yarnSizeKilometersPerKg 27))
-                    |> asTest "should decode an int yarnSize value"
-                , "27.04"
-                    |> Decode.decodeString Unit.decodeYarnSize
-                    |> Expect.equal (Ok (Unit.yarnSizeKilometersPerKg 27.04))
-                    |> asTest "should decode a float yarnSize value"
+                [ test "should decode an int yarnSize value" <|
+                    \() ->
+                        "27"
+                            |> Decode.decodeString Unit.decodeYarnSize
+                            |> Expect.equal (Ok (Unit.yarnSizeKilometersPerKg 27))
+                , test "should decode a float yarnSize value" <|
+                    \() ->
+                        "27.04"
+                            |> Decode.decodeString Unit.decodeYarnSize
+                            |> Expect.equal (Ok (Unit.yarnSizeKilometersPerKg 27.04))
                 ]
             ]
         ]

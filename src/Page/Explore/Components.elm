@@ -1,21 +1,24 @@
 module Page.Explore.Components exposing (table)
 
-import Data.Component as Component exposing (Component)
-import Data.Component.Amount as Amount
 import Data.Dataset as Dataset
+import Data.Generic.Amount as Amount
+import Data.Generic.Component as Component exposing (Component)
+import Data.Generic.LifeCycle as LifeCycle
+import Data.Generic.Query as Query
+import Data.Generic.Results as Results
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition
+import Data.ImpactSet as ImpactSet
 import Data.Process as Process
 import Data.Sector exposing (Sector)
 import Data.Session exposing (Session)
 import Data.Text as Text
-import Data.Unit as Unit
 import Html exposing (..)
 import Html.Attributes exposing (..)
 import Page.Explore.Table as Table exposing (Table)
 import Route
 import Views.Alert as Alert
-import Views.Format as Format
+import Views.Format as RichFormat
 
 
 table : Session -> { detailed : Bool, sector : Sector } -> Table Component.Component String msg
@@ -80,7 +83,7 @@ table ({ db } as session) { sector } =
                                 |> List.map
                                     (\{ amount, material, transforms } ->
                                         li []
-                                            [ Format.amount material.process amount
+                                            [ RichFormat.amount material.process amount
                                             , text <| " de " ++ Process.getDisplayName material.process
                                             , transforms
                                                 |> List.map (.process >> Process.getDisplayName >> text >> List.singleton >> li [])
@@ -97,7 +100,7 @@ table ({ db } as session) { sector } =
           , toValue = Table.FloatValue <| getComponentEcoscore session sector >> Result.withDefault 0
           , toCell =
                 getComponentEcoscore session sector
-                    >> Result.map (Format.formatImpactFloat { decimals = 2, unit = "Pts par composant" })
+                    >> Result.map (RichFormat.impactAsFloat { decimals = 2, unit = "Pts par composant" })
                     >> Result.withDefault (text Table.emptyLabel)
           }
         ]
@@ -106,14 +109,14 @@ table ({ db } as session) { sector } =
 
 getComponentEcoscore : Session -> Sector -> Component -> Result String Float
 getComponentEcoscore { componentConfig, db } sector =
-    Component.computeImpacts
+    LifeCycle.computeImpacts
         { config = componentConfig
         , db = db
         , sector = sector
         }
-        Component.defaultTransportOptions
+        Query.defaultTransportOptions
         >> Result.map
-            (Component.extractImpacts
-                >> Impact.getImpact Definition.Ecs
-                >> Unit.impactToFloat
+            (Results.extractImpacts
+                >> ImpactSet.getImpact Definition.Ecs
+                >> Impact.toFloat
             )

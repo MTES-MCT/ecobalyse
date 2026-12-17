@@ -1,7 +1,7 @@
 module Page.Explore.ProductCategories exposing (table)
 
-import Data.Component.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Dataset as Dataset
+import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Process as Process
 import Data.Sector as Sector exposing (Sector)
 import Data.Session exposing (Session)

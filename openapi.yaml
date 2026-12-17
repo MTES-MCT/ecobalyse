@@ -15,7 +15,11 @@ tags:
       description: À propos
       url: https://fabrique-numerique.gitbook.io/ecobalyse
   - name: Textile
-    description: Documentation de l'API pour le domaine textile au format OpenAPI
+    description: |
+      Documentation de l'API pour le domaine textile au format OpenAPI
+
+      **⚠️ L’API textile sera supprimée le 11 janvier 2027.**
+      Elle sera remplacée par l'API générique sur le secteur `apparel`.
     externalDocs:
       description: À propos
       url: https://fabrique-numerique.gitbook.io/ecobalyse
@@ -29,7 +33,8 @@ tags:
       url: https://fabrique-numerique.gitbook.io/ecobalyse
   - name: Générique
     description: |
-      **⚠️ Actuellement en version bêta d'accès restreint**
+      **ℹ️ Actuellement en version bêta d'accès restreint**<br>
+      Veuillez nous demander votre accès par mail à [ecobalyse@beta.gouv.fr](mailto:ecobalyse@beta.gouv.fr).
 
       Documentation de l'API du calculateur générique.
       Les périmètres disponibles sur une instance sont listés par `GET /generic/scopes`
@@ -54,9 +59,11 @@ paths:
           description: Documentation de l'API au format OpenAPI.
   /textile/countries:
     get:
+      deprecated: true
       tags:
         - Textile
       summary: Liste des pays utilisables pour les simulations textiles.
+      description: L’API textile sera supprimée le 11 janvier 2027.
       responses:
         200:
           description: Opération réussie
@@ -66,9 +73,11 @@ paths:
                 $ref: "#/components/schemas/CountryListResponse"
   /textile/materials:
     get:
+      deprecated: true
       tags:
         - Textile
       summary: Liste des matières textile
+      description: L’API textile sera supprimée le 11 janvier 2027.
       responses:
         200:
           description: Opération réussie
@@ -78,9 +87,11 @@ paths:
                 $ref: "#/components/schemas/MaterialListResponse"
   /textile/products:
     get:
+      deprecated: true
       tags:
         - Textile
       summary: Liste des types de produits textiles
+      description: L’API textile sera supprimée le 11 janvier 2027.
       responses:
         200:
           description: Opération réussie
@@ -90,9 +101,11 @@ paths:
                 $ref: "#/components/schemas/ProductListResponse"
   /textile/simulator:
     post:
+      deprecated: true
       tags:
         - Textile
       summary: Calcul des impacts environnementaux d'un produit textile
+      description: L’API textile sera supprimée le 11 janvier 2027.
       requestBody:
         description: Requête modélisant les paramètres du produit à évaluer. L'id des matières est invariable dans le temps.
         required: true
@@ -120,9 +133,11 @@ paths:
                 $ref: "#/components/schemas/InvalidParametersError"
   /textile/simulator/{impact}:
     post:
+      deprecated: true
       tags:
         - Textile
       summary: Calcul des impacts environnementaux d'un produit textile
+      description: L’API textile sera supprimée le 11 janvier 2027.
       parameters:
         - $ref: "#/components/parameters/impactUrlParam"
       requestBody:
@@ -152,9 +167,11 @@ paths:
                 $ref: "#/components/schemas/InvalidParametersError"
   /textile/simulator/detailed:
     post:
+      deprecated: true
       tags:
         - Textile
       summary: Calcul des impacts environnementaux d'un produit textile
+      description: L’API textile sera supprimée le 11 janvier 2027.
       requestBody:
         description: Requête modélisant les paramètres du produit à évaluer. L'id des matières est invariable dans le temps.
         required: true
@@ -182,9 +199,11 @@ paths:
                 $ref: "#/components/schemas/InvalidParametersError"
   /textile/trims:
     get:
+      deprecated: true
       tags:
         - Textile
       summary: Liste des accessoires pour vêtements
+      description: L’API textile sera supprimée le 11 janvier 2027.
       responses:
         200:
           description: Opération réussie
@@ -585,8 +604,6 @@ paths:
             examples:
               genericExampleCompote:
                 $ref: "#/components/examples/genericExampleCompote"
-              genericExampleJardiniere:
-                $ref: "#/components/examples/genericExampleJardiniere"
               genericExampleVeloDeVille:
                 $ref: "#/components/examples/genericExampleVeloDeVille"
       responses:
@@ -688,14 +705,6 @@ components:
         recyclable: true
         transportOptions:
           cooling: true
-    genericExampleJardiniere:
-      summary: "Jardinière d'extérieur en bois"
-      value:
-        components:
-        - id: c5d86519-e56a-4ad7-aada-d4f7fffd5628
-          quantity: 1
-        - id: c845482e-8347-4a3c-9dd4-392d8fc2cb3f
-          quantity: 1
     genericExampleVeloDeVille:
       summary: "Vélo de ville, cadre aluminium"
       value:
@@ -1380,13 +1389,18 @@ components:
             - $ref: "#/components/schemas/GenericScore"
           description: |
             Score en Pts d'impact du produit. Si un coefficient de durabilité est supporté pour
-            le scope sélectionné et spécifié dans la requête, il est appliqué à ce score.
+            le secteur sélectionné et spécifié dans la requête, il est appliqué à chaque étape
+            du cycle de vie **sauf celle d’utilisation**, qui est ajoutée telle quelle :
+
+            ```
+            ((somme des impacts − impacts d'utilisation) / coefficient) + impacts d'utilisation.
+            ```
         impacts:
           allOf:
             - $ref: "#/components/schemas/PhysicalImpacts"
           description: |
             Catégories d'impacts physiques du produit, dans leurs unités respectives, après application
-            du coefficient de durabilité.
+            du coefficient de durabilité à chaque étape du cycle de vie sauf celle d’utilisation.
         productMass:
           type: number
           description: Masse du produit fini, en kilogrammes.
@@ -1400,12 +1414,14 @@ components:
           allOf:
             - $ref: "#/components/schemas/GenericSubscores"
           description: |
-            Détail du score d'impact (`ecs`) par sous-score, après application de la durabilité.
+            Détail du score d'impact (`ecs`) par sous-score, après application de la durabilité
+            à chaque étape sauf celle d’utilisation.
         stages:
           allOf:
             - $ref: "#/components/schemas/GenericStages"
           description: |
-            Détail du score d'impact (`ecs`) par étape du cycle de vie, après application de la durabilité.
+            Détail du score d'impact (`ecs`) par étape, après application de la durabilité
+            à chaque étape sauf celle d'utilisation.
         composition:
           type: array
           description: |
@@ -1524,7 +1540,8 @@ components:
       type: object
       additionalProperties: false
       description: |
-        Coût environnemental en Pts d'impact (`ecs`) de chaque étape, après durabilité. Une étape sans impact vaut 0.
+        Coût environnemental en Pts d'impact (`ecs`) de chaque étape. Le coefficient de durabilité
+        s’applique à chaque étape du cycle de vie, **sauf celle d'utilisation**. Une étape sans impact vaut 0.
       required:
         - assembly
         - distribution
@@ -1555,7 +1572,7 @@ components:
           description: Distribution (Pts d'impact)
         usage:
           type: number
-          description: Utilisation (Pts d'impact)
+          description: Utilisation (Pts d'impact), **hors coefficient de durabilité**
         endOfLife:
           type: number
           description: Fin de vie (Pts d'impact)
@@ -1563,7 +1580,8 @@ components:
       type: object
       additionalProperties: false
       description: |
-        Points d'impact (`ecs`) par sous-score, **après** application de la durabilité.
+        Points d'impact (`ecs`) par sous-score, **après** application de la durabilité
+        à chaque étape du cycle de vie sauf celle d’utilisation.
         Ces sous-scores sont recalculés à partir des indicateurs physiques.
         Leur somme peut différer de `score.ecs` d'une fraction de point.
       required:
@@ -1600,6 +1618,7 @@ components:
           - id
           - name
         properties:
+          # FIXME: add configuration for each scope
           id:
             type: string
             description: Identifiant utilisable comme paramètre de chemin `{scope}`.
@@ -1666,7 +1685,7 @@ components:
           description: Nombre de jours d'usage du produit
         durability:
           type: number
-          description: Durabilité du produit
+          description: Coefficient de durabilité du produit.
         inputs:
           type: object
           description: Paramètres d'entrée de la simulation
@@ -1763,6 +1782,8 @@ components:
             Identifiant du procédé de distribution (liste disponible sur `/{scope}/processes/distribution`).
             Si omis, le procédé de la catégorie de produit sélectionnée ou de la configuration du
             périmètre générique s'applique.
+        # FIXME: ensure durability bounds are available in the sector list endpoint
+        #        (maybe create a new endpoint to get the configuration for a given sector?)
         durability:
           type: number
           description: |
@@ -1983,6 +2004,9 @@ components:
           cooling:
             type: boolean
             description: Transport réfrigéré par défaut
+          deadstocks:
+            type: number
+            description: Pourcentage de stock dormant ou invendus du produit modélisé.
           distribution:
             type: string
             description: Procédé de distribution par défaut

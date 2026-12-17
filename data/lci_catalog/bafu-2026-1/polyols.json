@@ -1,0 +1,16 @@
+{
+  "activityName": "Polyols, at plant {RER} U",
+  "categories": ["material", "material_type:other"],
+  "comment": "Polyether polyols from the furniture experiment. Chemical precursor, published as a material in kilograms.",
+  "displayName": "Polyols",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "fb10334f-b334-401e-aeb3-333aca2779be",
+  "metadata": [
+    { "id": "1d5604d5-eb91-4933-88bd-9646b36c2ee1", "scopes": ["furniture", "object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

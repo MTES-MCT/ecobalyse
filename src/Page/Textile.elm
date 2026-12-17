@@ -17,14 +17,16 @@ import Browser.Events
 import Browser.Navigation as Navigation
 import Data.AutocompleteSelector as AutocompleteSelector
 import Data.Bookmark as Bookmark exposing (Bookmark)
-import Data.Component as Component exposing (Index)
 import Data.Country.Code as CountryCode
 import Data.Dataset as Dataset
-import Data.Db exposing (Db)
 import Data.Example as Example
+import Data.Format as DataFormat
+import Data.Generic.Item as Item exposing (Index)
+import Data.Generic.LifeCycle as GenericLifeCycle
+import Data.Generic.Query as GenericQuery
 import Data.Gitbook as Gitbook
-import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition)
+import Data.ImpactSet as ImpactSet
 import Data.Key as Key
 import Data.Plausible as Plausible
 import Data.Sector as Sector
@@ -63,12 +65,12 @@ import Views.Bookmark as BookmarkView
 import Views.Button as Button
 import Views.CardTabs as CardTabs
 import Views.Comparator as ComparatorView
-import Views.Component as ComponentView
-import Views.Component.Context as Context
-import Views.Component.DownArrow as DownArrow
 import Views.Container as Container
+import Views.DownArrow as DownArrow
 import Views.Example as ExampleView
-import Views.Format as Format
+import Views.Format as RichFormat
+import Views.Generic as GenericView
+import Views.Generic.Context as Context
 import Views.Icon as Icon
 import Views.ImpactTabs as ImpactTabs
 import Views.Markdown as Markdown
@@ -96,7 +98,7 @@ type alias Model =
 
 type Modal
     = AddMaterialModal (Maybe Inputs.MaterialInput) (Autocomplete Material)
-    | AddTrimModal (Autocomplete Component.ProductionItem)
+    | AddTrimModal (Autocomplete Item.ProductionItem)
     | ComparatorModal
     | ConfirmSwitchToRegulatoryModal
     | ExplorerDetailsTab Material
@@ -121,7 +123,7 @@ type Msg
     | OnAutocompleteMaterial (Autocomplete.Msg Material)
     | OnAutocompleteProduct (Autocomplete.Msg Product)
     | OnAutocompleteSelect
-    | OnAutocompleteTrim (Autocomplete.Msg Component.ProductionItem)
+    | OnAutocompleteTrim (Autocomplete.Msg Item.ProductionItem)
     | OnDragLeaveBookmark
     | OnDragOverBookmark Bookmark
     | OnDragStartBookmark Bookmark
@@ -163,7 +165,7 @@ type Msg
     | UpdateRenamedBookmarkName Bookmark String
     | UpdateStageCountry Label CountryCode.Code
     | UpdateSurfaceMass (Maybe Unit.SurfaceMass)
-    | UpdateTrimQuantity Index Component.Quantity
+    | UpdateTrimQuantity Index Item.Quantity
     | UpdateUpcycled Bool
     | UpdateYarnSize (Maybe Unit.YarnSize)
 
@@ -663,7 +665,7 @@ update ({ db, queries, navKey } as session) msg model =
                 |> updateQuery
                     (query
                         |> Query.updateTrims db.textile.products
-                            (Component.updateItem trimIndex (\item -> { item | quantity = quantity }))
+                            (Item.updateItem trimIndex (\item -> { item | quantity = quantity }))
                     )
 
         UpdateUpcycled upcycled ->
@@ -770,20 +772,20 @@ selectExample autocompleteState { model, session } =
         |> App.withCmds [ Plausible.send session <| Plausible.ExampleSelected Sector.Textile ]
 
 
-selectTrim : Autocomplete Component.ProductionItem -> PageUpdate Model Msg -> PageUpdate Model Msg
+selectTrim : Autocomplete Item.ProductionItem -> PageUpdate Model Msg -> PageUpdate Model Msg
 selectTrim autocompleteState ({ session } as pageUpdate) =
     case Autocomplete.selectedValue autocompleteState of
-        Just (Component.ComponentItem trim) ->
+        Just (Item.ComponentItem trim) ->
             pageUpdate
                 |> App.apply update (SetModal NoModal)
                 |> updateQuery
                     (session.queries.textile
-                        |> Query.updateTrims session.db.textile.products (Component.addItem trim.id)
+                        |> Query.updateTrims session.db.textile.products (Item.addItem trim.id)
                     )
 
         -- Note: raw materials are not offered in the Textile trims context, so
         -- only components are selectable here.
-        Just (Component.MaterialItem _) ->
+        Just (Item.MaterialItem _) ->
             pageUpdate |> App.notifyError "Erreur" "Un matériau brut ne peut pas être ajouté comme accessoire"
 
         Nothing ->
@@ -942,13 +944,14 @@ massField massInput =
         ]
 
 
-lifeCycleStagesView : Db -> Model -> Simulator -> Html Msg
-lifeCycleStagesView db { activeTab, impact } simulator =
+lifeCycleStagesView : Session -> Model -> Simulator -> Html Msg
+lifeCycleStagesView session { activeTab, impact } simulator =
     simulator.lifeCycle
         |> Array.indexedMap
             (\index current ->
                 StageView.view
-                    { db = db
+                    { db = session.db
+                    , componentConfig = session.componentConfig
                     , current = current
                     , daysOfWear = simulator.daysOfWear
                     , useNbCycles = simulator.useNbCycles
@@ -1031,7 +1034,7 @@ simulatorFormView session model ({ inputs } as simulator) =
                 ]
             ]
         ]
-    , ComponentView.editorView
+    , GenericView.editorView
         { componentConfig = session.componentConfig
         , context = Context.TextileTrims
         , db = session.db
@@ -1041,11 +1044,11 @@ simulatorFormView session model ({ inputs } as simulator) =
         , explorerRoute = Just (Route.Explore Sector.Textile (Dataset.Components Sector.Textile Nothing))
         , floatInputState = Nothing
         , impact = model.impact
-        , labels = ComponentView.sectorLabels Context.TextileTrims Sector.Textile
+        , labels = GenericView.sectorLabels Context.TextileTrims Sector.Textile
         , lifeCycle =
-            Component.emptyQuery
-                |> Component.setQueryItems inputs.trims
-                |> Component.compute
+            GenericQuery.empty
+                |> GenericQuery.setItems inputs.trims
+                |> GenericLifeCycle.compute
                     { config = session.componentConfig
                     , db = session.db
                     , sector = Sector.Textile
@@ -1057,7 +1060,8 @@ simulatorFormView session model ({ inputs } as simulator) =
         , openSelectPackagingModal = \_ -> NoOp
         , openSelectProcessModal = \_ _ _ _ -> SetModal NoModal
         , openSelectProductionItem = AddTrimModal >> SetModal
-        , query = Component.emptyQuery |> Component.setQueryItems inputs.trims
+        , productWeight = Nothing
+        , query = GenericQuery.empty |> GenericQuery.setItems inputs.trims
         , removeAssemblyOperation = \_ -> NoOp
         , removeConsumption = \_ -> NoOp
         , removePackaging = \_ -> NoOp
@@ -1088,7 +1092,7 @@ simulatorFormView session model ({ inputs } as simulator) =
                 [ span [ class "d-none d-sm-flex text-truncate" ] [ text "Coefficient de durabilité\u{00A0}:" ]
                 , simulator.durability
                     |> Unit.floatDurabilityFromHolistic
-                    |> Format.formatFloat 2
+                    |> DataFormat.float 2
                     |> text
                 , Button.docsPillLink
                     [ class "bg-secondary"
@@ -1161,7 +1165,7 @@ simulatorFormView session model ({ inputs } as simulator) =
             text ""
         ]
     , div []
-        [ lifeCycleStagesView session.db model simulator
+        [ lifeCycleStagesView session model simulator
         , div [ class "d-flex align-items-center justify-content-between mt-3" ]
             [ a [ Route.href Route.Home ]
                 [ text "« Retour à l'accueil" ]
@@ -1186,8 +1190,8 @@ simulatorView session model ({ inputs, impacts } as simulator) =
                 ]
     in
     div [ class "row" ]
-        [ div [ class "col-lg-8 bg-white" ]
-            [ h1 [ class "mb-3" ] [ text "Textile" ]
+        [ div [ class "col-lg-8 bg-white min-w-0" ]
+            [ h1 [ class "mb-3" ] [ text <| Sector.toLabel Sector.Textile ]
             , div [ class "sticky-md-top bg-white pb-3" ]
                 [ ExampleView.view
                     { currentQuery = session.queries.textile
@@ -1243,8 +1247,8 @@ simulatorView session model ({ inputs, impacts } as simulator) =
                         (div [ class "fs-8" ]
                             [ text "Pour 100g\u{00A0}:\u{00A0}"
                             , impacts
-                                |> Impact.per100grams inputs.mass
-                                |> Format.formatImpact model.impact
+                                |> ImpactSet.per100grams inputs.mass
+                                |> RichFormat.impact model.impact
                             ]
                         )
                 , productMass = inputs.mass
@@ -1458,7 +1462,7 @@ shouldTrackUsage msg =
 
 view : Session -> Model -> ( String, List (Html Msg) )
 view session model =
-    ( "Simulateur"
+    ( Sector.toLabel Sector.Textile
     , [ Container.centered [ class "Simulator pb-3" ]
             (case model.simulator of
                 Err error ->
@@ -1496,7 +1500,7 @@ view session model =
                                 , onAutocompleteSelect = OnAutocompleteSelect
                                 , placeholderText = "tapez ici un nom d'accesoire pour le rechercher"
                                 , title = "Sélectionnez un accessoire"
-                                , toLabel = Component.productionItemToLabel
+                                , toLabel = Item.productionItemToLabel
                                 , toCategory = always ""
                                 }
 

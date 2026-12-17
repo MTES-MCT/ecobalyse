@@ -7,9 +7,12 @@ import Data.Country.Code as CountryCode
 import Data.Dataset as Dataset
 import Data.Db exposing (Db)
 import Data.Env as Env
+import Data.Format as DataFormat
+import Data.Generic.Config as GenericConfig
 import Data.Gitbook as Gitbook
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition)
+import Data.ImpactSet as ImpactSet
 import Data.Process as Process
 import Data.Sector as Sector
 import Data.Split as Split exposing (Split)
@@ -40,18 +43,19 @@ import Route
 import Views.BaseElement as BaseElement
 import Views.Button as Button
 import Views.ComplementsDetails as ComplementsDetails
-import Views.Component.SplitInput as SplitInput
-import Views.Component.StagesBorder as StagesBorder
 import Views.CountrySelect as CountrySelect
-import Views.Format as Format
+import Views.Format as RichFormat
 import Views.Icon as Icon
 import Views.Link as Link
 import Views.RangeSlider as RangeSlider
+import Views.SplitInput as SplitInput
+import Views.StagesBorder as StagesBorder
 import Views.Transport as TransportView
 
 
 type alias Config msg modal =
     { addMaterialModal : Maybe Inputs.MaterialInput -> Autocomplete Material -> modal
+    , componentConfig : GenericConfig.Config
     , current : Stage
     , daysOfWear : Duration
     , db : Db
@@ -495,7 +499,7 @@ isStageUpcycled upcycled label =
 
 viewStageImpacts : Definition -> Stage -> Html msg
 viewStageImpacts selectedImpact { complementsImpacts, impacts } =
-    showIf (Quantity.greaterThanZero (Impact.getImpact selectedImpact.trigram impacts)) <|
+    showIf (Quantity.greaterThanZero (ImpactSet.getImpact selectedImpact.trigram impacts)) <|
         let
             stageComplementsImpact =
                 complementsImpacts
@@ -508,7 +512,7 @@ viewStageImpacts selectedImpact { complementsImpacts, impacts } =
         div []
             [ span [ class "flex-fill" ]
                 [ totalImpacts
-                    |> Format.formatImpact selectedImpact
+                    |> RichFormat.impact selectedImpact
                 ]
             ]
 
@@ -557,7 +561,7 @@ viewMaterials config =
                                     , title "Impact du transport pour cette matière"
                                     ]
                                     [ text "(+ "
-                                    , Format.formatImpact config.selectedImpact transport.impacts
+                                    , RichFormat.impact config.selectedImpact transport.impacts
                                     , text ")"
                                     ]
                               ]
@@ -653,7 +657,7 @@ viewMaterialComplements finalProductMass materialInput =
             , div [ class "ComplementValue d-flex" ] []
             , div [ class "ComplementImpact text-black-50 text-muted text-end" ]
                 [ text "("
-                , Format.complement materialComplement
+                , RichFormat.complement materialComplement
                 , text ")"
                 ]
             ]
@@ -684,7 +688,7 @@ createElementSelectorConfig cfg materialInput =
         impacts =
             cfg.current
                 |> stageMaterialImpacts cfg.db materialInput.material
-                |> Impact.mapImpacts (\_ -> Quantity.multiplyBy (Split.toFloat materialInput.share))
+                |> ImpactSet.mapImpacts (\_ -> Quantity.multiplyBy (Split.toFloat materialInput.share))
     in
     { allowEmptyList = False
     , baseElement = baseElement
@@ -730,7 +734,7 @@ viewTransport { current, inputs, selectedImpact } =
     div []
         [ span []
             [ text "Masse\u{00A0}: "
-            , current |> Stage.getTransportedMass inputs |> Format.kg
+            , current |> Stage.getTransportedMass inputs |> RichFormat.kilograms
             ]
         , showIf (Transport.totalKm current.transport > 0) <|
             div [ class "d-flex justify-content-between gap-3 align-items-center" ]
@@ -747,7 +751,7 @@ viewTransport { current, inputs, selectedImpact } =
                     )
                 , span []
                     [ current.transport.impacts
-                        |> Format.formatImpact selectedImpact
+                        |> RichFormat.impact selectedImpact
                     , inlineDocumentationLink Gitbook.TextileTransport
                     ]
                 ]
@@ -776,7 +780,7 @@ daysOfWearInfo { daysOfWear, useNbCycles } =
         , title "Nombre dépendant de la catégorie de vêtement et du coefficient de durabilité"
         ]
         [ span [ class "pe-1 text-muted" ] [ Icon.info ]
-        , Format.days daysOfWear
+        , RichFormat.days daysOfWear
         , text "\u{00A0}portés, "
         , text <| String.fromInt useNbCycles
         , text <|
@@ -818,15 +822,15 @@ surfaceInfoView inputs current =
         Just ( dir, surface ) ->
             li [ class "list-group-item text-muted d-flex justify-content-center gap-2" ]
                 [ span [] [ text <| "Surface étoffe (" ++ dir ++ ")\u{00A0}:" ]
-                , span [] [ Format.squareMeters surface ]
+                , span [] [ RichFormat.squareMeters surface ]
                 ]
 
         Nothing ->
             text ""
 
 
-ennoblingToxicityView : Db -> Config msg modal -> Stage -> Html msg
-ennoblingToxicityView db { inputs, selectedImpact } current =
+ennoblingToxicityView : Config msg modal -> Stage -> Html msg
+ennoblingToxicityView { db, inputs, selectedImpact } current =
     showIf (current.label == Label.Ennobling) <|
         let
             -- FIXME: this should be computed and exposed only once in the simulator
@@ -846,7 +850,7 @@ ennoblingToxicityView db { inputs, selectedImpact } current =
                                 current.outputMass
                                 share
                         )
-                    |> Impact.sumImpacts
+                    |> ImpactSet.sumImpacts
 
             -- FIXME: this should be computed and exposed only once in the simulator
             printingToxicity =
@@ -865,7 +869,7 @@ ennoblingToxicityView db { inputs, selectedImpact } current =
                                 ratio
 
                     Nothing ->
-                        Impact.empty
+                        ImpactSet.empty
 
             toxicityDetails =
                 [ ( "Pré-traitements", current.preTreatments.toxicity )
@@ -881,8 +885,8 @@ ennoblingToxicityView db { inputs, selectedImpact } current =
                         [ text "\u{00A0}(+\u{00A0}"
                         , toxicityDetails
                             |> List.map Tuple.second
-                            |> Impact.sumImpacts
-                            |> Format.formatImpact selectedImpact
+                            |> ImpactSet.sumImpacts
+                            |> RichFormat.impact selectedImpact
                         , text ")"
                         , inlineDocumentationLink Gitbook.TextileEnnoblingToxicity
                         ]
@@ -893,9 +897,9 @@ ennoblingToxicityView db { inputs, selectedImpact } current =
                             div []
                                 [ text <| label ++ "\u{00A0}: "
                                 , impacts
-                                    |> Impact.getImpact Definition.Ecs
-                                    |> Unit.impactToFloat
-                                    |> Format.formatRichFloat 2 "Pts"
+                                    |> ImpactSet.getImpact Definition.Ecs
+                                    |> Impact.toFloat
+                                    |> RichFormat.float 2 "Pts"
                                 ]
                         )
                     |> div []
@@ -911,7 +915,7 @@ pickingView maybePicking =
                 [ text "Duitage\u{00A0}:\u{00A0}"
                 , picking
                     |> Unit.pickPerMeterToFloat
-                    |> Format.formatRichFloat 0 "duites.m"
+                    |> RichFormat.float 0 "duites.m"
                 ]
 
         Nothing ->
@@ -930,7 +934,7 @@ threadDensityView threadDensity =
                 [ span [ class "d-flex justify-content-center gap-2" ]
                     [ text "Densité de fils (approx.)\u{00A0}:\u{00A0}"
                     , value
-                        |> Format.formatRichFloat 0 "fils/cm"
+                        |> RichFormat.float 0 "fils/cm"
                     ]
                 , if round value < Unit.threadDensityToInt Unit.threadDensityLow then
                     text "⚠️ la densité de fils semble très faible"
@@ -952,7 +956,7 @@ deadstockView config deadstock =
         li [ class "list-group-item text-muted d-flex justify-content-center gap-2" ]
             (if deadstock /= Quantity.zero then
                 [ text "Dont stocks dormants\u{00A0}:\u{00A0}"
-                , Format.kgToString deadstock |> text
+                , DataFormat.kilograms deadstock |> text
                 , inlineDocumentationLink Gitbook.TextileMakingDeadStock
                 ]
 
@@ -967,7 +971,7 @@ wasteView { current } waste =
         li [ class "list-group-item text-muted d-flex justify-content-center gap-2" ]
             (if waste /= Quantity.zero then
                 [ text "Pertes\u{00A0}:\u{00A0}"
-                , Format.kgToString waste |> text
+                , DataFormat.kilograms waste |> text
                 , inlineDocumentationLink
                     (if current.label == Label.Fabric then
                         Gitbook.TextileFabricWaste
@@ -1072,7 +1076,7 @@ regulatoryStepView ({ current } as config) =
 
 
 advancedStepView : Config msg modal -> Html msg
-advancedStepView ({ db, inputs, selectedImpact, current } as config) =
+advancedStepView ({ inputs, selectedImpact, current } as config) =
     let
         infoListElement =
             ul
@@ -1142,17 +1146,17 @@ advancedStepView ({ db, inputs, selectedImpact, current } as config) =
                     li [ class "list-group-item text-muted d-flex flex-wrap justify-content-around" ]
                         [ span [ class "d-flex align-items-center" ]
                             [ span [ class "me-1" ] [ text "Chaleur" ]
-                            , Format.megajoules current.heat
+                            , RichFormat.megajoules current.heat
                             , inlineDocumentationLink Gitbook.TextileHeat
                             ]
                         , span [ class "d-flex align-items-center" ]
                             [ span [ class "me-1" ] [ text "Électricité" ]
-                            , Format.kilowattHours current.kwh
+                            , RichFormat.kilowattHours current.kwh
                             , inlineDocumentationLink Gitbook.TextileElectricity
                             ]
                         ]
                 , surfaceInfoView inputs current
-                , ennoblingToxicityView db config current
+                , ennoblingToxicityView config current
                 , pickingView current.picking
                 , threadDensityView current.threadDensity
                 , wasteView config current.waste
@@ -1161,21 +1165,21 @@ advancedStepView ({ db, inputs, selectedImpact, current } as config) =
                     li [ class "list-group-item text-muted" ]
                         [ div [ class "d-flex justify-content-between" ]
                             [ text "Fin de vie"
-                            , Format.formatImpact selectedImpact current.impacts
+                            , RichFormat.impact selectedImpact current.impacts
                             ]
                         , showIf (selectedImpact.trigram == Definition.Ecs) <|
                             div [ class "text-start mt-2" ]
                                 [ span [ class "fw-bold" ] [ text "Complément" ]
                                 , div [ class "d-flex justify-content-between" ]
                                     [ text "-\u{00A0}Export hors-Europe"
-                                    , Format.complement (current.complementsImpacts.outOfEuropeEOL |> Maybe.withDefault Unit.noImpacts)
+                                    , RichFormat.complement (current.complementsImpacts.outOfEuropeEOL |> Maybe.withDefault Impact.none)
                                     ]
                                 , div [ class "d-flex justify-content-between" ]
                                     [ span [ class "me-2 text-truncate" ] [ text "-\u{00A0}Probabilité de fin de vie hors-Europe" ]
                                     , span [ class "text-nowrap" ]
                                         [ inputs.materials
                                             |> Inputs.getOutOfEuropeEOLProbability
-                                            |> Format.splitAsPercentage 2
+                                            |> RichFormat.splitAsPercentage 2
                                         , inlineDocumentationLink Gitbook.TextileEndOfLifeOutOfEuropeComplement
                                         ]
                                     ]

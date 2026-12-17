@@ -155,7 +155,7 @@ def create_activity(
             "location": location,
         }
         code = activity_hash(data)
-        new_activity = bw2data.Database(dbname).new_activity(code, **data)  # ty: ignore[unresolved-attribute]
+        new_activity = bw2data.Database(dbname).new_activity(code, **data)  # ty: ignore[missing-attribute]
         new_activity["code"] = code
     new_activity["Process identifier"] = code
     new_activity.save()
@@ -434,7 +434,7 @@ def add_unlinked_flows_to_biosphere_database(
     for code, flow in new_data.items():
         if code in known:
             continue
-        node = bio.new_activity(  # ty: ignore[unresolved-attribute]
+        node = bio.new_activity(  # ty: ignore[missing-attribute]
             code,
             **{
                 key: value
@@ -533,12 +533,10 @@ def import_simapro_csv(
 def link_and_write(database, external_db=None, biosphere=settings.bw.BIOSPHERE) -> None:
     for other_database in [None, external_db] if external_db else [None]:
         for fields in (["name", "unit", "location"], ["name", "unit"]):
-            database.apply_strategy(
-                functools.partial(
-                    link_technosphere_by_activity_hash_ref_product,
-                    external_db_name=other_database,
-                    fields=fields,
-                )
+            # Not through `apply_strategy`: it prints a failed linking and goes on, and
+            # `add_unlinked_activities` then turns every input it missed into a zero.
+            database.data = link_technosphere_by_activity_hash_ref_product(
+                database.data, external_db_name=other_database, fields=fields
             )
     database.apply_strategy(
         functools.partial(
@@ -596,4 +594,4 @@ def add_missing_substances(project, biosphere):
     bio = bw2data.Database(biosphere)
     for code, activity in substances.items():
         if not [flow for flow in bio if flow["code"] == code]:  # ty: ignore[not-iterable]
-            bio.new_activity(code, **activity)  # ty: ignore[unresolved-attribute]
+            bio.new_activity(code, **activity)  # ty: ignore[missing-attribute]

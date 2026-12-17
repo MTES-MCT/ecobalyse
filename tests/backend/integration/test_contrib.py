@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,10 +13,8 @@ from app.domain.contrib.schemas import (
     ExampleContribResponse,
     GenericScope,
 )
-from app.domain.contrib.services import (
-    format_example_contrib_pr,
-    insert_example_sorted,
-)
+from app.domain.contrib.services import format_example_contrib_pr
+from ecobalyse.json import to_formatted_json_string
 
 pytestmark = pytest.mark.anyio
 
@@ -70,10 +70,14 @@ async def test_example_contrib_create_pull_request(
     }
 
 
-async def test_insert_example_sorted_orders_by_id() -> None:
-    result = insert_example_sorted([{"id": "b"}, {"id": "d"}], {"id": "c"})
+async def test_insert_example_sorted_orders_by_name() -> None:
+    examples = to_formatted_json_string(
+        [{"name": "b"}, {"name": "d"}, {"name": "z"}, {"name": "c"}, {"name": "é"}],
+        sort_fn=lambda item: item["name"],
+        use_collation=True,
+    )
 
-    assert [example["id"] for example in result] == ["b", "c", "d"]
+    assert [ex["name"] for ex in json.loads(examples)] == ["b", "c", "d", "é", "z"]
 
 
 async def test_example_contrib_service_helpers_include_user_identity(

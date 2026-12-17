@@ -1,10 +1,10 @@
 {
+  "aquaticPollutionScenarios": { "Average": 0.19, "Best": 0.05, "Worst": 0.37 },
   "defaultExamples": {
     "apparel": "dcee53f2-7899-4fc8-ac79-b308ffbdbb67",
     "food2": "8db95001-4a1a-4036-a12a-bfa511f3ed20",
-    "furniture": "b919d40d-b3d6-4c0f-ba9e-cbbc1819030d",
     "object": "a2b7e249-6323-46e6-82c9-d9ae29fe9936",
-    "veli": "48545a07-026b-46ca-8440-4bfaa036cce6"
+    "veli": "e5fc4df5-e0be-49a0-a661-10f6e15773f4"
   },
   "distribution": {
     "country": "FR",
@@ -21,7 +21,7 @@
       "transport": "https://fabrique-numerique.gitbook.io/ecobalyse/methodes-transverses/transport",
       "use": "https://fabrique-numerique.gitbook.io/ecobalyse/methodes-transverses/utilisation"
     },
-    "scoped": {
+    "sectored": {
       "food2": {
         "distribution": "https://fabrique-numerique.gitbook.io/ecobalyse/alimentaire/impacts-consideres/distribution",
         "durability": "https://fabrique-numerique.gitbook.io/ecobalyse/alimentaire/impacts-consideres/etape-3-emballages",
@@ -35,7 +35,23 @@
     }
   },
   "durability": {
+    "bounds": {
+      "default": { "max": 1.5, "min": 0.5 },
+      "sectored": { "apparel": { "max": 1.45, "min": 0.67 }, "furniture": { "max": 2.5, "min": 0.5 } }
+    },
     "enabled": { "apparel": true, "food2": false, "furniture": true, "object": true, "veli": true }
+  },
+  "enabledComplements": {
+    "default": {
+      "cropDiversity": true,
+      "forest": true,
+      "hedges": true,
+      "microfibers": false,
+      "outOfEuropeEOL": true,
+      "permanentPasture": true,
+      "plotSize": true
+    },
+    "sectored": { "apparel": { "microfibers": true } }
   },
   "endOfLife": {
     "enabled": { "apparel": true, "food2": false, "furniture": true, "object": true, "veli": true },
