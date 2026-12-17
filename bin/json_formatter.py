@@ -4,6 +4,7 @@
 import json
 import os
 import posixpath
+import re
 from pathlib import Path
 from typing import Annotated
 
@@ -25,11 +26,12 @@ def load_ignore_spec(lines: list[str]) -> pathspec.PathSpec:
     return pathspec.GitIgnoreSpec.from_lines("gitignore", lines)
 
 
-SORT_PATHS = [
-    "processes.json",
-    "processes_impacts.json",
-    "processes_generic.json",
-    "processes_generic_impacts.json",
+SPECIFIC_FORMATS = [
+    {
+        "regex": r"(forwast|ingredients|materials|processes.*)\.json",
+        "fix_precision": True,
+        "sort_fn": activities_processes_sort_key,
+    }
 ]
 
 
@@ -44,12 +46,13 @@ def lint_and_fix(path: Path, fix: bool, number_precision: int):
             input_data = json.loads(src_data)
 
             precision = None
-            if path.name in SORT_PATHS:
-                input_data.sort(key=activities_processes_sort_key)
-                # Only apply precision number to processes files
-                precision = number_precision
-
-            sort_fn = activities_processes_sort_key if path.name in SORT_PATHS else None
+            sort_fn = None
+            for format in SPECIFIC_FORMATS:
+                if re.match(format["regex"], path.name):  # ty: ignore[ no-matching-overload]
+                    sort_fn = format["sort_fn"]
+                    if format["fix_precision"]:
+                        precision = number_precision
+                    break
             formatted_string = to_formatted_json_string(
                 input_data,
                 sort_fn=sort_fn,
@@ -134,7 +137,7 @@ def main(
         typer.Option(
             help="Float precision to apply to process files",
         ),
-    ] = 4,
+    ] = 4,  # FIXME: we’d like to use settings.NUMBER_PRECISION instead
     fix: Annotated[
         bool,
         typer.Option(

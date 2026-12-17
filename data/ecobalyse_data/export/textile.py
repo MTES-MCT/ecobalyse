@@ -1,8 +1,6 @@
 from pathlib import Path
 
-from data.config import settings
-
-from common.export import export_json
+from common.export import export_json_processes
 from ecobalyse_data.logging import logger
 from models.lci import LciActivity
 from models.process import Cff, Material
@@ -17,9 +15,7 @@ def activities_to_materials_json(
 
     materials_dicts.sort(key=lambda x: x["id"])
 
-    export_json(
-        materials_dicts, materials_path, number_precision=settings.number_precision
-    )
+    export_json_processes(materials_dicts, materials_path)
 
     logger.info(f"-> Exported {len(materials_dicts)} materials to {materials_path}")
 

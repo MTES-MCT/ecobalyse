@@ -224,7 +224,7 @@ def merge_processes(
     """take legacy and generic processes from export_dir and merge them, put the merged file in public_dir"""
 
     from common import remove_detailed_impacts
-    from common.export import export_json_with_sort_and_precision, load_json
+    from common.export import export_json_processes, load_json
 
     export_dir = root_dir / settings.export_dir
     impacts = load_json(export_dir / settings.processes_legacy_impacts_file)
@@ -234,11 +234,11 @@ def merge_processes(
 
     public_dir = root_dir / settings.frontend_data_dir
 
-    export_json_with_sort_and_precision(
+    export_json_processes(
         merged,
         public_dir / settings.processes_merged_impacts_file,
     )
-    export_json_with_sort_and_precision(
+    export_json_processes(
         merged_ecs,
         public_dir / settings.processes_merged_ecs_file,
     )
