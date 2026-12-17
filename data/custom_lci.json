@@ -9529,7 +9529,7 @@
         "name": "Particulate Matter, < 2.5 um"
       }
     ],
-    "newName": "Diesel Euro4 emissions, 100 km"
+    "newName": "Diesel, Euro4 emissions, 100 km"
   },
   {
     "activityCreationType": "from_scratch",
@@ -9558,7 +9558,7 @@
         "name": "Particulate Matter, < 2.5 um"
       }
     ],
-    "newName": "Diesel Euro6d emissions, 100 km"
+    "newName": "Diesel, Euro6d emissions, 100 km"
   },
   {
     "activityCreationType": "from_scratch",
@@ -9615,23 +9615,23 @@
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "Ecobalyse_custom_lci",
     "exchanges": [
-      { "amount": 2000, "name": "Diesel Euro4 emissions, 100 km" }
+      { "amount": 2000, "name": "Diesel, Euro4 emissions, 100 km" }
     ],
-    "newName": "Diesel Euro4 emissions, 200 000 km"
+    "newName": "Diesel, Euro4 emissions, 200 000 km"
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "vehicle-use-diesel-euro4-200kkm",
+    "alias": "vehicle-use-diesel-euro6-200kkm",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "Ecobalyse_custom_lci",
     "exchanges": [
-      { "amount": 2000, "name": "Diesel Euro6 emissions, 100 km" }
+      { "amount": 2000, "name": "Diesel, Euro6 emissions, 100 km" }
     ],
-    "newName": "Diesel Euro6 emissions, 200 000 km"
+    "newName": "Diesel, Euro6 emissions, 200 000 km"
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "vehicle-use-petrol-upstream-200kkm",
+    "alias": "vehicle-use-e10-upstream-200kkm",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "Ecobalyse_custom_lci",
     "exchanges": [
@@ -9641,7 +9641,7 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "vehicle-use-petrol-direct-co2-emissions-200kkm",
+    "alias": "vehicle-use-e10-direct-co2-emissions-200kkm",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "Ecobalyse_custom_lci",
     "exchanges": [
@@ -9652,7 +9652,7 @@
   {
     "activityCreationType": "from_scratch",
     "alias": "vehicle-use-e85-upstream-200kkm",
-    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "comment": "under construction - see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "Ecobalyse_custom_lci",
     "exchanges": [
       { "amount": 2000, "name": "Petrol E85, upstream, 1L" }
@@ -9662,7 +9662,7 @@
   {
     "activityCreationType": "from_scratch",
     "alias": "vehicle-use-e85-direct-co2-emissions-200kkm",
-    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "comment": "under construction - see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "Ecobalyse_custom_lci",
     "exchanges": [
       { "amount": 2000, "name": "Petrol E85, direct CO2 emissions, 1L" }
@@ -9675,9 +9675,9 @@
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "Ecobalyse_custom_lci",
     "exchanges": [
-      { "amount": 2000, "name": "Petrol E10, Euro6d emissions, 100km" }
+      { "amount": 2000, "name": "Petrol, Euro6d emissions, 100km" }
     ],
-    "newName": "Petrol Euro6d emissions, 200 000 km"
+    "newName": "Petrol, Euro6d emissions, 200 000 km"
   },
   {
     "activityCreationType": "from_scratch",
