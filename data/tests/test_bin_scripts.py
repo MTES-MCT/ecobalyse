@@ -63,7 +63,7 @@ def test_export_bw_db(mocker):
     mocker.patch("ecobalyse_data.bw.ecospold_export.export_db_to_ecospold")
     with tempfile.NamedTemporaryFile(delete=False) as fp:
         export_bw_db.ecospold1(["Ecobalyse_custom_lci"], Path(fp.name))
-        ecospold_export.export_db_to_ecospold.assert_called_once()  # ty: ignore[unresolved-attribute]
+        ecospold_export.export_db_to_ecospold.assert_called_once()  # ty: ignore[missing-attribute]
 
 
 def test_forwast_restore(forwast):

@@ -4,7 +4,7 @@ import zipfile
 from pathlib import Path
 
 import orjson
-from bw2data import Database, config
+from bw2data import Database, config, databases
 from bw2io.extractors.simapro_csv import SimaProCSVExtractor
 from bw2io.importers.base_lci import LCIImporter
 from bw2io.strategies import (
@@ -166,5 +166,5 @@ class SimaProJsonImporter(LCIImporter):
         importer = super()
         db = importer.write_database(data, *args, **kwargs)
         db.metadata["simapro import"] = self.metadata
-        db._metadata.flush()  # ty: ignore[unresolved-attribute]
+        databases.flush()
         return db

@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 class User(UUIDAuditBase):
     __tablename__ = "user_account"
-    __table_args__: ClassVar[dict] = {"comment": "User accounts for application access"}  # ty: ignore[invalid-attribute-override]
+    __table_args__: ClassVar[dict] = {"comment": "User accounts for application access"}  # ty: ignore[incompatible-attribute-override]
 
     __pii_columns__: ClassVar[set] = {"email"}
 

@@ -169,7 +169,7 @@ addToComparison { componentConfig, db } { name, query } =
                             lifeCycle.production
                                 |> Results.extractComplementsImpacts
                                 |> Complement.mapComplements (Maybe.map (ImpactSet.getImpact Definition.Ecs))
-                        , impacts = LifeCycle.sumLifeCycleImpacts lifeCycle
+                        , impacts = LifeCycle.sumAllImpacts lifeCycle
                         , label = name
                         , stagesImpacts =
                             lifeCycle

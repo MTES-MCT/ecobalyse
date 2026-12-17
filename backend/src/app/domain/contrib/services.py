@@ -15,7 +15,7 @@ from app.domain.contrib.schemas import (
     ExampleContribCreate,
     ExampleContribResponse,
 )
-from app.lib.json import format_json
+from ecobalyse.json import to_formatted_json_string
 
 logger = structlog.get_logger()
 
@@ -35,7 +35,7 @@ def format_example_contrib_pr(data: ExampleContribCreate, user: m.User) -> str:
 ### Paramètres de l’exemple
 
 ```json
-{format_json(data.query)}
+{to_formatted_json_string(data.query)}
 ```
 """
 
@@ -144,7 +144,7 @@ async def create_example_contrib_pr(
                 "scope": data.scope.value,
             },
         )
-        updated_examples_json = format_json(examples)
+        updated_examples_json = to_formatted_json_string(examples)
         updated_examples_base64 = base64.b64encode(
             updated_examples_json.encode("utf-8")
         ).decode("utf-8")

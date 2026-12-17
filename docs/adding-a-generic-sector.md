@@ -54,7 +54,7 @@ Le compilateur nous indique immédiatement de gérer les nouvelles branches intr
 
 198|#>#    case genericSector of
 199|#>#        Food2 ->
-200|#>#            "Alimentaire BÉTA"
+200|#>#            "Produits alimentaires"
 201|#>#
 202|#>#        Object ->
 203|#>#            "Objets"
@@ -80,7 +80,7 @@ toLabelGeneric genericSector =
             "Fleurs"
 
         Food2 ->
-            "Alimentaire BÉTA"
+            "Produits alimentaires"
         …
 ```
 
@@ -384,13 +384,12 @@ Les libellés et terminologies spécifiques à un secteur pour affichage dans l'
 
 ### Explorateur
 
-La fonction `sectorsMenuView` du module [`Page.Explore`](../src/Page/Explore.elm) doit également être mise à jour pour activer la nouvelle entrée `Fleurs` dans le sélecteur de verticale :
+La liste `explorerSectors` du module [`Data.Session`](../src/Data/Session.elm) alimente le sélecteur de verticale de l'explorateur. Ajouter l'entrée `Fleurs`, conditionnée par `enabledSections.flowers` :
 
 ```elm
-        , [ ( Sector.Food, enabledSections.food )
-          , ( Sector.Generic Sector.Flowers, enabledSections.flowers )
-          , ( Sector.Generic Sector.Food2, enabledSections.food2 )
-          , ( Sector.Generic Sector.Object, enabledSections.objects )
+    [ ( Sector.Generic Sector.Flowers, enabledSections.flowers )
+    , ( Sector.Generic Sector.Food2, enabledSections.food2 )
+    , ( Sector.Generic Sector.Object, enabledSections.objects )
 ```
 
 ## 4. Configuration, attribution des pays
@@ -403,6 +402,7 @@ Dans [`public/data/components/config.json`](../public/data/components/config.jso
 - `docLinks.sectored`: links to specific sectored documentations (supported topics: `assembly`, `distribution`, `durability`, `eol`, `packaging`, `production`, `transport`, `use`)
 - `durability.enabled` : activation du module durabilité
 - `durability.bounds.sectored` : bornes min et max du coefficient de durabilité propre au secteur (par défaut, `durability.bounds.default` est appliqué)
+- `enabledComplements.default` et `enabledComplements.sectored` : activation des compléments hors-ACV par défaut et surcharges par secteur
 - `endOfLife.enabled` : activation de l'étape de fin de vie
 - `endOfLife.scopeCollectionRates` : définition des taux de collecte pour recyclage (si la fin de vie est activée)
 - `distribution.defaultProcess` : procédé de distribution par défaut, seulement si le nouveau secteur en dispose
@@ -424,7 +424,7 @@ Pour rendre des pays accessibles au nouveau secteur, il convient de les étiquet
   },
 ```
 
-> 💡 Si des procédés doivent être scopés `"flowers"`, il sera nécessaire au préalable d'autoriser l'identifiant dans l'enum `Sector` et l'ensemble `GENERIC_SCOPES` du module Python [`data/models/process.py`](../data/models/process.py), ainsi que dans l'enum `scopes` de [`schemas/lci-schema.json`](../schemas/lci-schema.json).
+> 💡 Si des procédés doivent être scopés `"flowers"`, il sera nécessaire au préalable d'autoriser l'identifiant dans l'enum `Sector` et l'ensemble `GENERIC_SCOPES` du module Python [`data/models/process.py`](../data/models/process.py), puis de régénérer [`schemas/lci-schema.json`](../schemas/lci-schema.json) et [`schemas/process-schema.json`](../schemas/process-schema.json) avec `just generate-schemas`.
 
 > 💡 Pour le tri des exemples génériques, on peut également ajouter `"flowers"` au tuple `SCOPES` dans le module Python [`bin/sort_generic_examples.py`](../bin/sort_generic_examples.py).
 

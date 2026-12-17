@@ -11,6 +11,7 @@ module Views.ImpactTabs exposing
 
 import Data.Complement as Complement
 import Data.Food.Recipe as Recipe
+import Data.Generic as Generic
 import Data.Generic.LifeCycle as LifeCycle exposing (LifeCycle)
 import Data.Generic.Results as Results
 import Data.Impact as Impact
@@ -18,7 +19,6 @@ import Data.Impact.Definition as Definition exposing (Definition, Definitions)
 import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Data.Scoring as Scoring exposing (Scoring)
 import Data.Session as Session exposing (Session)
-import Data.Stages as Stages
 import Data.Textile.Simulator as TextileSimulator exposing (Simulator)
 import Html exposing (..)
 import Html.Attributes exposing (..)
@@ -265,11 +265,8 @@ forGeneric definitions lifeCycle config =
                 |> Results.extractComplementsImpacts
                 |> Complement.mapComplements (Maybe.map (ImpactSet.getImpact config.impactDefinition.trigram))
         , scoring = LifeCycle.computeScoring definitions lifeCycle
-        , stagesImpacts =
-            lifeCycle
-                |> LifeCycle.stagesImpacts
-                |> Stages.map (Maybe.map (ImpactSet.getImpact config.impactDefinition.trigram))
-        , total = LifeCycle.sumLifeCycleImpacts lifeCycle
+        , stagesImpacts = Generic.toStagesImpacts config.impactDefinition.trigram lifeCycle
+        , total = LifeCycle.sumAllImpacts lifeCycle
     }
 
 

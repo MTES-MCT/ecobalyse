@@ -194,4 +194,4 @@ The textile simulator applies the complement to the mass of the **final product*
 
 The value is the same whatever the scope using the process (apparel, furniture, object).
 
-The `origin` field is validated by `schemas/lci-schema.json` and by the `TextileOrigin` enum in [`models/process.py`](../models/process.py).
+The `origin` field is validated by the `TextileOrigin` enum in [`models/process.py`](../models/process.py), and by `schemas/lci-schema.json` which is generated from it.

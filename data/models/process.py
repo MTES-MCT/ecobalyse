@@ -9,15 +9,19 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    GetJsonSchemaHandler,
     RootModel,
     model_validator,
 )
 from pydantic.alias_generators import to_camel, to_snake
+from pydantic.json_schema import JsonSchemaValue
+from pydantic_core import CoreSchema
 
 from common.export import (
     validate_id,
 )
 from common.impacts import IMPACT_TRIGRAMS
+from config import settings
 
 
 class Scope(str, Enum):
@@ -28,6 +32,23 @@ class Scope(str, Enum):
     object = "object"
     textile = "textile"
     veli = "veli"
+
+
+class Source(str, Enum):
+    """Databases the activities of the LCI catalog come from."""
+
+    # Names configured in the `bw` section of `settings.toml`
+    agribalyse_3_2 = settings.bw.AGRIBALYSE
+    bafu_2026_v1 = settings.bw.BAFU_ECOSPOLD
+    ecobalyse_custom_lci = settings.bw.CUSTOM_LCI
+    ecobalyse_manual_lcia = settings.bw.MANUAL_LCIA
+    ecoinvent_3_9_1 = settings.bw.ECOINVENT
+    ecoinvent_3_11 = settings.bw.ECOINVENT_311
+    forwast = settings.bw.FORWAST
+    ginko_2025 = settings.bw.GINKO
+    pasto_eco = settings.bw.PASTOECO
+    wfldb = settings.bw.WFLDB
+    woolmark = settings.bw.WOOLMARK
 
 
 class GenericScope(str, Enum):
@@ -102,6 +123,18 @@ class Impacts(RootModel[dict[str, float]]):
 
         return {trigram: data.get(trigram, 0) for trigram in IMPACT_TRIGRAMS}
 
+    @classmethod
+    def __get_pydantic_json_schema__(
+        cls, core_schema: CoreSchema, handler: GetJsonSchemaHandler
+    ) -> JsonSchemaValue:
+        # Only `ecs` is required: `processes.json` only exposes the aggregated impact
+        return {
+            "type": "object",
+            "properties": {trigram: {"type": "number"} for trigram in IMPACT_TRIGRAMS},
+            "required": ["ecs"],
+            "additionalProperties": False,
+        }
+
 
 class Cff(EcoModel):
     manufacturer_allocation: float
@@ -138,31 +171,42 @@ class IngredientMetadata(EcoModel):
 
 
 class ProcessGenericMetadata(EcoModel):
-    categories: list[str] | None
     complements: Complements | None = None
+    default_origin: str | None = None
     forest_management: ForestManagement | None = None
     ingredient: IngredientMetadata | None = None
-    default_origin: str | None = None
 
 
-class ProcessGeneric(EcoModel):
+PositiveFloat = Annotated[float, Field(gt=0)]
+
+
+class ProcessBase(EcoModel):
+    """Fields shared by the legacy processes (computed from the activities of
+    the LCI catalog) and the generic ones (one per metadata variant)."""
+
     activity_name: str
-    alias: Annotated[str, AfterValidator(validate_id)] | None = None
     categories: list[str]
     comment: str
     display_name: str
     elec_kwh: Annotated[float, Field(serialization_alias="elecKwh")]
     heat_mj: Annotated[float, Field(serialization_alias="heatMJ")]
     id: uuid.UUID
+    location: str | None
+    mass_per_unit: PositiveFloat | None
+    qty_variation_ratio: PositiveFloat
+    scopes: list[Scope]
+    unit: UnitEnum | None
+
+
+class ProcessGeneric(ProcessBase):
+    """A generic process. Exported processes files (legacy and generic ones)
+    follow this model, see `schemas/process-schema.json`."""
+
+    alias: Annotated[str, AfterValidator(validate_id)] | None = None
     impacts: Impacts
     land_occupation: float | None = None
-    location: str | None
-    mass_per_unit: float | None
     metadata: ProcessGenericMetadata | None = None
-    scopes: list[Scope]
-    source: str
-    unit: UnitEnum | None
-    qty_variation_ratio: float
+    source: Source
     visible: bool = True
 
 
@@ -194,21 +238,13 @@ class Ingredient(EcoModel):
     process_id: uuid.UUID
 
 
-class Process(EcoModel):
+class Process(ProcessBase):
+    """A process computed from an activity of the LCI catalog, or from a
+    Brightway activity only (`bin/lcia_info.py`, `bin/export_lcia.py`)."""
+
     bw_activity: Any | None
-    categories: list[str]
-    comment: str
     computed_by: ComputedBy | None
-    mass_per_unit: float | None
-    display_name: str
-    elec_kwh: Annotated[float, Field(serialization_alias="elecKwh")]
-    heat_mj: Annotated[float, Field(serialization_alias="heatMJ")]
-    id: uuid.UUID | None
+    # None when Brightway fails to compute them
     impacts: Impacts | None = None
-    location: str | None
-    scopes: list[Scope]
+    # Any Brightway database when computed from a Brightway activity only
     source: str
-    # Process identifier in Simapro
-    activity_name: str
-    unit: UnitEnum | None
-    qty_variation_ratio: float

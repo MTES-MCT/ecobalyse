@@ -1479,7 +1479,7 @@ simulatorView ({ componentConfig } as session) ({ genericSector } as model) =
                 , customScoreInfo = Nothing
                 , productMass = lifeCycle.productMass
                 , totalImpacts = lifeCycle |> LifeCycle.applyDurability currentQuery.durability
-                , totalImpactsWithoutDurability = lifeCycle |> LifeCycle.sumLifeCycleImpacts |> Just
+                , totalImpactsWithoutDurability = lifeCycle |> LifeCycle.sumAllImpacts |> Just
 
                 -- Impacts tabs
                 , impactTabsConfig =
@@ -1668,7 +1668,7 @@ durabilityView componentConfig sector maybeDurability =
 
 view : Session -> Model -> ( String, List (Html Msg) )
 view session model =
-    ( "Simulateur"
+    ( Sector.toLabelGeneric model.genericSector
     , [ Container.centered [ class "Simulator pb-3" ]
             [ simulatorView session model
             , List.head model.modals

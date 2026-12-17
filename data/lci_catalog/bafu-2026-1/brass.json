@@ -11,7 +11,7 @@
   "metadata": [
     {
       "id": "b87b7c27-6d51-4890-bc41-604586feda5e",
-      "scopes": ["furniture", "object", "veli"]
+      "scopes": ["apparel", "furniture", "object", "veli"]
     }
   ],
   "qtyVariationRatio": 1,

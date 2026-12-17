@@ -2,8 +2,10 @@ module GenericTestUtils exposing
     ( createTestRequirements
     , extractEcsImpact
     , findProcessByLabel
+    , findProcessByUuidString
     , findProductCategoryByLabel
     , getEcsImpact
+    , nonExistentProcessId
     , nonExistentUuid
     , updateRequirementsProcess
     )
@@ -21,16 +23,12 @@ import List.Extra as LE
 import TestUtils
 
 
-createTestRequirements : Db -> Result String (Requirements Db)
+createTestRequirements : Db -> Requirements Db
 createTestRequirements db =
-    TestUtils.componentConfig db
-        |> Result.map
-            (\config ->
-                { config = config
-                , db = db
-                , sector = Sector.Generic Sector.Object
-                }
-            )
+    { config = TestUtils.componentConfig db
+    , db = db
+    , sector = Sector.Generic Sector.Object
+    }
 
 
 extractEcsImpact : Results -> Float
@@ -44,6 +42,12 @@ findProcessByLabel { db } label =
         |> List.filter (Process.getDisplayName >> (==) label)
         |> List.head
         |> Result.fromMaybe ("Procédé introuvable label=" ++ label)
+
+
+findProcessByUuidString : Requirements db -> String -> Result String Process
+findProcessByUuidString { db } idString =
+    Process.idFromString idString
+        |> Result.andThen (\uuid -> Process.findById uuid db.processes)
 
 
 findProductCategoryByLabel : Requirements db -> String -> Result String ProductCategory
@@ -64,6 +68,12 @@ getEcsImpact =
 nonExistentUuid : String
 nonExistentUuid =
     "5fad4e70-5736-552d-a686-97e4fb627c37"
+
+
+nonExistentProcessId : () -> Process.Id
+nonExistentProcessId () =
+    Process.idFromString nonExistentUuid
+        |> TestUtils.orCrash "nonExistentProcessId"
 
 
 updateRequirementsProcess : Process -> (Process -> Process) -> Requirements db -> Requirements db

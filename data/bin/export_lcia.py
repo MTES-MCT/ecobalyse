@@ -98,12 +98,12 @@ def main(
             )
             for activity in db:  # ty:ignore[not-iterable]
                 if (
-                    "process" in activity.get("type")  # ty:ignore[unresolved-attribute]
+                    "process" in activity.get("type")  # ty:ignore[missing-attribute]
                     and (max < 0 or nb_activity < max)
                     and activity_name is None
                     or (
                         activity_name is not None
-                        and activity_name == activity.get("name")  # ty:ignore[unresolved-attribute]
+                        and activity_name == activity.get("name")  # ty:ignore[missing-attribute]
                     )
                 ):
                     activities.append(activity)
