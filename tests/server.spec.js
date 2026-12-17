@@ -14,7 +14,6 @@ describe("Env", () => {
   });
 });
 
-
 describe("Web", () => {
   it("should render the homepage", async () => {
     const response = await request(app).get("/");
