@@ -1,5 +1,39 @@
 [
   {
+    "category": "",
+    "id": "5341e835-7ced-45d0-a9fd-375e311db6f5",
+    "name": "çaa",
+    "query": {
+      "assembly": { "country": "RAS", "operations": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"] },
+      "components": [
+        {
+          "elements": [
+            {
+              "amount": 1,
+              "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
+              "transforms": [
+                { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
+                { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+                { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
+                { "country": "RAS", "id": "2e1cabad-3987-4810-84fa-4c752fc10ae0" }
+              ]
+            }
+          ],
+          "id": "128b5347-386e-4e10-9112-41d0309a3024",
+          "name": "Cadre, fourche et cintre, Aluminium",
+          "quantity": 1,
+          "unitMass": 3.8
+        }
+      ],
+      "consumptions": [
+        { "amount": 150, "processId": "eec31f13-d00a-4741-a84f-85d887026f8c" }
+      ],
+      "product": "b87cbaf5-4ad5-4bc6-84b6-b63c934e1d60",
+      "recyclable": true
+    },
+    "scope": "veli"
+  },
+  {
     "category": "Batterie",
     "id": "ffdbbb2b-96b0-4356-b83d-9a95436d767e",
     "name": "Batterie de 1.2kWh, NMC811 - Chine",
