@@ -137,7 +137,7 @@ computeImpacts { elec, heat } aquaticPollutionRatio process =
     [ if List.member Category.AquaticPollutionDependent process.categories then
         -- We apply the ratio to all of the impacts because for aquatic pollution processes
         -- all unrelated impacts are set to zero.
-        process.impacts |> ImpactSet.multiplyBy (Split.toFloat aquaticPollutionRatio)
+        process.impacts |> ImpactSet.multiplyBy (1 + Split.toFloat aquaticPollutionRatio)
 
       else
         process.impacts
