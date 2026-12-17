@@ -1,0 +1,25 @@
+{
+  "activityName": "Hydrogen for vehicles, SMR of NG, upstream, 200 000 km",
+  "categories": ["use"],
+  "comment": "Impacts de la production de carburant sur la durée de vie, pour une consommation de 1kg/100km et une durée de vie de 200 000 km.",
+  "displayName": "Hydrogène (vaporeformage), partie amont - kilométrage de 200 000 km",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "a01b196c-ccd7-41a0-9580-82a917a0a9f8",
+  "metadata": [
+    {
+      "displayName": "Hydrogène (vaporeformage), partie amont - kilométrage de 200 000 km",
+      "id": "3ab09f20-5336-4d1d-90a3-ca3a1c4af738",
+      "scopes": ["veli"]
+    },
+    {
+      "displayName": "Hydrogène (origine inconnue), partie amont - kilométrage de 200 000 km",
+      "id": "d63f6daf-7f9f-4d44-894d-630c141aaaa1",
+      "scopes": ["veli"]
+    }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["veli"],
+  "source": "Ecobalyse_custom_lci",
+  "unit": "kg"
+}
