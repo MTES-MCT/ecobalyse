@@ -1,6 +1,7 @@
 # Please only pure functions here
 import json
 from enum import Enum
+from functools import cache
 from typing import Any
 from uuid import UUID
 
@@ -10,13 +11,21 @@ from pyuca import Collator
 # https://gist.github.com/jannismain/e96666ca4f059c3e5bc28abb711b5c92
 
 
-def get_collated_sort_key(key: str | list[str | None]) -> str | list[str | None]:
+@cache
+def _get_collator() -> Collator:
+    # Building a Collator loads the whole Unicode collation table: do it once
+    return Collator()
+
+
+def get_collated_sort_key(
+    key: str | None | tuple[str | None, ...],
+) -> tuple[int, ...] | tuple[tuple[int, ...], ...]:
     "Ensure accented characters are sorted properly"
-    collator = Collator()
+    collator = _get_collator()
 
     if isinstance(key, tuple):
-        return [collator.sort_key(k) if k is not None else None for k in key]
-    return collator.sort_key(key)
+        return tuple(collator.sort_key(k or "") for k in key)
+    return collator.sort_key(key or "")
 
 
 class CompactJSONEncoder(json.JSONEncoder):
@@ -151,9 +160,9 @@ def to_formatted_json_string(
 ) -> str:
     if sort_fn is not None and isinstance(json_data, list):
         json_data.sort(
-            key=lambda item: (
-                get_collated_sort_key(sort_fn(item)) if use_collation else sort_fn(item)
-            )
+            key=(lambda item: get_collated_sort_key(sort_fn(item)))
+            if use_collation
+            else sort_fn
         )
 
     return (

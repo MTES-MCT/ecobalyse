@@ -780,23 +780,23 @@ suite =
                         """{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1}"""
                             |> toComputedResults
                             |> Expect.ok
-                 , test "should reject an invalid component id" <|
+                , test "should reject an invalid component id" <|
                     \() ->
                         """{"id": "invalid", "quantity": 1}"""
                             |> toComputedResults
                             |> expectResultErrorContains "Not a valid UUID"
-                 , test "should reject an invalid quantity" <|
+                , test "should reject an invalid quantity" <|
                     \() ->
                         """{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": -1}"""
                             |> toComputedResults
                             |> expectResultErrorContains "La quantité doit être un nombre entier positif"
-                 , test "should reject an non-existent component id" <|
+                , test "should reject an non-existent component id" <|
                     \() ->
                         """{"id": "b28ff7a0-017c-44b1-b84a-3c7dc1f4fe66", "quantity": 1}"""
                             -- Note: b28ff7a0-017c-44b1-b84a-3c7dc1f4fe66 doesn't exist
                             |> toComputedResults
                             |> expectResultErrorContains "Aucun composant avec id=b28ff7a0-017c-44b1-b84a-3c7dc1f4fe66"
-                 , test "should compute expected custom result impacts" <|
+                , test "should compute expected custom result impacts" <|
                     \() ->
                         ( -- Original amount (0.00022)
                           """{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1}"""
@@ -825,7 +825,7 @@ suite =
                                         (Results.extractUnitMass results |> Mass.inKilograms)
                                         (Results.extractMass results |> Mass.inKilograms)
                                 )
-                 , test "should keep unit mass unchanged when quantity is scaled" <|
+                , test "should keep unit mass unchanged when quantity is scaled" <|
                     \() ->
                         Result.map2 Tuple.pair
                             ("""{"id": "64fa65b3-c2df-4fd0-958b-83965bd6aa08", "quantity": 1}"""
@@ -881,7 +881,7 @@ suite =
                                             |> Expect.equal [ Split.half, Split.half ]
                                         ]
                                 )
-                 , test "should keep element mass shares unchanged when quantity is scaled" <|
+                , test "should keep element mass shares unchanged when quantity is scaled" <|
                     \() ->
                         Result.map2 Tuple.pair
                             -- initial quantity
