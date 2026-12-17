@@ -30,16 +30,19 @@
   "metadata": [
     {
       "categories": ["transformation", "material_type:fruits_and_vegetables"],
+      "displayName": "Surgélation des fruits et légumes",
       "id": "15c732db-e9a9-4dc2-bc46-69830c58236f",
       "scopes": ["food2"]
     },
     {
       "categories": ["transformation", "material_type:legumes"],
+      "displayName": "Surgélation des légumineuses",
       "id": "828c1c09-6164-434c-a526-d90036824aca",
       "scopes": ["food2"]
     },
     {
       "categories": ["assembly"],
+      "displayName": "Surgélation",
       "id": "d755cbd2-66ca-4410-9a90-f9d593575262",
       "scopes": ["food2"]
     }
