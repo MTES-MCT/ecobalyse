@@ -67,6 +67,7 @@ config =
     , NoUnused.Exports.rule
         |> Rule.ignoreErrorsForFiles [ "src/Views/Button.elm" ]
         |> Rule.ignoreErrorsForFiles [ "src/Views/Debug.elm" ]
+        |> Rule.ignoreErrorsForFiles [ "src/Data/Split.elm" ]
     , NoUnused.Modules.rule
         |> Rule.ignoreErrorsForFiles [ "src/Views/Debug.elm" ]
     , NoUnused.Parameters.rule
