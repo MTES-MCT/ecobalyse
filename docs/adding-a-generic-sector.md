@@ -54,13 +54,13 @@ Le compilateur nous indique immédiatement de gérer les nouvelles branches intr
 
 198|#>#    case genericSector of
 199|#>#        Food2 ->
-200|#>#            "Alimentaire BÉTA"
+200|#>#            "Produits alimentaires"
 201|#>#
 202|#>#        Object ->
 203|#>#            "Objets"
 204|#>#
 205|#>#        Veli ->
-206|#>#            "Véhicules"
+206|#>#            "Mobilité"
 
 Missing possibilities include:
 
@@ -80,7 +80,7 @@ toLabelGeneric genericSector =
             "Fleurs"
 
         Food2 ->
-            "Alimentaire BÉTA"
+            "Produits alimentaires"
         …
 ```
 
@@ -102,11 +102,11 @@ allGeneric =
 
 ### Session
 
-Dans le module [`Data.Session`](../src/Data/Session.elm), ajouter le champ `flowers : Component.Query` au type `Queries` :
+Dans le module [`Data.Session`](../src/Data/Session.elm), ajouter le champ `flowers : GenericQuery.Query` au type `Queries`, via `import Data.Generic.Query as GenericQuery` :
 
 ```elm
 type alias Queries =
-    { flowers : Component.Query
+    { flowers : GenericQuery.Query
     , food : FoodQuery.Query
     …
 ```
@@ -115,7 +115,7 @@ Le compilateur signalera également tous les enregistrements `Queries` à compl�
 
 ```elm
     , queries =
-        { flowers = Component.emptyQuery
+        { flowers = GenericQuery.empty
         , food = FoodQuery.empty
         …
 ```
@@ -380,27 +380,29 @@ Dans la fonction `mainMenuLinks` du module [`Views.Page`](../src/Views/Page.elm)
 
 > 💡 Un bouton d'appel sur la page d'accueil est totalement optionnel. S'il est ajouté, le filtrer dans [`Page.Home`](../src/Page/Home.elm) avec le même flag.
 
-Les libellés et terminologies spécifiques à un secteur pour affichage dans l'UI (*"ingrédient"*, *"matériau"*, etc.) se modifient dans la fonction `sectorLabels` du module [`Views.Component`](../src/Views/Component.elm).
+Les libellés et terminologies spécifiques à un secteur pour affichage dans l'UI (*"ingrédient"*, *"matériau"*, etc.) se modifient dans la fonction `sectorLabels` du module [`Views.Generic`](../src/Views/Generic.elm).
 
 ### Explorateur
 
-La fonction `sectorsMenuView` du module [`Page.Explore`](../src/Page/Explore.elm) doit également être mise à jour pour activer la nouvelle entrée `Fleurs` dans le sélecteur de verticale :
+La liste `explorerSectors` du module [`Data.Session`](../src/Data/Session.elm) alimente le sélecteur de verticale de l'explorateur. Ajouter l'entrée `Fleurs`, conditionnée par `enabledSections.flowers` :
 
 ```elm
-        , [ ( Sector.Food, enabledSections.food )
-          , ( Sector.Generic Sector.Flowers, enabledSections.flowers )
-          , ( Sector.Generic Sector.Food2, enabledSections.food2 )
-          , ( Sector.Generic Sector.Object, enabledSections.objects )
+    [ ( Sector.Generic Sector.Flowers, enabledSections.flowers )
+    , ( Sector.Generic Sector.Food2, enabledSections.food2 )
+    , ( Sector.Generic Sector.Object, enabledSections.objects )
 ```
 
 ## 4. Configuration, attribution des pays
 
 ### Configuration transverse
 
-Dans [`public/data/components/config.json`](../public/data/components/config.json), ajouter la clé `flowers` nécessaire aux sections du type [`Data.Component.Config`](../src/Data/Component/Config.elm) :
+Dans [`public/data/components/config.json`](../public/data/components/config.json), ajouter la clé `flowers` nécessaire aux sections du type [`Data.Generic.Config`](../src/Data/Generic/Config.elm) :
 
 - `defaultExamples` : UUID d'un exemple du secteur
+- `docLinks.sectored`: links to specific sectored documentations (supported topics: `assembly`, `distribution`, `durability`, `eol`, `packaging`, `production`, `transport`, `use`)
 - `durability.enabled` : activation du module durabilité
+- `durability.bounds.sectored` : bornes min et max du coefficient de durabilité propre au secteur (par défaut, `durability.bounds.default` est appliqué)
+- `enabledComplements.default` et `enabledComplements.sectored` : activation des compléments hors-ACV par défaut et surcharges par secteur
 - `endOfLife.enabled` : activation de l'étape de fin de vie
 - `endOfLife.scopeCollectionRates` : définition des taux de collecte pour recyclage (si la fin de vie est activée)
 - `distribution.defaultProcess` : procédé de distribution par défaut, seulement si le nouveau secteur en dispose
@@ -422,7 +424,7 @@ Pour rendre des pays accessibles au nouveau secteur, il convient de les étiquet
   },
 ```
 
-> 💡 Si des procédés doivent être scopés `"flowers"`, il sera nécessaire au préalable d'autoriser l'identifiant dans l'enum `Sector` et l'ensemble `GENERIC_SCOPES` du module Python [`data/models/process.py`](../data/models/process.py), ainsi que dans l'enum `scopes` de [`schemas/lci-schema.json`](../schemas/lci-schema.json).
+> 💡 Si des procédés doivent être scopés `"flowers"`, il sera nécessaire au préalable d'autoriser l'identifiant dans l'enum `Sector` et l'ensemble `GENERIC_SCOPES` du module Python [`data/models/process.py`](../data/models/process.py), puis de régénérer [`schemas/lci-schema.json`](../schemas/lci-schema.json) et [`schemas/process-schema.json`](../schemas/process-schema.json) avec `just generate-schemas`.
 
 > 💡 Pour le tri des exemples génériques, on peut également ajouter `"flowers"` au tuple `SCOPES` dans le module Python [`bin/sort_generic_examples.py`](../bin/sort_generic_examples.py).
 
@@ -439,7 +441,7 @@ const GENERIC_SECTOR_CONFIG = {
   flowers: { env: "ENABLE_FLOWERS_SECTION", label: "Fleurs" },
   food2: { env: "ENABLE_FOOD2_SECTION", label: "Alimentaire BÉTA" },
   object: { env: "ENABLE_OBJECTS_SECTION", label: "Objets" },
-  veli: { env: "ENABLE_VELI_SECTION", label: "Véhicules" },
+  veli: { env: "ENABLE_VELI_SECTION", label: "Mobilité" },
 };
 ```
 

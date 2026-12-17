@@ -1,6 +1,6 @@
 // @ts-check
 import { test, expect } from "@playwright/test";
-import { waitForAppReady } from "./lib";
+import { openSectorMenu, waitForAppReady } from "./lib";
 
 test.describe("homepage", () => {
   test("has expected title", async ({ page }) => {
@@ -9,14 +9,19 @@ test.describe("homepage", () => {
     await expect(page).toHaveTitle(/Ecobalyse/);
   });
 
-  test("textile callout button", async ({ page }) => {
+  test("sector menu hides legacy simulators", async ({ page }) => {
     await page.goto("/");
     await waitForAppReady(page);
 
-    await page.getByLabel("Menu principal").getByRole("link", { name: "Textile" }).click();
-    await expect(page).toHaveURL(/textile\/simulator/);
-
-    await expect(page.getByTestId("score-card")).toBeVisible();
+    const sectorMenu = await openSectorMenu(page);
+    await expect(sectorMenu.getByRole("link", { name: "Habillement", exact: true })).toHaveCount(0);
+    await expect(sectorMenu.locator('a[href="#/food"]')).toHaveCount(0);
+    await expect(
+      sectorMenu.getByRole("link", { name: "Habillement (version stable 7.0.0)" }),
+    ).toBeVisible();
+    await expect(
+      sectorMenu.getByRole("link", { name: "Produits alimentaires", exact: true }),
+    ).toBeVisible();
   });
 
   test("food callout button", async ({ page }) => {

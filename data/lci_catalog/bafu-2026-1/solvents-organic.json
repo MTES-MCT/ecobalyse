@@ -1,0 +1,16 @@
+{
+  "activityName": "Solvents, organic, unspecified, at plant {GLO} U",
+  "categories": ["material", "material_type:other"],
+  "comment": "",
+  "displayName": "Solvant organique",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "3898ac6e-e637-4576-b323-63575f837c11",
+  "metadata": [
+    { "id": "810669ae-3786-4bda-93c7-12eec05d9be2", "scopes": ["furniture", "object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from lxml import etree  # ty: ignore[unresolved-import]
+from lxml import etree
 from stats_arrays.distributions import (
     LognormalUncertainty,
     NormalUncertainty,
@@ -106,8 +106,8 @@ class Ecospold1Exporter:
             {
                 attr_qname: schema_location
                 or "https://raw.githubusercontent.com/sami-m-g/pyecospold/main/pyecospold/schemas/v1/EcoSpold01Dataset.xsd"
-            },
-            nsmap=nsmap,
+            },  # ty: ignore[invalid-argument-type]
+            nsmap=nsmap,  # ty: ignore[invalid-argument-type]
         )
         self.count = 0
 

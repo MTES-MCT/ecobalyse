@@ -16,7 +16,7 @@ class UserProfile(UUIDAuditBase):
     """User Role."""
 
     __tablename__ = "user_account_profile"
-    __table_args__: ClassVar[dict] = {"comment": "Profile details for a specific user."}  # ty: ignore[invalid-attribute-override]
+    __table_args__: ClassVar[dict] = {"comment": "Profile details for a specific user."}  # ty: ignore[incompatible-attribute-override]
     user_id: Mapped[UUID] = mapped_column(
         ForeignKey("user_account.id", ondelete="cascade"), nullable=False
     )

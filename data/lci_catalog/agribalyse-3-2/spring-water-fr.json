@@ -23,13 +23,13 @@
       "rawToCookedRatio": 1.0,
       "rawToCookedRatioMatch": { "confidence": 1.0, "rule": "beverage default from food_type_cooked_to_raw.csv" },
       "scenario": "reference",
-      "scopes": ["food", "food2"],
+      "scopes": ["food", "food2", "object"],
       "transportCooling": "none",
       "transportCoolingMatch": { "confidence": 0.642, "rule": "Matched with bread in transport_cooling.csv" },
       "visible": true
     }
   ],
-  "scopes": ["food", "food2"],
+  "scopes": ["food", "food2", "object"],
   "source": "Agribalyse 3.2",
   "unit": "L"
 }

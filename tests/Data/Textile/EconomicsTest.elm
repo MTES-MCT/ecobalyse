@@ -4,7 +4,6 @@ import Data.Textile.Economics as Economics exposing (..)
 import Data.Unit as Unit
 import Expect
 import Test exposing (..)
-import TestUtils exposing (asTest)
 
 
 expectRatioEqual : Float -> Unit.Ratio -> Expect.Expectation
@@ -17,15 +16,16 @@ suite : Test
 suite =
     describe "Data.Textile.Economics"
         [ describe "computeDurabilityIndex"
-            [ Economics.computeNonPhysicalDurabilityIndex
-                { business = SmallBusiness
-                , numberOfReferences = 20000
-                , price = priceFromFloat 100
-                , repairCost = priceFromFloat 10
-                }
-                |> Unit.nonPhysicalDurabilityToFloat
-                |> Expect.within (Expect.Absolute 0.01) 1.06
-                |> asTest "should compute durability index"
+            [ test "should compute durability index" <|
+                \() ->
+                    Economics.computeNonPhysicalDurabilityIndex
+                        { business = SmallBusiness
+                        , numberOfReferences = 20000
+                        , price = priceFromFloat 100
+                        , repairCost = priceFromFloat 10
+                        }
+                        |> Unit.nonPhysicalDurabilityToFloat
+                        |> Expect.within (Expect.Absolute 0.01) 1.06
             ]
         , describe "computeNumberOfReferencesIndex"
             ([ ( 1, 1 )
@@ -43,44 +43,54 @@ suite =
              ]
                 |> List.map
                     (\( n, expectedIndex ) ->
-                        Economics.computeNumberOfReferencesIndex n
-                            |> expectRatioEqual expectedIndex
-                            |> asTest ("should compute n=" ++ String.fromInt n)
+                        test ("should compute n=" ++ String.fromInt n) <|
+                            \() ->
+                                Economics.computeNumberOfReferencesIndex n
+                                    |> expectRatioEqual expectedIndex
                     )
             )
         , describe "computeRepairCostIndex"
             [ describe "for TPE/PME"
-                [ computeRepairCostIndex SmallBusiness (priceFromFloat 100) (priceFromFloat 90)
-                    |> expectRatioEqual 0.054
-                    |> asTest "should compute lowest ratio"
-                , computeRepairCostIndex SmallBusiness (priceFromFloat 100) (priceFromFloat 41.5)
-                    |> expectRatioEqual 0.69
-                    |> asTest "should compute average ratio"
-                , computeRepairCostIndex SmallBusiness (priceFromFloat 100) (priceFromFloat 10)
-                    |> expectRatioEqual 1
-                    |> asTest "should compute highest ratio"
+                [ test "should compute lowest ratio" <|
+                    \() ->
+                        computeRepairCostIndex SmallBusiness (priceFromFloat 100) (priceFromFloat 90)
+                            |> expectRatioEqual 0.054
+                , test "should compute average ratio" <|
+                    \() ->
+                        computeRepairCostIndex SmallBusiness (priceFromFloat 100) (priceFromFloat 41.5)
+                            |> expectRatioEqual 0.69
+                , test "should compute highest ratio" <|
+                    \() ->
+                        computeRepairCostIndex SmallBusiness (priceFromFloat 100) (priceFromFloat 10)
+                            |> expectRatioEqual 1
                 ]
             , describe "for large businesses with service offerings"
-                [ computeRepairCostIndex LargeBusinessWithServices (priceFromFloat 100) (priceFromFloat 90)
-                    |> expectRatioEqual 0.36
-                    |> asTest "should compute lowest ratio"
-                , computeRepairCostIndex LargeBusinessWithServices (priceFromFloat 100) (priceFromFloat 41.5)
-                    |> expectRatioEqual 0.795
-                    |> asTest "should compute average ratio"
-                , computeRepairCostIndex LargeBusinessWithServices (priceFromFloat 100) (priceFromFloat 10)
-                    |> expectRatioEqual 1
-                    |> asTest "should compute highest ratio"
+                [ test "should compute lowest ratio" <|
+                    \() ->
+                        computeRepairCostIndex LargeBusinessWithServices (priceFromFloat 100) (priceFromFloat 90)
+                            |> expectRatioEqual 0.36
+                , test "should compute average ratio" <|
+                    \() ->
+                        computeRepairCostIndex LargeBusinessWithServices (priceFromFloat 100) (priceFromFloat 41.5)
+                            |> expectRatioEqual 0.795
+                , test "should compute highest ratio" <|
+                    \() ->
+                        computeRepairCostIndex LargeBusinessWithServices (priceFromFloat 100) (priceFromFloat 10)
+                            |> expectRatioEqual 1
                 ]
             , describe "for large businesses with no service offerings"
-                [ computeRepairCostIndex LargeBusinessWithoutServices (priceFromFloat 100) (priceFromFloat 90)
-                    |> expectRatioEqual 0.03
-                    |> asTest "should compute lowest ratio"
-                , computeRepairCostIndex LargeBusinessWithoutServices (priceFromFloat 100) (priceFromFloat 41.5)
-                    |> expectRatioEqual 0.46
-                    |> asTest "should compute average ratio"
-                , computeRepairCostIndex LargeBusinessWithoutServices (priceFromFloat 100) (priceFromFloat 10)
-                    |> expectRatioEqual 0.67
-                    |> asTest "should compute highest ratio"
+                [ test "should compute lowest ratio" <|
+                    \() ->
+                        computeRepairCostIndex LargeBusinessWithoutServices (priceFromFloat 100) (priceFromFloat 90)
+                            |> expectRatioEqual 0.03
+                , test "should compute average ratio" <|
+                    \() ->
+                        computeRepairCostIndex LargeBusinessWithoutServices (priceFromFloat 100) (priceFromFloat 41.5)
+                            |> expectRatioEqual 0.46
+                , test "should compute highest ratio" <|
+                    \() ->
+                        computeRepairCostIndex LargeBusinessWithoutServices (priceFromFloat 100) (priceFromFloat 10)
+                            |> expectRatioEqual 0.67
                 ]
             ]
         ]

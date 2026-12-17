@@ -1,0 +1,15 @@
+{
+  "activityName": "Permanent magnet, for electric motor {RER} U",
+  "categories": ["material", "material_type:copper"],
+  "displayName": "Aimant",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "c0c7b24d-f7cc-426f-be64-d226007b7f1a",
+  "metadata": [
+    { "id": "cbe2233e-a782-47ce-b6b3-5af0e225ee68", "scopes": ["furniture", "object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

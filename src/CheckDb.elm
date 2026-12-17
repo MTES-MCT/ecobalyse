@@ -1,11 +1,12 @@
 port module CheckDb exposing (main)
 
-import Data.Component as Component exposing (Component)
-import Data.Component.Config as ComponentConfig
-import Data.Component.Consumption as Consumption exposing (Consumption)
-import Data.Component.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Db exposing (Db)
 import Data.Example as Example exposing (Example)
+import Data.Generic.Component as Component exposing (Component)
+import Data.Generic.Config as Config exposing (Config)
+import Data.Generic.Consumption as Consumption exposing (Consumption)
+import Data.Generic.Item exposing (Item)
+import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Process as Process exposing (Process)
 import Data.Process.Category as ProcessCategory
 import Data.Sector as Sector
@@ -67,7 +68,7 @@ backtick string =
 -}
 checkComponentConfig : Db -> String -> List Error
 checkComponentConfig db jsonConfig =
-    case ComponentConfig.parse db jsonConfig of
+    case Config.parse db jsonConfig of
         Err err ->
             [ err ]
 
@@ -78,7 +79,7 @@ checkComponentConfig db jsonConfig =
 {-| Validates that default example UUIDs in config point to existing examples
 with matching sectors.
 -}
-checkDefaultExamples : Db -> ComponentConfig.Config -> List Error
+checkDefaultExamples : Db -> Config -> List Error
 checkDefaultExamples db config =
     config.defaultExamples
         |> AnyDict.toList
@@ -103,7 +104,7 @@ checkDefaultExamples db config =
 
 {-| Returns missing component ids referenced by a component item.
 -}
-checkComponentItemId : Set String -> Component.Item -> List String
+checkComponentItemId : Set String -> Item -> List String
 checkComponentItemId knownComponentStringIds item =
     item.id
         |> Maybe.map
@@ -238,7 +239,7 @@ checkExampleConsumption processes example consumption =
 
 {-| Resolves a component Item from within an Example query and validates its sector.
 -}
-checkExampleComponentItem : Dict String Process -> Dict String Component -> Example query -> Component.Item -> List Error
+checkExampleComponentItem : Dict String Process -> Dict String Component -> Example query -> Item -> List Error
 checkExampleComponentItem processes components example =
     .id
         >> Maybe.map Component.idToString

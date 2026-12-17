@@ -1,0 +1,19 @@
+{
+  "activityName": "Polystyrene foam slab, at plant {RER} U",
+  "categories": ["material", "material_type:other"],
+  "comment": "",
+  "displayName": "Mousse de polystyrène, dalle",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "7a92c5d6-aa7b-4904-ad09-545044dcd1c1",
+  "metadata": [
+    {
+      "id": "9ff67789-f1c9-449c-b7f6-7c0b589fab28",
+      "scopes": ["furniture", "object", "veli"]
+    }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object", "veli"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

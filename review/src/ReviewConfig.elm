@@ -43,7 +43,7 @@ config =
     , NoUnsortedRecordFields.rule
         |> Rule.ignoreErrorsForDirectories [ "tests/", "src/Page/" ]
         |> Rule.ignoreErrorsForFiles
-            [ "src/Data/Component/Config.elm"
+            [ "src/Data/Generic/Config.elm"
             , "src/Data/Impact/Definition.elm"
             ]
     , NoUnsortedConstructors.rule
@@ -56,7 +56,7 @@ config =
     , NoUnused.CustomTypeConstructorArgs.rule
         |> Rule.ignoreErrorsForFiles
             [ "src/Server/Route.elm"
-            , "src/Views/Page.elm"
+            , "src/Views/Navigation.elm"
             ]
     , NoUnused.Dependencies.rule
     , NoUnused.Exports.rule

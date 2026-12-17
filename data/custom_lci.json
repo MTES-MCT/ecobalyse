@@ -1,18 +1,41 @@
 [
   {
-    "activityCreationType": "from_scratch",
-    "alias": "alu-market-fr",
-    "comment": "based on share of recycled material (CFF parameters: A=0.2, Q=1) and net importations. France is used as a reference for Europe. Details in documentation",
+    "activityCreationType": "from_existing",
+    "alias": "alu-virgin-row",
+    "comment": "",
     "database": "BAFU 2025v2",
-    "exchanges": [
-      { "amount": 0.911, "name": "Aluminium, primary, at plant {RER} U" },
-      {
-        "amount": 0.089,
-        "name": "Aluminium, secondary, from old scrap, at plant {RER} U"
-      }
-    ],
-    "location": "FR",
-    "newName": "aluminium ingot, market, FR"
+    "existingActivity": { "name": "Aluminium, primary, at plant {RER} U" },
+    "newName": "aluminium ingot, virgin, RoW",
+    "replacementPlan": {
+      "replace": [
+        {
+          "from": { "name": "Electricity, medium voltage, aluminium industry, at grid {GLO} U" },
+          "to": { "name": "Electricity, medium voltage, at grid {CN} U" }
+        }
+      ],
+      "upstreamPath": [
+        { "name": "Aluminium, primary, liquid, at plant {RER} U" }
+      ]
+    }
+  },
+  {
+    "activityCreationType": "from_existing",
+    "alias": "alu-virgin-rer",
+    "comment": "",
+    "database": "BAFU 2025v2",
+    "existingActivity": { "name": "Aluminium, primary, at plant {RER} U" },
+    "newName": "aluminium ingot, virgin, RER",
+    "replacementPlan": {
+      "replace": [
+        {
+          "from": { "name": "Electricity, medium voltage, aluminium industry, at grid {GLO} U" },
+          "to": { "name": "Electricity, medium voltage, at grid {RER} U" }
+        }
+      ],
+      "upstreamPath": [
+        { "name": "Aluminium, primary, liquid, at plant {RER} U" }
+      ]
+    }
   },
   {
     "activityCreationType": "from_scratch",
@@ -1151,13 +1174,117 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "zinc-coating-wo-energy",
-    "comment": "50µm Zn, 2mm Fe (62.5m²/t Fe). Adapted from 'zinc coating, pieces, RER', BAFU:2026 (65µm Zn). Heat and electricity consumptions are not included.",
+    "alias": "zinc-coating-wo-energy-1l",
+    "comment": "65µm Zn, 2mm Fe (60m²/t Fe), 1 side. Adapted from 'zinc coating, pieces, RER', BAFU:2026. Heat and electricity consumptions are not included.",
     "database": "Ecobalyse_custom_lci",
     "exchanges": [
-      { "amount": 0.048, "name": "zinc coat, pieces, without energy, per m2, RER" }
+      { "amount": 0.03, "name": "zinc coat, pieces, without energy, per m2, RER" }
     ],
-    "newName": "zinc coating, adapted from BAFU"
+    "newName": "zinc coating, 1 layer, adapted from BAFU"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "zinc-coating-wo-energy-2l",
+    "comment": "65µm Zn, 2mm Fe (60m²/t Fe), 2 sides. Adapted from 'zinc coating, pieces, RER', BAFU:2026. Heat and electricity consumptions are not included.",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 0.06, "name": "zinc coat, pieces, without energy, per m2, RER" }
+    ],
+    "newName": "zinc coating, 2 layers, adapted from BAFU"
+  },
+  {
+    "activityCreationType": "from_existing",
+    "alias": "powder-coat-steel-wo-energy-per-m2",
+    "comment": "Adapted from 'Powder coating, steel, RER', BAFU:2026. Heat and electricity consumptions are excluded.",
+    "database": "BAFU 2025v2",
+    "delete": [
+      { "name": "Electricity, medium voltage, production ENTSO-E, at grid {ENTSO-E} U" },
+      { "name": "Heat, natural gas, at industrial furnace 1MW {CH} U" }
+    ],
+    "exchanges": [],
+    "existingActivity": { "name": "Powder coating, steel {RER} U" },
+    "newName": "powder coat, steel, without energy, per m2, RER"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "powder-coating-steel-wo-energy-1l",
+    "comment": "80µm coating, 2mm Fe (65m²/t Fe). Adapted from 'Powder coating, steel, RER', BAFU:2026. Heat and electricity consumptions are not included.",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 0.065, "name": "powder coat, steel, without energy, per m2, RER" }
+    ],
+    "newName": "powder coating, steel, 1 layer, adapted from BAFU"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "powder-coating-steel-wo-energy-2l",
+    "comment": "80µm coating, 2mm Fe (65m²/t Fe). Adapted from 'Powder coating, steel, RER', BAFU:2026. Heat and electricity consumptions are not included.",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 0.13, "name": "powder coat, steel, without energy, per m2, RER" }
+    ],
+    "newName": "powder coating, steel, 2 layers, adapted from BAFU"
+  },
+  {
+    "activityCreationType": "from_existing",
+    "alias": "powder-coat-alu-wo-energy-per-m2",
+    "comment": "Adapted from 'Powder coating, aluminium sheet, RER', BAFU:2026. Heat and electricity consumptions are excluded.",
+    "database": "BAFU 2025v2",
+    "delete": [
+      { "name": "Electricity, medium voltage, production ENTSO-E, at grid {ENTSO-E} U" },
+      { "name": "Heat, natural gas, at industrial furnace 1MW {CH} U" }
+    ],
+    "exchanges": [],
+    "existingActivity": { "name": "Powder coating, aluminium sheet {RER} U" },
+    "newName": "powder coat, aluminium, without energy, per m2, RER"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "powder-coating-alu-wo-energy-1l",
+    "comment": "80µm coating, 2mm Al (185m²/t Al). Adapted from 'Powder coating, aluminium sheet, RER', BAFU:2026. Heat and electricity consumptions are not included.",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 0.185, "name": "powder coat, aluminium, without energy, per m2, RER" }
+    ],
+    "newName": "powder coating, aluminium, 1 layer, adapted from BAFU"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "powder-coating-alu-wo-energy-2l",
+    "comment": "80µm coating, 2mm Al (185m²/t Al). Adapted from 'Powder coating, aluminium sheet, RER', BAFU:2026. Heat and electricity consumptions are not included.",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 0.37, "name": "powder coat, aluminium, without energy, per m2, RER" }
+    ],
+    "newName": "powder coating, aluminium, 2 layers, adapted from BAFU"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "alu-recycled-rer-cff",
+    "comment": "CFF parameters: A=0.2, Q=1",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 0.8, "name": "aluminium ingot, virgin, RER" },
+      {
+        "amount": 0.2,
+        "database": "BAFU 2025v2",
+        "name": "Aluminium, secondary, from old scrap, at plant {RER} U"
+      }
+    ],
+    "location": "RER",
+    "newName": "aluminium ingot, recycled, RER, CFF"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "alu-market-rer",
+    "comment": "based on share of recycled material (CFF parameters: A=0.2, Q=1) and net importations. France is used as a reference for Europe. Details in documentation",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 0.56, "name": "aluminium ingot, virgin, RER" },
+      { "amount": 0.44, "name": "aluminium ingot, recycled, RER, CFF" }
+    ],
+    "location": "RER",
+    "newName": "aluminium ingot, market, RER"
   },
   {
     "activityCreationType": "from_scratch",
@@ -1172,7 +1299,7 @@
       {
         "amount": 0.56,
         "database": "Ecobalyse_custom_lci",
-        "name": "aluminium ingot, market, FR"
+        "name": "aluminium ingot, market, RER"
       }
     ],
     "newName": "Aluminium+LDPE panel, RER"
@@ -2283,65 +2410,31 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "alu-market-virgin-kr",
-    "comment": "based on share of recycled material and net importations. South Korea is used as a reference for Out of Europe and India. Details in documentation",
-    "database": "BAFU 2025v2",
-    "exchanges": [
-      { "amount": 0.36, "name": "Aluminium, primary, at plant {RER} U" },
-      { "amount": 0.006, "name": "Aluminium, primary, at plant {RER} U" },
-      { "amount": 0.211, "name": "Aluminium, primary, at plant {RER} U" },
-      { "amount": 0.002, "name": "Aluminium, primary, at plant {RER} U" },
-      { "amount": 0.421, "name": "Aluminium, primary, at plant {RER} U" }
-    ],
-    "location": "KR",
-    "newName": "aluminium ingot, virgin, market, KR"
-  },
-  {
-    "activityCreationType": "from_scratch",
-    "alias": "alu-market-kr",
-    "comment": "based on share of recycled material (CFF parameters: A=0.2, Q=1) and net importations. South Korea is used as a reference for Out of Europe and China. Details in documentation",
+    "alias": "alu-recycled-row-cff",
+    "comment": "CFF parameters: A=0.2, Q=1",
     "database": "Ecobalyse_custom_lci",
     "exchanges": [
-      { "amount": 0.529, "name": "aluminium ingot, virgin, market, KR" },
+      { "amount": 0.8, "name": "aluminium ingot, virgin, RoW" },
       {
-        "amount": 0.377,
+        "amount": 0.2,
         "database": "BAFU 2025v2",
         "name": "Aluminium, secondary, from old scrap, at plant {RER} U"
-      },
-      { "amount": 0.094, "name": "aluminium ingot, virgin, market, KR" }
+      }
     ],
-    "location": "KR",
-    "newName": "aluminium ingot, market, KR"
+    "location": "RER",
+    "newName": "aluminium ingot, recycled, RoW, CFF"
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "alu-market-virgin-cn",
-    "comment": "Based on share of production and net importations. Details in documentation",
-    "database": "BAFU 2025v2",
-    "exchanges": [
-      { "amount": 0.01, "name": "Aluminium, primary, at plant {RER} U" },
-      { "amount": 0.002, "name": "Aluminium, primary, at plant {RER} U" },
-      { "amount": 0.987, "name": "Aluminium, primary, at plant {RER} U" }
-    ],
-    "location": "CN",
-    "newName": "aluminium ingot, virgin, market, CN"
-  },
-  {
-    "activityCreationType": "from_scratch",
-    "alias": "alu-market-cn",
+    "alias": "alu-market-row",
     "comment": "based on share of recycled material (CFF parameters: A=0.2, Q=1) and net importations. Details in documentation",
     "database": "Ecobalyse_custom_lci",
     "exchanges": [
-      { "amount": 0.806, "name": "aluminium ingot, virgin, market, CN" },
-      {
-        "amount": 0.155,
-        "database": "BAFU 2025v2",
-        "name": "Aluminium, secondary, from old scrap, at plant {RER} U"
-      },
-      { "amount": 0.039, "name": "aluminium ingot, virgin, market, CN" }
+      { "amount": 0.81, "name": "aluminium ingot, virgin, RoW" },
+      { "amount": 0.19, "name": "aluminium ingot, recycled, RoW, CFF" }
     ],
-    "location": "CN",
-    "newName": "aluminium ingot, market, CN"
+    "location": "RoW",
+    "newName": "aluminium ingot, market, RoW"
   },
   {
     "activityCreationType": "from_scratch",
@@ -2392,18 +2485,6 @@
     ],
     "location": "GLO",
     "newName": "market for transport, freight, aircraft, long haul, with longtails, GLO"
-  },
-  {
-    "activityCreationType": "from_scratch",
-    "alias": "alu-recycled-rer-cff",
-    "comment": "CFF parameters: A=0.2, Q=1",
-    "database": "BAFU 2025v2",
-    "exchanges": [
-      { "amount": 0.8, "name": "Aluminium, primary, at plant {RER} U" },
-      { "amount": 0.2, "name": "Aluminium, secondary, from old scrap, at plant {RER} U" }
-    ],
-    "location": "RER",
-    "newName": "aluminium ingot, recycled, RER, CFF"
   },
   {
     "activityCreationType": "from_scratch",
@@ -2593,7 +2674,7 @@
         "database": "BAFU 2025v2",
         "name": "Copper collector foil production, for Li-ion battery {GLO} U"
       },
-      { "amount": 0.021, "name": "aluminium ingot, market, CN" },
+      { "amount": 0.021, "name": "aluminium ingot, market, RoW" },
       {
         "amount": 0.021,
         "database": "BAFU 2025v2",
@@ -2642,7 +2723,7 @@
         "database": "BAFU 2025v2",
         "name": "Copper collector foil production, for Li-ion battery {GLO} U"
       },
-      { "amount": 0.021, "name": "aluminium ingot, market, CN" },
+      { "amount": 0.021, "name": "aluminium ingot, market, RoW" },
       {
         "amount": 0.021,
         "database": "BAFU 2025v2",
@@ -2691,7 +2772,7 @@
         "database": "BAFU 2025v2",
         "name": "Copper collector foil production, for Li-ion battery {GLO} U"
       },
-      { "amount": 0.022, "name": "aluminium ingot, market, CN" },
+      { "amount": 0.022, "name": "aluminium ingot, market, RoW" },
       {
         "amount": 0.019,
         "database": "BAFU 2025v2",
@@ -2740,7 +2821,7 @@
         "database": "BAFU 2025v2",
         "name": "Copper collector foil production, for Li-ion battery {GLO} U"
       },
-      { "amount": 0.022, "name": "aluminium ingot, market, FR" },
+      { "amount": 0.022, "name": "aluminium ingot, market, RER" },
       {
         "amount": 0.019,
         "database": "BAFU 2025v2",
@@ -9256,7 +9337,7 @@
         "database": "BAFU 2025v2",
         "name": "Copper collector foil production, for Li-ion battery {GLO} U"
       },
-      { "amount": 0.022, "name": "aluminium ingot, market, CN" },
+      { "amount": 0.022, "name": "aluminium ingot, market, RoW" },
       {
         "amount": 0.018,
         "database": "BAFU 2025v2",
@@ -9646,5 +9727,59 @@
       { "amount": 0.1582, "name": "Stretch blow moulding {RER} U" }
     ],
     "newName": "EV other materials, RoW"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "concrete",
+    "comment": "Adapted from BAFU 'Concrete, normal, at plant', 2380 kg/m3",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 0.00042, "name": "Concrete, normal, at plant {CH} U" }
+    ],
+    "newName": "Concrete, 1kg, adapted from BAFU"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "water-use",
+    "comment": "Water use, including consumption and treatment, for 1 liter",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 1, "name": "Tap water, at user {RER} U" },
+      {
+        "amount": 0.001,
+        "name": "Treatment, sewage, to wastewater treatment, class 3 {CH} U"
+      }
+    ],
+    "newName": "Water use, RER"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "water-use-per-cycle",
+    "comment": "Water, household, use during life cycle, for 1L/cycle and 2500 cycles",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 2500, "name": "Water use, RER" }
+    ],
+    "newName": "Water use, household, per cycle, 2500 cycles"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "detergent-use-per-cycle",
+    "comment": "Detergent, household, use during life cycle, for 1g/cycle and 2500 cycles",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 2.5, "name": "Soap, at plant {RER} U" }
+    ],
+    "newName": "Detergent use, household, per cycle, 2500 cycles"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "pv-cell",
+    "comment": "This inventory aims to model PV systems in domestic or mobility devices. Glass or frame must be modelled separately if relevant. It is assumed that other components of the PV system can be neglected. Cell power is 250Wc/m². A 100% efficiency improvement is assumed compare to BAFU data (2004).",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 2.2, "name": "Photovoltaic cell, single-Si, at plant {CN} U" }
+    ],
+    "newName": "Photovoltaic cell, 1kg"
   }
 ]

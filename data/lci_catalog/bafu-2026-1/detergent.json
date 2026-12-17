@@ -1,0 +1,15 @@
+{
+  "activityName": "Soap, at plant {RER} U",
+  "categories": ["use"],
+  "displayName": "Savon, détergent",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "0795f42f-df35-428c-9be8-510a95e0553a",
+  "metadata": [
+    { "id": "f41cb50b-b08c-4edf-b628-4a2c4d359ee0", "scopes": ["object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

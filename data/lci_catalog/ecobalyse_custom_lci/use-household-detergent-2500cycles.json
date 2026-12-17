@@ -1,0 +1,16 @@
+{
+  "activityName": "Detergent use, household, per cycle, 2500 cycles",
+  "categories": ["use"],
+  "comment": "Consumption during life cycle, for 1g/cycle or 1kg/1000cycles and 2500 cycles",
+  "displayName": "Détergent, électroménager, pour 1000 cycles - durée de vie de 2500 cycles",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "4ac09c69-3264-44cc-9e8c-5b3f211378e7",
+  "metadata": [
+    { "id": "c3e0e880-2597-46e3-9d32-135537f22990", "scopes": ["object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["object"],
+  "source": "Ecobalyse_custom_lci",
+  "unit": "kg"
+}

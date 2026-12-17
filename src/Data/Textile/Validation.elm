@@ -1,9 +1,9 @@
 module Data.Textile.Validation exposing (validate)
 
-import Data.Component as Component
 import Data.Country as Country
 import Data.Db exposing (Db)
 import Data.Env as Env
+import Data.Generic.Item as Item
 import Data.Sector as Sector
 import Data.Split as Split exposing (Split)
 import Data.Textile.Economics as Economics
@@ -42,7 +42,7 @@ validate db query =
         |> Validation.ok "printing" query.printing
         |> Validation.check "product" (validateProduct db query.product)
         |> Validation.maybe "surfaceMass" query.surfaceMass validateSurfaceMass
-        |> Validation.maybe "trims" query.trims (List.map (Component.validateItem db.components) >> RE.combine)
+        |> Validation.maybe "trims" query.trims (List.map (Item.validate db.components) >> RE.combine)
         |> Validation.ok "upcycled" query.upcycled
         |> Validation.maybe "yarnSize" query.yarnSize validateYarnSize
 

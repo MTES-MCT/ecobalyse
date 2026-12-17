@@ -4,12 +4,12 @@ import Autocomplete exposing (Autocomplete)
 import Data.AutocompleteSelector as AutocompleteSelector
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
-import Data.Impact exposing (Impacts)
 import Data.Impact.Definition exposing (Definition, Definitions)
+import Data.ImpactSet exposing (Impacts)
 import Html exposing (..)
 import Html.Attributes as Attr exposing (..)
 import Html.Events exposing (..)
-import Views.Format as Format
+import Views.Format as RichFormat
 import Views.Icon as Icon
 
 
@@ -113,7 +113,7 @@ view ({ baseElement, db, impact } as config) =
             ]
     , span [ class "text-end ImpactDisplay fs-7" ]
         [ impact
-            |> Format.formatImpact config.selectedImpact
+            |> RichFormat.impact config.selectedImpact
         ]
     , deleteItemButton { disabled = not (canDeleteItem config) } deleteEvent
     ]
