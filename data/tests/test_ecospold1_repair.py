@@ -215,3 +215,60 @@ def test_inputs_take_the_location_of_the_supplier_their_number_names():
         locate_suppliers_by_number(
             [supplier(grid, "ENTSO-E", 7), supplier(grid, "CH", 7)]
         )
+
+
+def test_carbon_monoxide_of_unstated_origin_is_fossil():
+    """BAFU's results count it as fossil; under its bare name no method gives it a factor."""
+    from common.bw.ecospold1 import UNSTATED_ORIGINS, rename_flows
+
+    def exchange(categories, kind="biosphere"):
+        return {"name": "Carbon monoxide", "categories": categories, "type": kind}
+
+    air = ("emissions to air", "unspecified")
+    data = rename_flows(
+        [
+            {
+                "exchanges": [
+                    exchange(air),
+                    exchange(("emissions to air", "high. pop.")),
+                    exchange(air, "technosphere"),
+                ]
+            }
+        ],
+        UNSTATED_ORIGINS,
+    )
+    assert [e["name"] for e in data[0]["exchanges"]] == [
+        "Carbon monoxide, fossil",
+        "Carbon monoxide",
+        "Carbon monoxide",
+    ]
+
+
+def test_land_classes_keep_the_name_the_method_rates():
+    """bw2io would rename them to a class the method rates lower, or not at all."""
+    from common.bw.ecospold1 import LAND_CLASSES, rename_flows
+
+    land = ("resources", "land")
+    names = [
+        "Occupation, dump site, benthos",
+        "Transformation, to dump site, benthos",
+        "Occupation, industrial area, benthos",
+        "Transformation, from arable, non-irrigated, diverse-intensive",
+    ]
+    data = rename_flows(
+        [
+            {
+                "exchanges": [
+                    {"name": name, "categories": land, "type": "biosphere"}
+                    for name in names
+                ]
+            }
+        ],
+        LAND_CLASSES,
+    )
+    assert [e["name"] for e in data[0]["exchanges"]] == [
+        "Occupation, dump site",
+        "Transformation, to dump site",
+        "Occupation, industrial area, benthos",
+        "Transformation, from annual crop, non-irrigated, diverse-intensive",
+    ]

@@ -33,11 +33,14 @@ from bw2io.strategies import (
 
 from common import brightway_patch as brightway_patch  # noqa: PLC0414
 from common.bw.ecospold1 import (
+    LAND_CLASSES,
     UNIT_MIGRATION,
+    UNSTATED_ORIGINS,
     capitalize_compartments,
     fix_reference_units,
     locate_suppliers_by_number,
     register_unit_migration,
+    rename_flows,
     repair,
     stop_validating_ecospold1,
 )
@@ -70,6 +73,7 @@ UNIT_MIGRATIONS = [
 # changed: when a new version of the package brings that to zero, drop it from here.
 PACKAGE_DEFECTS = [
     fix_reference_units,
+    functools.partial(rename_flows, names=UNSTATED_ORIGINS),
     locate_suppliers_by_number,
 ]
 
@@ -79,6 +83,9 @@ STRATEGIES = [
     update_ecoinvent_locations,
     assign_only_product_as_production,
     *PACKAGE_DEFECTS,
+    # Keyed on the raw compartment, and must run before `normalize_biosphere_names` renames
+    # these flows away from their factor.
+    functools.partial(rename_flows, names=LAND_CLASSES),
     # The `number` attribute of an EcoSpold 1 dataset is only unique within its file.
     clean_integer_codes,
     drop_unspecified_subcategories,

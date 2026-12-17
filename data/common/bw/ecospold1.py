@@ -204,6 +204,63 @@ def fix_reference_units(data: list[dict]) -> list[dict]:
     return data
 
 
+# The package writes some carbon monoxide emissions without saying whether it is fossil, a
+# name the method gives no factor. All of them come from burning diesel or firing cement
+# and shale, and BAFU's published results count them as fossil: under that name the
+# photochemical ozone formation of the datasets they reach matches the published value,
+# where it fell up to 3% short.
+UNSTATED_ORIGINS = {
+    ("Carbon monoxide", ("emissions to air", "unspecified")): "Carbon monoxide, fossil",
+}
+
+# bw2io's ecoinvent 2 to 3 table renames some land classes to one the method rates lower,
+# or not at all, where the method and BAFU's published results rate the package's own name:
+# - a dump site on the seabed (`benthos`) becomes `seabed, drilling and mining`, which has
+#   no factor, when the method rates it exactly as a dump site. Offshore oil and gas wells,
+#   and everything downstream of them, lost nearly all their land use to it. The industrial
+#   area on the seabed needs no entry, bw2io already maps it to the industrial area.
+# - diverse-intensive arable land becomes extensive annual crop, rated 462 instead of 509.
+#   Transformations to and from it nearly cancel, so what remains fell by up to 40% on
+#   cereals and rapeseed.
+LAND_CLASSES = {
+    **{
+        (f"{kind}, {direction}dump site, benthos", ("resources", "land")): (
+            f"{kind}, {direction}dump site"
+        )
+        for kind, direction in (("Occupation", ""), ("Transformation", "to "))
+    },
+    **{
+        (
+            f"Transformation, {direction} arable, non-irrigated, diverse-intensive",
+            ("resources", "land"),
+        ): f"Transformation, {direction} annual crop, non-irrigated, diverse-intensive"
+        for direction in ("to", "from")
+    },
+}
+
+
+def rename_flows(data: list[dict], names: dict) -> list[dict]:
+    """Give some biosphere flows the name BAFU's published results read them under.
+
+    Takes the datasets before their compartments are normalized, and a table from
+    (name, raw compartment) to the new name. Returns the datasets with those exchanges
+    renamed, and logs how many were.
+    """
+    renamed = 0
+    for dataset in data:
+        for exchange in dataset.get("exchanges", []):
+            if exchange.get("type") != "biosphere":
+                continue
+            name = names.get(
+                (exchange.get("name"), tuple(exchange.get("categories", ())))
+            )
+            if name is not None:
+                renamed += 1
+                exchange["name"] = name
+    logger.info(f"Renamed {renamed} exchanges to {sorted(set(names.values()))}")
+    return data
+
+
 def locate_suppliers_by_number(data: list[dict]) -> list[dict]:
     """Give each technosphere input the location of the dataset its number designates.
 
