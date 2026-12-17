@@ -1,4 +1,5 @@
 {
+  "aquaticPollutionScenarios": { "Average": 0.19, "Best": 0.05, "Worst": 0.37 },
   "defaultExamples": {
     "food2": "8db95001-4a1a-4036-a12a-bfa511f3ed20",
     "object": "40158dac-ed21-4415-a9ee-b46049709656"

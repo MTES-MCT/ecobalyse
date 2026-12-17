@@ -17,6 +17,7 @@ module Data.Generic.Config exposing
 import Data.Common.DecodeUtils as DU
 import Data.Complement as Complement
 import Data.Country as Country exposing (Country)
+import Data.Generic.AquaticPollution as AquaticPollution
 import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Data.Process as Process exposing (Process)
 import Data.Process.Category as Category exposing (MaterialDict)
@@ -33,7 +34,8 @@ import Json.Decode.Pipeline as Decode
 
 
 type alias Config =
-    { defaultExamples : Sector.Dict Uuid
+    { aquaticPollutionScenarios : AquaticPollution.Config
+    , defaultExamples : Sector.Dict Uuid
     , distribution : DistributionConfig
     , docLinks : DocLinksConfig
     , durability : DurabilityConfig
@@ -136,6 +138,7 @@ type alias UseConfig =
 decode : Db db -> Decoder Config
 decode { countries, processes } =
     Decode.succeed Config
+        |> Decode.required "aquaticPollutionScenarios" AquaticPollution.configDecoder
         |> DU.strictOptionalWithDefault "defaultExamples" (Sector.decodeDict Uuid.decoder) (AnyDict.empty Sector.toString)
         |> Decode.required "distribution" (decodeDistributionConfig processes countries)
         |> Decode.required "docLinks" decodeDocLinksConfig

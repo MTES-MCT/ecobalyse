@@ -36,6 +36,7 @@ import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Data.Process.Category as Category exposing (Category)
 import Data.Process.Metadata as Metadata exposing (Metadata)
 import Data.Sector as Sector exposing (Sector)
+import Data.Split as Split exposing (Split)
 import Data.Text as Text
 import Data.Unit as Unit
 import Data.Uuid as Uuid exposing (Uuid)
@@ -126,11 +127,20 @@ activityNameToString (ActivityName string) =
     string
 
 
-{-| Computes per-unit impacts for this process
+{-| Computes per-unit impacts for this process.
+
+It appears that process impacts can't be computed without the aquatic pollution ratio.
+
 -}
-computeImpacts : { elec : Process, heat : Process } -> Process -> Impacts
-computeImpacts { elec, heat } process =
-    [ process.impacts
+computeImpacts : { elec : Process, heat : Process } -> Split -> Process -> Impacts
+computeImpacts { elec, heat } aquaticPollutionRatio process =
+    [ if List.member Category.AquaticPollutionDependent process.categories then
+        -- We apply the ratio to all of the impacts because for aquatic pollution processes
+        -- all unrelated impacts are set to zero.
+        process.impacts |> ImpactSet.multiplyBy (1 + Split.toFloat aquaticPollutionRatio)
+
+      else
+        process.impacts
     , elec.impacts |> ImpactSet.multiplyBy (Energy.inKilowattHours process.elec)
     , heat.impacts |> ImpactSet.multiplyBy (Energy.inMegajoules process.heat)
     ]
