@@ -1,5 +1,5 @@
 {
-  "activityName": "Electricity, medium voltage, at grid {CN} U",
+  "activityName": "Electricity, medium voltage, at grid",
   "activityNameEI": "electricity, medium voltage//[CN] market group for electricity, medium voltage",
   "categories": ["energy"],
   "comment": "Ancien identifiant (12/2024): 8bbc2475141687462993329f9b7c2ddf.",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "251fa8f5-3e07-5f37-8bed-fa42a367f262",
+  "location": "CN",
   "metadata": [
     {
       "id": "7199fd97-bb8f-4665-aaaa-bf8f907cb9cf",
@@ -15,6 +16,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["apparel", "textile", "furniture", "object", "veli", "food2"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v1",
   "unit": "kWh"
 }

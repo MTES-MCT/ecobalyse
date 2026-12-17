@@ -1,5 +1,5 @@
 {
-  "activityName": "Viscose fibres, at plant {GLO} U",
+  "activityName": "Viscose fibres, at plant",
   "activityNameEI": "fibre, viscose//[GLO] market for fibre, viscose",
   "categories": ["material", "textile_material"],
   "comment": "Ancien identifiant (12/2024): f89bba0c170190e003fa3f643591cca5.",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "d60beb93-af80-56f5-84bf-71f5c76fd4a8",
+  "location": "GLO",
   "metadata": [
     {
       "alias": "viscose",
@@ -22,6 +23,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["apparel", "textile"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v1",
   "unit": "kg"
 }

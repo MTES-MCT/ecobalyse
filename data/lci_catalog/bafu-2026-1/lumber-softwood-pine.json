@@ -1,5 +1,5 @@
 {
-  "activityName": "Sawlog and veneer log, pine, sustainable forest management, measured as solid wood under bark, at forest road {DE} U",
+  "activityName": "Sawlog and veneer log, pine, sustainable forest management, measured as solid wood under bark, at forest road",
   "activityNameEI": "sawlog and veneer log, softwood, measured as solid wood under bark//[DE] softwood forestry, pine, sustainable forest management",
   "categories": ["material", "material_type:wood"],
   "comment": "",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "cd7b462e-17ab-5c15-b7e2-ad4273c1e322",
+  "location": "DE",
   "massPerUnit": 490,
   "metadata": [
     {
@@ -33,6 +34,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v1",
   "unit": "m3"
 }

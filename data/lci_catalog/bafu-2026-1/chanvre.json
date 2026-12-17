@@ -1,5 +1,5 @@
 {
-  "activityName": "Hemp culture, hemp straw {FR} U",
+  "activityName": "Hemp culture, hemp straw",
   "activityNameEI": "sunn hemp plant, harvested//[RoW] sunn hemp production",
   "categories": ["material", "textile_material"],
   "comment": "Ancien identifiant (12/2024): fa590941e8bbf72c8956b5c3ba793eb7.",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "82aab465-3b46-52d2-9625-a68625a3f9fc",
+  "location": "FR",
   "metadata": [
     {
       "alias": "chanvre",
@@ -22,6 +23,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["apparel", "textile"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v1",
   "unit": "kg"
 }

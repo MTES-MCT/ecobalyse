@@ -37,8 +37,6 @@ WOOL = "wool.2.CSV.zip"
 WOOL_MD5 = "246b8ec57389086829bce58a689e7904"
 
 # BAFU
-BAFU = "bafu-2025-2.csv.zip"
-BAFU_MD5 = "b5d178b8e063ee618606c934862cacd3"
 # "BAFU:2026 Version 1 - ecoSpold1" downloaded from https://nexus.openlca.org
 # on Dec. 2nd 2026
 BAFU_ECOSPOLD = "bafu-2026-v1.zip"
@@ -59,7 +57,6 @@ WFLDB_MD5 = "f619341f47c971b0d53ad28bd985fade"
 [default.bw]
 METHOD = "Environmental Footprint 3.1 (adapted)"
 AGRIBALYSE = "Agribalyse 3.2"
-BAFU = "BAFU 2025v2"
 BAFU_ECOSPOLD = "BAFU 2026v1"
 BIOSPHERE = "biosphere3"
 ECOINVENT = "Ecoinvent 3.9.1"

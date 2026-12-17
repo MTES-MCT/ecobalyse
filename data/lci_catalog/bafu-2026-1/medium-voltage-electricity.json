@@ -1,9 +1,10 @@
 {
-  "activityName": "Electricity, medium voltage, at grid {FR} U",
+  "activityName": "Electricity, medium voltage, at grid",
   "activityNameEI": "electricity, medium voltage//[FR] market for electricity, medium voltage",
   "categories": ["energy"],
   "displayName": "Electricité moyenne tension, France",
   "id": "c94d8ad5-9d44-5f1b-80b9-53ff0a4e2406",
+  "location": "FR",
   "metadata": [
     {
       "id": "badeae32-72db-4bfc-8706-74fb572e5571",
@@ -11,5 +12,5 @@
     }
   ],
   "scopes": ["apparel", "food", "textile", "furniture", "object", "veli", "food2"],
-  "source": "BAFU 2025v2"
+  "source": "BAFU 2026v1"
 }

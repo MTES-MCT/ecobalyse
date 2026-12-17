@@ -1,5 +1,5 @@
 {
-  "activityName": "Flax straw scutching, long fibers {FR} U",
+  "activityName": "Flax straw scutching, long fibers",
   "activityNameEI": "Fibre, flax, long, scutched {RER}| fibre production, flax, scutching | Cut-off, U",
   "categories": ["material", "textile_material"],
   "comment": "Ancien identifiant (12/2024): cf76c9e1872effbd04d49aec742e7952.",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "b4e7353b-7963-5d88-b4bc-84bd925f5a86",
+  "location": "FR",
   "metadata": [
     {
       "alias": "lin",
@@ -22,6 +23,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["apparel", "textile"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v1",
   "unit": "kg"
 }

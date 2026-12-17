@@ -1,5 +1,5 @@
 {
-  "activityName": "Electricity, medium voltage, at grid {NZ} U",
+  "activityName": "Electricity, medium voltage, at grid",
   "activityNameEI": "electricity, medium voltage//[NZ] market for electricity, medium voltage",
   "categories": ["energy"],
   "comment": "Ancien identifiant (12/2024): 609797e4710a81c9903bc72c141ff191.",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "2d7bf521-6ab0-5e08-9175-75ae8835a4fa",
+  "location": "NZ",
   "metadata": [
     {
       "alias": "medium-voltage-power-new-zealand",
@@ -23,6 +24,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["apparel", "textile", "food2"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v1",
   "unit": "kWh"
 }

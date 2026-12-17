@@ -1,5 +1,5 @@
 {
-  "activityName": "Acrylic varnish, 87.5% in H2O, at plant {RER} U",
+  "activityName": "Acrylic varnish, 87.5% in H2O, at plant",
   "activityNameEI": "acrylic varnish, with water, in 53% solution state//[RER] acrylic varnish production, with water, in 53% solution state",
   "categories": ["material", "material_type:wood"],
   "comment": "",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "1da6ae98-bf83-598c-9776-cbdf1a4c6dd1",
+  "location": "RER",
   "metadata": [
     {
       "id": "76fa04fe-e6ab-46a7-91c9-28589035d4f2",
@@ -15,6 +16,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v1",
   "unit": "kg"
 }

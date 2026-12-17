@@ -1,5 +1,5 @@
 {
-  "activityName": "Steel, converter, unalloyed, at plant {RER} U",
+  "activityName": "Steel, converter, unalloyed, at plant",
   "activityNameEI": "steel, unalloyed//[RER] steel production, converter, unalloyed",
   "categories": ["material", "material_type:ferrous_metals"],
   "comment": "",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "39fd91f1-72b6-5fa3-89d4-ce25b352d107",
+  "location": "RER",
   "metadata": [
     {
       "alias": "steel",
@@ -23,6 +24,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v1",
   "unit": "kg"
 }

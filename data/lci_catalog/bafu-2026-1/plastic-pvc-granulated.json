@@ -1,5 +1,5 @@
 {
-  "activityName": "Polyvinylchloride, suspension polymerised, at plant {RER} U",
+  "activityName": "Polyvinylchloride, suspension polymerised, at plant",
   "activityNameEI": "polyvinylchloride, suspension polymerised//[GLO] market for polyvinylchloride, suspension polymerised",
   "categories": ["material", "material_type:rigid_plastics"],
   "comment": "",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "dffa72ce-b159-5a02-99fb-a76cfebec72f",
+  "location": "RER",
   "metadata": [
     {
       "id": "65e40baa-1c85-4f85-a139-e5d55bef3961",
@@ -15,6 +16,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v1",
   "unit": "kg"
 }

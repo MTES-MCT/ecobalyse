@@ -1,5 +1,5 @@
 {
-  "activityName": "Disposal, building, waste wood, untreated, to final disposal {CH} U",
+  "activityName": "Disposal, building, waste wood, untreated, to final disposal",
   "activityNameEI": "waste wood, untreated//[CH] treatment of waste wood, untreated, sanitary landfill",
   "categories": ["end-of-life", "material_type:wood"],
   "comment": "",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "958cff03-0ee3-43e1-90f7-4d9d734c889e",
+  "location": "CH",
   "metadata": [
     {
       "id": "78a45d8f-d8f6-492a-b0d8-f6d6ee297306",
@@ -15,6 +16,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v1",
   "unit": "kg"
 }

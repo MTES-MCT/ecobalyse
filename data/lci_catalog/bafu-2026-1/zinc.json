@@ -1,11 +1,12 @@
 {
-  "activityName": "Zinc, primary, at regional storage {RER} U",
+  "activityName": "Zinc, primary, at regional storage",
   "categories": ["material", "material_type:aluminium"],
   "comment": "",
   "displayName": "Zinc",
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "dc154194-9d16-48fd-a1d7-65ec5030a3dd",
+  "location": "RER",
   "metadata": [
     {
       "id": "909a4bdb-c60d-404a-883a-8c2577ce85d2",
@@ -14,6 +15,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v1",
   "unit": "kg"
 }

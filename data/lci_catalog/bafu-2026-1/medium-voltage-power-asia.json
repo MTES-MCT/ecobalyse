@@ -1,5 +1,5 @@
 {
-  "activityName": "Electricity, medium voltage, at grid {RAS} U",
+  "activityName": "Electricity, medium voltage, at grid",
   "activityNameEI": "electricity, medium voltage//[RAS] market group for electricity, medium voltage",
   "categories": ["energy"],
   "comment": "Ancien identifiant (12/2024): elec-medium-region-asia.",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "a2129ece-5dd9-5e66-969c-2603b3c97244",
+  "location": "RAS",
   "metadata": [
     {
       "alias": "medium-voltage-power-asia",
@@ -29,6 +30,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["apparel", "textile", "furniture", "object", "veli", "food2"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v1",
   "unit": "kWh"
 }

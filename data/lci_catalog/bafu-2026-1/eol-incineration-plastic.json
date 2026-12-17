@@ -1,5 +1,5 @@
 {
-  "activityName": "Disposal, plastics, mixture, 15.3% water, to municipal incineration {CH} U",
+  "activityName": "Disposal, plastics, mixture, 15.3% water, to municipal incineration",
   "activityNameEI": "waste plastic, mixture//[CH] treatment of waste plastic, mixture, municipal incineration",
   "categories": [
     "end-of-life",
@@ -16,6 +16,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "17986210-aeb8-5f4f-99fd-cbecb5439fde",
+  "location": "CH",
   "metadata": [
     {
       "id": "7f7af998-8313-47e7-b043-80fcf4d67042",
@@ -24,6 +25,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v1",
   "unit": "kg"
 }

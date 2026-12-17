@@ -1,5 +1,5 @@
 {
-  "activityName": "Disposal, plastic, consumer electronics, 15.3% water, to municipal incineration {CH} U",
+  "activityName": "Disposal, plastic, consumer electronics, 15.3% water, to municipal incineration",
   "activityNameEI": "waste plastic, consumer electronics//[CH] treatment of waste plastic, consumer electronics, municipal incineration with fly ash extraction",
   "categories": [
     "end-of-life",
@@ -14,6 +14,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "4d1fff47-ed71-4a79-8d54-3f401b703cb4",
+  "location": "CH",
   "metadata": [
     {
       "id": "14a60b7d-a1b2-4ff0-8247-b676681a7925",
@@ -22,6 +23,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v1",
   "unit": "kg"
 }

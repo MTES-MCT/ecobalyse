@@ -1,5 +1,5 @@
 {
-  "activityName": "Electricity, medium voltage, at grid {AU} U",
+  "activityName": "Electricity, medium voltage, at grid",
   "activityNameEI": "electricity, medium voltage//[AU] market for electricity, medium voltage",
   "categories": ["energy"],
   "comment": "Ancien identifiant (12/2024): 53c7378e585cf74cea4837819be6e631.",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "05bcd5b4-09eb-5f9c-8a02-fd9d91412ccf",
+  "location": "AU",
   "metadata": [
     {
       "id": "998b0cc8-dfb5-410d-bdd1-0d958c7cb803",
@@ -15,6 +16,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["apparel", "textile", "furniture", "object", "veli", "food2"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v1",
   "unit": "kWh"
 }
