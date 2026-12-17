@@ -13,7 +13,10 @@ import typer
 
 from ecobalyse.json import to_formatted_json_string
 from ecobalyse.logging import logger
-from ecobalyse_data.json import activities_processes_sort_key
+from ecobalyse_data.json import (
+    activities_processes_sort_key,
+    components_and_examples_sort_key,
+)
 
 
 def load_ignore_spec_file(ignore_file: Path) -> pathspec.PathSpec:
@@ -31,7 +34,14 @@ SPECIFIC_FORMATS = [
         "regex": r"(forwast|ingredients|materials|processes.*)\.json",
         "fix_precision": True,
         "sort_fn": activities_processes_sort_key,
-    }
+        "use_collation": False,
+    },
+    {
+        "regex": r"(examples|components)\.json",
+        "fix_precision": False,
+        "sort_fn": components_and_examples_sort_key,
+        "use_collation": True,
+    },
 ]
 
 
@@ -44,18 +54,20 @@ def lint_and_fix(path: Path, fix: bool, number_precision: int):
         assert src_data is not None
         try:
             input_data = json.loads(src_data)
-
             precision = None
             sort_fn = None
+            use_collation = False
             for format in SPECIFIC_FORMATS:
-                if re.match(format["regex"], path.name):  # ty: ignore[ no-matching-overload]
+                if re.match(format["regex"], path.name):  # ty: ignore[no-matching-overload]
                     sort_fn = format["sort_fn"]
                     if format["fix_precision"]:
                         precision = number_precision
+                    use_collation = format["use_collation"]
                     break
             formatted_string = to_formatted_json_string(
                 input_data,
                 sort_fn=sort_fn,
+                use_collation=use_collation,
                 number_precision=precision,
             )
 

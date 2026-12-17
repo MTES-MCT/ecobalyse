@@ -1,14 +1,6 @@
 [
   {
     "elements": [
-      { "amount": 0.004, "material": { "id": "9dba0e95-0c35-4f8b-9267-62ddf47d4984" } }
-    ],
-    "id": "530b2484-012f-4a6d-ab78-8d7458985712",
-    "name": "Velcro",
-    "scopes": ["apparel"]
-  },
-  {
-    "elements": [
       { "amount": 0.0017, "material": { "id": "b87b7c27-6d51-4890-bc41-604586feda5e" } }
     ],
     "id": "770f7020-5954-4c2c-a5ba-4212b987835b",
@@ -21,6 +13,14 @@
     ],
     "id": "14b7050f-2e86-43b0-a19c-ebfc865f9beb",
     "name": "Boucle et oeillets",
+    "scopes": ["apparel"]
+  },
+  {
+    "elements": [
+      { "amount": 0.004, "material": { "id": "9dba0e95-0c35-4f8b-9267-62ddf47d4984" } }
+    ],
+    "id": "530b2484-012f-4a6d-ab78-8d7458985712",
+    "name": "Velcro",
     "scopes": ["apparel"]
   }
 ]
