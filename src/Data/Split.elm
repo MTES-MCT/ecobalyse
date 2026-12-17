@@ -133,11 +133,20 @@ fromBoundedFloat min max float =
 
 fromPercent : Float -> Result String Split
 fromPercent float =
-    if float < 0 || float > 100 then
+    let
+        clamped =
+            clamp 0 100 float
+
+        -- floating-point precision tolerance
+        -- @see https://github.com/MTES-MCT/ecobalyse/issues/3176
+        tolerance =
+            1.0e-6
+    in
+    if abs (float - clamped) > tolerance then
         Err ("Une part (en pourcentage) doit être comprise entre 0 et 100 inclus (ici\u{202F}: " ++ String.fromFloat float ++ ")")
 
     else
-        Ok (Split float)
+        Ok (Split clamped)
 
 
 toFloat : Split -> Float

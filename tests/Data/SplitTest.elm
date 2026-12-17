@@ -44,6 +44,27 @@ suite =
                 |> Result.map Split.toPercent
                 |> Expect.equal (Ok 12)
                 |> asTest "should provide a percent constructor and extractor"
+            , ((0.928 * 100) + (0.072 * 100))
+                -- 100.00000000000001 : Float
+                |> Split.fromPercent
+                |> Result.map Split.toPercent
+                |> Expect.equal (Ok 100)
+                |> asTest "should apply floating-point precision tolerance"
+            , [ 0.928, 0.072 ]
+                |> List.map (Split.fromFloat >> Result.map Split.toPercent)
+                |> List.filterMap Result.toMaybe
+                |> List.sum
+                |> Split.fromPercent
+                |> Expect.equal (Ok Split.full)
+                |> asTest "should accept the percents stored for ratios 0.928 and 0.072"
+            , 100.1
+                |> Split.fromPercent
+                |> Expect.equal (Err "Une part (en pourcentage) doit être comprise entre 0 et 100 inclus (ici\u{202F}: 100.1)")
+                |> asTest "should return an error if the percent is greater than 100"
+            , -0.1
+                |> Split.fromPercent
+                |> Expect.equal (Err "Une part (en pourcentage) doit être comprise entre 0 et 100 inclus (ici\u{202F}: -0.1)")
+                |> asTest "should return an error if the percent is less than 0"
             ]
         , describe "toFloatString"
             [ 0.12
