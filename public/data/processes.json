@@ -49514,7 +49514,7 @@
   },
   {
     "activityName": "This process is not linked to a Brightway activity",
-    "categories": ["transformation"],
+    "categories": ["transformation", "assembly"],
     "comment": "Données provenant de Base Impacts 2.01. Ancien identifiant (12/2024): 49adf2a8-c74f-46af-b4c7-e1a8e1f5a6cb.",
     "displayName": "Délavage chimique, procédé majorant, traitement inefficace des eaux usées",
     "elecKwh": 1.814,
@@ -49531,7 +49531,7 @@
   {
     "activityName": "This process is not linked to a Brightway activity",
     "alias": null,
-    "categories": ["transformation"],
+    "categories": ["transformation", "assembly"],
     "comment": "Données provenant de Base Impacts 2.01. Ancien identifiant (12/2024): 49adf2a8-c74f-46af-b4c7-e1a8e1f5a6cb.",
     "displayName": "Délavage chimique, procédé majorant, traitement inefficace des eaux usées",
     "elecKwh": 1.814,
