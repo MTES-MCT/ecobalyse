@@ -13,7 +13,6 @@ module Data.ImpactSet exposing
     , divideStagesImpactsBy
     , stagesColors, stagesImpactsAsChartEntries
     , parseTrigram, default
-    , applyAquaticPollution
     )
 
 {-| Represents the evaluated impacts as a set of impact scores.
@@ -41,7 +40,6 @@ import Data.Color as Color
 import Data.Format as DataFormat
 import Data.Impact as Impact exposing (Impact)
 import Data.Impact.Definition as Definition exposing (Definition, Definitions, Trigram, Trigrams)
-import Data.Split as Split exposing (Split)
 import Data.Stages as Stages exposing (Stages)
 import Json.Decode as Decode exposing (Decoder)
 import Json.Decode.Pipeline as Pipe
@@ -181,34 +179,6 @@ toProtectionAreas definitions (Impacts impactsPerKgWithoutComplements) =
 
 type Impacts
     = Impacts (Trigrams Impact)
-
-
-applyAquaticPollution : Split -> Impacts -> Impacts
-applyAquaticPollution ratio_ (Impacts definitions) =
-    Impacts
-        { acd = definitions.acd
-        , cch = definitions.cch
-        , etf = definitions.etf
-        , etfc = Split.applyToQuantity definitions.etfc ratio_
-        , fru = definitions.fru
-        , fwe = definitions.fwe
-        , htc = definitions.htc
-        , htcc = Split.applyToQuantity definitions.htcc ratio_
-        , htn = definitions.htn
-        , htnc = Split.applyToQuantity definitions.htnc ratio_
-        , ior = definitions.ior
-        , ldu = definitions.ldu
-        , mru = definitions.mru
-        , ozd = definitions.ozd
-        , pco = definitions.pco
-        , pma = definitions.pma
-        , swe = definitions.swe
-        , tre = definitions.tre
-        , wtu = definitions.wtu
-
-        -- Aggregated scores
-        , ecs = definitions.ecs
-        }
 
 
 default : Definition.Trigram

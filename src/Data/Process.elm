@@ -36,7 +36,7 @@ import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Data.Process.Category as Category exposing (Category)
 import Data.Process.Metadata as Metadata exposing (Metadata)
 import Data.Sector as Sector exposing (Sector)
-import Data.Split exposing (Split)
+import Data.Split as Split exposing (Split)
 import Data.Text as Text
 import Data.Unit as Unit
 import Data.Uuid as Uuid exposing (Uuid)
@@ -134,14 +134,9 @@ It appears that process impacts can't be computed without the aquatic pollution 
 -}
 computeImpacts : { elec : Process, heat : Process } -> Split -> Process -> Impacts
 computeImpacts { elec, heat } aquaticPollutionRatio process =
-    --( etf-c x aquaticPollutionRate
-    --+ htc-c x aquaticPollutionRate
-    --+ htn-c x aquaticPollutionRate
-    --+ autres impacts
-    --+ elec.impacts x Energy.inKilowattHours process.elec
-    --+ heat.impacts × Energy.inMegajoules  process.heat )
-    --    × Amount.toFloat amount
-    [ process.impacts |> ImpactSet.applyAquaticPollution aquaticPollutionRatio
+    [ -- We apply the ratio to all of the impacts because for aquatic pollution processes
+      -- all unrelated impacts are set to zero.
+      process.impacts |> ImpactSet.multiplyBy (Split.toFloat aquaticPollutionRatio)
     , elec.impacts |> ImpactSet.multiplyBy (Energy.inKilowattHours process.elec)
     , heat.impacts |> ImpactSet.multiplyBy (Energy.inMegajoules process.heat)
     ]
