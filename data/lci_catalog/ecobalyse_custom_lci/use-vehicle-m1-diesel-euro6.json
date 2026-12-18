@@ -2,7 +2,7 @@
   "activityName": "Diesel, Euro6d emissions, 200 000 km",
   "categories": ["use"],
   "comment": "Emissions sur la durée de vie, selon les valeurs limites d'émissions fixée par la norme et pour une durée de vie de 200 000 km.",
-  "displayName": "M1-Voiture, Diesel, pour 100km, Emissions EuroVId",
+  "displayName": "M1-Voiture, Diesel, pour 100km, Emissions Euro6d",
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "3fb4ff55-e80a-40ad-bc42-a47423bc524b",

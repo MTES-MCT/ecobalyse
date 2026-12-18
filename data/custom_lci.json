@@ -9501,6 +9501,34 @@
   },
   {
     "activityCreationType": "from_scratch",
+    "alias": "product-use-gpl-direct-co2-emissions",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "biosphere3",
+    "exchanges": [
+      {
+        "amount": 3.05,
+        "code": "349b29d1-3e58-4c66-98b9-9d1a076efd2e",
+        "name": "Carbon dioxide, fossil"
+      }
+    ],
+    "newName": "LPG, direct CO2 emissions, 1kg"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "product-use-ng-compressed-direct-co2-emissions",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "biosphere3",
+    "exchanges": [
+      {
+        "amount": 2.41,
+        "code": "349b29d1-3e58-4c66-98b9-9d1a076efd2e",
+        "name": "Carbon dioxide, fossil"
+      }
+    ],
+    "newName": "NG,compressed, direct CO2 emissions, 1kg"
+  },
+  {
+    "activityCreationType": "from_scratch",
     "alias": "vehicle-use-diesel-euro4-100km",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "biosphere3",
@@ -9662,9 +9690,9 @@
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "Ecobalyse_custom_lci",
     "exchanges": [
-      { "amount": 2000, "name": "Diesel, Euro6 emissions, 100 km" }
+      { "amount": 2000, "name": "Diesel, Euro6d emissions, 100 km" }
     ],
-    "newName": "Diesel, Euro6 emissions, 200 000 km"
+    "newName": "Diesel, Euro6d emissions, 200 000 km"
   },
   {
     "activityCreationType": "from_scratch",
