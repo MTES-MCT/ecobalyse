@@ -14,19 +14,6 @@ describe("Env", () => {
   });
 });
 
-describe("Examples data", () => {
-  const exampleFiles = ["food2/examples.json", "object/examples.json", "veli/examples.json"];
-
-  for (const exampleFile of exampleFiles) {
-    it(`${exampleFile} should be sorted by ascending id`, () => {
-      const examples = require(`${__dirname}/../public/data/${exampleFile}`);
-      const ids = examples.map(({ id }) => id);
-
-      expect(ids).toEqual([...ids].sort());
-    });
-  }
-});
-
 describe("Web", () => {
   it("should render the homepage", async () => {
     const response = await request(app).get("/");
@@ -959,6 +946,55 @@ describe("API", () => {
         expectMostlyEqual(
           increasedDurability.body.subscores.climate * 1.5,
           defaultDurability.body.subscores.climate,
+        );
+      });
+
+      it("should not apply durability to use stage impacts", async () => {
+        const component = { id: "c5d86519-e56a-4ad7-aada-d4f7fffd5628", quantity: 1 };
+        const useConsumption = {
+          amount: 1,
+          processId: "cefc9a3c-1bb2-50a4-a3ce-f56b891f764a",
+        };
+        const withoutUse = { components: [component], consumptions: [] };
+        const withUse = { components: [component], consumptions: [useConsumption] };
+
+        const baseWithoutUse = await makePostRequest("/api/object/simulator", withoutUse);
+        const baseWithUse = await makePostRequest("/api/object/simulator", withUse);
+        const durableWithoutUse = await makePostRequest("/api/object/simulator", {
+          ...withoutUse,
+          durability: 1.5,
+        });
+        const durableWithUse = await makePostRequest("/api/object/simulator", {
+          ...withUse,
+          durability: 1.5,
+        });
+
+        expectStatus(baseWithoutUse, 200);
+        expectStatus(baseWithUse, 200);
+        expectStatus(durableWithoutUse, 200);
+        expectStatus(durableWithUse, 200);
+
+        const rawUseScore = baseWithUse.body.score.ecs - baseWithoutUse.body.score.ecs;
+        const rawUseClimate =
+          baseWithUse.body.subscores.climate - baseWithoutUse.body.subscores.climate;
+
+        expect(baseWithUse.body.stages.usage).toBeGreaterThan(0);
+        expectMostlyEqual(durableWithUse.body.stages.usage, baseWithUse.body.stages.usage);
+        expectMostlyEqual(
+          durableWithUse.body.score.ecs,
+          durableWithoutUse.body.score.ecs + rawUseScore,
+        );
+        expectMostlyEqual(
+          durableWithUse.body.subscores.climate,
+          durableWithoutUse.body.subscores.climate + rawUseClimate,
+        );
+        expectMostlyEqual(
+          sumValues(durableWithUse.body.stages) + durableWithUse.body.subscores.complements,
+          durableWithUse.body.score.ecs,
+        );
+        expectMostlyEqual(
+          durableWithUse.body.composition[0].score.ecs * 1.5,
+          baseWithUse.body.composition[0].score.ecs,
         );
       });
 

@@ -1660,7 +1660,7 @@ mainView ({ db } as session) model =
     in
     div [ class "row gap-3 gap-lg-0" ]
         [ div [ class "col-lg-8 d-flex flex-column gap-3 min-w-0" ]
-            [ h1 [ class "mb-3" ] [ text "Alimentaire" ]
+            [ h1 [ class "mb-3" ] [ text <| Sector.toLabel Sector.Food ]
             , ExampleView.view
                 { currentQuery = session.queries.food
                 , emptyQuery = Query.empty

@@ -1,10 +1,10 @@
 import functools
+import json
 import tempfile
 import zipfile
 from pathlib import Path
 
-import orjson
-from bw2data import Database, config
+from bw2data import Database, config, databases
 from bw2io.extractors.simapro_csv import SimaProCSVExtractor
 from bw2io.importers.base_lci import LCIImporter
 from bw2io.strategies import (
@@ -84,7 +84,7 @@ def export_zipped_csv_to_json(
 
             logger.debug(f"-> Writing to json file '{output_path}'")
 
-            with open(output_path, "wb") as fp:
+            with open(output_path, "w") as fp:
                 if db_name:
                     for ds in data:
                         ds["database"] = db_name
@@ -94,7 +94,7 @@ def export_zipped_csv_to_json(
                     "global_parameters": global_parameters,
                     "metadata": metadata,
                 }
-                fp.write(orjson.dumps(extracted_data))
+                fp.write(json.dumps(extracted_data))
 
 
 class SimaProJsonImporter(LCIImporter):
@@ -112,7 +112,7 @@ class SimaProJsonImporter(LCIImporter):
     ):
         logger.debug(f"Importing JSON from {filepath}")
         with open(filepath, "rb") as f:
-            json_data = orjson.loads(f.read())
+            json_data = json.loads(f.read())
             self.data = json_data["data"]
 
             if name is not None:
@@ -166,5 +166,5 @@ class SimaProJsonImporter(LCIImporter):
         importer = super()
         db = importer.write_database(data, *args, **kwargs)
         db.metadata["simapro import"] = self.metadata
-        db._metadata.flush()  # ty: ignore[unresolved-attribute]
+        databases.flush()
         return db

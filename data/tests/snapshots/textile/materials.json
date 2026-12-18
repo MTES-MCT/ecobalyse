@@ -1,5 +1,17 @@
 [
   {
+    "alias": "ei-acrylique",
+    "cff": null,
+    "defaultCountry": "CN",
+    "geographicOrigin": "Asie - Pacifique",
+    "id": "f6b6684b-c4ff-4df0-84a4-e09e59d32e5f",
+    "name": "Acrylique",
+    "origin": "Synthetic",
+    "primary": false,
+    "processId": "0d34a0c0-e666-5a63-b1af-f686c5914632",
+    "recycledFrom": null
+  },
+  {
     "alias": "ei-pet-r",
     "cff": { "manufacturerAllocation": 0.5, "recycledQualityRatio": 1.0 },
     "defaultCountry": "CN",
@@ -21,18 +33,6 @@
     "origin": "Synthetic",
     "primary": false,
     "processId": "b2340802-bde9-56e4-984f-37110706225e",
-    "recycledFrom": null
-  },
-  {
-    "alias": "ei-acrylique",
-    "cff": null,
-    "defaultCountry": "CN",
-    "geographicOrigin": "Asie - Pacifique",
-    "id": "f6b6684b-c4ff-4df0-84a4-e09e59d32e5f",
-    "name": "Acrylique",
-    "origin": "Synthetic",
-    "primary": false,
-    "processId": "0d34a0c0-e666-5a63-b1af-f686c5914632",
     "recycledFrom": null
   }
 ]

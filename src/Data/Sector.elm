@@ -214,27 +214,31 @@ toGenericSector sector =
             Nothing
 
 
+{-| Get a sector's simulator page heading
+-}
 toLabel : Sector -> String
 toLabel sector =
     case sector of
         Food ->
-            "Alimentaire"
+            "Alimentaire (obsolète)"
 
         Generic genericSector ->
             toLabelGeneric genericSector
 
         Textile ->
-            "Textile"
+            "Textile (obsolète)"
 
 
+{-| Get a generic sector's simulator page heading
+-}
 toLabelGeneric : GenericSector -> String
 toLabelGeneric genericSector =
     case genericSector of
         Apparel ->
-            "Habillement"
+            "Mode et habillement"
 
         Food2 ->
-            "Alimentaire BÉTA"
+            "Produits alimentaires"
 
         Furniture ->
             "Ameublement"

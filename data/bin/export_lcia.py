@@ -5,10 +5,10 @@ from multiprocessing import Pool
 from typing import Annotated
 
 import bw2data
-import orjson
 import typer
 from bw2data.project import projects
 
+from common.export import export_json_processes
 from config import settings
 from ecobalyse_data.computation import compute_process_for_bw_activity
 from ecobalyse_data.logging import logger
@@ -20,7 +20,7 @@ available_bw_databases = ", ".join(bw2data.databases)
 
 def main(
     output_file: Annotated[
-        typer.FileBinaryWrite,
+        str,
         typer.Argument(help="The output json file."),
     ],
     # Use half the cores to avoid locking the system. Also look at the the .env.sample file
@@ -98,12 +98,12 @@ def main(
             )
             for activity in db:  # ty:ignore[not-iterable]
                 if (
-                    "process" in activity.get("type")  # ty:ignore[unresolved-attribute]
+                    "process" in activity.get("type")  # ty:ignore[missing-attribute]
                     and (max < 0 or nb_activity < max)
                     and activity_name is None
                     or (
                         activity_name is not None
-                        and activity_name == activity.get("name")  # ty:ignore[unresolved-attribute]
+                        and activity_name == activity.get("name")  # ty:ignore[missing-attribute]
                     )
                 ):
                     activities.append(activity)
@@ -139,9 +139,7 @@ def main(
         f"-> Finished computing impacts for {nb_processes} processes in {len(databases)} databases: {db_names}"
     )
 
-    output_file.write(
-        orjson.dumps(all_impacts, option=orjson.OPT_INDENT_2 | orjson.OPT_SORT_KEYS)
-    )
+    export_json_processes(all_impacts, output_file)
 
 
 if __name__ == "__main__":

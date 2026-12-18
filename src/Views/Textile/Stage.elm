@@ -8,6 +8,7 @@ import Data.Dataset as Dataset
 import Data.Db exposing (Db)
 import Data.Env as Env
 import Data.Format as DataFormat
+import Data.Generic.Config as GenericConfig
 import Data.Gitbook as Gitbook
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition)
@@ -54,6 +55,7 @@ import Views.Transport as TransportView
 
 type alias Config msg modal =
     { addMaterialModal : Maybe Inputs.MaterialInput -> Autocomplete Material -> modal
+    , componentConfig : GenericConfig.Config
     , current : Stage
     , daysOfWear : Duration
     , db : Db
@@ -827,8 +829,8 @@ surfaceInfoView inputs current =
             text ""
 
 
-ennoblingToxicityView : Db -> Config msg modal -> Stage -> Html msg
-ennoblingToxicityView db { inputs, selectedImpact } current =
+ennoblingToxicityView : Config msg modal -> Stage -> Html msg
+ennoblingToxicityView { db, inputs, selectedImpact } current =
     showIf (current.label == Label.Ennobling) <|
         let
             -- FIXME: this should be computed and exposed only once in the simulator
@@ -1074,7 +1076,7 @@ regulatoryStepView ({ current } as config) =
 
 
 advancedStepView : Config msg modal -> Html msg
-advancedStepView ({ db, inputs, selectedImpact, current } as config) =
+advancedStepView ({ inputs, selectedImpact, current } as config) =
     let
         infoListElement =
             ul
@@ -1154,7 +1156,7 @@ advancedStepView ({ db, inputs, selectedImpact, current } as config) =
                             ]
                         ]
                 , surfaceInfoView inputs current
-                , ennoblingToxicityView db config current
+                , ennoblingToxicityView config current
                 , pickingView current.picking
                 , threadDensityView current.threadDensity
                 , wasteView config current.waste

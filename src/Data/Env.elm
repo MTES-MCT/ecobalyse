@@ -1,7 +1,6 @@
 module Data.Env exposing
     ( betagouvUrl
     , cguUrl
-    , communityUrl
     , contactEmail
     , defaultDeadStock
     , explorerCommentExcerptLength
@@ -29,11 +28,6 @@ betagouvUrl =
 cguUrl : String
 cguUrl =
     "https://fabrique-numerique.gitbook.io/ecobalyse/conditions-dutilisation"
-
-
-communityUrl : String
-communityUrl =
-    "https://fabrique-numerique.gitbook.io/ecobalyse/communaute"
 
 
 contactEmail : String

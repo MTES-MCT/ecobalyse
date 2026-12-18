@@ -23,6 +23,7 @@ import Data.Food.Query as FoodQuery
 import Data.Food.Recipe as Recipe
 import Data.Generic as Generic
 import Data.Generic.Component as Component exposing (Component)
+import Data.Generic.Config as GenericConfig
 import Data.Generic.LifeCycle as LifeCycle
 import Data.Generic.ProductCategory as ProductCategory exposing (ProductCategory)
 import Data.Generic.Query as Query
@@ -32,7 +33,7 @@ import Data.ImpactSet as ImpactSet
 import Data.Key as Key
 import Data.Process as Process exposing (Process)
 import Data.Sector as Sector exposing (Sector)
-import Data.Session exposing (Session)
+import Data.Session as Session exposing (Session)
 import Data.Textile.Material as Material exposing (Material)
 import Data.Textile.Product as Product exposing (Product)
 import Data.Textile.Query as TextileQuery
@@ -230,17 +231,9 @@ sectorsMenuView { enabledSections } model =
     div [ class "d-flex align-items-center gap-3" ]
         [ label [ class "fw-bold d-none d-sm-block", for "sector-selector" ]
             [ text "Secteur" ]
-        , [ ( Sector.Food, enabledSections.food )
-          , ( Sector.Generic Sector.Food2, enabledSections.food2 )
-          , ( Sector.Generic Sector.Object, enabledSections.objects )
-          , ( Sector.Textile, True )
-          , ( Sector.Generic Sector.Veli, enabledSections.veli )
-          , ( Sector.Generic Sector.Apparel, enabledSections.apparel )
-          , ( Sector.Generic Sector.Furniture, enabledSections.furniture )
-          ]
-            |> List.filter Tuple.second
+        , Session.explorerSectors enabledSections
             |> List.map
-                (\( sector, _ ) ->
+                (\sector ->
                     option
                         [ selected <| model.sector == sector
                         , value <| Sector.toString sector
@@ -253,7 +246,7 @@ sectorsMenuView { enabledSections } model =
                 , onInput
                     (Sector.fromString
                         >> Result.toMaybe
-                        >> Maybe.withDefault Sector.Textile
+                        >> Maybe.withDefault (Session.defaultExplorerSector enabledSections)
                         >> SectorChange
                     )
                 ]
@@ -287,20 +280,26 @@ alert error =
 
 
 countriesExplorer :
-    Db
+    GenericConfig.Config
+    -> Db
     -> Table.Config Country Msg
     -> SortableTable.State
     -> Sector
     -> Maybe CountryCode.Code
     -> List (Html Msg)
-countriesExplorer { distances, countries } tableConfig tableState sector maybeCode =
+countriesExplorer componentConfig { distances, countries } tableConfig tableState sector maybeCode =
+    let
+        table : { detailed : Bool, sector : Sector } -> Table.Table Country String msg
+        table =
+            ExploreCountries.table componentConfig.aquaticPollutionScenarios distances countries
+    in
     [ countries
         |> List.filter (.sectors >> List.member sector)
         |> Table.viewList (.code >> CountryCode.toString >> OpenDetail)
             tableConfig
             tableState
             sector
-            (ExploreCountries.table distances countries)
+            table
     , case maybeCode of
         Just code ->
             detailsModal
@@ -310,7 +309,7 @@ countriesExplorer { distances, countries } tableConfig tableState sector maybeCo
 
                     Ok country ->
                         country
-                            |> Table.viewDetails sector (ExploreCountries.table distances countries)
+                            |> Table.viewDetails sector table
                 )
 
         Nothing ->
@@ -768,7 +767,7 @@ getGenericScore { componentConfig, db } sector { query } =
     query
         |> Generic.compute { config = componentConfig, db = db, sector = sector }
         |> Result.map
-            (LifeCycle.sumLifeCycleImpacts
+            (LifeCycle.sumAllImpacts
                 >> ImpactSet.getImpact Definition.Ecs
                 >> Impact.toFloat
             )
@@ -782,7 +781,7 @@ getGenericScorePer100g { componentConfig, db } sector { query } =
         |> Result.map
             (\lifeCycle ->
                 lifeCycle
-                    |> LifeCycle.sumLifeCycleImpacts
+                    |> LifeCycle.sumAllImpacts
                     |> ImpactSet.per100grams lifeCycle.productMass
                     |> ImpactSet.getImpact Definition.Ecs
                     |> Impact.toFloat
@@ -833,7 +832,7 @@ exploreView ({ db } as session) { facetValues, sector, dataset, tableState, sear
             componentsExplorer session sector_ tableConfig tableState maybeId
 
         Dataset.Countries maybeCode ->
-            countriesExplorer db tableConfig tableState sector maybeCode
+            countriesExplorer session.componentConfig db tableConfig tableState sector maybeCode
 
         Dataset.FoodExamples maybeId ->
             foodExamplesExplorer db tableConfig tableState maybeId

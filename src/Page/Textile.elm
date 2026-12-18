@@ -19,7 +19,6 @@ import Data.AutocompleteSelector as AutocompleteSelector
 import Data.Bookmark as Bookmark exposing (Bookmark)
 import Data.Country.Code as CountryCode
 import Data.Dataset as Dataset
-import Data.Db exposing (Db)
 import Data.Example as Example
 import Data.Format as DataFormat
 import Data.Generic.Item as Item exposing (Index)
@@ -945,13 +944,14 @@ massField massInput =
         ]
 
 
-lifeCycleStagesView : Db -> Model -> Simulator -> Html Msg
-lifeCycleStagesView db { activeTab, impact } simulator =
+lifeCycleStagesView : Session -> Model -> Simulator -> Html Msg
+lifeCycleStagesView session { activeTab, impact } simulator =
     simulator.lifeCycle
         |> Array.indexedMap
             (\index current ->
                 StageView.view
-                    { db = db
+                    { db = session.db
+                    , componentConfig = session.componentConfig
                     , current = current
                     , daysOfWear = simulator.daysOfWear
                     , useNbCycles = simulator.useNbCycles
@@ -1165,7 +1165,7 @@ simulatorFormView session model ({ inputs } as simulator) =
             text ""
         ]
     , div []
-        [ lifeCycleStagesView session.db model simulator
+        [ lifeCycleStagesView session model simulator
         , div [ class "d-flex align-items-center justify-content-between mt-3" ]
             [ a [ Route.href Route.Home ]
                 [ text "« Retour à l'accueil" ]
@@ -1191,7 +1191,7 @@ simulatorView session model ({ inputs, impacts } as simulator) =
     in
     div [ class "row" ]
         [ div [ class "col-lg-8 bg-white min-w-0" ]
-            [ h1 [ class "mb-3" ] [ text "Textile" ]
+            [ h1 [ class "mb-3" ] [ text <| Sector.toLabel Sector.Textile ]
             , div [ class "sticky-md-top bg-white pb-3" ]
                 [ ExampleView.view
                     { currentQuery = session.queries.textile
@@ -1462,7 +1462,7 @@ shouldTrackUsage msg =
 
 view : Session -> Model -> ( String, List (Html Msg) )
 view session model =
-    ( "Simulateur"
+    ( Sector.toLabel Sector.Textile
     , [ Container.centered [ class "Simulator pb-3" ]
             (case model.simulator of
                 Err error ->
