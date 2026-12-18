@@ -9800,10 +9800,7 @@
     "comment": "According to TranSensus guidelines: standardized annual km of 60 000 km/yr (UE2024/1610), Scaling value 15 years",
     "database": "Ecobalyse_custom_lci",
     "exchanges": [
-      {
-        "amount": 9000,
-        "name": "NGV, compressed, direct CO2 emissions, 1kg"
-      }
+      { "amount": 9000, "name": "NGV, compressed, direct CO2 emissions, 1kg" }
     ],
     "newName": "NGV, compressed, direct CO2 emissions, Urban buses"
   },
