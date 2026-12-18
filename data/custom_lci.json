@@ -9525,7 +9525,7 @@
         "name": "Carbon dioxide, fossil"
       }
     ],
-    "newName": "NG,compressed, direct CO2 emissions, 1kg"
+    "newName": "NGV, compressed, direct CO2 emissions, 1kg"
   },
   {
     "activityCreationType": "from_scratch",
@@ -9740,9 +9740,29 @@
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "Ecobalyse_custom_lci",
     "exchanges": [
-      { "amount": 2000, "name": "Petrol, Euro6d emissions, 100km" }
+      { "amount": 2000, "name": "Petrol, Euro6d emissions, 100 km" }
     ],
     "newName": "Petrol, Euro6d emissions, 200 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-lpg-upstream-200kkm",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 2000, "name": "Liquefied petroleum gas, at service station {CH} U" }
+    ],
+    "newName": "LPG, upstream, 200 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-lpg-direct-co2-emissions-200kkm",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 2000, "name": "LPG, direct CO2 emissions, 1kg" }
+    ],
+    "newName": "LPG, direct CO2 emissions, 200 000 km"
   },
   {
     "activityCreationType": "from_scratch",
@@ -9763,7 +9783,33 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "vehicle-use-h2-smr-upstream-urban-buses",
+    "alias": "vehicle-use-ng-upstream-urban-buses",
+    "comment": "According to TranSensus guidelines: standardized annual km of 60 000 km/yr (UE2024/1610), Scaling value 15 years",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      {
+        "amount": 9000,
+        "name": "Natural gas, from high pressure network (1-5 bar), at service station {CH} U"
+      }
+    ],
+    "newName": "Natural gas for vehicles, upstream, Urban buses"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-ng-direct-co2-urban-buses",
+    "comment": "According to TranSensus guidelines: standardized annual km of 60 000 km/yr (UE2024/1610), Scaling value 15 years",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      {
+        "amount": 9000,
+        "name": "NGV, compressed, direct CO2 emissions, 1kg"
+      }
+    ],
+    "newName": "NGV, compressed, direct CO2 emissions, Urban buses"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-h2-smr-urban-buses",
     "comment": "According to TranSensus guidelines: standardized annual km of 60 000 km/yr (UE2024/1610), Scaling value 15 years",
     "database": "BAFU 2025v2",
     "exchanges": [
