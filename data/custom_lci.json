@@ -9792,7 +9792,7 @@
         "name": "Natural gas, from high pressure network (1-5 bar), at service station {CH} U"
       }
     ],
-    "newName": "Natural gas for vehicles, upstream, Urban buses"
+    "newName": "NGV, compressed, upstream, Urban buses"
   },
   {
     "activityCreationType": "from_scratch",
