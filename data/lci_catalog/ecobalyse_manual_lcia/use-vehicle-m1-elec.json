@@ -1,10 +1,9 @@
 {
   "categories": ["use"],
-  "comment": "Consommation sur la durée de vie pour une consommation de 1kWh/100km et une durée de vie de 75 000 km",
-  "displayName": "Electricité, pour 100km - kilométrage de 75 000 km",
-  "elecKwh": 750,
+  "displayName": "M1-Voiture, Electricité, pour 100km",
+  "elecKwh": 2000,
   "heatMJ": 0,
-  "id": "cc137948-7c53-428e-af33-c4500d17cc5d",
+  "id": "0f97b030-f7ce-4393-a05b-7ab968b06293",
   "impacts": {
     "acd": 0,
     "cch": 0,
@@ -27,7 +26,7 @@
     "wtu": 0
   },
   "metadata": [
-    { "id": "856c13fc-372b-4c21-a171-8b79e6225e8a", "scopes": ["veli"] }
+    { "id": "2fd57bd2-ac17-4deb-bf02-1f4ac620c00c", "scopes": ["veli"] }
   ],
   "scopes": ["veli"],
   "source": "Ecobalyse_manual_lcia",
