@@ -997,7 +997,7 @@
     "massPerUnit": 0.02424,
     "metadata": { "defaultOrigin": "FR" },
     "qtyVariationRatio": 1.0,
-    "scopes": ["food2", "object"],
+    "scopes": ["food2"],
     "source": "Agribalyse 3.2",
     "unit": "item",
     "visible": true
