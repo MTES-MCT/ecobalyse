@@ -126,16 +126,6 @@
   {
     "assembly": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"],
     "consumptions": [
-      { "amount": 125, "processId": "0828abc2-5300-4e27-bc93-65afa136c9d1" }
-    ],
-    "cooling": false,
-    "id": "14d38601-888d-488c-8ba0-b2509a8812d1",
-    "label": "Bus électrique (M3)",
-    "scope": "veli"
-  },
-  {
-    "assembly": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"],
-    "consumptions": [
       { "amount": 8.5, "processId": "e000d254-a3c0-486c-9bf7-995f63eb2075" }
     ],
     "cooling": false,
