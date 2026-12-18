@@ -37,8 +37,7 @@ from common.bw.ecospold1 import (
     UNIT_MIGRATION,
     UNSTATED_ORIGINS,
     capitalize_compartments,
-    fix_reference_units,
-    locate_suppliers_by_number,
+    rate_process_water,
     register_unit_migration,
     rename_flows,
     repair,
@@ -68,13 +67,11 @@ UNIT_MIGRATIONS = [
     functools.partial(migrate_exchanges, migration=UNIT_MIGRATION),
 ]
 
-# Defects of the BAFU 2026 v1 package itself, not of EcoSpold 1. Each correction does
+# Defects of the BAFU 2026 v2 package itself, not of EcoSpold 1. Each correction does
 # nothing on a package without the defect, and logs how many datasets or inputs it
 # changed: when a new version of the package brings that to zero, drop it from here.
 PACKAGE_DEFECTS = [
-    fix_reference_units,
     functools.partial(rename_flows, names=UNSTATED_ORIGINS),
-    locate_suppliers_by_number,
 ]
 
 STRATEGIES = [
@@ -86,6 +83,7 @@ STRATEGIES = [
     # Keyed on the raw compartment, and must run before `normalize_biosphere_names` renames
     # these flows away from their factor.
     functools.partial(rename_flows, names=LAND_CLASSES),
+    rate_process_water,
     # The `number` attribute of an EcoSpold 1 dataset is only unique within its file.
     clean_integer_codes,
     drop_unspecified_subcategories,

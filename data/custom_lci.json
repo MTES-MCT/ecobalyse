@@ -3,7 +3,7 @@
     "activityCreationType": "from_existing",
     "alias": "alu-virgin-row",
     "comment": "",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "existingActivity": { "location": "RER", "name": "Aluminium, primary, at plant" },
     "newName": "aluminium ingot, virgin, RoW",
     "replacementPlan": {
@@ -25,7 +25,7 @@
     "activityCreationType": "from_existing",
     "alias": "alu-virgin-rer",
     "comment": "",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "existingActivity": { "location": "RER", "name": "Aluminium, primary, at plant" },
     "newName": "aluminium ingot, virgin, RER",
     "replacementPlan": {
@@ -1167,7 +1167,7 @@
     "activityCreationType": "from_existing",
     "alias": "zinc-coat-wo-energy-per-m2",
     "comment": "Adapted from 'zinc coating, pieces, RER', BAFU:2026. Heat and electricity consumptions are excluded.",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "delete": [
       {
         "location": "ENTSO-E",
@@ -1205,7 +1205,7 @@
     "activityCreationType": "from_existing",
     "alias": "powder-coat-steel-wo-energy-per-m2",
     "comment": "Adapted from 'Powder coating, steel, RER', BAFU:2026. Heat and electricity consumptions are excluded.",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "delete": [
       {
         "location": "ENTSO-E",
@@ -1241,7 +1241,7 @@
     "activityCreationType": "from_existing",
     "alias": "powder-coat-alu-wo-energy-per-m2",
     "comment": "Adapted from 'Powder coating, aluminium sheet, RER', BAFU:2026. Heat and electricity consumptions are excluded.",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "delete": [
       {
         "location": "ENTSO-E",
@@ -1282,7 +1282,7 @@
       { "amount": 0.8, "name": "aluminium ingot, virgin, RER" },
       {
         "amount": 0.2,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Aluminium, secondary, from old scrap, at plant"
       }
@@ -1309,7 +1309,7 @@
     "exchanges": [
       {
         "amount": 0.44,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Polyethylene, LDPE, granulate, at plant"
       },
@@ -1325,7 +1325,7 @@
     "activityCreationType": "from_scratch",
     "alias": "heat-world",
     "comment": "23% natural gas and 77% other, see detail here: https://fabrique-numerique.gitbook.io/ecobalyse/methodes-transverses-specifiques/energies-des-etapes-de-transformation",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       { "amount": 0.23, "location": "CN", "name": "Heat, from natural gas" },
       {
@@ -1373,13 +1373,13 @@
       },
       {
         "amount": 0.666,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Ethyl tert-butyl ether, from bioethanol, at plant"
       },
       {
         "amount": 0.118,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Petrol, at regional storage"
       }
@@ -1390,7 +1390,7 @@
     "activityCreationType": "from_scratch",
     "alias": "battery-li-ion-glo",
     "comment": "",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": 6.71,
@@ -2370,7 +2370,7 @@
     "activityCreationType": "from_scratch",
     "alias": "steel-recycled-rer-cff",
     "comment": "CFF parameters: A=0.2, Q=1",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": 0.8,
@@ -2394,13 +2394,13 @@
     "exchanges": [
       {
         "amount": 0.564,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Steel, converter, unalloyed, at plant"
       },
       {
         "amount": 0.043,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Steel, converter, unalloyed, at plant"
       },
@@ -2417,13 +2417,13 @@
     "exchanges": [
       {
         "amount": 0.002,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Steel, converter, unalloyed, at plant"
       },
       {
         "amount": 0.894,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Steel, converter, unalloyed, at plant"
       },
@@ -2436,7 +2436,7 @@
     "activityCreationType": "from_scratch",
     "alias": "steel-recycled-row-cff",
     "comment": "CFF parameters: A=0.2, Q=1",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": 0.8,
@@ -2461,7 +2461,7 @@
       { "amount": 0.8, "name": "aluminium ingot, virgin, RoW" },
       {
         "amount": 0.2,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Aluminium, secondary, from old scrap, at plant"
       }
@@ -2485,7 +2485,7 @@
     "activityCreationType": "from_scratch",
     "alias": "wood-chips-dry-post-consumer-m3",
     "comment": "created process to convert unit from kg to m3. Average density from softwood (490kg/m3)and hardwood (640kg/m3) species",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": 565,
@@ -2501,7 +2501,7 @@
     "activityCreationType": "from_scratch",
     "alias": "wood-chips-wet-m3",
     "comment": "created process to convert unit from kg to m3. Average density from softwood (490kg/m3)and hardwood (640kg/m3) species",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": 565,
@@ -2520,7 +2520,7 @@
     "exchanges": [
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Transport, aircraft, freight, long-haul"
       },
@@ -2538,14 +2538,14 @@
     "activityCreationType": "from_scratch",
     "alias": "pet-recycled-cff",
     "comment": "CFF parameters: A=0.5, Q=1",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": 0.5,
         "location": "RER",
         "name": "Polyethylene terephthalate, granulate, amorphous, at plant"
       },
-      { "amount": 0.5, "location": "RER", "name": "xx Recycling PET" }
+      { "amount": 0.5, "location": "RER", "name": "xxx Recycling PET" }
     ],
     "location": "GLO",
     "newName": "polyethylene terephthalate, granulate, amorphous, recycled, GLO, CFF"
@@ -2554,7 +2554,7 @@
     "activityCreationType": "from_scratch",
     "alias": "battery-cell-cam-lfp-cn",
     "comment": "For 1kg Cathode Active Material. Based on GREET model (average of available battery size)",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       { "amount": 0.234, "location": "GLO", "name": "Lithium carbonate, at plant" },
       { "amount": 0.489, "location": "GLO", "name": "Iron ore, 65% Fe, at beneficiation" },
@@ -2576,49 +2576,49 @@
     "exchanges": [
       {
         "amount": 1.34,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Nickel, 99.5%, at plant"
       },
       {
         "amount": 0.168,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
-        "name": "Cobalt sulfate"
+        "name": "Cobalt sulphate"
       },
       {
         "amount": 0.163,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Manganese, at regional storage"
       },
       {
         "amount": 0.89,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Sodium hydroxide, 50% in H2O, production mix, at plant"
       },
       {
         "amount": 0.124,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Ammonia, liquid, at regional storehouse"
       },
       {
         "amount": 0.246,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Lithium hydroxide, at plant"
       },
       {
         "amount": 0.007,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "N-methyl-2-pyrrolidone, at plant"
       },
       {
         "amount": 7.48,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Electricity, medium voltage, at grid"
       },
@@ -2635,10 +2635,10 @@
     "activityCreationType": "from_scratch",
     "alias": "battery-cell-cam-nmc811-rer",
     "comment": "For 1kg Cathode Active Material. Based on GREET model (average of available battery size)",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       { "amount": 1.34, "location": "GLO", "name": "Nickel, 99.5%, at plant" },
-      { "amount": 0.168, "location": "GLO", "name": "Cobalt sulfate" },
+      { "amount": 0.168, "location": "GLO", "name": "Cobalt sulphate" },
       { "amount": 0.163, "location": "RER", "name": "Manganese, at regional storage" },
       {
         "amount": 0.89,
@@ -2673,31 +2673,31 @@
     "exchanges": [
       {
         "amount": 0.268,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Lithium hydroxide, at plant"
       },
       {
         "amount": 0.366,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Phosphoric acid, fertiliser grade, 70% in H2O, at plant"
       },
       {
         "amount": 0.567,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Iron sulphate, at plant"
       },
       {
         "amount": 0.007,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "N-methyl-2-pyrrolidone, at plant"
       },
       {
         "amount": 9.2,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Electricity, medium voltage, at grid"
       },
@@ -2719,7 +2719,7 @@
     "exchanges": [
       {
         "amount": 32.6,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Electricity, medium voltage, at grid"
       },
@@ -2744,44 +2744,44 @@
       { "amount": 0.234, "name": "Graphite production for battery cell, CN" },
       {
         "amount": 0.014,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "US",
         "name": "Polyvinylfluoride, at plant"
       },
       {
         "amount": 0.138,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Copper collector foil production, for Li-ion battery"
       },
       { "amount": 0.021, "name": "aluminium ingot, market, RoW" },
       {
         "amount": 0.021,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Lithium hexafluorophosphate, at plant"
       },
       {
         "amount": 0.058,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Ethylene carbonate, at plant"
       },
       {
         "amount": 0.058,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Ethylene carbonate, at plant"
       },
       {
         "amount": 0.002,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Polypropylene, granulate, at plant"
       },
       {
         "amount": 4.4,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Electricity, medium voltage, at grid"
       },
@@ -2800,44 +2800,44 @@
       { "amount": 0.234, "name": "Graphite production for battery cell, CN" },
       {
         "amount": 0.014,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "US",
         "name": "Polyvinylfluoride, at plant"
       },
       {
         "amount": 0.138,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Copper collector foil production, for Li-ion battery"
       },
       { "amount": 0.021, "name": "aluminium ingot, market, RoW" },
       {
         "amount": 0.021,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Lithium hexafluorophosphate, at plant"
       },
       {
         "amount": 0.058,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Ethylene carbonate, at plant"
       },
       {
         "amount": 0.058,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Ethylene carbonate, at plant"
       },
       {
         "amount": 0.002,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Polypropylene, granulate, at plant"
       },
       {
         "amount": 4.4,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Electricity, medium voltage, at grid"
       },
@@ -2856,44 +2856,44 @@
       { "amount": 0.296, "name": "Graphite production for battery cell, CN" },
       {
         "amount": 0.015,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "US",
         "name": "Polyvinylfluoride, at plant"
       },
       {
         "amount": 0.121,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Copper collector foil production, for Li-ion battery"
       },
       { "amount": 0.022, "name": "aluminium ingot, market, RoW" },
       {
         "amount": 0.019,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Lithium hexafluorophosphate, at plant"
       },
       {
         "amount": 0.051,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Ethylene carbonate, at plant"
       },
       {
         "amount": 0.051,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Ethylene carbonate, at plant"
       },
       {
         "amount": 0.002,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Polypropylene, granulate, at plant"
       },
       {
         "amount": 6.4,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Electricity, medium voltage, at grid"
       },
@@ -2912,50 +2912,50 @@
       { "amount": 0.296, "name": "Graphite production for battery cell, CN" },
       {
         "amount": 0.015,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "US",
         "name": "Polyvinylfluoride, at plant"
       },
       {
         "amount": 0.121,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Copper collector foil production, for Li-ion battery"
       },
       { "amount": 0.022, "name": "aluminium ingot, market, RER" },
       {
         "amount": 0.019,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Lithium hexafluorophosphate, at plant"
       },
       {
         "amount": 0.051,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Ethylene carbonate, at plant"
       },
       {
         "amount": 0.051,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Ethylene carbonate, at plant"
       },
       {
         "amount": 0.002,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Polypropylene, granulate, at plant"
       },
       {
         "amount": 6.4,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "FR",
         "name": "Electricity, medium voltage, at grid"
       },
       {
         "amount": 34.3,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "District heat, at consumer, swiss average, allocation exergy"
       }
@@ -2970,61 +2970,61 @@
     "exchanges": [
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Electricity, medium voltage, at grid"
       },
       {
         "amount": 2.288,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "ENTSO-E",
         "name": "Heat, from natural gas"
       },
       {
         "amount": 0.237,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "ENTSO-E",
         "name": "Heat, hard coal, at cogen, allocation exergy"
       },
       {
         "amount": 0.136,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Limestone, crushed, washed"
       },
       {
         "amount": 0.119,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "DE",
         "name": "Silica sand, at plant"
       },
       {
         "amount": 0.085,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Quicklime, milled, loose, at plant"
       },
       {
         "amount": 0.001,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Carbon black, at plant"
       },
       {
         "amount": 0.13,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Transport, freight, lorry, 32t-40t gross weight, fleet average"
       },
       {
         "amount": 0.24,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Transport, freight, rail"
       },
       {
         "amount": 0.27,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Transport, barge"
       },
@@ -3042,7 +3042,7 @@
     "activityCreationType": "from_scratch",
     "alias": "hydrometallurgical-treatment-da",
     "comment": "For 0.34kg Metal alloy of battery cell. Source : Delegated Act to Regulation (EU) 2023/1542, methodology for the calculation and verification of the carbon footprint of electric vehicle batteries, Table 5. Credits for metal recovery is excluded.",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": 0.085,
@@ -3053,7 +3053,7 @@
       {
         "amount": 0.017,
         "location": "RER",
-        "name": "xx Hydrochloric acid, 36% in H2O, from reacting propylene and chlorine, at plant"
+        "name": "xxx Hydrochloric acid, 36% in H2O, from reacting propylene and chlorine, at plant"
       },
       {
         "amount": 0.305,
@@ -3068,11 +3068,7 @@
       },
       { "amount": 0.881, "location": "RER", "name": "Sulphuric acid, liquid, at plant" },
       { "amount": 3, "location": "RER", "name": "Tap water, at user" },
-      {
-        "amount": 0.00864,
-        "location": "CH",
-        "name": "Treatment, sewage, to wastewater treatment, class 3"
-      }
+      { "amount": 0.00864, "location": "CH", "name": "Treatment, wastewater, average" }
     ],
     "location": "RER",
     "newName": "Hydrometallurgical treatment of battery cell, metal alloy part, DA"
@@ -3108,25 +3104,25 @@
       },
       {
         "amount": -0.099,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Copper, at regional storage"
       },
       {
         "amount": 0,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
-        "name": "Cobalt sulfate"
+        "name": "Cobalt sulphate"
       },
       {
         "amount": 0,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Nickel, 99.5%, at plant"
       },
       {
         "amount": -0.034,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Lithium carbonate, at plant"
       }
@@ -3151,25 +3147,25 @@
       },
       {
         "amount": -0.0874,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Copper, at regional storage"
       },
       {
         "amount": -0.0409,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
-        "name": "Cobalt sulfate"
+        "name": "Cobalt sulphate"
       },
       {
         "amount": -0.3263,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Nickel, 99.5%, at plant"
       },
       {
         "amount": -0.033,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Lithium carbonate, at plant"
       }
@@ -3194,25 +3190,25 @@
       },
       {
         "amount": -0.0866,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Copper, at regional storage"
       },
       {
         "amount": -0.086,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
-        "name": "Cobalt sulfate"
+        "name": "Cobalt sulphate"
       },
       {
         "amount": -0.2576,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Nickel, 99.5%, at plant"
       },
       {
         "amount": -0.054,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Lithium carbonate, at plant"
       }
@@ -3237,19 +3233,19 @@
       },
       {
         "amount": -0.146,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Steel, converter, unalloyed, at plant"
       },
       {
         "amount": -0.1294,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Zinc, primary, at regional storage"
       },
       {
         "amount": -0.0179,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Brass, at plant"
       }
@@ -3261,7 +3257,7 @@
     "activityCreationType": "from_scratch",
     "alias": "pwb-recycling",
     "comment": "For 1kg pwb. Based on Delegated Act to Regulation (EU) 2023/1542, methodology for the calculation and verification of the carbon footprint of electric vehicle batteries.",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": 0.712,
@@ -3271,7 +3267,7 @@
       {
         "amount": 0.088,
         "location": "SE",
-        "name": "xx Copper, secondary, from electronic and electric scrap recycling, at refinery"
+        "name": "xxx Copper, secondary, from electronic and electric scrap recycling, at refinery"
       },
       { "amount": -0.088, "location": "RER", "name": "Copper, at regional storage" },
       { "amount": -1.12e-05, "location": "GLO", "name": "Gold, primary, at refinery" },
@@ -3289,7 +3285,7 @@
     "activityCreationType": "from_scratch",
     "alias": "steel-eol-recycling-rer-cff",
     "comment": "CFF parameters: A=0.2, Q=1",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": -0.8,
@@ -3309,7 +3305,7 @@
     "activityCreationType": "from_scratch",
     "alias": "alu-eol-recycling-rer-cff",
     "comment": "CFF parameters: A=0.2, Q=1",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       { "amount": -0.8, "location": "RER", "name": "Aluminium, primary, at plant" },
       {
@@ -3325,7 +3321,7 @@
     "activityCreationType": "from_scratch",
     "alias": "copper-eol-recycling-rer-cff",
     "comment": "CFF parameters: A=0.2, Q=1",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       { "amount": -0.8, "location": "RER", "name": "Copper, at regional storage" },
       { "amount": 0.8, "location": "RER", "name": "Copper, secondary, at refinery" }
@@ -3337,7 +3333,7 @@
     "activityCreationType": "from_scratch",
     "alias": "wood-eol-recycling-rer-cff",
     "comment": "CFF parameters: A=0.8, Q=1",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": -0.2,
@@ -3357,10 +3353,14 @@
     "activityCreationType": "from_scratch",
     "alias": "glass-eol-recycling-rer-cff",
     "comment": "CFF parameters: A=0.2, Q=1. Reduction of glass manufacturing energy consumption by 25% with glass cullet",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
-      { "amount": -0.8, "location": "RER", "name": "xx Packaging glass, green, at plant" },
-      { "amount": 0.6, "location": "RER", "name": "xx Packaging glass, green, at plant" }
+      {
+        "amount": -0.8,
+        "location": "RER",
+        "name": "xxx Packaging glass, green, at plant"
+      },
+      { "amount": 0.6, "location": "RER", "name": "xxx Packaging glass, green, at plant" }
     ],
     "location": "RER",
     "newName": "glass EoL recycling, RER, CFF"
@@ -3369,14 +3369,14 @@
     "activityCreationType": "from_scratch",
     "alias": "cardboard-eol-recycling-rer-cff",
     "comment": "CFF parameters: A=0.2, Q=1",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": -0.8,
         "location": "RER",
         "name": "Corrugated board base paper, semichemical fluting, at plant"
       },
-      { "amount": 0.8, "location": "RER", "name": "xx Recycling cardboard" }
+      { "amount": 0.8, "location": "RER", "name": "xxx Recycling cardboard" }
     ],
     "location": "RER",
     "newName": "cardboard EoL recycling, RER, CFF"
@@ -3385,10 +3385,10 @@
     "activityCreationType": "from_scratch",
     "alias": "rubber-eol-recycling-rer-cff",
     "comment": "CFF parameters: A=0.5, Q=0.75",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       { "amount": -0.375, "location": "RER", "name": "Synthetic rubber, at plant" },
-      { "amount": 0.5, "location": "RER", "name": "xx Recycling PET" }
+      { "amount": 0.5, "location": "RER", "name": "xxx Recycling PET" }
     ],
     "location": "RER",
     "newName": "rubber EoL recycling, RER, CFF"
@@ -3397,7 +3397,7 @@
     "activityCreationType": "from_scratch",
     "alias": "pet-bottle-eol-recycling-rer-cff",
     "comment": "CFF parameters: A=0.5, Q=0.95, recycling 50% to bottle and 50% to fibers",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": -0.2375,
@@ -3409,8 +3409,8 @@
         "location": "RER",
         "name": "Polyethylene terephthalate, granulate, amorphous, at plant"
       },
-      { "amount": 0.25, "location": "RER", "name": "xx Recycling PET" },
-      { "amount": 0.25, "location": "RER", "name": "xx Recycling PET" }
+      { "amount": 0.25, "location": "RER", "name": "xxx Recycling PET" },
+      { "amount": 0.25, "location": "RER", "name": "xxx Recycling PET" }
     ],
     "location": "RER",
     "newName": "pet bottle EoL recycling, RER, CFF"
@@ -3419,14 +3419,14 @@
     "activityCreationType": "from_scratch",
     "alias": "plastics-eol-recycling-rer-cff",
     "comment": "CFF parameters: A=0.5, Q=0.90",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": -0.45,
         "location": "RER",
         "name": "Polyethylene, HDPE, granulate, at plant"
       },
-      { "amount": 0.5, "location": "RER", "name": "xx Recycling PE" }
+      { "amount": 0.5, "location": "RER", "name": "xxx Recycling PE" }
     ],
     "location": "RER",
     "newName": "plastics EoL recycling, RER, CFF"
@@ -3435,14 +3435,14 @@
     "activityCreationType": "from_scratch",
     "alias": "pur-fiber-eol-recycling-cff",
     "comment": "CFF parameters: A=0.5, Q=0.75",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": -0.375,
         "location": "RER",
         "name": "Polyurethane, rigid foam, at plant"
       },
-      { "amount": 0.5, "location": "RER", "name": "xx Recycling PET" }
+      { "amount": 0.5, "location": "RER", "name": "xxx Recycling PET" }
     ],
     "location": "GLO",
     "newName": "PUR foam EoL recycling, RER, CFF"
@@ -3451,14 +3451,14 @@
     "activityCreationType": "from_scratch",
     "alias": "pet-fiber-eol-recycling-cff",
     "comment": "CFF parameters: A=0.8, Q=0.3",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": -0.06,
         "location": "RER",
         "name": "Polyethylene terephthalate, granulate, amorphous, at plant"
       },
-      { "amount": 0.2, "location": "RER", "name": "xx Recycling PET" }
+      { "amount": 0.2, "location": "RER", "name": "xxx Recycling PET" }
     ],
     "location": "GLO",
     "newName": "PET fiber EoL recycling, GLO, CFF"
@@ -8841,9 +8841,9 @@
     "exchanges": [
       {
         "amount": 1.1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
-        "name": "xx Packaging glass, white, at plant"
+        "name": "xxx Packaging glass, white, at plant"
       },
       {
         "amount": 0.285,
@@ -8862,19 +8862,19 @@
       },
       {
         "amount": 0.07,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "FR",
         "name": "Electricity, medium voltage, at grid"
       },
       {
         "amount": -0.07,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, glass, 0% water, to construction waste landfill"
       },
       {
         "amount": -0.16,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, glass, 0% water, to municipal incineration"
       },
@@ -8895,13 +8895,13 @@
     "exchanges": [
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Steel, converter, unalloyed, at plant"
       },
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Sheet rolling, steel"
       },
@@ -8922,19 +8922,19 @@
       },
       {
         "amount": 0.07,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "FR",
         "name": "Electricity, medium voltage, at grid"
       },
       {
         "amount": -0.05,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, steel, 0% water, to construction waste landfill"
       },
       {
         "amount": -0.14,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, steel, 0% water, to municipal incineration"
       },
@@ -8955,13 +8955,13 @@
     "exchanges": [
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Aluminium, primary, at plant"
       },
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Sheet rolling, aluminium"
       },
@@ -8982,19 +8982,19 @@
       },
       {
         "amount": 0.07,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "FR",
         "name": "Electricity, medium voltage, at grid"
       },
       {
         "amount": -0.18,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, aluminium, 0% water, to sanitary landfill"
       },
       {
         "amount": -0.45,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, aluminium, 0% water, to municipal incineration"
       },
@@ -9015,7 +9015,7 @@
     "exchanges": [
       {
         "amount": 1.05,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Corrugated board base paper, kraftliner, at plant"
       },
@@ -9036,19 +9036,19 @@
       },
       {
         "amount": 0.07,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "FR",
         "name": "Electricity, medium voltage, at grid"
       },
       {
         "amount": -0.08,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, packaging cardboard, 19.6% water, to sanitary landfill"
       },
       {
         "amount": -0.22,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, packaging cardboard, 19.6% water, to municipal incineration"
       },
@@ -9069,13 +9069,13 @@
     "exchanges": [
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Polyethylene terephthalate, granulate, bottle grade, at plant"
       },
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Injection moulding"
       },
@@ -9096,19 +9096,19 @@
       },
       {
         "amount": 0.07,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "FR",
         "name": "Electricity, medium voltage, at grid"
       },
       {
         "amount": -0.13,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, plastics, mixture, 15.3% water, to sanitary landfill"
       },
       {
         "amount": -0.31,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, plastics, mixture, 15.3% water, to municipal incineration"
       },
@@ -9129,13 +9129,13 @@
     "exchanges": [
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Polyvinylidenchloride, granulate, at plant"
       },
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Injection moulding"
       },
@@ -9156,19 +9156,19 @@
       },
       {
         "amount": 0.07,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "FR",
         "name": "Electricity, medium voltage, at grid"
       },
       {
         "amount": -0.27,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, plastics, mixture, 15.3% water, to sanitary landfill"
       },
       {
         "amount": -0.67,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, plastics, mixture, 15.3% water, to municipal incineration"
       },
@@ -9189,13 +9189,13 @@
     "exchanges": [
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Polypropylene, granulate, at plant"
       },
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Injection moulding"
       },
@@ -9216,19 +9216,19 @@
       },
       {
         "amount": 0.07,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "FR",
         "name": "Electricity, medium voltage, at grid"
       },
       {
         "amount": -0.27,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, plastics, mixture, 15.3% water, to sanitary landfill"
       },
       {
         "amount": -0.67,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, plastics, mixture, 15.3% water, to municipal incineration"
       },
@@ -9249,7 +9249,7 @@
     "exchanges": [
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Polystyrene, expandable, at plant"
       },
@@ -9270,19 +9270,19 @@
       },
       {
         "amount": 0.07,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "FR",
         "name": "Electricity, medium voltage, at grid"
       },
       {
         "amount": -0.27,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, plastics, mixture, 15.3% water, to sanitary landfill"
       },
       {
         "amount": -0.67,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, plastics, mixture, 15.3% water, to municipal incineration"
       },
@@ -9303,13 +9303,13 @@
     "exchanges": [
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Polyethylene, HDPE, granulate, at plant"
       },
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Injection moulding"
       },
@@ -9330,19 +9330,19 @@
       },
       {
         "amount": 0.07,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "FR",
         "name": "Electricity, medium voltage, at grid"
       },
       {
         "amount": -0.27,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, plastics, mixture, 15.3% water, to sanitary landfill"
       },
       {
         "amount": -0.67,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, plastics, mixture, 15.3% water, to municipal incineration"
       },
@@ -9363,13 +9363,13 @@
     "exchanges": [
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Polyethylene, LDPE, granulate, at plant"
       },
       {
         "amount": 1,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Injection moulding"
       },
@@ -9390,19 +9390,19 @@
       },
       {
         "amount": 0.07,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "FR",
         "name": "Electricity, medium voltage, at grid"
       },
       {
         "amount": -0.27,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, plastics, mixture, 15.3% water, to sanitary landfill"
       },
       {
         "amount": -0.67,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, plastics, mixture, 15.3% water, to municipal incineration"
       },
@@ -9419,7 +9419,7 @@
     "activityCreationType": "from_scratch",
     "alias": "glass-laminated",
     "comment": "Laminated glass with 2x2.1mm glass layer and 0.76mm PVB interlayer, modelled as PVC (no PVB in ecoinvent, low sensibility).",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       { "amount": 0.98, "location": "RER", "name": "Flat glass, uncoated, at plant" },
       {
@@ -9439,13 +9439,13 @@
     "exchanges": [
       {
         "amount": 1.15,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "DE",
         "name": "Cleft timber, beech, sustainable forest management, measured as dry mass, at forest road"
       },
       {
         "amount": 0.001515,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Sawnwood, board, softwood, raw, air dried (u=20%), at sawmill"
       },
@@ -9466,19 +9466,19 @@
       },
       {
         "amount": 0.07,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "FR",
         "name": "Electricity, medium voltage, at grid"
       },
       {
         "amount": -0.45,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, wood untreated, 20% water, to sanitary landfill"
       },
       {
         "amount": -0.5,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, wood untreated, 20% water, to municipal incineration"
       },
@@ -9499,7 +9499,7 @@
     "exchanges": [
       {
         "amount": 1.05,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Paper, woodfree, uncoated, at integrated mill"
       },
@@ -9520,19 +9520,19 @@
       },
       {
         "amount": 0.07,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "FR",
         "name": "Electricity, medium voltage, at grid"
       },
       {
         "amount": -0.08,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, packaging cardboard, 19.6% water, to sanitary landfill"
       },
       {
         "amount": -0.22,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Disposal, packaging cardboard, 19.6% water, to municipal incineration"
       },
@@ -9552,49 +9552,49 @@
     "exchanges": [
       {
         "amount": 1.009,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Nickel, 99.5%, at plant"
       },
       {
         "amount": 0.337,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
-        "name": "Cobalt sulfate"
+        "name": "Cobalt sulphate"
       },
       {
         "amount": 0.328,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Manganese, at regional storage"
       },
       {
         "amount": 0.89,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Sodium hydroxide, 50% in H2O, production mix, at plant"
       },
       {
         "amount": 0.124,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Ammonia, liquid, at regional storehouse"
       },
       {
         "amount": 0.381,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Lithium carbonate, at plant"
       },
       {
         "amount": 0.007,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "N-methyl-2-pyrrolidone, at plant"
       },
       {
         "amount": 7.48,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Electricity, medium voltage, at grid"
       },
@@ -9617,44 +9617,44 @@
       { "amount": 0.278, "name": "Graphite production for battery cell, CN" },
       {
         "amount": 0.015,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "US",
         "name": "Polyvinylfluoride, at plant"
       },
       {
         "amount": 0.12,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Copper collector foil production, for Li-ion battery"
       },
       { "amount": 0.022, "name": "aluminium ingot, market, RoW" },
       {
         "amount": 0.018,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Lithium hexafluorophosphate, at plant"
       },
       {
         "amount": 0.051,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Ethylene carbonate, at plant"
       },
       {
         "amount": 0.051,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Ethylene carbonate, at plant"
       },
       {
         "amount": 0.002,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Polypropylene, granulate, at plant"
       },
       {
         "amount": 6,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Electricity, medium voltage, at grid"
       },
@@ -9670,13 +9670,13 @@
     "exchanges": [
       {
         "amount": 0.0134,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CN",
         "name": "Manganese oxide (Mn2O3), at plant"
       },
       {
         "amount": 0.0037,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Potassium hydroxide, at regional storage"
       },
@@ -9692,49 +9692,49 @@
       },
       {
         "amount": 0.00014,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "GLO",
         "name": "Nickel, 99.5%, at plant"
       },
       {
         "amount": 0.0058,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Zinc, primary, at regional storage"
       },
       {
         "amount": 0.00103,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "Brass, at plant"
       },
       {
         "amount": 0.000558,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Chromium steel 18/8, at plant"
       },
       {
         "amount": 0.00055,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Polyvinylchloride, suspension polymerised, at plant"
       },
       {
         "amount": 0.00055,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Potassium hydroxide, at regional storage"
       },
       {
         "amount": 0.02,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "RER",
         "name": "Electricity, medium voltage, at grid"
       },
       {
         "amount": 0.0343,
-        "database": "BAFU 2026v1",
+        "database": "BAFU 2026v2",
         "location": "CH",
         "name": "District heat, at consumer, swiss average, allocation exergy"
       }
@@ -9757,7 +9757,7 @@
     "activityCreationType": "from_scratch",
     "alias": "tire",
     "comment": "Tire made of 50% rubber (80% synthetic, 20% natural), 30% carbon black, 12% PET plastic, 7% stainless steel and 1% brass.",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       { "amount": 0.4, "location": "RER", "name": "Synthetic rubber, at plant" },
       { "amount": 0.3, "location": "GLO", "name": "Carbon black, at plant" },
@@ -9777,7 +9777,7 @@
     "activityCreationType": "from_scratch",
     "alias": "vehicle-use-diesel-upstream-200kkm",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       { "amount": 1562, "location": "RER", "name": "Diesel, at regional storage" },
       {
@@ -9864,7 +9864,7 @@
     "activityCreationType": "from_scratch",
     "alias": "vehicle-use-petrol-upstream-200kkm",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       { "amount": 1359, "location": "RER", "name": "Petrol, at regional storage" },
       {
@@ -9879,7 +9879,7 @@
     "activityCreationType": "from_scratch",
     "alias": "product-use-petrol-upstream",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       { "amount": 0.68, "location": "RER", "name": "Petrol, at regional storage" },
       {
@@ -9951,7 +9951,7 @@
     "activityCreationType": "from_scratch",
     "alias": "vehicle-ev-other-materials-rer",
     "comment": "according to score environnemental methodology",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": 0.0457,
@@ -10035,7 +10035,7 @@
     "activityCreationType": "from_scratch",
     "alias": "vehicle-ev-other-materials-row",
     "comment": "according to score environnemental methodology",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": 0.0457,
@@ -10119,7 +10119,7 @@
     "activityCreationType": "from_scratch",
     "alias": "concrete",
     "comment": "Adapted from BAFU 'Concrete, normal, at plant', 2380 kg/m3",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       { "amount": 0.00042, "location": "CH", "name": "Concrete, normal, at plant" }
     ],
@@ -10129,14 +10129,10 @@
     "activityCreationType": "from_scratch",
     "alias": "water-use",
     "comment": "Water use, including consumption and treatment, for 1 liter",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       { "amount": 1, "location": "RER", "name": "Tap water, at user" },
-      {
-        "amount": 0.001,
-        "location": "CH",
-        "name": "Treatment, sewage, to wastewater treatment, class 3"
-      }
+      { "amount": 0.001, "location": "CH", "name": "Treatment, wastewater, average" }
     ],
     "newName": "Water use, RER"
   },
@@ -10154,7 +10150,7 @@
     "activityCreationType": "from_scratch",
     "alias": "detergent-use-per-cycle",
     "comment": "Detergent, household, use during life cycle, for 1g/cycle and 2500 cycles",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       { "amount": 2.5, "location": "RER", "name": "Soap, at plant" }
     ],
@@ -10164,12 +10160,12 @@
     "activityCreationType": "from_scratch",
     "alias": "pv-cell",
     "comment": "This inventory aims to model PV systems in domestic or mobility devices. Glass or frame must be modelled separately if relevant. It is assumed that other components of the PV system can be neglected. Cell power is 250Wc/m². A 100% efficiency improvement is assumed compare to BAFU data (2004).",
-    "database": "BAFU 2026v1",
+    "database": "BAFU 2026v2",
     "exchanges": [
       {
         "amount": 2.2,
         "location": "CN",
-        "name": "Photovoltaic cell, single-Si, at plant"
+        "name": "xxx Photovoltaic cell, single-Si, at plant"
       }
     ],
     "newName": "Photovoltaic cell, 1kg"

@@ -39,7 +39,7 @@ class Source(str, Enum):
 
     # Names configured in the `bw` section of `settings.toml`
     agribalyse_3_2 = settings.bw.AGRIBALYSE
-    bafu_2026_v1 = settings.bw.BAFU_ECOSPOLD
+    bafu_2026_v2 = settings.bw.BAFU_ECOSPOLD
     ecobalyse_custom_lci = settings.bw.CUSTOM_LCI
     ecobalyse_manual_lcia = settings.bw.MANUAL_LCIA
     ecoinvent_3_9_1 = settings.bw.ECOINVENT

@@ -5,7 +5,7 @@ To add a new check define a new function and set it in the CHECKS dict
 """
 
 # The BAFU catalog folder is not named after its database.
-BAFU_BW_DB_NAME = "BAFU 2026v1"
+BAFU_BW_DB_NAME = "BAFU 2026v2"
 BAFU_LCI_CAT_DIR_NAME = "bafu-2026-1"
 
 # FIXME (20261104) we need to create or improve schemas for all json files

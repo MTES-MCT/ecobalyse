@@ -23,6 +23,6 @@
   ],
   "qtyVariationRatio": 0.94,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2026v1",
+  "source": "BAFU 2026v2",
   "unit": "kg"
 }

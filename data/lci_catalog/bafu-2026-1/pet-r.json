@@ -1,5 +1,5 @@
 {
-  "activityName": "xx Recycling PET",
+  "activityName": "xxx Recycling PET",
   "activityNameEI": "polyethylene terephthalate, granulate, amorphous, recycled//[RoW] polyethylene terephthalate production, granulate, amorphous, recycled",
   "categories": ["material", "textile_material"],
   "comment": "Ancien identifiant (12/2024): 087896096b5bede914ef3ec1062b1c02.",
@@ -25,6 +25,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["apparel", "textile"],
-  "source": "BAFU 2026v1",
+  "source": "BAFU 2026v2",
   "unit": "kg"
 }

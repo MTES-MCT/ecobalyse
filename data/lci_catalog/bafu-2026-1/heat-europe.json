@@ -15,6 +15,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["apparel", "food2", "furniture", "object", "textile", "veli"],
-  "source": "BAFU 2026v1",
+  "source": "BAFU 2026v2",
   "unit": "MJ"
 }

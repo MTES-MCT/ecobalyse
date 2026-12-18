@@ -168,42 +168,6 @@ def register_unit_migration() -> None:
     )
 
 
-# The package declares one dataset in a unit that contradicts its own content, and no
-# rule can tell which side is wrong without looking at the numbers. The `{FI}` plant
-# burns 14.07 megajoules of natural gas per unit of electricity it delivers: read as
-# megajoules that is a 7% efficient power plant, read as kilowatt hours a 26% efficient
-# one. SimaPro's export of this same dataset says kilowatt hour, and the single edge
-# asking for it (`Electricity, from natural gas {FI}`, 0.0157) is in kilowatt hours too.
-#
-# Left alone the edge finds no provider, `add_unlinked_activities` builds an empty
-# activity for it and that share of the Finnish gas electricity contributes nothing.
-MISLABELLED_REFERENCE_UNITS = {
-    ("Electricity, natural gas, at power plant", "FI", "megajoule"): "kilowatt hour",
-}
-
-
-def fix_reference_units(data: list[dict]) -> list[dict]:
-    """Give the datasets of `MISLABELLED_REFERENCE_UNITS` the unit their content implies.
-
-    The amounts are left alone: what is corrected is the label, not the quantity.
-    Logs how many datasets were relabelled.
-    """
-    relabelled = 0
-    for dataset in data:
-        corrected = MISLABELLED_REFERENCE_UNITS.get(
-            (dataset.get("name"), dataset.get("location"), dataset.get("unit"))
-        )
-        if corrected is None:
-            continue
-        relabelled += 1
-        dataset["unit"] = corrected
-        for exchange in dataset.get("exchanges", []):
-            if exchange.get("type") == "production":
-                exchange["unit"] = corrected
-    logger.info(f"Reference unit corrected on {relabelled} datasets")
-    return data
-
-
 # The package writes some carbon monoxide emissions without saying whether it is fossil, a
 # name the method gives no factor. All of them come from burning diesel or firing cement
 # and shale, and BAFU's published results count them as fossil: under that name the
@@ -239,6 +203,47 @@ LAND_CLASSES = {
 }
 
 
+# The package names the process water it withdraws after its geography (`Water, process,
+# unspecified natural origin, CH`), a name the method rates nowhere, while the water the
+# same datasets release (`Water, CH`) keeps its negative factor: the water use of polyvinyl
+# chloride came out negative. The method rates that withdrawal as `Water, unspecified
+# natural origin, CH`, with the same factor in water or in ground, and in no compartment
+# called `land`, which the package also uses.
+#
+# Water through hydropower turbines is in the same case in three countries: the method
+# rates `Water, MA` but not `Water, turbine use, unspecified natural origin, MA`, and the
+# water use of Moroccan electricity came out negative. The method gives one factor per
+# geography whatever the kind of withdrawal, but not every kind in every geography: in
+# Lithuania and Bulgaria it rates turbine use and not unspecified natural origin, so the
+# turbines elsewhere keep their name.
+PROCESS_WATER = re.compile(r"Water, process, unspecified natural origin, (.+)")
+TURBINE_WATER = re.compile(
+    r"Water, turbine use, unspecified natural origin, (MA|IL|NZ)"
+)
+
+
+def rate_process_water(data: list[dict]) -> list[dict]:
+    """Give the process and turbine water withdrawals the name and compartment the method rates.
+
+    Takes the datasets before their compartments are normalized. Returns them with each
+    withdrawal of `PROCESS_WATER` or `TURBINE_WATER` renamed, its geography kept, and logs
+    how many.
+    """
+    renamed = 0
+    for dataset in data:
+        for exchange in dataset.get("exchanges", []):
+            name = exchange.get("name", "")
+            match = PROCESS_WATER.fullmatch(name) or TURBINE_WATER.fullmatch(name)
+            if match and exchange.get("categories", ("",))[0] == "resources":
+                renamed += 1
+                exchange["name"] = f"Water, unspecified natural origin, {match[1]}"
+                exchange["categories"] = ("resources", "in water")
+    logger.info(
+        f"Water withdrawals rated as unspecified natural origin on {renamed} exchanges"
+    )
+    return data
+
+
 def rename_flows(data: list[dict], names: dict) -> list[dict]:
     """Give some biosphere flows the name BAFU's published results read them under.
 
@@ -258,43 +263,4 @@ def rename_flows(data: list[dict], names: dict) -> list[dict]:
                 renamed += 1
                 exchange["name"] = name
     logger.info(f"Renamed {renamed} exchanges to {sorted(set(names.values()))}")
-    return data
-
-
-def locate_suppliers_by_number(data: list[dict]) -> list[dict]:
-    """Give each technosphere input the location of the dataset its number designates.
-
-    An EcoSpold 1 exchange names its supplier twice: by name and location, and by the
-    `number` of the supplier's reference product, which bw2io reads as an integer `code`.
-    Only the number is reliable here. BAFU 2026 v1 leaves the location out of most of its
-    inputs from the ENTSO-E grid, or writes `ENTSO` instead, so linking on the location
-    finds nothing and every such input is left to an empty dataset that counts as zero.
-
-    Takes the datasets before `clean_integer_codes` drops the numbers. Returns them with
-    each technosphere input carrying its supplier's location, and raises if a number names
-    several datasets, none, or one of another name. Logs how many locations it changed.
-    """
-    numbered = [
-        (exchange["code"], dataset)
-        for dataset in data
-        for exchange in dataset.get("exchanges", [])
-        if exchange.get("type") == "production"
-    ]
-    suppliers = dict(numbered)
-    if len(suppliers) < len(numbered):
-        raise ValueError("several datasets share a reference product number")
-    relocated = 0
-    for dataset in data:
-        for exchange in dataset.get("exchanges", []):
-            if exchange.get("type") != "technosphere":
-                continue
-            supplier = suppliers.get(exchange.get("code"))
-            if supplier is None or supplier["name"] != exchange["name"]:
-                raise ValueError(
-                    f"{dataset['name']} [{dataset['location']}]: no dataset numbered "
-                    f"{exchange.get('code')} is named {exchange['name']}"
-                )
-            relocated += exchange.get("location") != supplier["location"]
-            exchange["location"] = supplier["location"]
-    logger.info(f"Supplier location corrected on {relocated} technosphere inputs")
     return data
