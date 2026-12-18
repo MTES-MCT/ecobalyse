@@ -9453,18 +9453,15 @@
         "amount": 0.666,
         "name": "Ethyl tert-butyl ether, from bioethanol, at plant {RER} U"
       },
-      {
-        "amount": 0.118,
-        "name": "Petrol, at regional storage {RER} U"
-      }
+      { "amount": 0.118, "name": "Petrol, at regional storage {RER} U" }
     ],
     "newName": "Petrol E85, upstream, 1L"
   },
   {
     "activityCreationType": "from_scratch",
     "alias": "product-use-diesel-direct-co2-emissions",
-    "database":"biosphere3",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "biosphere3",
     "exchanges": [
       {
         "amount": 2.49,
@@ -9601,6 +9598,26 @@
   },
   {
     "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-diesel-upstream-urban-buses",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 9000, "name": "Diesel B7, upstream, 1L" }
+    ],
+    "newName": "Diesel B7, upstream, Urban buses"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-diesel-upstream-coaches",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 17280, "name": "Diesel B7, upstream, 1L" }
+    ],
+    "newName": "Diesel B7, upstream, Coaches"
+  },
+  {
+    "activityCreationType": "from_scratch",
     "alias": "vehicle-use-diesel-direct-co2-emissions-200kkm",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "Ecobalyse_custom_lci",
@@ -9608,6 +9625,26 @@
       { "amount": 2000, "name": "Diesel B7, direct CO2 emissions, 1L" }
     ],
     "newName": "Diesel B7, direct CO2 emissions, 200 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-diesel-direct-co2-emissions-urban-buses",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 9000, "name": "Diesel B7, direct CO2 emissions, 1L" }
+    ],
+    "newName": "Diesel B7, direct CO2 emissions, Urban buses"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-diesel-direct-co2-emissions-coaches",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 17280, "name": "Diesel B7, direct CO2 emissions, 1L" }
+    ],
+    "newName": "Diesel B7, direct CO2 emissions, Coaches"
   },
   {
     "activityCreationType": "from_scratch",
