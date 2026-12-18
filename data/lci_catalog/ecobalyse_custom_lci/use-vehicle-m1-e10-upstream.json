@@ -2,7 +2,7 @@
   "activityName": "Petrol E10, upstream, 200 000 km",
   "categories": ["use"],
   "comment": "Impacts de la production de carburant sur la durée de vie, pour une consommation de 1L/100km et une durée de vie de 200 000 km.",
-  "displayName": "Essence E10, pour 100km, partie amont - kilométrage de 200 000 km",
+  "displayName": "M1-Voiture, Essence E10, pour 100km, amont",
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "193a3b77-aecf-40cb-9985-19a6737c8916",

@@ -9419,6 +9419,7 @@
     "activityCreationType": "from_scratch",
     "alias": "product-use-diesel-upstream",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "BAFU 2025v2",
     "exchanges": [
       { "amount": 0.93, "name": "Diesel, at regional storage {RER} U" },
       {
@@ -9446,15 +9447,14 @@
     "activityCreationType": "from_scratch",
     "alias": "product-use-petrol-e85-upstream",
     "comment": "under construction - see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "BAFU 2025v2",
     "exchanges": [
       {
         "amount": 0.666,
-        "database": "BAFU 2025v2",
         "name": "Ethyl tert-butyl ether, from bioethanol, at plant {RER} U"
       },
       {
         "amount": 0.118,
-        "database": "BAFU 2025v2",
         "name": "Petrol, at regional storage {RER} U"
       }
     ],
@@ -9463,12 +9463,12 @@
   {
     "activityCreationType": "from_scratch",
     "alias": "product-use-diesel-direct-co2-emissions",
+    "database":"biosphere3",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "exchanges": [
       {
         "amount": 2.49,
         "code": "349b29d1-3e58-4c66-98b9-9d1a076efd2e",
-        "database": "biosphere3",
         "name": "Carbon dioxide, fossil"
       }
     ],
@@ -9492,11 +9492,11 @@
     "activityCreationType": "from_scratch",
     "alias": "product-use-petrol-e85-direct-co2-emissions",
     "comment": "under construction - see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "biosphere3",
     "exchanges": [
       {
         "amount": 0.366,
         "code": "349b29d1-3e58-4c66-98b9-9d1a076efd2e",
-        "database": "biosphere3",
         "name": "Carbon dioxide, fossil"
       }
     ],
@@ -9681,42 +9681,98 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "vehicle-use-h2-smr-upstream-200kkm",
-    "comment": "",
+    "alias": "vehicle-use-h2-average-200kkm",
+    "comment": "assumption: 50% of hydrogen from SMR of NG, 50% from electrolysis with label-certified electricity (renewables)",
     "database": "BAFU 2025v2",
     "exchanges": [
       {
-        "amount": 2000,
+        "amount": 1000,
+        "name": "Hydrogen, gaseous, 700 bar, from SMR of NG, at fuelling station {CH} U"
+      },
+      {
+        "amount": 1000,
+        "name": "Hydrogen, gaseous, 700 bar, from electrolysis, from label-certified electricity, at fuelling station {CH} U"
+      }
+    ],
+    "newName": "Hydrogen for vehicles, average, 200 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-h2-smr-upstream-urban-buses",
+    "comment": "According to TranSensus guidelines: standardized annual km of 60 000 km/yr (UE2024/1610), Scaling value 15 years",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      {
+        "amount": 9000,
         "name": "Hydrogen, gaseous, 700 bar, from SMR of NG, at fuelling station {CH} U"
       }
     ],
-    "newName": "Hydrogen for vehicles, SMR of NG, upstream, 200 000 km"
+    "newName": "Hydrogen for vehicles, SMR of NG, Urban buses"
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "vehicle-use-h2-electrolysis-upstream-200kkm",
-    "comment": "",
+    "alias": "vehicle-use-h2-electrolysis-urban-buses",
+    "comment": "According to TranSensus guidelines: standardized annual km of 60 000 km/yr (UE2024/1610), Scaling value 15 years",
     "database": "BAFU 2025v2",
     "exchanges": [
       {
-        "amount": 2000,
+        "amount": 9000,
         "name": "Hydrogen, gaseous, 700 bar, from electrolysis, at fuelling station {CH} U"
       }
     ],
-    "newName": "Hydrogen for vehicles, electrolysis, upstream, 200 000 km"
+    "newName": "Hydrogen for vehicles, electrolysis, Urban buses"
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "vehicle-use-h2-electrolysis-re-upstream-200kkm",
-    "comment": "",
+    "alias": "vehicle-use-h2-electrolysis-re-urban-buses",
+    "comment": "According to TranSensus guidelines: standardized annual km of 60 000 km/yr (UE2024/1610), Scaling value 15 years",
     "database": "BAFU 2025v2",
     "exchanges": [
       {
-        "amount": 2000,
+        "amount": 9000,
+        "name": "Hydrogen, gaseous, 700 bar, from electrolysis, from label-certified electricity, at fuelling station {CH} U"
+      }
+    ],
+    "newName": "Hydrogen for vehicles, electrolysis RE, Urban buses"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-h2-smr-coaches",
+    "comment": "According to TranSensus guidelines: standardized annual km of 96 000 km/yr (UE2024/1610), Scaling value 18 years",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      {
+        "amount": 17280,
+        "name": "Hydrogen, gaseous, 700 bar, from SMR of NG, at fuelling station {CH} U"
+      }
+    ],
+    "newName": "Hydrogen for vehicles, SMR of NG, upstream, Coaches"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-h2-electrolysis-coaches",
+    "comment": "According to TranSensus guidelines: standardized annual km of 96 000 km/yr (UE2024/1610), Scaling value 18 years",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      {
+        "amount": 17280,
         "name": "Hydrogen, gaseous, 700 bar, from electrolysis, at fuelling station {CH} U"
       }
     ],
-    "newName": "Hydrogen for vehicles, electrolysis RE, upstream, 200 000 km"
+    "newName": "Hydrogen for vehicles, electrolysis, upstream, Coaches"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-h2-electrolysis-re-coaches",
+    "comment": "According to TranSensus guidelines: standardized annual km of 96 000 km/yr (UE2024/1610), Scaling value 18 years",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      {
+        "amount": 17280,
+        "name": "Hydrogen, gaseous, 700 bar, from electrolysis, from label-certified electricity, at fuelling station {CH} U"
+      }
+    ],
+    "newName": "Hydrogen for vehicles, electrolysis RE, upstream, Coaches"
   },
   {
     "activityCreationType": "from_scratch",

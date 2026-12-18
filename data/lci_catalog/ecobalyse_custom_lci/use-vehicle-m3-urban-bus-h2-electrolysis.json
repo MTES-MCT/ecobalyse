@@ -1,0 +1,16 @@
+{
+  "activityName": "Hydrogen for vehicles, electrolysis, Urban buses",
+  "categories": ["use"],
+  "comment": "for a cunsumption of 1kg per 100km and a lifetime according to TranSensus guidelines: standardized annual km of 60 000 km/yr (UE2024/1610), Scaling value 15 years",
+  "displayName": "M3-Bus Interurbains, Hydrogène (électrolyse), pour 100km",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "c63e956a-0187-4550-99fc-f1b2b29189ab",
+  "metadata": [
+    { "id": "e000d254-a3c0-486c-9bf7-995f63eb2075", "scopes": ["veli"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["veli"],
+  "source": "Ecobalyse_custom_lci",
+  "unit": "kg"
+}
