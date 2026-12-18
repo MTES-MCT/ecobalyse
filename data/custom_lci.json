@@ -1317,54 +1317,6 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "petrol-e85",
-    "comment": "under construction - see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
-    "exchanges": [
-      {
-        "amount": 0.366,
-        "code": "349b29d1-3e58-4c66-98b9-9d1a076efd2e",
-        "database": "biosphere3",
-        "name": "Carbon dioxide, fossil"
-      },
-      {
-        "amount": 0.014,
-        "code": "6edcc2df-88a3-48e1-83d8-ffc38d31c35b",
-        "database": "biosphere3",
-        "name": "Carbon monoxide, fossil"
-      },
-      {
-        "amount": 0.0014,
-        "code": "175baa64-d985-4c5e-84ef-67cc3a1cf952",
-        "database": "biosphere3",
-        "name": "NMVOC, non-methane volatile organic compounds"
-      },
-      {
-        "amount": 0.0009,
-        "code": "d068f3e2-b033-417b-a359-ca4f25da9731",
-        "database": "biosphere3",
-        "name": "Nitrogen oxides"
-      },
-      {
-        "amount": 6.5e-05,
-        "code": "230d8a0a-517c-43fe-8357-1818dd12997a",
-        "database": "biosphere3",
-        "name": "Particulate Matter, < 2.5 um"
-      },
-      {
-        "amount": 0.666,
-        "database": "BAFU 2025v2",
-        "name": "Ethyl tert-butyl ether, from bioethanol, at plant {RER} U"
-      },
-      {
-        "amount": 0.118,
-        "database": "BAFU 2025v2",
-        "name": "Petrol, at regional storage {RER} U"
-      }
-    ],
-    "newName": "petrol, E85"
-  },
-  {
-    "activityCreationType": "from_scratch",
     "alias": "battery-li-ion-glo",
     "comment": "",
     "database": "BAFU 2025v2",
@@ -9465,107 +9417,21 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "vehicle-use-diesel-upstream-200kkm",
+    "alias": "product-use-diesel-upstream",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "BAFU 2025v2",
     "exchanges": [
-      { "amount": 1562, "name": "Diesel, at regional storage {RER} U" },
+      { "amount": 0.93, "name": "Diesel, at regional storage {RER} U" },
       {
-        "amount": 118,
+        "amount": 0.7,
         "name": "Methyl ester, from biogenic oils, mix, at regional storage {RER} U"
       }
     ],
-    "newName": "Diesel B7, upstream, 200 000 km"
+    "newName": "Diesel B7, upstream, 1L"
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "vehicle-use-diesel-direct-co2-emissions-200kkm",
-    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
-    "database": "biosphere3",
-    "exchanges": [
-      {
-        "amount": 4980,
-        "code": "349b29d1-3e58-4c66-98b9-9d1a076efd2e",
-        "name": "Carbon dioxide, fossil"
-      }
-    ],
-    "newName": "Diesel B7, direct CO2 emissions, 200 000 km"
-  },
-  {
-    "activityCreationType": "from_scratch",
-    "alias": "vehicle-use-diesel-euro4-200kkm",
-    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
-    "database": "biosphere3",
-    "exchanges": [
-      {
-        "amount": 100,
-        "code": "6edcc2df-88a3-48e1-83d8-ffc38d31c35b",
-        "name": "Carbon monoxide, fossil"
-      },
-      {
-        "amount": 20,
-        "code": "175baa64-d985-4c5e-84ef-67cc3a1cf952",
-        "name": "NMVOC, non-methane volatile organic compounds"
-      },
-      {
-        "amount": 50,
-        "code": "d068f3e2-b033-417b-a359-ca4f25da9731",
-        "name": "Nitrogen oxides"
-      },
-      {
-        "amount": 5,
-        "code": "230d8a0a-517c-43fe-8357-1818dd12997a",
-        "name": "Particulate Matter, < 2.5 um"
-      }
-    ],
-    "newName": "Diesel Euro4 emissions, 200 000 km"
-  },
-  {
-    "activityCreationType": "from_scratch",
-    "alias": "vehicle-use-diesel-euro6-200kkm",
-    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
-    "database": "biosphere3",
-    "exchanges": [
-      {
-        "amount": 100,
-        "code": "6edcc2df-88a3-48e1-83d8-ffc38d31c35b",
-        "name": "Carbon monoxide, fossil"
-      },
-      {
-        "amount": 10,
-        "code": "175baa64-d985-4c5e-84ef-67cc3a1cf952",
-        "name": "NMVOC, non-methane volatile organic compounds"
-      },
-      {
-        "amount": 16,
-        "code": "d068f3e2-b033-417b-a359-ca4f25da9731",
-        "name": "Nitrogen oxides"
-      },
-      {
-        "amount": 0.9,
-        "code": "230d8a0a-517c-43fe-8357-1818dd12997a",
-        "name": "Particulate Matter, < 2.5 um"
-      }
-    ],
-    "newName": "Diesel Euro6d emissions, 200 000 km"
-  },
-  {
-    "activityCreationType": "from_scratch",
-    "alias": "vehicle-use-petrol-upstream-200kkm",
-    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
-    "database": "BAFU 2025v2",
-    "exchanges": [
-      { "amount": 1359, "name": "Petrol, at regional storage {RER} U" },
-      {
-        "amount": 151,
-        "name": "Ethyl tert-butyl ether, from bioethanol, at plant {RER} U"
-      }
-    ],
-    "newName": "Petrol E10, upstream, 200 000 km"
-  },
-  {
-    "activityCreationType": "from_scratch",
-    "alias": "product-use-petrol-upstream",
+    "alias": "product-use-petrol-e10-upstream",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "BAFU 2025v2",
     "exchanges": [
@@ -9579,22 +9445,50 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "vehicle-use-petrol-direct-co2-emissions-200kkm",
-    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "alias": "product-use-petrol-e85-upstream",
+    "comment": "under construction - see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      {
+        "amount": 0.666,
+        "name": "Ethyl tert-butyl ether, from bioethanol, at plant {RER} U"
+      },
+      { "amount": 0.118, "name": "Petrol, at regional storage {RER} U" }
+    ],
+    "newName": "Petrol E85, upstream, 1L"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "product-use-diesel-direct-co2-emissions",
+    "comment": "Source: BaseEmpreinte",
     "database": "biosphere3",
     "exchanges": [
       {
-        "amount": 4380,
+        "amount": 2.49,
         "code": "349b29d1-3e58-4c66-98b9-9d1a076efd2e",
         "name": "Carbon dioxide, fossil"
       }
     ],
-    "newName": "Petrol E10, direct CO2 emissions, 200 000 km"
+    "newName": "Diesel B7, direct CO2 emissions, 1L"
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "product-use-petrol-direct-co2-emissions",
-    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "alias": "product-use-biodiesel-direct-co2-emissions",
+    "comment": "Source: BaseEmpreinte",
+    "database": "biosphere3",
+    "exchanges": [
+      {
+        "amount": 0.04,
+        "code": "349b29d1-3e58-4c66-98b9-9d1a076efd2e",
+        "name": "Carbon dioxide, fossil"
+      }
+    ],
+    "newName": "Biodiesel, direct CO2 emissions, 1L"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "product-use-petrol-e10-direct-co2-emissions",
+    "comment": "Source: BaseEmpreinte",
     "database": "biosphere3",
     "exchanges": [
       {
@@ -9607,32 +9501,400 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "vehicle-use-petrol-euro6-200kkm",
+    "alias": "product-use-petrol-e85-direct-co2-emissions",
+    "comment": "Source: BaseEmpreinte",
+    "database": "biosphere3",
+    "exchanges": [
+      {
+        "amount": 0.366,
+        "code": "349b29d1-3e58-4c66-98b9-9d1a076efd2e",
+        "name": "Carbon dioxide, fossil"
+      }
+    ],
+    "newName": "Petrol E85, direct CO2 emissions, 1L"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "product-use-gpl-direct-co2-emissions",
+    "comment": "Source: BaseEmpreinte",
+    "database": "biosphere3",
+    "exchanges": [
+      {
+        "amount": 3.05,
+        "code": "349b29d1-3e58-4c66-98b9-9d1a076efd2e",
+        "name": "Carbon dioxide, fossil"
+      }
+    ],
+    "newName": "LPG, direct CO2 emissions, 1kg"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "product-use-ng-compressed-direct-co2-emissions",
+    "comment": "Source: BaseEmpreinte",
+    "database": "biosphere3",
+    "exchanges": [
+      {
+        "amount": 2.41,
+        "code": "349b29d1-3e58-4c66-98b9-9d1a076efd2e",
+        "name": "Carbon dioxide, fossil"
+      }
+    ],
+    "newName": "NGV, compressed, direct CO2 emissions, 1kg"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-diesel-euro4-100km",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "biosphere3",
     "exchanges": [
       {
-        "amount": 200,
+        "amount": 0.05,
         "code": "6edcc2df-88a3-48e1-83d8-ffc38d31c35b",
         "name": "Carbon monoxide, fossil"
       },
       {
-        "amount": 13.6,
+        "amount": 0.01,
         "code": "175baa64-d985-4c5e-84ef-67cc3a1cf952",
         "name": "NMVOC, non-methane volatile organic compounds"
       },
       {
-        "amount": 12,
+        "amount": 0.025,
         "code": "d068f3e2-b033-417b-a359-ca4f25da9731",
         "name": "Nitrogen oxides"
       },
       {
-        "amount": 0.9,
+        "amount": 0.0025,
         "code": "230d8a0a-517c-43fe-8357-1818dd12997a",
         "name": "Particulate Matter, < 2.5 um"
       }
     ],
-    "newName": "Petrol Euro6d emissions, 200 000 km"
+    "newName": "Diesel, Euro4 emissions, 100 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-diesel-euro6-100km",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "biosphere3",
+    "exchanges": [
+      {
+        "amount": 0.05,
+        "code": "6edcc2df-88a3-48e1-83d8-ffc38d31c35b",
+        "name": "Carbon monoxide, fossil"
+      },
+      {
+        "amount": 0.005,
+        "code": "175baa64-d985-4c5e-84ef-67cc3a1cf952",
+        "name": "NMVOC, non-methane volatile organic compounds"
+      },
+      {
+        "amount": 0.008,
+        "code": "d068f3e2-b033-417b-a359-ca4f25da9731",
+        "name": "Nitrogen oxides"
+      },
+      {
+        "amount": 0.0005,
+        "code": "230d8a0a-517c-43fe-8357-1818dd12997a",
+        "name": "Particulate Matter, < 2.5 um"
+      }
+    ],
+    "newName": "Diesel, Euro6d emissions, 100 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-petrol-euro6-100km",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "biosphere3",
+    "exchanges": [
+      {
+        "amount": 0.1,
+        "code": "6edcc2df-88a3-48e1-83d8-ffc38d31c35b",
+        "name": "Carbon monoxide, fossil"
+      },
+      {
+        "amount": 0.0068,
+        "code": "175baa64-d985-4c5e-84ef-67cc3a1cf952",
+        "name": "NMVOC, non-methane volatile organic compounds"
+      },
+      {
+        "amount": 0.006,
+        "code": "d068f3e2-b033-417b-a359-ca4f25da9731",
+        "name": "Nitrogen oxides"
+      },
+      {
+        "amount": 0.0005,
+        "code": "230d8a0a-517c-43fe-8357-1818dd12997a",
+        "name": "Particulate Matter, < 2.5 um"
+      }
+    ],
+    "newName": "Petrol, Euro6d emissions, 100 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-diesel-upstream-200kkm",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 2000, "name": "Diesel B7, upstream, 1L" }
+    ],
+    "newName": "Diesel B7, upstream, 200 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-diesel-upstream-urban-buses",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 9000, "name": "Diesel B7, upstream, 1L" }
+    ],
+    "newName": "Diesel B7, upstream, Urban buses"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-diesel-upstream-coaches",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 17280, "name": "Diesel B7, upstream, 1L" }
+    ],
+    "newName": "Diesel B7, upstream, Coaches"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-diesel-direct-co2-emissions-200kkm",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 2000, "name": "Diesel B7, direct CO2 emissions, 1L" }
+    ],
+    "newName": "Diesel B7, direct CO2 emissions, 200 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-diesel-direct-co2-emissions-urban-buses",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 9000, "name": "Diesel B7, direct CO2 emissions, 1L" }
+    ],
+    "newName": "Diesel B7, direct CO2 emissions, Urban buses"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-diesel-direct-co2-emissions-coaches",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 17280, "name": "Diesel B7, direct CO2 emissions, 1L" }
+    ],
+    "newName": "Diesel B7, direct CO2 emissions, Coaches"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-diesel-euro4-200kkm",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 2000, "name": "Diesel, Euro4 emissions, 100 km" }
+    ],
+    "newName": "Diesel, Euro4 emissions, 200 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-diesel-euro6-200kkm",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 2000, "name": "Diesel, Euro6d emissions, 100 km" }
+    ],
+    "newName": "Diesel, Euro6d emissions, 200 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-e10-upstream-200kkm",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 2000, "name": "Petrol E10, upstream, 1L" }
+    ],
+    "newName": "Petrol E10, upstream, 200 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-e10-direct-co2-emissions-200kkm",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 2000, "name": "Petrol E10, direct CO2 emissions, 1L" }
+    ],
+    "newName": "Petrol E10, direct CO2 emissions, 200 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-e85-upstream-200kkm",
+    "comment": "under construction - see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 2000, "name": "Petrol E85, upstream, 1L" }
+    ],
+    "newName": "Petrol E85, upstream, 200 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-e85-direct-co2-emissions-200kkm",
+    "comment": "under construction - see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 2000, "name": "Petrol E85, direct CO2 emissions, 1L" }
+    ],
+    "newName": "Petrol E85, direct CO2 emissions, 200 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-petrol-euro6-200kkm",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 2000, "name": "Petrol, Euro6d emissions, 100 km" }
+    ],
+    "newName": "Petrol, Euro6d emissions, 200 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-lpg-upstream-200kkm",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 2000, "name": "Liquefied petroleum gas, at service station {CH} U" }
+    ],
+    "newName": "LPG, upstream, 200 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-lpg-direct-co2-emissions-200kkm",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 2000, "name": "LPG, direct CO2 emissions, 1kg" }
+    ],
+    "newName": "LPG, direct CO2 emissions, 200 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-h2-average-200kkm",
+    "comment": "assumption: 50% of hydrogen from SMR of NG, 50% from electrolysis with label-certified electricity (renewables)",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      {
+        "amount": 1000,
+        "name": "Hydrogen, gaseous, 700 bar, from SMR of NG, at fuelling station {CH} U"
+      },
+      {
+        "amount": 1000,
+        "name": "Hydrogen, gaseous, 700 bar, from electrolysis, from label-certified electricity, at fuelling station {CH} U"
+      }
+    ],
+    "newName": "Hydrogen for vehicles, average, 200 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-ng-upstream-urban-buses",
+    "comment": "According to TranSensus guidelines: standardized annual km of 60 000 km/yr (UE2024/1610), Scaling value 15 years",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      {
+        "amount": 9000,
+        "name": "Natural gas, from high pressure network (1-5 bar), at service station {CH} U"
+      }
+    ],
+    "newName": "NGV, compressed, upstream, Urban buses"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-ng-direct-co2-urban-buses",
+    "comment": "According to TranSensus guidelines: standardized annual km of 60 000 km/yr (UE2024/1610), Scaling value 15 years",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 9000, "name": "NGV, compressed, direct CO2 emissions, 1kg" }
+    ],
+    "newName": "NGV, compressed, direct CO2 emissions, Urban buses"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-h2-smr-urban-buses",
+    "comment": "According to TranSensus guidelines: standardized annual km of 60 000 km/yr (UE2024/1610), Scaling value 15 years",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      {
+        "amount": 9000,
+        "name": "Hydrogen, gaseous, 700 bar, from SMR of NG, at fuelling station {CH} U"
+      }
+    ],
+    "newName": "Hydrogen for vehicles, SMR of NG, Urban buses"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-h2-electrolysis-urban-buses",
+    "comment": "According to TranSensus guidelines: standardized annual km of 60 000 km/yr (UE2024/1610), Scaling value 15 years",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      {
+        "amount": 9000,
+        "name": "Hydrogen, gaseous, 700 bar, from electrolysis, at fuelling station {CH} U"
+      }
+    ],
+    "newName": "Hydrogen for vehicles, electrolysis, Urban buses"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-h2-electrolysis-re-urban-buses",
+    "comment": "According to TranSensus guidelines: standardized annual km of 60 000 km/yr (UE2024/1610), Scaling value 15 years",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      {
+        "amount": 9000,
+        "name": "Hydrogen, gaseous, 700 bar, from electrolysis, from label-certified electricity, at fuelling station {CH} U"
+      }
+    ],
+    "newName": "Hydrogen for vehicles, electrolysis RE, Urban buses"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-h2-smr-coaches",
+    "comment": "According to TranSensus guidelines: standardized annual km of 96 000 km/yr (UE2024/1610), Scaling value 18 years",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      {
+        "amount": 17280,
+        "name": "Hydrogen, gaseous, 700 bar, from SMR of NG, at fuelling station {CH} U"
+      }
+    ],
+    "newName": "Hydrogen for vehicles, SMR of NG, upstream, Coaches"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-h2-electrolysis-coaches",
+    "comment": "According to TranSensus guidelines: standardized annual km of 96 000 km/yr (UE2024/1610), Scaling value 18 years",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      {
+        "amount": 17280,
+        "name": "Hydrogen, gaseous, 700 bar, from electrolysis, at fuelling station {CH} U"
+      }
+    ],
+    "newName": "Hydrogen for vehicles, electrolysis, upstream, Coaches"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-h2-electrolysis-re-coaches",
+    "comment": "According to TranSensus guidelines: standardized annual km of 96 000 km/yr (UE2024/1610), Scaling value 18 years",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      {
+        "amount": 17280,
+        "name": "Hydrogen, gaseous, 700 bar, from electrolysis, from label-certified electricity, at fuelling station {CH} U"
+      }
+    ],
+    "newName": "Hydrogen for vehicles, electrolysis RE, upstream, Coaches"
   },
   {
     "activityCreationType": "from_scratch",

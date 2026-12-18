@@ -1,0 +1,16 @@
+{
+  "activityName": "Hydrogen for vehicles, SMR of NG, Urban buses",
+  "categories": ["use"],
+  "comment": "For a cunsumption of 1kg per 100km and a lifetime according to TranSensus guidelines: standardized annual km of 60 000 km/yr (UE2024/1610), Scaling value 15 years",
+  "displayName": "M3-Bus, Hydrogène (vaporeformage), pour 100km",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "a01b196c-ccd7-41a0-9580-82a917a0a9f8",
+  "metadata": [
+    { "id": "3ab09f20-5336-4d1d-90a3-ca3a1c4af738", "scopes": ["veli"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["veli"],
+  "source": "Ecobalyse_custom_lci",
+  "unit": "kg"
+}

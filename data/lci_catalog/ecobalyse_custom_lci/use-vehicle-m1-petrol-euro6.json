@@ -1,8 +1,8 @@
 {
-  "activityName": "Petrol Euro6d emissions, 200 000 km",
+  "activityName": "Petrol, Euro6d emissions, 200 000 km",
   "categories": ["use"],
   "comment": "Emissions sur la durée de vie, selon les valeurs limites d'émissions fixée par la norme et pour une durée de vie de 200 000 km.",
-  "displayName": "Essence, Emissions EuroVId - kilométrage de 200 000 km",
+  "displayName": "M1-Voiture, Essence, pour 100km, Emissions Euro6d",
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "50a57603-550e-4256-bec1-1d700f77d031",

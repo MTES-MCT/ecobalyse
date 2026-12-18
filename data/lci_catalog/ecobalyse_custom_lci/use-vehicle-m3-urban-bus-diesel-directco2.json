@@ -1,0 +1,16 @@
+{
+  "activityName": "Diesel B7, direct CO2 emissions, Urban buses",
+  "categories": ["use"],
+  "comment": "Direct CO2 emissions over the lifetime, for a cunsumption of 1kg per 100km and a lifetime according to TranSensus guidelines: standardized annual km of 60 000 km/yr (UE2024/1610), Scaling value 15 years",
+  "displayName": "M3-Bus, Diesel B7, pour 100km, émissions directes de CO2",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "1992dec0-c77a-42d1-bb3a-7d8f1bda8694",
+  "metadata": [
+    { "id": "095f3dac-480e-496b-af82-9af203188358", "scopes": ["veli"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["veli"],
+  "source": "Ecobalyse_custom_lci",
+  "unit": "L"
+}

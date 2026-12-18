@@ -99,5 +99,49 @@
     "id": "ee81b5d9-c6e7-45e2-ba1c-1f8cb072a224",
     "label": "Voitures diesel (M1)",
     "scope": "veli"
+  },
+  {
+    "assembly": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"],
+    "consumptions": [
+      { "amount": 7, "processId": "3855a1f2-7c70-460c-b148-ec02116476a0" },
+      { "amount": 7, "processId": "28012b14-145c-4ab7-af82-959c67c706b1" },
+      { "amount": 1, "processId": "8a981011-da2c-4120-bf9e-86cdeb560fbb" }
+    ],
+    "cooling": false,
+    "id": "fcaa5ea3-26a3-48ba-921c-4ceed60d8327",
+    "label": "Voitures GPL (M1)",
+    "scope": "veli"
+  },
+  {
+    "assembly": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"],
+    "consumptions": [
+      { "amount": 43.9, "processId": "abdcf301-11db-4ced-8ab8-f6592ef60756" },
+      { "amount": 43.9, "processId": "58e1c9d2-7b9f-405a-b54e-92c9e9586d45" }
+    ],
+    "cooling": false,
+    "id": "3404cec6-9a1d-4bf5-aae6-fc55fda5d62c",
+    "label": "Bus diesel (M3)",
+    "scope": "veli"
+  },
+  {
+    "assembly": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"],
+    "consumptions": [
+      { "amount": 8.5, "processId": "e000d254-a3c0-486c-9bf7-995f63eb2075" }
+    ],
+    "cooling": false,
+    "id": "ae5fe271-7d6b-4e7a-9f91-58608b49c9ad",
+    "label": "Bus hydrogène renouvelable (M3)",
+    "scope": "veli"
+  },
+  {
+    "assembly": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"],
+    "consumptions": [
+      { "amount": 42.4, "processId": "435f3952-1f69-47fa-8f72-1c3aafcc4bf2" },
+      { "amount": 42.4, "processId": "4f9444b5-ef53-4fa3-9571-f126e3c0f088" }
+    ],
+    "cooling": false,
+    "id": "f27fe0cd-2ff5-44c9-afe0-a68a46bc46cb",
+    "label": "Bus GNV (M3)",
+    "scope": "veli"
   }
 ]

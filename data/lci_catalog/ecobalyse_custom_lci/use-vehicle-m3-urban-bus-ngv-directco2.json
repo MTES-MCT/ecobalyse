@@ -1,0 +1,16 @@
+{
+  "activityName": "NGV, compressed, direct CO2 emissions, Urban buses",
+  "categories": ["use"],
+  "comment": "Direct CO2 emissions over the lifetime, for a cunsumption of 1kg per 100km and a lifetime according to TranSensus guidelines: standardized annual km of 60 000 km/yr (UE2024/1610), Scaling value 15 years",
+  "displayName": "M3-Bus, GNV, pour 100km, émissions directes de CO2",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "297488cd-515b-4cd2-aa48-0857e44a1f8b",
+  "metadata": [
+    { "id": "4f9444b5-ef53-4fa3-9571-f126e3c0f088", "scopes": ["veli"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["veli"],
+  "source": "Ecobalyse_custom_lci",
+  "unit": "kg"
+}
