@@ -9460,7 +9460,7 @@
   {
     "activityCreationType": "from_scratch",
     "alias": "product-use-diesel-direct-co2-emissions",
-    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "comment": "Source: BaseEmpreinte",
     "database": "biosphere3",
     "exchanges": [
       {
@@ -9473,8 +9473,22 @@
   },
   {
     "activityCreationType": "from_scratch",
+    "alias": "product-use-biodiesel-direct-co2-emissions",
+    "comment": "Source: BaseEmpreinte",
+    "database": "biosphere3",
+    "exchanges": [
+      {
+        "amount": 0.04,
+        "code": "349b29d1-3e58-4c66-98b9-9d1a076efd2e",
+        "name": "Carbon dioxide, fossil"
+      }
+    ],
+    "newName": "Biodiesel, direct CO2 emissions, 1L"
+  },
+  {
+    "activityCreationType": "from_scratch",
     "alias": "product-use-petrol-e10-direct-co2-emissions",
-    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "comment": "Source: BaseEmpreinte",
     "database": "biosphere3",
     "exchanges": [
       {
@@ -9488,7 +9502,7 @@
   {
     "activityCreationType": "from_scratch",
     "alias": "product-use-petrol-e85-direct-co2-emissions",
-    "comment": "under construction - see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "comment": "Source: BaseEmpreinte",
     "database": "biosphere3",
     "exchanges": [
       {
@@ -9502,7 +9516,7 @@
   {
     "activityCreationType": "from_scratch",
     "alias": "product-use-gpl-direct-co2-emissions",
-    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "comment": "Source: BaseEmpreinte",
     "database": "biosphere3",
     "exchanges": [
       {
@@ -9516,7 +9530,7 @@
   {
     "activityCreationType": "from_scratch",
     "alias": "product-use-ng-compressed-direct-co2-emissions",
-    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "comment": "Source: BaseEmpreinte",
     "database": "biosphere3",
     "exchanges": [
       {
