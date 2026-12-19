@@ -1,10 +1,8 @@
 import json
 import os
 
-import orjson
-
 from common import remove_detailed_impacts
-from common.export import export_json_with_sort_and_precision
+from common.export import export_json_processes
 from common.infer_metadata import (
     infer_base_ingredient,
     infer_default_origin,
@@ -110,7 +108,7 @@ def compute_processes_generic(
         )
 
     with open(processes_impacts_path, "rb") as f:
-        processes_list = orjson.loads(f.read())
+        processes_list = json.loads(f.read())
     processes_by_id = {p["id"]: p for p in processes_list}
 
     food_activities = [a for a in activities if a.metadata_for(Scope.food)]
@@ -246,7 +244,7 @@ def activities_to_processes_generic_json(
     visible_generic_dicts = [g for g in generic_dicts if g.get("visible", True)]
 
     for path in impacts_output_paths:
-        export_json_with_sort_and_precision(
+        export_json_processes(
             visible_generic_dicts,
             path,
         )
@@ -256,7 +254,7 @@ def activities_to_processes_generic_json(
 
     without_detailed_impacts = remove_detailed_impacts(visible_generic_dicts)
     for path in ecs_output_paths:
-        export_json_with_sort_and_precision(
+        export_json_processes(
             without_detailed_impacts,
             path,
         )

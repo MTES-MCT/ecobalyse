@@ -15,8 +15,9 @@ import os
 #
 os.environ["FORCE_ENV_FOR_DYNACONF"] = "testing"
 
+import json
+
 import bw2data
-import orjson
 import pytest
 from bw2data import projects
 
@@ -49,31 +50,31 @@ def temp_bw_dir(tmp_path):
 @pytest.fixture
 def forwast_json_icv():
     with open(TESTS_FIXTURE_DIR / "forwast.json", "rb") as f:
-        return orjson.loads(f.read())
+        return json.loads(f.read())
 
 
 @pytest.fixture
 def processes_impacts_json():
     with open(TESTS_SNAPSHOTS_DIR / "processes_legacy_impacts.json", "rb") as f:
-        return orjson.loads(f.read())
+        return json.loads(f.read())
 
 
 @pytest.fixture
 def ingredients_food_json():
     with open(TESTS_SNAPSHOTS_DIR / "food" / "ingredients.json", "rb") as f:
-        return orjson.loads(f.read())
+        return json.loads(f.read())
 
 
 @pytest.fixture
 def materials_textile_json():
     with open(TESTS_SNAPSHOTS_DIR / "textile" / "materials.json", "rb") as f:
-        return orjson.loads(f.read())
+        return json.loads(f.read())
 
 
 @pytest.fixture
 def processes_impacts_full_json():
     with open(TESTS_SNAPSHOTS_DIR / "processes_legacy_impacts_full.json", "rb") as f:
-        return orjson.loads(f.read())
+        return json.loads(f.read())
 
 
 @pytest.fixture
@@ -82,7 +83,7 @@ def processes_generic_impacts_json():
         TESTS_SNAPSHOTS_DIR / "processes_generic_impacts.json",
         "rb",
     ) as f:
-        return orjson.loads(f.read())
+        return json.loads(f.read())
 
 
 @pytest.fixture
@@ -96,4 +97,4 @@ def es_factors_json():
         TESTS_SNAPSHOTS_DIR / "food" / "es_factors.json",
         "rb",
     ) as f:
-        return orjson.loads(f.read())
+        return json.loads(f.read())

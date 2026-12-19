@@ -32,6 +32,7 @@ import Data.Complement as Complement exposing (ComplementsImpacts, ComplementsRe
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Generic.Amount as Amount exposing (Amount)
+import Data.Generic.AquaticPollution as AquaticPollution
 import Data.Generic.Component as Component exposing (Component, Element, ExpandedElement, ExpandedLocalizedProcess)
 import Data.Generic.Config as Config exposing (Config, EndOfLifeStrategies, EndOfLifeStrategy)
 import Data.Generic.Item as Item exposing (ExpandedItem, Index, Item, Quantity)
@@ -50,7 +51,6 @@ import Data.Stages exposing (Stages)
 import Data.Transport as Transport exposing (Transport)
 import Data.Unit as Unit exposing (QuantityVariationRatio)
 import Dict.Any as AnyDict
-import Energy
 import Json.Encode as Encode
 import List.Extra as LE
 import Mass exposing (Mass)
@@ -128,14 +128,15 @@ applyAssemblyOperations requirements maybeAssemblyCountry processes initialResul
                 requirements.db.countries
                     |> Country.resolveMaybe maybeAssemblyCountry
                     |> Result.andThen
-                        (loadEnergyMixes requirements.config
-                            >> Result.andThen
-                                (\mixes ->
-                                    List.foldl
-                                        (\process -> Result.map (applyProcessStep AssemblyStage process mixes))
-                                        (Ok initialResults)
-                                        processes
-                                )
+                        (\maybeCountry ->
+                            loadEnergyMixes requirements.config maybeCountry
+                                |> Result.andThen
+                                    (\mixes ->
+                                        List.foldl
+                                            (\process -> Result.map (applyProcessStep requirements.config AssemblyStage process mixes maybeCountry))
+                                            (Ok initialResults)
+                                            processes
+                                    )
                         )
             )
 
@@ -212,15 +213,17 @@ applyDurabilityToImpacts maybeDurability impacts =
 
 {-| Apply a process step to a results, computing its impacts and updating the results accordingly
 -}
-applyProcessStep : Stage -> Process -> EnergyMixes -> Results -> Results
-applyProcessStep stage process { elec, heat } (Results { amount, label, impacts, items, mass, complementsImpacts }) =
+applyProcessStep : Config -> Stage -> Process -> EnergyMixes -> Maybe Country -> Results -> Results
+applyProcessStep config stage process energyMixes maybeCountry (Results { amount, label, impacts, items, mass, complementsImpacts }) =
     let
+        aquaticPollutionSplit : Split
+        aquaticPollutionSplit =
+            Country.aquaticPollutionScenario maybeCountry
+                |> AquaticPollution.ratio config.aquaticPollutionScenarios
+
         stepImpacts =
-            [ process.impacts
-            , elec.impacts |> ImpactSet.multiplyBy (Energy.inKilowattHours process.elec)
-            , heat.impacts |> ImpactSet.multiplyBy (Energy.inMegajoules process.heat)
-            ]
-                |> ImpactSet.sumImpacts
+            process
+                |> Process.computeImpacts energyMixes aquaticPollutionSplit
                 -- Note: impacts are always computed from input amount
                 |> ImpactSet.multiplyBy (Amount.toFloat amount)
 
@@ -278,7 +281,7 @@ applyTransforms requirements transportOptions initialCountry unit transforms mat
                                         (Results.extractMass results)
                                         previousCountry
                                         country
-                                    |> Result.map (\results_ -> ( country, applyProcessStep TransformStage process mixes results_ ))
+                                    |> Result.map (\results_ -> ( country, applyProcessStep requirements.config TransformStage process mixes country results_ ))
                             )
                 )
                 ( initialCountry, materialResults )
@@ -864,6 +867,7 @@ computeUseImpacts ({ config, db } as requirements) query lifeCycle =
                                             { elec = config.use.defaultElecProcess
                                             , heat = config.use.defaultHeatProcess
                                             }
+                                            Split.full
                                         |> ImpactSet.multiplyBy
                                             (amount
                                                 |> useProcessAmount lifeCycle process

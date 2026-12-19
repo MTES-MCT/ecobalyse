@@ -1,11 +1,10 @@
 module Data.Country exposing
-    ( AquaticPollutionScenario
-    , Country
+    ( Country
+    , aquaticPollutionScenario
     , decodeFromCode
     , decodeList
     , encode
     , findByCode
-    , getAquaticPollutionRatio
     , isEuropeOrTurkey
     , resolveMaybe
     , toSearchableString
@@ -14,9 +13,9 @@ module Data.Country exposing
 
 import Data.Common.DecodeUtils as DU
 import Data.Country.Code as CountryCode exposing (Code)
+import Data.Generic.AquaticPollution as AquaticPollution
 import Data.Process as Process exposing (Process)
 import Data.Sector as Sector exposing (Sector)
-import Data.Split as Split exposing (Split)
 import Data.Zone as Zone exposing (Zone)
 import Json.Decode as Decode exposing (Decoder)
 import Json.Decode.Extra as DE
@@ -26,14 +25,8 @@ import Length exposing (Length)
 import List.Extra as LE
 
 
-type AquaticPollutionScenario
-    = Average
-    | Best
-    | Worst
-
-
 type alias Country =
-    { aquaticPollutionScenario : AquaticPollutionScenario
+    { aquaticPollutionScenario : AquaticPollution.Scenario
     , code : Code
     , comment : Maybe String
     , distanceToHub : Length
@@ -54,7 +47,7 @@ findByCode code =
 decode : List Process -> Decoder Country
 decode processes =
     Decode.succeed Country
-        |> Pipe.required "aquaticPollutionScenario" decodeAquaticPollutionScenario
+        |> Pipe.required "aquaticPollutionScenario" AquaticPollution.scenarioDecoder
         |> Pipe.required "code" CountryCode.decode
         |> DU.strictOptional "comment" Decode.string
         |> Pipe.required "distanceToHub" (Decode.map Length.kilometers Decode.float)
@@ -84,63 +77,13 @@ decodeList processes =
 encode : Country -> Encode.Value
 encode v =
     Encode.object
-        [ ( "aquaticPollutionScenario", v.aquaticPollutionScenario |> aquaticPollutionScenarioToString |> Encode.string )
+        [ ( "aquaticPollutionScenario", v.aquaticPollutionScenario |> AquaticPollution.scenarioToString |> Encode.string )
         , ( "code", CountryCode.encode v.code )
         , ( "electricityProcessId", v.electricityProcess.id |> Process.idToString |> Encode.string )
         , ( "heatProcessId", v.heatProcess.id |> Process.idToString |> Encode.string )
         , ( "name", Encode.string v.name )
         , ( "scopes", v.sectors |> Encode.list Sector.encode )
         ]
-
-
-decodeAquaticPollutionScenario : Decoder AquaticPollutionScenario
-decodeAquaticPollutionScenario =
-    Decode.string
-        |> Decode.map aquaticPollutionScenarioFromString
-        |> Decode.andThen DE.fromResult
-
-
-aquaticPollutionScenarioFromString : String -> Result String AquaticPollutionScenario
-aquaticPollutionScenarioFromString string =
-    case string of
-        "Average" ->
-            Ok Average
-
-        "Best" ->
-            Ok Best
-
-        "Worst" ->
-            Ok Worst
-
-        _ ->
-            Err <| "Le scenario '" ++ string ++ "' n'est pas un scénario de pollution aquatique valide (choix entre ['Best', 'Average', 'Worst']"
-
-
-aquaticPollutionScenarioToString : AquaticPollutionScenario -> String
-aquaticPollutionScenarioToString scenario =
-    case scenario of
-        Average ->
-            "Average"
-
-        Best ->
-            "Best"
-
-        Worst ->
-            "Worst"
-
-
-getAquaticPollutionRatio : AquaticPollutionScenario -> Split
-getAquaticPollutionRatio scenario =
-    Result.withDefault Split.full <|
-        case scenario of
-            Average ->
-                Split.fromPercent 19
-
-            Best ->
-                Split.fromPercent 5
-
-            Worst ->
-                Split.fromPercent 37
 
 
 isEuropeOrTurkey : Country -> Bool
@@ -187,3 +130,13 @@ validateForSector sector countries countryCode =
                         ++ "."
                         |> Err
             )
+
+
+aquaticPollutionScenario : Maybe Country -> AquaticPollution.Scenario
+aquaticPollutionScenario maybeCountry =
+    case maybeCountry of
+        Just country ->
+            country.aquaticPollutionScenario
+
+        Nothing ->
+            AquaticPollution.worst

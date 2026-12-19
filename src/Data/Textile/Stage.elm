@@ -28,6 +28,7 @@ import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Db exposing (Db)
 import Data.Format as DataFormat
+import Data.Generic.AquaticPollution as AquaticPollution
 import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Data.Process as Process exposing (Process)
 import Data.Split as Split exposing (Split)
@@ -212,7 +213,7 @@ computePreTreatment country mass process =
         process.impacts
             |> ImpactSet.multiplyBy
                 (country.aquaticPollutionScenario
-                    |> Country.getAquaticPollutionRatio
+                    |> AquaticPollution.textileRatio
                     |> Split.apply massInKg
                 )
     }
