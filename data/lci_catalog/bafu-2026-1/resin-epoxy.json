@@ -1,5 +1,5 @@
 {
-  "activityName": "Epoxy resin, liquid, at plant {RER} U",
+  "activityName": "Epoxy resin, liquid, at plant",
   "activityNameEI": "epoxy resin, liquid//[RER] epoxy resin production, liquid",
   "categories": ["material"],
   "comment": "",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "67c54f19-a6d0-5739-825e-a335ea66d0a8",
+  "location": "RER",
   "metadata": [
     {
       "categories": ["material", "material_type:wood"],
@@ -23,6 +24,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v2",
   "unit": "kg"
 }

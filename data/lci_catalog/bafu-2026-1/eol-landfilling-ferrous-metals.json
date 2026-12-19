@@ -1,5 +1,5 @@
 {
-  "activityName": "Disposal, steel, 0% water, to construction waste landfill {CH} U",
+  "activityName": "Disposal, steel, 0% water, to construction waste landfill",
   "activityNameEI": "scrap steel//[Europe without Switzerland] treatment of scrap steel, inert material landfill",
   "categories": ["end-of-life", "material_type:ferrous_metals"],
   "comment": "",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "3ee1d594-6cfc-4db8-bb0b-e236a95e7c13",
+  "location": "CH",
   "metadata": [
     {
       "id": "3f12bb2d-bac9-4b8d-bd72-69428c031f33",
@@ -15,6 +16,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v2",
   "unit": "kg"
 }

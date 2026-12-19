@@ -1,5 +1,5 @@
 {
-  "activityName": "Electricity, medium voltage, at grid {RME} U",
+  "activityName": "Electricity, medium voltage, at grid",
   "activityNameEI": "electricity, medium voltage//[RME] market group for electricity, medium voltage",
   "categories": ["energy"],
   "comment": "Ancien identifiant (12/2024): elec-medium-region-middle-east.",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "fe6437fa-5d9a-5a7f-a2a8-430066232e5c",
+  "location": "RME",
   "metadata": [
     {
       "id": "226fd97a-34e8-4568-8593-413213336262",
@@ -15,6 +16,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["apparel", "textile", "furniture", "object", "veli", "food2"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v2",
   "unit": "kWh"
 }

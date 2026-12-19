@@ -1,5 +1,5 @@
 {
-  "activityName": "Disposal, steel, 0% water, to municipal incineration {CH} U",
+  "activityName": "Disposal, steel, 0% water, to municipal incineration",
   "activityNameEI": "scrap steel//[CH] treatment of scrap steel, municipal incineration with fly ash extraction",
   "categories": ["end-of-life", "material_type:ferrous_metals"],
   "comment": "",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "5719f399-c2a3-5268-84e2-894aba588f1b",
+  "location": "CH",
   "metadata": [
     {
       "id": "aea851ac-8f25-413a-82ba-5efd4630ea1f",
@@ -15,6 +16,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v2",
   "unit": "kg"
 }

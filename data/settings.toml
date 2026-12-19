@@ -37,12 +37,10 @@ WOOL = "wool.2.CSV.zip"
 WOOL_MD5 = "246b8ec57389086829bce58a689e7904"
 
 # BAFU
-BAFU = "bafu-2025-2.csv.zip"
-BAFU_MD5 = "b5d178b8e063ee618606c934862cacd3"
-# "BAFU:2026 Version 1 - ecoSpold1" downloaded from https://nexus.openlca.org
-# on Dec. 2nd 2026
-BAFU_ECOSPOLD = "bafu-2026-v1.zip"
-BAFU_ECOSPOLD_MD5 = "c3f0527c9a6954766b63660bd0dc3425"
+# "BAFU:2026 Version 2 - ecoSpold1" downloaded from https://nexus.openlca.org
+# on Dec. 18th 2026, repackaged with a `bafu-2026-v2/` root folder
+BAFU_ECOSPOLD = "bafu-2026-v2.zip"
+BAFU_ECOSPOLD_MD5 = "bde0677a777fde39ba0cb1e4b085160c"
 
 # Food
 AGRIBALYSE = "AGB32_final.CSV.zip"  # Agribalyse 3.2
@@ -62,8 +60,7 @@ BIOSPHERE = "biosphere3"
 PROJECT = "ecobalyse"
 # Databases, also the allowed `source` of the LCI catalog activities (`Source` enum)
 AGRIBALYSE = "Agribalyse 3.2"
-BAFU = "BAFU 2025v2"
-BAFU_ECOSPOLD = "BAFU 2026v1"
+BAFU_ECOSPOLD = "BAFU 2026v2"
 CUSTOM_LCI = "Ecobalyse_custom_lci"
 ECOINVENT = "Ecoinvent 3.9.1"
 ECOINVENT_311 = "Ecoinvent 3.11"

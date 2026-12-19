@@ -1,5 +1,5 @@
 {
-  "activityName": "Electricity, medium voltage, at grid {RER} U",
+  "activityName": "Electricity, medium voltage, at grid",
   "activityNameEI": "electricity, medium voltage//[RER] market group for electricity, medium voltage",
   "categories": ["energy"],
   "comment": "Ancien identifiant (12/2024): region-elec-west-europe.",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "ee114bf1-8c51-5c1e-8065-d762400447e2",
+  "location": "RER",
   "metadata": [
     {
       "alias": "medium-voltage-power-europe",
@@ -23,6 +24,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["apparel", "textile", "furniture", "object", "veli", "food2"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v2",
   "unit": "kWh"
 }

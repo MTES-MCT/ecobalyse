@@ -1,11 +1,12 @@
 {
-  "activityName": "Alkyd paint, white, 60% in H2O, at plant {RER} U",
+  "activityName": "Alkyd paint, white, 60% in H2O, at plant",
   "categories": ["material", "material_type:other"],
   "comment": "",
   "displayName": "Peinture alkyde blanche, 60 % dans l'eau",
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "51379137-0274-4c86-a786-f723c22e8cdf",
+  "location": "RER",
   "metadata": [
     {
       "id": "95cf0f20-33da-455d-ab07-2ba69da604a9",
@@ -14,6 +15,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v2",
   "unit": "kg"
 }

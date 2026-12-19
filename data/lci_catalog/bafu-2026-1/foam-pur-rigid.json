@@ -1,5 +1,5 @@
 {
-  "activityName": "Polyurethane, rigid foam, at plant {RER} U",
+  "activityName": "Polyurethane, rigid foam, at plant",
   "activityNameEI": "polyurethane, rigid foam//[RER] polyurethane production, rigid foam",
   "categories": ["material", "material_type:pur_foam"],
   "comment": "",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "7adec581-5650-5c76-b119-e907f2534de6",
+  "location": "RER",
   "metadata": [
     {
       "id": "20f5db04-a4c7-48ab-9903-38c65cd70be0",
@@ -15,6 +16,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v2",
   "unit": "kg"
 }

@@ -1,5 +1,5 @@
 {
-  "activityName": "Injection moulding {RER} U",
+  "activityName": "Injection moulding",
   "activityNameEI": "injection moulding//[RER] injection moulding",
   "categories": [
     "transformation",
@@ -14,6 +14,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "111539de-deea-588a-9581-6f6ceaa2dfa9",
+  "location": "RER",
   "metadata": [
     {
       "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319",
@@ -22,6 +23,6 @@
   ],
   "qtyVariationRatio": 0.994,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v2",
   "unit": "kg"
 }

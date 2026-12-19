@@ -1,5 +1,5 @@
 {
-  "activityName": "Phenolic resin, at plant {RER} U",
+  "activityName": "Phenolic resin, at plant",
   "activityNameEI": "phenolic resin//[RER] market for phenolic resin",
   "categories": ["material", "material_type:other"],
   "comment": "",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "4e95ba82-1de2-52e4-b259-ec0a8654edc9",
+  "location": "RER",
   "metadata": [
     {
       "id": "0ef7af4b-d5bf-4f4b-b396-ceab35f5eb1d",
@@ -15,6 +16,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v2",
   "unit": "kg"
 }

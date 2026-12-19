@@ -1,5 +1,5 @@
 {
-  "activityName": "Polypropylene, granulate, at plant {RER} U",
+  "activityName": "Polypropylene, granulate, at plant",
   "activityNameEI": "polypropylene, granulate//[RoW] polypropylene production, granulate",
   "categories": ["material", "textile_material"],
   "comment": "Ancien identifiant (12/2024): 6e442b958af0d26f85ecacce2eeb23d0.",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "28a36af2-cca9-5baa-a83e-d01b2e52ced6",
+  "location": "RER",
   "metadata": [
     {
       "alias": "pp",
@@ -37,6 +38,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["apparel", "textile", "furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v2",
   "unit": "kg"
 }

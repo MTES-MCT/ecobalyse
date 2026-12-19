@@ -1,5 +1,5 @@
 {
-  "activityName": "Polymethyl methacrylate, beads, at plant {RER} U",
+  "activityName": "Polymethyl methacrylate, beads, at plant",
   "activityNameEI": "polymethyl methacrylate, beads//[RoW] polymethyl methacrylate production, beads",
   "categories": ["material", "textile_material", "material_type:composites"],
   "comment": "Ancien identifiant (12/2024): 75b27555d86fe1c66686cdf4339efc89.",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "89bd29cf-9ae0-5cf0-825d-8a6d4a73a34f",
+  "location": "RER",
   "metadata": [
     {
       "alias": "acrylique",
@@ -27,6 +28,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["apparel", "textile", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v2",
   "unit": "kg"
 }

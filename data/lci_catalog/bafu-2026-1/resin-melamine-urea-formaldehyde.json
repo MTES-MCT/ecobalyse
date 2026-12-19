@@ -1,5 +1,5 @@
 {
-  "activityName": "Melamine formaldehyde resin, at plant {RER} U",
+  "activityName": "Melamine formaldehyde resin, at plant",
   "activityNameEI": "melamine urea formaldehyde adhesive//[GLO] market for melamine urea formaldehyde adhesive",
   "categories": ["material", "material_type:other"],
   "comment": "",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "a69e69d6-2c03-5ee6-9f00-8338d98fa8a1",
+  "location": "RER",
   "metadata": [
     {
       "id": "195980ce-f6b5-4416-8898-11e77e9ff698",
@@ -15,6 +16,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["furniture", "object", "veli"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v2",
   "unit": "kg"
 }

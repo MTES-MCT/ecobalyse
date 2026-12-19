@@ -1,5 +1,5 @@
 {
-  "activityName": "Electricity, medium voltage, at grid {CZ} U",
+  "activityName": "Electricity, medium voltage, at grid",
   "activityNameEI": "electricity, medium voltage//[CZ] market for electricity, medium voltage",
   "categories": ["energy"],
   "comment": "Ancien identifiant (12/2024): 2764d908c1a6fe88976d6eabf16295da.",
@@ -7,6 +7,7 @@
   "elecKwh": 0.0,
   "heatMJ": 0,
   "id": "5ee392cf-954e-56c8-b555-427d55023548",
+  "location": "CZ",
   "metadata": [
     {
       "id": "7b15dda8-7491-48ca-af48-a13a8b320a53",
@@ -15,6 +16,6 @@
   ],
   "qtyVariationRatio": 1,
   "scopes": ["apparel", "textile", "furniture", "object", "veli", "food2"],
-  "source": "BAFU 2025v2",
+  "source": "BAFU 2026v2",
   "unit": "kWh"
 }
