@@ -964,7 +964,7 @@
       "consumptions": ["9ab6612b-8fcc-4b44-acdc-26d931a9c0c3"],
       "distribution": "29118025-efa0-47bb-94e2-f5ccba31a903",
       "packagings": [
-        { "amount": 0.2, "processId": "8538fb72-0b94-474a-b93e-d455ccd991fe" }
+        { "amount": 0.02, "processId": "8538fb72-0b94-474a-b93e-d455ccd991fe" }
       ],
       "recyclable": true,
       "transportOptions": { "cooling": true }
