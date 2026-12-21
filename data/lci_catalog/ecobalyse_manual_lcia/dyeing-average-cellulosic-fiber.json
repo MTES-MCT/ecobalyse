@@ -29,11 +29,11 @@
   "metadata": [
     {
       "id": "9e396f54-a788-440c-8e3e-5194e46b5317",
-      "scopes": ["apparel", "furniture", "object"]
+      "scopes": ["apparel", "furniture", "object", "veli"]
     }
   ],
   "qtyVariationRatio": 1.0,
-  "scopes": ["apparel", "furniture", "object"],
+  "scopes": ["apparel", "furniture", "object", "veli"],
   "source": "Ecobalyse_manual_lcia",
   "unit": "kg"
 }
