@@ -1,0 +1,16 @@
+{
+  "activityName": "Hydrogen for vehicles, average, 200 000 km",
+  "categories": ["use"],
+  "comment": "Impacts de la production de carburant sur la durée de vie, pour une consommation de 1kg/100km et une durée de vie de 200 000 km.",
+  "displayName": "M1-Voiture, Hydrogène (origine moyenne), pour 100km",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "59c5b686-ee55-4aeb-b623-41c5f016af93",
+  "metadata": [
+    { "id": "25f9cdac-a892-425b-aa33-e56c4c290e7e", "scopes": ["veli"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["veli"],
+  "source": "Ecobalyse_custom_lci",
+  "unit": "kg"
+}
