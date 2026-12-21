@@ -1,6 +1,8 @@
 import matplotlib.pyplot as plt
 
 import config
+from models.lci import LegacyFoodIngredientMetadata
+from models.process import TextileOrigin
 
 # Forest Management Coefficients
 # ------------------------------
@@ -43,6 +45,58 @@ def compute_forest_complement(
     return land_occupation * coefficient
 
 
+# Microfibers Coefficients
+# ------------------------
+# Formula: microfibersComplement = coefficient[origin] * MICROFIBERS_RAW_MATERIAL_RATIO
+# (in Pts per kg of fiber)
+#
+# Same values as the textile simulator (`toMicrofibersComplement` in
+# src/Data/Textile/Material/Origin.elm), see
+# https://fabrique-numerique.gitbook.io/ecobalyse/textile/complements-hors-acv/microfibres
+#
+# Positive value -> malus (same sign convention as impacts).
+
+MICROFIBERS_COEFFICIENTS = {
+    TextileOrigin.artificial_from_organic: 330,
+    TextileOrigin.natural_from_animal: 390,
+    TextileOrigin.natural_from_vegetal: 250,
+    TextileOrigin.synthetic: 820,
+}
+
+# The textile simulator applies the complement to the mass of the final product,
+# while the generic engine multiplies process complements by the quantity of raw
+# material, which is ~30% higher because of losses (spinning, weaving/knitting,
+# making). Complements are therefore reduced by 30%, see
+# https://github.com/MTES-MCT/ecobalyse/issues/2236
+MICROFIBERS_RAW_MATERIAL_RATIO = 0.7
+
+
+def compute_microfibers_complement(
+    origin: str | None, unit: str | None
+) -> float | None:
+    """Compute microfibers complement for 1 unit of a fiber material process.
+
+    Returns coefficient(origin) * MICROFIBERS_RAW_MATERIAL_RATIO, or None if the
+    process has no textile `origin`.
+    """
+    if origin is None:
+        return None
+
+    try:
+        textile_origin = TextileOrigin(origin)
+    except ValueError:
+        raise ValueError(
+            f"Unknown textile origin for microfibers: {origin!r}"
+        ) from None
+
+    if unit != "kg":
+        raise ValueError(
+            f"Microfibers complement expects a process in kg, got {unit!r}"
+        )
+
+    return MICROFIBERS_COEFFICIENTS[textile_origin] * MICROFIBERS_RAW_MATERIAL_RATIO
+
+
 # Food Complements Coefficients
 # -----------------------------
 # Each coefficient is calibrated so that the final complement is a fixed
@@ -61,25 +115,27 @@ FOOD_COMPLEMENTS_COEFFICIENTS = {
 
 
 def compute_vegetal_ecosystemic_services(
-    food_metadata, ecosystemic_factors, process_with_impacts
+    food_metadata: LegacyFoodIngredientMetadata,
+    ecosystemic_factors,
+    process_with_impacts,
 ) -> dict:
     """Compute hedges, plotSize and cropDiversity complements for a vegetal ingredient.
     More info in docs/complements.md.
     """
     services = {}
     for eco_service in config.ecosystemic_services_list:
-        factor_raw = ecosystemic_factors[food_metadata["cropGroup"]][eco_service][
-            food_metadata["scenario"]
+        factor_raw = ecosystemic_factors[food_metadata.crop_group][eco_service][
+            food_metadata.scenario
         ]
         factor_transformed = es_transform(eco_service, factor_raw)
-        if food_metadata["alias"] in (
+        if food_metadata.alias in (
             config.settings.scopes.food.grazed_grass_permanent_key,
             config.settings.scopes.food.grazed_grass_temporary_key,
         ):
             # don't multiply by landOccupation for grazed grass as unit is already in m2.year
             factor_landocc = -1 * factor_transformed
         else:
-            factor_landocc = -1 * factor_transformed * food_metadata["landOccupation"]
+            factor_landocc = -1 * factor_transformed * food_metadata.land_occupation
         # To get the complement final value, we need to multiply it by its FOOD_COMPLEMENTS_COEFFICIENTS
         factor_final = factor_landocc * FOOD_COMPLEMENTS_COEFFICIENTS[eco_service]
 

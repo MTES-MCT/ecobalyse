@@ -22,7 +22,6 @@ from pathlib import Path
 
 from config import DATA_ROOT_DIR, TESTS_FIXTURE_DIR
 from ecobalyse_data.export.food import Scenario, scenario
-from ecobalyse_data.export.utils import get_metadata_for_scope
 
 
 def duplicate_across_records(filename, content, key):
@@ -211,7 +210,9 @@ def check_ingredient_densities(filename, content, key):
     wrong = []
     for obj in content:
         if "ingredient" in obj.get("categories"):
-            for metadata in get_metadata_for_scope(obj, "food"):
+            for metadata in obj.get("metadata", []):
+                if "food" not in metadata.get("scopes", []):
+                    continue
                 if metadata.get("ingredientDensity", 0) <= 0:
                     wrong.append(
                         f"Wrong or missing '{key}' for `{obj['displayName']}` in {filename}"

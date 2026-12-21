@@ -1,10 +1,31 @@
 # Please only pure functions here
 import json
+from enum import Enum
+from functools import cache
 from typing import Any
 from uuid import UUID
 
+from pyuca import Collator
+
 # See this gist for inspiration
 # https://gist.github.com/jannismain/e96666ca4f059c3e5bc28abb711b5c92
+
+
+@cache
+def _get_collator() -> Collator:
+    # Building a Collator loads the whole Unicode collation table: do it once
+    return Collator()
+
+
+def get_collated_sort_key(
+    key: str | None | tuple[str | None, ...],
+) -> tuple[int, ...] | tuple[tuple[int, ...], ...]:
+    "Ensure accented characters are sorted properly"
+    collator = _get_collator()
+
+    if isinstance(key, tuple):
+        return tuple(collator.sort_key(k or "") for k in key)
+    return collator.sort_key(key or "")
 
 
 class CompactJSONEncoder(json.JSONEncoder):
@@ -64,6 +85,9 @@ class CompactJSONEncoder(json.JSONEncoder):
             return [self._format_value(v) for v in o]
         elif isinstance(o, UUID):
             return str(o)
+        elif isinstance(o, Enum):
+            # Serialize enum as their values
+            return self._format_value(o.value)
         else:
             return o
 
@@ -128,21 +152,29 @@ class CompactJSONEncoder(json.JSONEncoder):
             )
 
 
-def dict_to_json_string(
+def to_formatted_json_string(
     json_data: dict[str, Any] | list[dict[str, Any]],
     sort_fn=None,
+    use_collation=False,
     number_precision=None,
 ) -> str:
     if sort_fn is not None and isinstance(json_data, list):
-        json_data.sort(key=sort_fn)
+        json_data.sort(
+            key=(lambda item: get_collated_sort_key(sort_fn(item)))
+            if use_collation
+            else sort_fn
+        )
 
-    return json.dumps(
-        json_data,
-        indent=2,
-        ensure_ascii=False,
-        cls=CompactJSONEncoder,
-        sort_keys=True,
-        number_precision=number_precision,
+    return (
+        json.dumps(
+            json_data,
+            indent=2,
+            ensure_ascii=False,
+            cls=CompactJSONEncoder,
+            sort_keys=True,
+            number_precision=number_precision,
+        )
+        + "\n"
     )
 
 
@@ -152,8 +184,9 @@ def export_json(
     sort_fn=None,
     number_precision=None,
 ):
-    json_string = dict_to_json_string(json_data, sort_fn, number_precision)
+    formatted_string = to_formatted_json_string(
+        json_data, sort_fn=sort_fn, number_precision=number_precision
+    )
 
-    with open(filename, "w", encoding="utf-8") as file:
-        file.write(json_string)
-        file.write("\n")  # Add a newline at the end of the file
+    with open(filename, "w", encoding="utf-8") as fp:
+        fp.write(formatted_string)

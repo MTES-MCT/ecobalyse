@@ -8,16 +8,18 @@ module Views.Comparator exposing
 
 import Data.Bookmark as Bookmark exposing (Bookmark)
 import Data.Complement as Complement
-import Data.Component as Component
 import Data.Db exposing (Db)
 import Data.Food.Recipe as Recipe
-import Data.Generic.Simulator as GenericSimulator
+import Data.Generic as Generic
+import Data.Generic.Config as GenericConfig exposing (Config)
+import Data.Generic.LifeCycle as LifeCycle
+import Data.Generic.Results as Results
 import Data.Impact as Impact
 import Data.Impact.Definition as Definition exposing (Definition, Definitions)
+import Data.ImpactSet as ImpactSet
 import Data.Sector as Sector
 import Data.Session as Session exposing (Session)
 import Data.Textile.Simulator as TextileSimulator
-import Data.Unit as Unit
 import Dict
 import Html exposing (..)
 import Html.Attributes as Attr exposing (..)
@@ -55,9 +57,9 @@ type ComparisonType
 
 type alias ChartsData =
     { complementsImpact : Complement.ComplementsImpacts
-    , impacts : Impact.Impacts
+    , impacts : ImpactSet.Impacts
     , label : String
-    , stagesImpacts : Impact.StagesImpacts
+    , stagesImpacts : ImpactSet.StagesImpacts
     }
 
 
@@ -69,7 +71,7 @@ type alias ChartEntry =
 
 
 type alias Requirements =
-    { componentConfig : Component.Config
+    { componentConfig : GenericConfig.Config
     , db : Db
     }
 
@@ -156,7 +158,7 @@ addToComparison { componentConfig, db } { name, query } =
 
         Bookmark.Generic genericSector genericQuery ->
             genericQuery
-                |> GenericSimulator.compute
+                |> Generic.compute
                     { config = componentConfig
                     , db = db
                     , sector = Sector.Generic genericSector
@@ -165,13 +167,13 @@ addToComparison { componentConfig, db } { name, query } =
                     (\lifeCycle ->
                         { complementsImpact =
                             lifeCycle.production
-                                |> Component.extractComplementsImpacts
-                                |> Complement.mapComplements (Maybe.map (Impact.getImpact Definition.Ecs))
-                        , impacts = Component.sumLifeCycleImpacts lifeCycle
+                                |> Results.extractComplementsImpacts
+                                |> Complement.mapComplements (Maybe.map (ImpactSet.getImpact Definition.Ecs))
+                        , impacts = LifeCycle.sumAllImpacts lifeCycle
                         , label = name
                         , stagesImpacts =
                             lifeCycle
-                                |> GenericSimulator.toStagesImpacts Definition.Ecs
+                                |> Generic.toStagesImpacts Definition.Ecs
                         }
                     )
 
@@ -271,11 +273,21 @@ encodeChartSeries toEntries =
                 [ ( "label", Encode.string chartEntry.label )
                 , ( "data"
                   , toEntries chartEntry
-                        |> Encode.list Impact.encodeAggregatedScoreChartEntry
+                        |> Encode.list encodeAggregatedScoreChartEntry
                   )
                 ]
         )
         >> Encode.encode 0
+
+
+encodeAggregatedScoreChartEntry : { color : String, name : String, value : Float } -> Encode.Value
+encodeAggregatedScoreChartEntry entry =
+    -- This is to be easily used with Highcharts.js in a Web Component
+    Encode.object
+        [ ( "name", Encode.string entry.name )
+        , ( "y", Encode.float entry.value )
+        , ( "color", Encode.string entry.color )
+        ]
 
 
 entriesFor : ComparisonType -> Definitions -> ChartsData -> List ChartEntry
@@ -343,7 +355,7 @@ entriesForIndividualImpacts definitions { complementsImpact, impacts } =
     in
     Complement.complementsImpactAsChartEntries complementsImpact
         ++ (impacts
-                |> Impact.getAggregatedScoreData definitions .ecoscoreData
+                |> ImpactSet.getAggregatedScoreData definitions .ecoscoreData
                 |> List.sortWith labelComparison
            )
         |> List.reverse
@@ -352,21 +364,21 @@ entriesForIndividualImpacts definitions { complementsImpact, impacts } =
 entriesForStages : ChartsData -> List ChartEntry
 entriesForStages { stagesImpacts } =
     stagesImpacts
-        |> Impact.stagesImpactsAsChartEntries
+        |> ImpactSet.stagesImpactsAsChartEntries
         |> List.reverse
 
 
 entriesForSubscores : Definitions -> ChartsData -> List ChartEntry
 entriesForSubscores definitions { complementsImpact, impacts } =
     impacts
-        |> Impact.toProtectionAreas definitions
+        |> ImpactSet.toProtectionAreas definitions
         |> (\{ biodiversity, climate, health, resources } ->
                 List.reverse
                     [ Complement.totalComplementsImpactAsChartEntry complementsImpact
-                    , { color = "#9025be", name = "Climat", value = Unit.impactToFloat climate }
-                    , { color = "#00b050", name = "Biodiversité", value = Unit.impactToFloat biodiversity }
-                    , { color = "#ffc000", name = "Santé environnementale", value = Unit.impactToFloat health }
-                    , { color = "#0070c0", name = "Ressource", value = Unit.impactToFloat resources }
+                    , { color = "#9025be", name = "Climat", value = Impact.toFloat climate }
+                    , { color = "#00b050", name = "Biodiversité", value = Impact.toFloat biodiversity }
+                    , { color = "#ffc000", name = "Santé environnementale", value = Impact.toFloat health }
+                    , { color = "#0070c0", name = "Ressource", value = Impact.toFloat resources }
                     ]
            )
 
@@ -377,8 +389,8 @@ entriesForTotal { impacts } =
       , name = "Impact total"
       , value =
             impacts
-                |> Impact.getImpact Definition.Ecs
-                |> Unit.impactToFloat
+                |> ImpactSet.getImpact Definition.Ecs
+                |> Impact.toFloat
       }
     ]
 

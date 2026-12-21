@@ -8,10 +8,9 @@ module Page.Home exposing
 
 import App exposing (Msg, PageUpdate)
 import Browser.Navigation as Nav
-import Data.Dataset as Dataset
 import Data.Env as Env
 import Data.Sector as Sector
-import Data.Session exposing (Session)
+import Data.Session as Session exposing (Session)
 import Html exposing (..)
 import Html.Attributes exposing (..)
 import Html.Events exposing (onClick)
@@ -21,6 +20,7 @@ import Views.Container as Container
 import Views.Icon as Icon
 import Views.Link as Link
 import Views.Markdown as Markdown
+import Views.Navigation as Navigation
 
 
 type alias Model =
@@ -108,7 +108,7 @@ viewHero { enabledSections } =
                 , { label = "Calculer l’impact de l’alimentation"
                   , subLabel = Just "Méthodologie stabilisée"
                   , callToAction = False
-                  , link = RouteLink Route.FoodBuilderHome
+                  , link = RouteLink <| Route.GenericSimulatorHome Sector.Food2
                   , testId = "food-callout-button"
                   }
                 )
@@ -193,8 +193,8 @@ produits alimentaires ou encore l’ameublement. Pour plus d’informations, vou
         ]
 
 
-viewTools : Html Msg
-viewTools =
+viewTools : Session.EnabledSections -> Html Msg
+viewTools enabledSections =
     Container.centered []
         [ div [ class "row px-md-5 gap-5 gap-md-0" ]
             [ div [ class "col-md-6 d-flex flex-column justify-content-between gap-2" ]
@@ -232,7 +232,7 @@ viewTools =
                         [ text "Créer un compte Ecobalyse" ]
                     , button
                         [ class "btn btn-outline-primary"
-                        , onClick <| ProcessLink <| RouteLink <| Route.Explore Sector.Textile (Dataset.TextileExamples Nothing)
+                        , onClick <| ProcessLink <| RouteLink <| Navigation.exploreRoute enabledSections
                         ]
                         [ text "Explorer les données" ]
                     ]
@@ -265,14 +265,9 @@ viewTools2 =
                     ]
                 , """Ecobalyse est un outil **ouvert et gratuit**. Vos retours sur la méthode ou sur notre outil nous sont précieux."""
                     |> Markdown.simple [ class "flex-fill" ]
-                , div [ class "d-flex flex-column flex-xl-row mt-3 gap-3" ]
+                , div [ class "d-flex mt-3" ]
                     [ Link.external
                         [ class "btn btn-primary text-truncate"
-                        , href <| Env.communityUrl
-                        ]
-                        [ text "Rejoindre la communauté" ]
-                    , Link.external
-                        [ class "btn btn-outline-primary text-truncate"
                         , href "https://fabrique-numerique.gitbook.io/ecobalyse/textile/nous-contacter"
                         ]
                         [ text "Contacter l’équipe Écobalyse" ]
@@ -291,7 +286,7 @@ view session =
             , div [ class "p-5" ]
                 [ viewInfo ]
             , div [ class "bg-light p-5" ]
-                [ viewTools ]
+                [ viewTools session.enabledSections ]
             , div [ class "p-5" ]
                 [ viewTools2 ]
             ]

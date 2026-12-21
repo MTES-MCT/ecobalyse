@@ -27,10 +27,10 @@
     "wtu": 0
   },
   "metadata": [
-    { "id": "29118025-efa0-47bb-94e2-f5ccba31a903", "scopes": ["food2"] }
+    { "id": "29118025-efa0-47bb-94e2-f5ccba31a903", "scopes": ["food2", "object"] }
   ],
   "qtyVariationRatio": 1,
-  "scopes": ["food2"],
+  "scopes": ["food2", "object"],
   "source": "Ecobalyse_manual_lcia",
   "unit": "m3"
 }

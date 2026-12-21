@@ -15,11 +15,13 @@ module Data.Textile.Inputs exposing
     )
 
 import Data.Common.EncodeUtils as EU
-import Data.Component as Component exposing (Item)
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Db exposing (Db)
-import Data.Impact as Impact
+import Data.Format as DataFormat
+import Data.Generic.Item as Item exposing (Item)
+import Data.Impact as Impact exposing (Impact)
+import Data.ImpactSet as ImpactSet
 import Data.Process as Process
 import Data.Split as Split exposing (Split)
 import Data.Textile.Dyeing as Dyeing exposing (ProcessType)
@@ -40,7 +42,6 @@ import Json.Encode as Encode
 import Mass exposing (Mass)
 import Quantity
 import Result.Extra as RE
-import Views.Format as Format
 
 
 type alias MaterialInput =
@@ -278,12 +279,12 @@ stagesToStrings wellKnown inputs =
                )
             ++ (case inputs.physicalDurability of
                     Just physicalDurability ->
-                        ", durabilité physique " ++ Format.formatFloat 3 (Unit.physicalDurabilityToFloat physicalDurability)
+                        ", durabilité physique " ++ DataFormat.float 3 (Unit.physicalDurabilityToFloat physicalDurability)
 
                     Nothing ->
                         ""
                )
-      , Format.kgToString inputs.mass
+      , DataFormat.kilograms inputs.mass
       ]
     , ifStageEnabled Label.Material
         [ "matière"
@@ -295,7 +296,7 @@ stagesToStrings wellKnown inputs =
         ]
     , case inputs.yarnSize of
         Just yarnSize ->
-            [ "titrage", Format.formatFloat 3 (Unit.yarnSizeInKilometers yarnSize) ++ "Nm" ]
+            [ "titrage", DataFormat.float 3 (Unit.yarnSizeInKilometers yarnSize) ++ "Nm" ]
 
         Nothing ->
             []
@@ -418,7 +419,7 @@ countryList inputs =
     ]
 
 
-getMaterialMicrofibersComplement : Mass -> MaterialInput -> Unit.Impact
+getMaterialMicrofibersComplement : Mass -> MaterialInput -> Impact
 getMaterialMicrofibersComplement finalProductMass { material, share } =
     -- Note: Impact is computed against the final product mass, because microfibers
     --       are always released in the environment from finished products.
@@ -432,7 +433,7 @@ getMaterialMicrofibersComplement finalProductMass { material, share } =
         |> Quantity.multiplyBy materialMassInKg
 
 
-getTotalMicrofibersComplement : Inputs -> Maybe Unit.Impact
+getTotalMicrofibersComplement : Inputs -> Maybe Impact
 getTotalMicrofibersComplement { mass, materials } =
     let
         impact =
@@ -440,7 +441,7 @@ getTotalMicrofibersComplement { mass, materials } =
                 |> List.map (getMaterialMicrofibersComplement mass)
                 |> Quantity.sum
     in
-    if impact == Unit.noImpacts then
+    if impact == Impact.none then
         Nothing
 
     else
@@ -481,17 +482,17 @@ getOutOfEuropeEOLProbability materialInputs =
         |> Result.withDefault Split.zero
 
 
-getOutOfEuropeEOLComplement : Inputs -> Maybe Unit.Impact
+getOutOfEuropeEOLComplement : Inputs -> Maybe Impact
 getOutOfEuropeEOLComplement { mass, materials } =
     let
         impact =
-            Unit.impact
+            Impact.fromFloat
                 (Split.toFloat (getOutOfEuropeEOLProbability materials)
                     * Mass.inKilograms mass
                     * 5000
                 )
     in
-    if impact == Unit.noImpacts then
+    if impact == Impact.none then
         Nothing
 
     else
@@ -503,7 +504,7 @@ computeMaterialTransport distances nextCountryCode { country, material, share } 
     if share /= Split.zero then
         let
             emptyImpacts =
-                Impact.empty
+                ImpactSet.empty
 
             countryCode =
                 country
@@ -514,7 +515,7 @@ computeMaterialTransport distances nextCountryCode { country, material, share } 
             |> Transport.getTransportBetweenLegacy emptyImpacts countryCode nextCountryCode
 
     else
-        Transport.default Impact.empty
+        Transport.default ImpactSet.empty
 
 
 isFabricOfType : Fabric -> Inputs -> Bool
@@ -545,7 +546,7 @@ encode inputs =
         , ( "printing", inputs.printing |> Maybe.map Printing.encode |> Maybe.withDefault Encode.null )
         , ( "product", Product.encode inputs.product )
         , ( "surfaceMass", inputs.surfaceMass |> Maybe.map Unit.encodeSurfaceMass |> Maybe.withDefault Encode.null )
-        , ( "trims", Encode.list Component.encodeItem inputs.trims )
+        , ( "trims", Encode.list Item.encode inputs.trims )
         , ( "upcycled", Encode.bool inputs.upcycled )
         , ( "yarnSize", inputs.yarnSize |> Maybe.map Unit.encodeYarnSize |> Maybe.withDefault Encode.null )
         ]

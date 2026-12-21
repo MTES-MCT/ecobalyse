@@ -1,8 +1,8 @@
 module Page.Explore.TextileExamples exposing (table)
 
-import Data.Component as Component
 import Data.Dataset as Dataset
 import Data.Example as Example exposing (Example)
+import Data.Generic.Item as Item
 import Data.Sector exposing (Sector)
 import Data.Session exposing (Session)
 import Data.Text as Text
@@ -49,7 +49,7 @@ table { db } { maxScore, maxPer100g } { detailed, sector } =
                         -- The example provides specific trims
                         Just trims ->
                             trims
-                                |> List.map (Component.itemToString db)
+                                |> List.map (Item.toString db)
                                 |> RE.combine
                                 |> Result.map
                                     (String.join ", "
@@ -68,7 +68,7 @@ table { db } { maxScore, maxPer100g } { detailed, sector } =
                             case
                                 db.textile.products
                                     |> Product.findById example.query.product
-                                    |> Result.andThen (.trims >> Component.itemsToString db)
+                                    |> Result.andThen (.trims >> Item.itemsToString db)
                             of
                                 Err error ->
                                     div [ class "text-danger" ] [ text <| "Erreur : " ++ error ]

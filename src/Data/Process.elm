@@ -30,11 +30,13 @@ module Data.Process exposing
 
 import Data.Common.DecodeUtils as DU
 import Data.Country.Code as CountryCode
-import Data.Impact as Impact exposing (Impacts)
+import Data.Impact exposing (Impact)
 import Data.Impact.Definition as Definition
+import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Data.Process.Category as Category exposing (Category)
 import Data.Process.Metadata as Metadata exposing (Metadata)
 import Data.Sector as Sector exposing (Sector)
+import Data.Split as Split exposing (Split)
 import Data.Text as Text
 import Data.Unit as Unit
 import Data.Uuid as Uuid exposing (Uuid)
@@ -110,9 +112,9 @@ getDefaultOrigin =
     .metadata >> Maybe.andThen .defaultOrigin
 
 
-getImpact : Definition.Trigram -> Process -> Unit.Impact
+getImpact : Definition.Trigram -> Process -> Impact
 getImpact trigram =
-    .impacts >> Impact.getImpact trigram
+    .impacts >> ImpactSet.getImpact trigram
 
 
 activityNameFromString : String -> ActivityName
@@ -125,15 +127,24 @@ activityNameToString (ActivityName string) =
     string
 
 
-{-| Computes per-unit impacts for this process
+{-| Computes per-unit impacts for this process.
+
+It appears that process impacts can't be computed without the aquatic pollution ratio.
+
 -}
-computeImpacts : { elec : Process, heat : Process } -> Process -> Impacts
-computeImpacts { elec, heat } process =
-    [ process.impacts
-    , elec.impacts |> Impact.multiplyBy (Energy.inKilowattHours process.elec)
-    , heat.impacts |> Impact.multiplyBy (Energy.inMegajoules process.heat)
+computeImpacts : { elec : Process, heat : Process } -> Split -> Process -> Impacts
+computeImpacts { elec, heat } aquaticPollutionRatio process =
+    [ if List.member Category.AquaticPollutionDependent process.categories then
+        -- We apply the ratio to all of the impacts because for aquatic pollution processes
+        -- all unrelated impacts are set to zero.
+        process.impacts |> ImpactSet.multiplyBy (1 + Split.toFloat aquaticPollutionRatio)
+
+      else
+        process.impacts
+    , elec.impacts |> ImpactSet.multiplyBy (Energy.inKilowattHours process.elec)
+    , heat.impacts |> ImpactSet.multiplyBy (Energy.inMegajoules process.heat)
     ]
-        |> Impact.sumImpacts
+        |> ImpactSet.sumImpacts
 
 
 computeSearchableText : Process -> Process
@@ -141,7 +152,7 @@ computeSearchableText process =
     { process | searchableText = toSearchableText process }
 
 
-decode : Decoder Impact.Impacts -> Decoder Process
+decode : Decoder ImpactSet.Impacts -> Decoder Process
 decode impactsDecoder =
     Decode.succeed Process
         |> Pipe.required "activityName" (DU.decodeNonEmptyString |> Decode.map activityNameFromString)
@@ -178,7 +189,7 @@ encode process =
         , ( "elecKwh", Encode.float (Energy.inKilowattHours process.elec) )
         , ( "heatMJ", Encode.float (Energy.inMegajoules process.heat) )
         , ( "id", encodeId process.id )
-        , ( "impacts", Impact.encode process.impacts )
+        , ( "impacts", ImpactSet.encode process.impacts )
         , ( "landOccupation", EncodeExtra.maybe Encode.float process.landOccupation )
         , ( "location", EncodeExtra.maybe Encode.string process.location )
         , ( "massPerUnit", EncodeExtra.maybe Encode.float process.massPerUnit )
@@ -195,7 +206,7 @@ decodeId =
     Decode.map Id Uuid.decoder
 
 
-decodeList : Decoder Impact.Impacts -> Decoder (List Process)
+decodeList : Decoder ImpactSet.Impacts -> Decoder (List Process)
 decodeList =
     decode >> Decode.list
 
@@ -268,10 +279,10 @@ hasCategory category process =
 
 impactsPerUnit : { country | electricityProcess : Process, heatProcess : Process } -> Process -> Impacts
 impactsPerUnit { electricityProcess, heatProcess } { elec, heat, impacts } =
-    Impact.sumImpacts
+    ImpactSet.sumImpacts
         [ impacts
-        , electricityProcess.impacts |> Impact.multiplyBy (Energy.inKilowattHours elec)
-        , heatProcess.impacts |> Impact.multiplyBy (Energy.inMegajoules heat)
+        , electricityProcess.impacts |> ImpactSet.multiplyBy (Energy.inKilowattHours elec)
+        , heatProcess.impacts |> ImpactSet.multiplyBy (Energy.inMegajoules heat)
         ]
 
 

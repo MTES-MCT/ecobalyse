@@ -1,0 +1,16 @@
+{
+  "activityName": "Adhesive, organic, at plant {CH} U",
+  "categories": ["material", "material_type:other"],
+  "comment": "",
+  "displayName": "Colle organique",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "fdd5657f-182b-40b2-ab57-fdc771a183c8",
+  "metadata": [
+    { "id": "e46edb98-185c-4afe-83bc-2a19d8c5fa63", "scopes": ["furniture", "object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["furniture", "object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

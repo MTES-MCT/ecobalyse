@@ -1,6 +1,312 @@
 [
   {
-    "comment": "Exemple de batterie pour vélo à assistance électrique ou trottinette.",
+    "comment": null,
+    "elements": [
+      {
+        "amount": 1,
+        "material": { "country": "REO", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" },
+        "transforms": [
+          { "country": "REO", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+          { "country": "REO", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+          { "country": "REO", "id": "0d8c7dc1-83a8-4459-adb7-184dfa832b86" }
+        ]
+      }
+    ],
+    "id": "2285d4ab-9fc6-4aa1-a2b7-2db38fa4e2d1",
+    "name": "Acier 2mm, usiné, peint 2 couches, mix marché Europe",
+    "scopes": ["veli", "furniture", "object"]
+  },
+  {
+    "comment": null,
+    "elements": [
+      {
+        "amount": 1,
+        "material": { "country": "RAS", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
+        "transforms": [
+          { "country": "RAS", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+          { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+          { "country": "RAS", "id": "0d8c7dc1-83a8-4459-adb7-184dfa832b86" }
+        ]
+      }
+    ],
+    "id": "bd0d3f86-996a-4957-bfaf-cafaa1d9e2aa",
+    "name": "Acier 2mm, usiné, peint 2 couches, mix marché hors Europe",
+    "scopes": ["veli", "furniture", "object"]
+  },
+  {
+    "comment": null,
+    "elements": [
+      {
+        "amount": 1,
+        "material": { "country": "REO", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" },
+        "transforms": [
+          { "country": "REO", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+          { "country": "REO", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+          { "country": "REO", "id": "f28c972f-0c99-4c02-b24b-78578288f890" }
+        ]
+      }
+    ],
+    "id": "6c8c7921-875d-4cb9-befc-91f1da929356",
+    "name": "Acier galvanisé 2mm, usiné, mix marché Europe",
+    "scopes": ["veli", "furniture", "object"]
+  },
+  {
+    "comment": null,
+    "elements": [
+      {
+        "amount": 0.944,
+        "material": { "country": "REO", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" },
+        "transforms": [
+          { "country": "REO", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+          { "country": "REO", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+        ]
+      },
+      {
+        "amount": 0.056,
+        "material": { "country": "REO", "id": "909a4bdb-c60d-404a-883a-8c2577ce85d2" },
+        "transforms": [
+          { "country": "REO", "id": "0096d2cc-0786-4beb-865a-13d4e3cd5953" }
+        ]
+      }
+    ],
+    "id": "a6508508-95c8-4f93-8552-d8ccfed6babf",
+    "name": "Acier galvanisé 2mm, usiné, mix marché Europe (zinc modifiable)",
+    "scopes": ["veli", "furniture", "object"]
+  },
+  {
+    "comment": null,
+    "elements": [
+      {
+        "amount": 1,
+        "material": { "country": "REO", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+        "transforms": [
+          { "country": "REO", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
+          { "country": "REO", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
+        ]
+      }
+    ],
+    "id": "2ca21a17-7090-4ad0-ab7f-e83e9f48020b",
+    "name": "Acier inoxydable laminé, usiné",
+    "scopes": ["veli", "furniture", "object"]
+  },
+  {
+    "comment": null,
+    "elements": [
+      {
+        "amount": 1,
+        "material": { "country": "REO", "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
+        "transforms": [
+          { "country": "REO", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" },
+          { "country": "REO", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+          { "country": "REO", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
+          { "country": "REO", "id": "2e1cabad-3987-4810-84fa-4c752fc10ae0" }
+        ]
+      }
+    ],
+    "id": "7c50438a-7129-40d1-a235-7dea89072e37",
+    "name": "Aluminium vierge, 2mm, usinée, traitement thermique, peinture 1 face 2 couches, Europe",
+    "scopes": ["veli", "furniture", "object"]
+  },
+  {
+    "comment": null,
+    "elements": [
+      {
+        "amount": 1,
+        "material": { "country": "RAS", "id": "58030a01-e69f-43df-a8da-f950b29d7388" },
+        "transforms": [
+          { "country": "RAS", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" },
+          { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+          { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
+          { "country": "RAS", "id": "2e1cabad-3987-4810-84fa-4c752fc10ae0" }
+        ]
+      }
+    ],
+    "id": "e4f2f2c8-5f9f-47fe-9296-de1ef0889b66",
+    "name": "Aluminium vierge, 2mm, usinée, traitement thermique, peinture 1 face 2 couches, hors Europe",
+    "scopes": ["veli", "furniture", "object"]
+  },
+  {
+    "comment": null,
+    "elements": [
+      {
+        "amount": 1,
+        "material": { "country": "REO", "id": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a" },
+        "transforms": [
+          { "country": "REO", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" },
+          { "country": "REO", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+          { "country": "REO", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
+          { "country": "REO", "id": "2e1cabad-3987-4810-84fa-4c752fc10ae0" }
+        ]
+      }
+    ],
+    "id": "ef50924c-ee2a-42af-9b9c-38c1701dd3f8",
+    "name": "Aluminium, 2mm, usiné, avec traitement thermique, peinture 1 face 2 couches, mix marché Europe",
+    "scopes": ["veli", "furniture", "object"]
+  },
+  {
+    "comment": null,
+    "elements": [
+      {
+        "amount": 1,
+        "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
+        "transforms": [
+          { "country": "RAS", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" },
+          { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+          { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
+          { "country": "RAS", "id": "2e1cabad-3987-4810-84fa-4c752fc10ae0" }
+        ]
+      }
+    ],
+    "id": "abba240e-05a3-4395-adf3-2426d2deb824",
+    "name": "Aluminium, 2mm, usiné, traitement thermique, peinture 1 face 2 couches, mix marché hors Europe",
+    "scopes": ["veli", "furniture", "object"]
+  },
+  {
+    "comment": null,
+    "elements": [
+      {
+        "amount": 1,
+        "material": { "country": "REO", "id": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a" },
+        "transforms": [
+          { "country": "REO", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
+          { "country": "REO", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+          { "country": "REO", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
+          { "country": "REO", "id": "2e1cabad-3987-4810-84fa-4c752fc10ae0" }
+        ]
+      }
+    ],
+    "id": "a4d621eb-dee9-4758-8522-fc1746bb08ea",
+    "name": "Aluminium, tube, usiné, traitement thermique, peinture 2 couches, mix marché Europe",
+    "scopes": ["veli", "furniture", "object"]
+  },
+  {
+    "comment": null,
+    "elements": [
+      {
+        "amount": 1,
+        "material": { "country": "RAS", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
+        "transforms": [
+          { "country": "RAS", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
+          { "country": "RAS", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
+          { "country": "RAS", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" },
+          { "country": "RAS", "id": "2e1cabad-3987-4810-84fa-4c752fc10ae0" }
+        ]
+      }
+    ],
+    "id": "128b5347-386e-4e10-9112-41d0309a3024",
+    "name": "Aluminium, tube, usiné, traitement thermique, peinture 2 couches, mix marché hors Europe",
+    "scopes": ["veli", "furniture", "object"]
+  },
+  {
+    "comment": "Batterie pour voiture hybride non rechargeable ou véhicule actif de 100kg, 45km/h max, autonomie de 50km (type \"speedbike\" ou VAE caréné). Modélisation : voir https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/fabrication-des-composants/batterie. Le Glycol n'est pour l'instant pas inclut (environ +2%, peu sensible à la chimie).",
+    "elements": [
+      {
+        "amount": 3.81,
+        "material": { "country": "CN", "id": "6a1d18fa-f0fd-483a-ac7f-546b15476627" },
+        "transforms": [
+          { "country": "CN", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
+        ]
+      },
+      {
+        "amount": 1.5,
+        "material": { "country": "CN", "id": "58030a01-e69f-43df-a8da-f950b29d7388" },
+        "transforms": [
+          { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
+        ]
+      },
+      {
+        "amount": 0.3,
+        "material": { "country": "CN", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+        "transforms": [
+          { "country": "CN", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+        ]
+      },
+      {
+        "amount": 1.9,
+        "material": { "country": "CN", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
+        "transforms": [
+          { "country": "CN", "id": "ea284007-49a8-4be1-95fc-452ea180285a" }
+        ]
+      },
+      {
+        "amount": 0.8,
+        "material": { "country": "CN", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+        "transforms": [
+          { "country": "CN", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
+        ]
+      },
+      {
+        "amount": 0.9,
+        "material": { "country": "CN", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+        "transforms": [
+          { "country": "CN", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+        ]
+      },
+      {
+        "amount": 0.6,
+        "material": { "country": "CN", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
+      }
+    ],
+    "id": "32479485-dc34-4a00-89ab-5a2b2ada1347",
+    "name": "Batterie Li-ion 1.2kWh, NMC622, Chine",
+    "scopes": ["veli"]
+  },
+  {
+    "comment": "Batterie pour voiture hybride non rechargeable ou véhicule actif de 100kg, 45km/h max, autonomie de 50km (type \"speedbike\" ou VAE caréné). Modélisation : voir https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/fabrication-des-composants/batterie. Le Glycol n'est pour l'instant pas inclut (environ +2%, peu sensible à la chimie).",
+    "elements": [
+      {
+        "amount": 3.57,
+        "material": { "country": "CN", "id": "402dc798-bcd8-47be-803a-2a93c5db1040" },
+        "transforms": [
+          { "country": "CN", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
+        ]
+      },
+      {
+        "amount": 1.5,
+        "material": { "country": "CN", "id": "58030a01-e69f-43df-a8da-f950b29d7388" },
+        "transforms": [
+          { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
+        ]
+      },
+      {
+        "amount": 0.3,
+        "material": { "country": "CN", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+        "transforms": [
+          { "country": "CN", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+        ]
+      },
+      {
+        "amount": 1.9,
+        "material": { "country": "CN", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
+        "transforms": [
+          { "country": "CN", "id": "ea284007-49a8-4be1-95fc-452ea180285a" }
+        ]
+      },
+      {
+        "amount": 0.8,
+        "material": { "country": "CN", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+        "transforms": [
+          { "country": "CN", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
+        ]
+      },
+      {
+        "amount": 0.9,
+        "material": { "country": "CN", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+        "transforms": [
+          { "country": "CN", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+        ]
+      },
+      {
+        "amount": 0.6,
+        "material": { "country": "CN", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
+      }
+    ],
+    "id": "7cfe659e-3764-4a8c-a25b-201396cbc09f",
+    "name": "Batterie Li-ion 1.2kWh, NMC811, Chine",
+    "scopes": ["veli"]
+  },
+  {
+    "comment": "Batterie pour vélo à assistance électrique ou trottinette.",
     "elements": [
       {
         "amount": 1.27,
@@ -11,7 +317,7 @@
       },
       {
         "amount": 0.53,
-        "material": { "country": "CN", "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
+        "material": { "country": "CN", "id": "58030a01-e69f-43df-a8da-f950b29d7388" },
         "transforms": [
           { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
         ]
@@ -47,11 +353,11 @@
       }
     ],
     "id": "9178fe2e-6944-41d5-ad1b-7abbe8905c48",
-    "name": "[Composant] Batterie Li-ion 400Wh, NMC622, casing aluminium, Chine",
+    "name": "Batterie Li-ion 400Wh, NMC622, casing aluminium, Chine",
     "scopes": ["veli"]
   },
   {
-    "comment": "Exemple de batterie pour vélo à assistance électrique ou trottinette.",
+    "comment": "Batterie pour vélo à assistance électrique ou trottinette.",
     "elements": [
       {
         "amount": 1.27,
@@ -62,7 +368,7 @@
       },
       {
         "amount": 0.11,
-        "material": { "country": "CN", "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
+        "material": { "country": "CN", "id": "58030a01-e69f-43df-a8da-f950b29d7388" },
         "transforms": [
           { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
         ]
@@ -102,282 +408,119 @@
       }
     ],
     "id": "990f4263-3b6c-48ce-92e8-566584edf5b2",
-    "name": "[Composant] Batterie Li-ion 400Wh, NMC622, casing plastique, Chine",
+    "name": "Batterie Li-ion 400Wh, NMC622, casing plastique, Chine",
     "scopes": ["veli"]
   },
   {
-    "comment": "Exemple de batterie pour VAE grande autonomie, vélos cargo ou trottinette puissante.",
+    "comment": "Batterie pour voiture électrique catégorie B, autonomie de 400km. Modélisation : voir https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/fabrication-des-composants/batterie. Le Glycol n'est pour l'instant pas inclut (environ +2%, peu sensible à la chimie).",
     "elements": [
       {
-        "amount": 2.1,
+        "amount": 221,
+        "material": { "country": "CN", "id": "7fdb9ec7-b1bc-43b0-b7c1-6dcc3ec27812" },
+        "transforms": [
+          { "country": "CN", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
+        ]
+      },
+      {
+        "amount": 45,
+        "material": { "country": "CN", "id": "58030a01-e69f-43df-a8da-f950b29d7388" },
+        "transforms": [
+          { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
+        ]
+      },
+      {
+        "amount": 5.9,
+        "material": { "country": "CN", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+        "transforms": [
+          { "country": "CN", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+        ]
+      },
+      {
+        "amount": 62,
+        "material": { "country": "CN", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
+        "transforms": [
+          { "country": "CN", "id": "ea284007-49a8-4be1-95fc-452ea180285a" }
+        ]
+      },
+      {
+        "amount": 25,
+        "material": { "country": "CN", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+        "transforms": [
+          { "country": "CN", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
+        ]
+      },
+      {
+        "amount": 24,
+        "material": { "country": "CN", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+        "transforms": [
+          { "country": "CN", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+        ]
+      },
+      {
+        "amount": 4.6,
+        "material": { "country": "CN", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
+      }
+    ],
+    "id": "652ffb28-2ae1-45a1-a8bf-4a54109ef896",
+    "name": "Batterie Li-ion 52kWh, LFP, Chine",
+    "scopes": ["veli"]
+  },
+  {
+    "comment": "Batterie pour voiture électrique catégorie B, autonomie de 400km. Modélisation : voir https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/fabrication-des-composants/batterie. Le Glycol n'est pour l'instant pas inclut (environ +2%, peu sensible à la chimie).",
+    "elements": [
+      {
+        "amount": 164,
         "material": { "country": "CN", "id": "6a1d18fa-f0fd-483a-ac7f-546b15476627" },
         "transforms": [
           { "country": "CN", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
         ]
       },
       {
-        "amount": 0.18,
-        "material": { "country": "CN", "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
+        "amount": 34,
+        "material": { "country": "CN", "id": "58030a01-e69f-43df-a8da-f950b29d7388" },
         "transforms": [
           { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
         ]
       },
       {
-        "amount": 0.035,
+        "amount": 3.8,
         "material": { "country": "CN", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
         "transforms": [
           { "country": "CN", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
         ]
       },
       {
-        "amount": 0.08,
-        "material": { "country": "CN", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
-        "transforms": [
-          { "country": "CN", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
-        ]
-      },
-      {
-        "amount": 0.15,
-        "material": { "country": "CN", "id": "90844e0a-42b3-4748-8cf0-4abf3fd62977" },
-        "transforms": [
-          { "country": "CN", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
-        ]
-      },
-      {
-        "amount": 0.53,
-        "material": { "country": "CN", "id": "6445c1fa-13a6-4058-8978-bcf2be63cd56" }
-      },
-      {
-        "amount": 0.18,
-        "material": { "country": "CN", "id": "096588a4-036b-4d66-a5d0-f5073b363a44" }
-      },
-      {
-        "amount": 0.05,
-        "material": { "country": "CN", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
-      }
-    ],
-    "id": "c374ab14-9e12-49d0-91c3-cfc0b6b70f1b",
-    "name": "[Composant] Batterie Li-ion 650Wh, NMC622, casing plastique, Chine",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Exemple de batterie pour véhicule actif de 100kg, 45km/h max, autonomie de 50km (type \"speedbike\" ou VAE caréné), ou voiture hybride non rechargeable. Modélisation : voir https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/fabrication-des-composants/batterie. Le Glycol n'est pour l'instant pas inclut (environ +2%, peu sensible à la chimie).",
-    "elements": [
-      {
-        "amount": 3.57,
-        "material": { "country": "CN", "id": "402dc798-bcd8-47be-803a-2a93c5db1040" },
-        "transforms": [
-          { "country": "CN", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
-        ]
-      },
-      {
-        "amount": 1.5,
-        "material": { "country": "CN", "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
-        "transforms": [
-          { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
-        ]
-      },
-      {
-        "amount": 0.3,
-        "material": { "country": "CN", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
-        "transforms": [
-          { "country": "CN", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
-        ]
-      },
-      {
-        "amount": 1.9,
+        "amount": 54,
         "material": { "country": "CN", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
         "transforms": [
           { "country": "CN", "id": "ea284007-49a8-4be1-95fc-452ea180285a" }
         ]
       },
       {
-        "amount": 0.8,
+        "amount": 20,
         "material": { "country": "CN", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
         "transforms": [
           { "country": "CN", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
         ]
       },
       {
-        "amount": 0.9,
+        "amount": 18,
         "material": { "country": "CN", "id": "c5295f47-0307-48a6-8552-3705063af767" },
         "transforms": [
           { "country": "CN", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
         ]
       },
       {
-        "amount": 0.6,
+        "amount": 4.7,
         "material": { "country": "CN", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
       }
     ],
-    "id": "7cfe659e-3764-4a8c-a25b-201396cbc09f",
-    "name": "[Composant] Batterie Li-ion 1.2kWh, NMC811, Chine",
+    "id": "a1cb65d8-d17e-4381-b42f-b82a23feef6a",
+    "name": "Batterie Li-ion 52kWh, NMC622, Chine",
     "scopes": ["veli"]
   },
   {
-    "comment": "Exemple de batterie pour un veli de 400kg, 90km/h max, autonomie de 100km, ou pour une voiture hybride non rechargeable avec autonomie de 30km. Modélisation : voir https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/fabrication-des-composants/batterie",
-    "elements": [
-      {
-        "amount": 21.3,
-        "material": { "country": "CN", "id": "402dc798-bcd8-47be-803a-2a93c5db1040" },
-        "transforms": [
-          { "country": "CN", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
-        ]
-      },
-      {
-        "amount": 5,
-        "material": { "country": "CN", "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
-        "transforms": [
-          { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
-        ]
-      },
-      {
-        "amount": 0.6,
-        "material": { "country": "CN", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
-        "transforms": [
-          { "country": "CN", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
-        ]
-      },
-      {
-        "amount": 8.4,
-        "material": { "country": "CN", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
-        "transforms": [
-          { "country": "CN", "id": "ea284007-49a8-4be1-95fc-452ea180285a" }
-        ]
-      },
-      {
-        "amount": 2.9,
-        "material": { "country": "CN", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
-        "transforms": [
-          { "country": "CN", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
-        ]
-      },
-      {
-        "amount": 0.8,
-        "material": { "country": "CN", "id": "c5295f47-0307-48a6-8552-3705063af767" },
-        "transforms": [
-          { "country": "CN", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
-        ]
-      },
-      {
-        "amount": 2.2,
-        "material": { "country": "CN", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
-      }
-    ],
-    "id": "57df64a3-278e-4e93-b836-9ba44b880fb5",
-    "name": "[Composant] Batterie Li-ion 7kWh, NMC811, Chine",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Exemple de batterie pour un veli de 400kg, 90km/h max, autonomie de 100km, ou pour une voiture hybride non rechargeable avec autonomie de 30km. Modélisation : voir https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/fabrication-des-composants/batterie. Le Glycol n'est pour l'instant pas inclut (environ +2%, peu sensible à la chimie).",
-    "elements": [
-      {
-        "amount": 21.3,
-        "material": { "country": "FR", "id": "a1f6f8a2-5398-4b32-a3d6-fc0d88ca7a28" },
-        "transforms": [
-          { "country": "FR", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
-        ]
-      },
-      {
-        "amount": 5,
-        "material": { "country": "FR", "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
-        "transforms": [
-          { "country": "FR", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
-        ]
-      },
-      {
-        "amount": 0.6,
-        "material": { "country": "FR", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
-        "transforms": [
-          { "country": "FR", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
-        ]
-      },
-      {
-        "amount": 8.4,
-        "material": { "country": "FR", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" },
-        "transforms": [
-          { "country": "FR", "id": "ea284007-49a8-4be1-95fc-452ea180285a" }
-        ]
-      },
-      {
-        "amount": 2.9,
-        "material": { "country": "FR", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
-        "transforms": [
-          { "country": "FR", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
-        ]
-      },
-      {
-        "amount": 0.8,
-        "material": { "country": "FR", "id": "c5295f47-0307-48a6-8552-3705063af767" },
-        "transforms": [
-          { "country": "FR", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
-        ]
-      },
-      {
-        "amount": 2.2,
-        "material": { "country": "FR", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
-      }
-    ],
-    "id": "3b15918f-d21c-4251-96a8-548ac8444a04",
-    "name": "[Composant] Batterie Li-ion 7kWh, NMC811, cellules France",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Exemple de batterie pour un veli de 400kg, 90km/h max, autonomie de 100km, ou pour une voiture hybride non rechargeable avec autonomie de 30km. Modélisation : voir https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/fabrication-des-composants/batterie. Le Glycol n'est pour l'instant pas inclut (environ +2%, peu sensible à la chimie).",
-    "elements": [
-      {
-        "amount": 29.9,
-        "material": { "country": "CN", "id": "058ff43a-75a2-4219-9192-03f9039e805b" },
-        "transforms": [
-          { "country": "CN", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
-        ]
-      },
-      {
-        "amount": 6.5,
-        "material": { "country": "CN", "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
-        "transforms": [
-          { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
-        ]
-      },
-      {
-        "amount": 0.82,
-        "material": { "country": "CN", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
-        "transforms": [
-          { "country": "CN", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
-        ]
-      },
-      {
-        "amount": 9.8,
-        "material": { "country": "CN", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
-        "transforms": [
-          { "country": "CN", "id": "ea284007-49a8-4be1-95fc-452ea180285a" }
-        ]
-      },
-      {
-        "amount": 3.5,
-        "material": { "country": "CN", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
-        "transforms": [
-          { "country": "CN", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
-        ]
-      },
-      {
-        "amount": 1.1,
-        "material": { "country": "CN", "id": "c5295f47-0307-48a6-8552-3705063af767" },
-        "transforms": [
-          { "country": "CN", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
-        ]
-      },
-      {
-        "amount": 2.2,
-        "material": { "country": "CN", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
-      }
-    ],
-    "id": "cdc7add7-06ac-4861-9f28-efc005598e4c",
-    "name": "[Composant] Batterie Li-ion 7kWh, LFP, Chine",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Exemple de batterie pour voiture électrique catégorie B, autonomie de 400km. Modélisation : voir https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/fabrication-des-composants/batterie. Le Glycol n'est pour l'instant pas inclut (environ +2%, peu sensible à la chimie).",
+    "comment": "Batterie pour voiture électrique catégorie B, autonomie de 400km. Modélisation : voir https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/fabrication-des-composants/batterie. Le Glycol n'est pour l'instant pas inclut (environ +2%, peu sensible à la chimie).",
     "elements": [
       {
         "amount": 154,
@@ -388,7 +531,7 @@
       },
       {
         "amount": 32,
-        "material": { "country": "CN", "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
+        "material": { "country": "CN", "id": "58030a01-e69f-43df-a8da-f950b29d7388" },
         "transforms": [
           { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
         ]
@@ -427,11 +570,11 @@
       }
     ],
     "id": "7fd8dd70-2807-420f-8637-a1f2b669d0d7",
-    "name": "[Composant] Batterie Li-ion 52kWh, NMC811, Chine",
+    "name": "Batterie Li-ion 52kWh, NMC811, Chine",
     "scopes": ["veli"]
   },
   {
-    "comment": "Exemple de batterie pour voiture électrique catégorie B, autonomie de 400km. Modélisation : voir https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/fabrication-des-composants/batterie. Le Glycol n'est pour l'instant pas inclut (environ +2%, peu sensible à la chimie).",
+    "comment": "Batterie pour voiture électrique catégorie B, autonomie de 400km. Modélisation : voir https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/fabrication-des-composants/batterie. Le Glycol n'est pour l'instant pas inclut (environ +2%, peu sensible à la chimie).",
     "elements": [
       {
         "amount": 154,
@@ -481,832 +624,316 @@
       }
     ],
     "id": "52e25580-d83a-4de6-9632-da4303d5211d",
-    "name": "[Composant] Batterie Li-ion 52kWh, NMC811, France",
+    "name": "Batterie Li-ion 52kWh, NMC811, France",
     "scopes": ["veli"]
   },
   {
-    "comment": "Béquille pouvant supporter jusqu'à 60kg (vélos-cargos)",
+    "comment": "Batterie pour VAE grande autonomie, vélos cargo ou trottinette puissante.",
     "elements": [
       {
-        "amount": 0.2,
-        "material": "c5295f47-0307-48a6-8552-3705063af767",
-        "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
+        "amount": 2.1,
+        "material": { "country": "CN", "id": "6a1d18fa-f0fd-483a-ac7f-546b15476627" },
+        "transforms": [
+          { "country": "CN", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
+        ]
       },
       {
-        "amount": 1.0,
-        "material": "baae8572-db4a-4cb8-8f74-e72ba5ef0116",
+        "amount": 0.18,
+        "material": { "country": "CN", "id": "58030a01-e69f-43df-a8da-f950b29d7388" },
         "transforms": [
-          "d693bd0d-88d4-4370-81ee-597956bb58f0",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
+          { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
         ]
-      }
-    ],
-    "id": "ec58a163-e957-4da9-a9f3-3044198bead0",
-    "name": "[Composant] Béquille double vélo",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Béquille pouvant supporter jusqu'à 35kg (adapté VAE)",
-    "elements": [
+      },
       {
-        "amount": 0.3,
-        "material": "baae8572-db4a-4cb8-8f74-e72ba5ef0116",
+        "amount": 0.035,
+        "material": { "country": "CN", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
         "transforms": [
-          "d693bd0d-88d4-4370-81ee-597956bb58f0",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
+          { "country": "CN", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
         ]
+      },
+      {
+        "amount": 0.08,
+        "material": { "country": "CN", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+        "transforms": [
+          { "country": "CN", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
+        ]
+      },
+      {
+        "amount": 0.15,
+        "material": { "country": "CN", "id": "90844e0a-42b3-4748-8cf0-4abf3fd62977" },
+        "transforms": [
+          { "country": "CN", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+        ]
+      },
+      {
+        "amount": 0.53,
+        "material": { "country": "CN", "id": "6445c1fa-13a6-4058-8978-bcf2be63cd56" }
+      },
+      {
+        "amount": 0.18,
+        "material": { "country": "CN", "id": "096588a4-036b-4d66-a5d0-f5073b363a44" }
       },
       {
         "amount": 0.05,
-        "material": "c5295f47-0307-48a6-8552-3705063af767",
-        "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
+        "material": { "country": "CN", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
       }
     ],
-    "id": "29a80ed1-26c9-419e-9f46-9c9b77d06458",
-    "name": "[Composant] Béquille simple vélo ",
+    "id": "c374ab14-9e12-49d0-91c3-cfc0b6b70f1b",
+    "name": "Batterie Li-ion 650Wh, NMC622, casing plastique, Chine",
     "scopes": ["veli"]
   },
   {
-    "comment": "Cadre pour vélo de ville.",
+    "comment": "Batterie pour un veli de 400kg, 90km/h max, autonomie de 100km, ou pour une voiture hybride non rechargeable avec autonomie de 30km. Modélisation : voir https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/fabrication-des-composants/batterie. Le Glycol n'est pour l'instant pas inclut (environ +2%, peu sensible à la chimie).",
     "elements": [
       {
-        "amount": 3.0,
-        "material": "baae8572-db4a-4cb8-8f74-e72ba5ef0116",
+        "amount": 29.9,
+        "material": { "country": "CN", "id": "058ff43a-75a2-4219-9192-03f9039e805b" },
         "transforms": [
-          "d693bd0d-88d4-4370-81ee-597956bb58f0",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
-        ]
-      }
-    ],
-    "id": "49a16258-22eb-4700-88c4-5e3d1af071e7",
-    "name": "[Composant] Cadre VAE aluminium",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Cadre pour vélo de ville.",
-    "elements": [
-      {
-        "amount": 2.5,
-        "material": "ac028973-5dfa-47bc-868c-e49be116f53e",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      }
-    ],
-    "id": "ab8a548f-6758-48f8-a3f3-da44f77d1920",
-    "name": "[Composant] Cadre vélo acier",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Cadre pour vélo de ville.",
-    "elements": [
-      {
-        "amount": 2.0,
-        "material": "baae8572-db4a-4cb8-8f74-e72ba5ef0116",
-        "transforms": [
-          "d693bd0d-88d4-4370-81ee-597956bb58f0",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
-        ]
-      }
-    ],
-    "id": "658611b7-4b76-4f1d-aed7-55ec11f299e3",
-    "name": "[Composant] Cadre vélo aluminium",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Exemple de chassis-carosserie pour un véhicule de 100kg environ.",
-    "elements": [
-      {
-        "amount": 50.0,
-        "material": "21a0d5b0-861e-4bed-98a9-46c61d2a0618",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      },
-      {
-        "amount": 5.0,
-        "material": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b",
-        "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
-      },
-      {
-        "amount": 0.002,
-        "material": "fba45d5f-64fc-44ae-ac75-9301c95c4657",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      }
-    ],
-    "id": "f50ff677-3501-49cb-b69d-e826d4114681",
-    "name": "[Composant] Chassis-carosserie - veli actif (majorité acier, Europe)",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Chassis-carosserie pour un véhicule de 100kg environ.",
-    "elements": [
-      {
-        "amount": 0.002,
-        "material": "fba45d5f-64fc-44ae-ac75-9301c95c4657",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      },
-      {
-        "amount": 10.0,
-        "material": "21a0d5b0-861e-4bed-98a9-46c61d2a0618",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      },
-      {
-        "amount": 5.0,
-        "material": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b",
-        "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
-      },
-      {
-        "amount": 30.0,
-        "material": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84",
-        "transforms": [
-          "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
-        ]
-      }
-    ],
-    "id": "e4963a4a-85af-4fd7-920c-e1dbb9a9c10a",
-    "name": "[Composant] Chassis-carosserie - veli actif (majorité aluminium, Asie)",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Chassis-carosserie pour un véhicule de 100kg environ.",
-    "elements": [
-      {
-        "amount": 5.0,
-        "material": "21a0d5b0-861e-4bed-98a9-46c61d2a0618",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      },
-      {
-        "amount": 2.0,
-        "material": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b",
-        "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
-      },
-      {
-        "amount": 0.002,
-        "material": "fba45d5f-64fc-44ae-ac75-9301c95c4657",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      },
-      {
-        "amount": 35.0,
-        "material": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a",
-        "transforms": [
-          "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
-        ]
-      }
-    ],
-    "id": "2a598afa-6936-4e7f-8262-33b790701911",
-    "name": "[Composant] Chassis-carosserie - veli actif (majorité aluminium, Europe)",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Chassis-carosserie pour un véhicule de 450kg environ.",
-    "elements": [
-      {
-        "amount": 40.0,
-        "material": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b",
-        "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
-      },
-      {
-        "amount": 180.0,
-        "material": "21a0d5b0-861e-4bed-98a9-46c61d2a0618",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      }
-    ],
-    "id": "189674e0-737e-4d6d-aab0-3fdfc19839ed",
-    "name": "[Composant] Chassis-carosserie veli lourd",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Fourche pour vélo de ville",
-    "elements": [
-      { "amount": 0.7, "material": "ac028973-5dfa-47bc-868c-e49be116f53e" }
-    ],
-    "id": "ece23923-fd79-492e-b0f7-c4cf97e45a8d",
-    "name": "[Composant] Fourche vélo acier",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Fourche pour vélo de ville",
-    "elements": [
-      {
-        "amount": 0.5,
-        "material": "baae8572-db4a-4cb8-8f74-e72ba5ef0116",
-        "transforms": [
-          "d693bd0d-88d4-4370-81ee-597956bb58f0",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
-        ]
-      }
-    ],
-    "id": "1bd0f5c3-c368-4a2f-b404-2214a6c9b677",
-    "name": "[Composant] Fourche vélo aluminium",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.9,
-        "material": "3e514eac-185c-449e-bdc2-e1082ca0576d",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      },
-      { "amount": 0.015, "material": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a" },
-      {
-        "amount": 0.18,
-        "material": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84",
-        "transforms": [
-          "d693bd0d-88d4-4370-81ee-597956bb58f0",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
+          { "country": "CN", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
         ]
       },
       {
-        "amount": 0.1,
-        "material": "c5295f47-0307-48a6-8552-3705063af767",
-        "transforms": ["4a08bcab-5c25-4dec-961a-0f7208f40084"]
-      }
-    ],
-    "id": "b4d552ed-6a9b-4b29-b293-50349c62e1c0",
-    "name": "[Composant] Freins à disque vélo - kit complet",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.19,
-        "material": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84",
+        "amount": 6.5,
+        "material": { "country": "CN", "id": "58030a01-e69f-43df-a8da-f950b29d7388" },
         "transforms": [
-          "d693bd0d-88d4-4370-81ee-597956bb58f0",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
+          { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
         ]
       },
       {
-        "amount": 0.28,
-        "material": "3e514eac-185c-449e-bdc2-e1082ca0576d",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      },
-      {
-        "amount": 0.14,
-        "material": "c5295f47-0307-48a6-8552-3705063af767",
-        "transforms": ["4a08bcab-5c25-4dec-961a-0f7208f40084"]
-      },
-      { "amount": 0.045, "material": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a" }
-    ],
-    "id": "347629ff-e7e9-4822-a948-d8c7757b2a9a",
-    "name": "[Composant] Freins à patins vélo - kit complet",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Chassis-carosserie pour un véhicule de 100kg environ.",
-    "elements": [
-      {
-        "amount": 0.3,
-        "material": "baae8572-db4a-4cb8-8f74-e72ba5ef0116",
+        "amount": 0.82,
+        "material": { "country": "CN", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
         "transforms": [
-          "d693bd0d-88d4-4370-81ee-597956bb58f0",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
-        ]
-      },
-      { "amount": 0.03, "material": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
-    ],
-    "id": "6ab7bcdf-7648-43b5-beb6-b4fa11c2d5d3",
-    "name": "[Composant] Guidon de vélo",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Moteur de Quadricycle lourd limité à 90km/h (catégorie L7e)",
-    "elements": [
-      { "amount": 50.0, "material": "97a70d45-d7d5-4ee5-86b4-ee506300cdaa" }
-    ],
-    "id": "da06c70f-5b61-4de7-bb51-5761818aa0dd",
-    "name": "[Composant] Moteur électrique 15kW",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Moteur de vélo électrique caréné ou dédié à la logistique, speedbike (catégorie L1eA)",
-    "elements": [
-      { "amount": 5.0, "material": "97a70d45-d7d5-4ee5-86b4-ee506300cdaa" }
-    ],
-    "id": "059f0f35-099d-4305-8a60-1666222dadb2",
-    "name": "[Composant] Moteur électrique 1kW",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Moteur de VAE (puissance nominale maximale de 250kW)",
-    "elements": [
-      { "amount": 3.0, "material": "97a70d45-d7d5-4ee5-86b4-ee506300cdaa" }
-    ],
-    "id": "20b35f34-166f-4da7-abc4-54d2a64de367",
-    "name": "[Composant] Moteur électrique 250Wn",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Moteur de Quadricycle léger (catégorie L6e)",
-    "elements": [
-      { "amount": 20.0, "material": "97a70d45-d7d5-4ee5-86b4-ee506300cdaa" }
-    ],
-    "id": "edca4c52-b34a-4906-b2e0-4f726bfcc8f7",
-    "name": "[Composant] Moteur électrique 6kW",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Pour roue 28' de vélo de ville ou pneus cargo 20'-24' (vélos cargo, velis actifs)",
-    "elements": [
-      { "amount": 0.8, "material": "5f837a69-839d-4a49-9a30-19e1501ad51e" },
-      {
-        "amount": 0.2,
-        "material": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a",
-        "transforms": ["4a08bcab-5c25-4dec-961a-0f7208f40084"]
-      }
-    ],
-    "id": "8e38b6a5-1c95-43f6-987f-2e368fc74edc",
-    "name": "[Composant] Pneu + chambre velo",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      { "amount": 6, "material": "5f837a69-839d-4a49-9a30-19e1501ad51e" }
-    ],
-    "id": "6b3d7f30-e87b-426c-93ed-3a1179238583",
-    "name": "[Composant] Pneu veli 45-90km/h",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Porte-bagage permettant une charge maximale de 25kg",
-    "elements": [
-      {
-        "amount": 0.8,
-        "material": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84",
-        "transforms": [
-          "d693bd0d-88d4-4370-81ee-597956bb58f0",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
-        ]
-      }
-    ],
-    "id": "892ba9b4-e6d4-408c-87b9-5eef455f5b4f",
-    "name": "[Composant] Porte bagage AR 25kg vélo ",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 8.0,
-        "material": "21a0d5b0-861e-4bed-98a9-46c61d2a0618",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      }
-    ],
-    "id": "d4583813-5f80-47e0-b028-df438f59cfe2",
-    "name": "[Composant] Roue veli 45-90km/h (jante acier, Europe)",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 2.5,
-        "material": "21a0d5b0-861e-4bed-98a9-46c61d2a0618",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      },
-      {
-        "amount": 4.0,
-        "material": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a",
-        "transforms": [
-          "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
-        ]
-      }
-    ],
-    "id": "515c966d-f4af-460f-a21b-f6bdca512209",
-    "name": "[Composant] Roue veli 45-90km/h (jante alu, Europe)",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "y compris jante, rayons, moyeu.",
-    "elements": [
-      {
-        "amount": 0.3,
-        "material": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84",
-        "transforms": [
-          "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
+          { "country": "CN", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
         ]
       },
       {
-        "amount": 0.5,
-        "material": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84",
-        "transforms": ["d693bd0d-88d4-4370-81ee-597956bb58f0", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      }
-    ],
-    "id": "9d294fb5-b42a-4a9f-adc6-ff38f6d27e65",
-    "name": "[Composant] Roue veli actif 20' (alu, Asie)",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "y compris jante, rayons, moyeu, hors disque éventuel.",
-    "elements": [
-      {
-        "amount": 0.6,
-        "material": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84",
-        "transforms": ["d693bd0d-88d4-4370-81ee-597956bb58f0", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      },
-      {
-        "amount": 0.5,
-        "material": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84",
+        "amount": 9.8,
+        "material": { "country": "CN", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
         "transforms": [
-          "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
-        ]
-      }
-    ],
-    "id": "a94918a7-8915-4841-9cdc-deec0536c724",
-    "name": "[Composant] Roue velo 28' (alu, Asie)",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Chassis-carosserie pour un véhicule de 100kg environ.",
-    "elements": [
-      {
-        "amount": 0.06,
-        "material": "c5295f47-0307-48a6-8552-3705063af767",
-        "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
-      },
-      {
-        "amount": 0.4,
-        "material": "ac028973-5dfa-47bc-868c-e49be116f53e",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      },
-      { "amount": 0.5, "material": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
-    ],
-    "id": "c4a8eb8f-b4c6-42b8-bd04-0f68e9083424",
-    "name": "[Composant] Selle vélo (dont tige, 60°)",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Ce composant est un exemple de siège avec dossier, pour un véhicule de 100kg environ",
-    "elements": [
-      {
-        "amount": 0.5,
-        "material": "c5295f47-0307-48a6-8552-3705063af767",
-        "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
-      },
-      {
-        "amount": 2.0,
-        "material": "21a0d5b0-861e-4bed-98a9-46c61d2a0618",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      },
-      { "amount": 0.5, "material": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
-    ],
-    "id": "ae9c83de-71bf-4f21-9030-afbfd4ad3b3a",
-    "name": "[Composant] Siège 1 place - veli actif",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Ce composant est un exemple de siège avec dossier, pour un véhicule de 400kg environ et pouvant rouler jusqu'à 45 ou 90km/h",
-    "elements": [
-      {
-        "amount": 3.0,
-        "material": "21a0d5b0-861e-4bed-98a9-46c61d2a0618",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      },
-      {
-        "amount": 3.0,
-        "material": "c5295f47-0307-48a6-8552-3705063af767",
-        "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
-      },
-      { "amount": 1.0, "material": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
-    ],
-    "id": "1d2de15a-53d9-465d-a2cf-fa2c5f68f5e9",
-    "name": "[Composant] Siège 1 place - veli lourd",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Ensemble des éléments de transmission pour un vélo, avec vitesses et plateau unique, incluant pédalier et pédales, chaine, cassette, levier de vitesse, câble et gaine associée, dérailleur.",
-    "elements": [
-      {
-        "amount": 1.0,
-        "material": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84",
-        "transforms": [
-          "d693bd0d-88d4-4370-81ee-597956bb58f0",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
+          { "country": "CN", "id": "ea284007-49a8-4be1-95fc-452ea180285a" }
         ]
       },
       {
-        "amount": 1.0,
-        "material": "3e514eac-185c-449e-bdc2-e1082ca0576d",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
+        "amount": 3.5,
+        "material": { "country": "CN", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+        "transforms": [
+          { "country": "CN", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
+        ]
       },
-      {
-        "amount": 0.16,
-        "material": "c5295f47-0307-48a6-8552-3705063af767",
-        "transforms": ["4a08bcab-5c25-4dec-961a-0f7208f40084"]
-      }
-    ],
-    "id": "4a273102-9973-4352-8683-2503aea7bfbb",
-    "name": "[Composant] Transmission vélo AR - kit complet",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Ensemble des éléments de transmission pour un vélo, avec plusieurs plateaux et vitesses, incluant pédalier et pédales, chaine, cassettes, leviers de vitesse, câbles et gaines associées, dérailleurs.",
-    "elements": [
       {
         "amount": 1.1,
-        "material": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84",
+        "material": { "country": "CN", "id": "c5295f47-0307-48a6-8552-3705063af767" },
         "transforms": [
-          "d693bd0d-88d4-4370-81ee-597956bb58f0",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
+          { "country": "CN", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
         ]
       },
       {
-        "amount": 1.2,
-        "material": "3e514eac-185c-449e-bdc2-e1082ca0576d",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
+        "amount": 2.2,
+        "material": { "country": "CN", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
+      }
+    ],
+    "id": "cdc7add7-06ac-4861-9f28-efc005598e4c",
+    "name": "Batterie Li-ion 7kWh, LFP, Chine",
+    "scopes": ["veli"]
+  },
+  {
+    "comment": "Batterie pour un veli de 400kg, 90km/h max, autonomie de 100km, ou pour une voiture hybride avec autonomie de 30km. Modélisation : voir https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/fabrication-des-composants/batterie. Le Glycol n'est pour l'instant pas inclut (environ +2%, peu sensible à la chimie).",
+    "elements": [
+      {
+        "amount": 22.6,
+        "material": { "country": "CN", "id": "6a1d18fa-f0fd-483a-ac7f-546b15476627" },
+        "transforms": [
+          { "country": "CN", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
+        ]
       },
       {
-        "amount": 0.3,
-        "material": "c5295f47-0307-48a6-8552-3705063af767",
-        "transforms": ["4a08bcab-5c25-4dec-961a-0f7208f40084"]
+        "amount": 5,
+        "material": { "country": "CN", "id": "58030a01-e69f-43df-a8da-f950b29d7388" },
+        "transforms": [
+          { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
+        ]
+      },
+      {
+        "amount": 0.6,
+        "material": { "country": "CN", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+        "transforms": [
+          { "country": "CN", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+        ]
+      },
+      {
+        "amount": 8.5,
+        "material": { "country": "CN", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
+        "transforms": [
+          { "country": "CN", "id": "ea284007-49a8-4be1-95fc-452ea180285a" }
+        ]
+      },
+      {
+        "amount": 2.9,
+        "material": { "country": "CN", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+        "transforms": [
+          { "country": "CN", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
+        ]
+      },
+      {
+        "amount": 2.9,
+        "material": { "country": "CN", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+        "transforms": [
+          { "country": "CN", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+        ]
+      },
+      {
+        "amount": 2.2,
+        "material": { "country": "CN", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
       }
     ],
-    "id": "d2228b50-8187-4940-92a5-6dffe2a2ba85",
-    "name": "[Composant] Transmission vélo - kit complet AV+AR",
+    "id": "fa927124-49ca-40a7-ac14-dc04fde56f13",
+    "name": "Batterie Li-ion 7kWh, NMC622, Chine",
     "scopes": ["veli"]
   },
   {
-    "comment": null,
+    "comment": "Batterie pour un veli de 400kg, 90km/h max, autonomie de 100km, ou pour une voiture hybride non rechargeable avec autonomie de 30km. Modélisation : voir https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/fabrication-des-composants/batterie",
     "elements": [
-      { "amount": 10.0, "material": "6445c1fa-13a6-4058-8978-bcf2be63cd56" }
+      {
+        "amount": 21.3,
+        "material": { "country": "CN", "id": "402dc798-bcd8-47be-803a-2a93c5db1040" },
+        "transforms": [
+          { "country": "CN", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
+        ]
+      },
+      {
+        "amount": 5,
+        "material": { "country": "CN", "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
+        "transforms": [
+          { "country": "CN", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
+        ]
+      },
+      {
+        "amount": 0.6,
+        "material": { "country": "CN", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+        "transforms": [
+          { "country": "CN", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+        ]
+      },
+      {
+        "amount": 8.4,
+        "material": { "country": "CN", "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
+        "transforms": [
+          { "country": "CN", "id": "ea284007-49a8-4be1-95fc-452ea180285a" }
+        ]
+      },
+      {
+        "amount": 2.9,
+        "material": { "country": "CN", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+        "transforms": [
+          { "country": "CN", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
+        ]
+      },
+      {
+        "amount": 0.8,
+        "material": { "country": "CN", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+        "transforms": [
+          { "country": "CN", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+        ]
+      },
+      {
+        "amount": 2.2,
+        "material": { "country": "CN", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
+      }
     ],
-    "id": "6cb4338a-4663-4325-90b6-f7279a498c9b",
-    "name": "[Composant] Vitrage veli (PC)",
+    "id": "57df64a3-278e-4e93-b836-9ba44b880fb5",
+    "name": "Batterie Li-ion 7kWh, NMC811, Chine",
     "scopes": ["veli"]
   },
   {
-    "comment": null,
+    "comment": "Batterie pour un veli de 400kg, 90km/h max, autonomie de 100km, ou pour une voiture hybride avec autonomie de 30km. Modélisation : voir https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/fabrication-des-composants/batterie. Le Glycol n'est pour l'instant pas inclut (environ +2%, peu sensible à la chimie).",
     "elements": [
-      { "amount": 20.0, "material": "42748244-0939-4da2-ad5f-206ce541d7ee" }
+      {
+        "amount": 21.3,
+        "material": { "country": "FR", "id": "a1f6f8a2-5398-4b32-a3d6-fc0d88ca7a28" },
+        "transforms": [
+          { "country": "FR", "id": "7f217ecc-5de8-4ce1-b2c2-b5d192c6cdb9" }
+        ]
+      },
+      {
+        "amount": 5,
+        "material": { "country": "FR", "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
+        "transforms": [
+          { "country": "FR", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" }
+        ]
+      },
+      {
+        "amount": 0.6,
+        "material": { "country": "FR", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+        "transforms": [
+          { "country": "FR", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+        ]
+      },
+      {
+        "amount": 8.4,
+        "material": { "country": "FR", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" },
+        "transforms": [
+          { "country": "FR", "id": "ea284007-49a8-4be1-95fc-452ea180285a" }
+        ]
+      },
+      {
+        "amount": 2.9,
+        "material": { "country": "FR", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
+        "transforms": [
+          { "country": "FR", "id": "981e74ea-ef7d-40d1-b25e-c5534446474e" }
+        ]
+      },
+      {
+        "amount": 0.8,
+        "material": { "country": "FR", "id": "c5295f47-0307-48a6-8552-3705063af767" },
+        "transforms": [
+          { "country": "FR", "id": "85b74ce2-2cbc-4d73-a5a2-5c5ffde16319" }
+        ]
+      },
+      {
+        "amount": 2.2,
+        "material": { "country": "FR", "id": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
+      }
     ],
-    "id": "d3ef64c0-3deb-4ef2-838d-015d8ece019e",
-    "name": "[Composant] Vitrage veli (verre)",
+    "id": "3b15918f-d21c-4251-96a8-548ac8444a04",
+    "name": "Batterie Li-ion 7kWh, NMC811, France",
     "scopes": ["veli"]
   },
   {
-    "comment": null,
+    "comment": "Batterie pour objet à usage domestique.",
     "elements": [
       {
-        "amount": 1,
-        "material": { "country": "REE", "id": "30212fbf-5912-40eb-b2ab-87837361c462" },
-        "transforms": [
-          { "country": "REE", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
-          { "country": "REE", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
-        ]
+        "amount": 0.0032,
+        "material": { "country": "CN", "id": "6a1d18fa-f0fd-483a-ac7f-546b15476627" }
       }
     ],
-    "id": "2ca21a17-7090-4ad0-ab7f-e83e9f48020b",
-    "name": "Acier inoxidable laminé, usiné",
-    "scopes": ["veli", "furniture", "object"]
+    "id": "67583189-facc-4ee3-844f-3c7e359dee8a",
+    "name": "Batterie Li-ion, 1Wh (cellules seules)",
+    "scopes": ["object"]
   },
   {
     "comment": null,
     "elements": [
       {
-        "amount": 1,
-        "material": { "country": "REE", "id": "21a0d5b0-861e-4bed-98a9-46c61d2a0618" },
-        "transforms": [
-          { "country": "REE", "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
-          { "country": "REE", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
-        ]
-      }
-    ],
-    "id": "2285d4ab-9fc6-4aa1-a2b7-2db38fa4e2d1",
-    "name": "Acier laminé, usiné, mix marché Europe",
-    "scopes": ["veli", "furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 1,
-        "material": { "id": "3e514eac-185c-449e-bdc2-e1082ca0576d" },
-        "transforms": [
-          { "id": "ea284007-49a8-4be1-95fc-452ea180285a" },
-          { "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" }
-        ]
-      }
-    ],
-    "id": "bd0d3f86-996a-4957-bfaf-cafaa1d9e2aa",
-    "name": "Acier laminé, usiné, mix marché hors Europe",
-    "scopes": ["veli", "furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 1,
-        "material": { "country": "REE", "id": "4b4e1204-48ac-48ac-a0e2-ee2176202a5a" },
-        "transforms": [
-          { "country": "REE", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" },
-          { "country": "REE", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
-          { "country": "REE", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" }
-        ]
-      }
-    ],
-    "id": "ef50924c-ee2a-42af-9b9c-38c1701dd3f8",
-    "name": "Aluminium, plaque usinée avec traitement thermique, mix marché Europe",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 1,
-        "material": { "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
-        "transforms": [
-          { "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" },
-          { "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
-          { "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" }
-        ]
-      }
-    ],
-    "id": "abba240e-05a3-4395-adf3-2426d2deb824",
-    "name": "Aluminium, plaque usinée avec traitement thermique, mix marché hors Europe et Chine",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 1,
-        "material": { "country": "REE", "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
-        "transforms": [
-          { "country": "REE", "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" },
-          { "country": "REE", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
-          { "country": "REE", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" }
-        ]
-      }
-    ],
-    "id": "7c50438a-7129-40d1-a235-7dea89072e37",
-    "name": "Aluminium vierge, plaque usinée avec traitement thermique,Europe",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 1,
-        "material": { "id": "baae8572-db4a-4cb8-8f74-e72ba5ef0116" },
-        "transforms": [
-          { "id": "971df5fa-c32e-4a7e-b1aa-14ce9f240b5c" },
-          { "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
-          { "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" }
-        ]
-      }
-    ],
-    "id": "e4f2f2c8-5f9f-47fe-9296-de1ef0889b66",
-    "name": "Aluminium vierge, plaque usinée avec traitement thermique, hors Europe et Inde",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 1,
-        "material": { "country": "REE", "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
-        "transforms": [
-          { "country": "REE", "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
-          { "country": "REE", "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
-          { "country": "REE", "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" }
-        ]
-      }
-    ],
-    "id": "a4d621eb-dee9-4758-8522-fc1746bb08ea",
-    "name": "Aluminium, tube usiné avec traitement thermique, mix marché Europe",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 1,
-        "material": { "id": "2bd832fa-3376-4ebd-b699-2a7f0f32ce84" },
-        "transforms": [
-          { "id": "d693bd0d-88d4-4370-81ee-597956bb58f0" },
-          { "id": "7319ac9c-5796-412f-a1eb-58e01afa7708" },
-          { "id": "d935e937-35e7-471d-8d78-f5c6c1685adf" }
-        ]
-      }
-    ],
-    "id": "128b5347-386e-4e10-9112-41d0309a3024",
-    "name": "Aluminium, tube usiné avec traitement thermique, mix marché hors Europe et Chine",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.055,
-        "material": "fba45d5f-64fc-44ae-ac75-9301c95c4657",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      }
-    ],
-    "id": "c845482e-8347-4a3c-9dd4-392d8fc2cb3f",
-    "name": "Bac + Pieds (jardinière pin 80 * 40 * 28)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.055,
-        "material": "fba45d5f-64fc-44ae-ac75-9301c95c4657",
+        "amount": 0.001562,
+        "material": "dc58fc13-b036-46ed-ab5f-fd0a112e8b78",
         "transforms": ["baf8cc1a-767e-452d-b86e-e9399a99cb55"]
       }
     ],
-    "id": "6ff284b4-976d-4cf4-a4be-164f1c46ede2",
-    "name": "Bac + Pieds (jardinière pin 80 * 40 * 28 / séchage du bois au four)",
+    "id": "c1c8cc20-4e0b-4e80-abcd-17fb7acffde4",
+    "name": "Bois de feuillus",
     "scopes": ["furniture", "object"]
   },
   {
     "comment": null,
     "elements": [
       {
-        "amount": 0.35,
-        "material": "7cd80a58-6d07-4abc-ab41-624c0d1487c7",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
+        "amount": 0.002325,
+        "material": "53e21f32-88b5-4fb5-96ec-724276519a85",
+        "transforms": ["baf8cc1a-767e-452d-b86e-e9399a99cb55"]
       }
     ],
-    "id": "3aaebbee-a087-404b-bce8-3a710245b0fa",
-    "name": "Barre penderie 60cm (acier)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 1,
-        "material": "d738711a-c339-4e9e-8d63-b202f6b5c131",
-        "transforms": [
-          { "country": "REE", "id": "e232270f-3a08-4536-8d8d-dcb4a2031e7b" }
-        ]
-      }
-    ],
-    "id": "7583bda0-49d1-4e36-84f5-e8fbd59f4c83",
-    "name": "Bois massif, feuillu, Europe",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 1,
-        "material": { "country": "REE", "id": "fba45d5f-64fc-44ae-ac75-9301c95c4657" },
-        "transforms": [
-          { "country": "RAS", "id": "e232270f-3a08-4536-8d8d-dcb4a2031e7b" }
-        ]
-      }
-    ],
-    "id": "e6896642-af4d-46b8-b8b7-c29df7e4e1c5",
-    "name": "Bois massif, pin, Asie",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 1.26,
-        "material": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b",
-        "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
-      }
-    ],
-    "id": "10e199b6-7e5f-47d9-bc85-9959c4e9ee62",
-    "name": "Boite plastique PP 45L (55 * 45 * 39)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": "pile alcaline AAA de 11g, hors emballage",
-    "elements": [
-      {
-        "amount": 11,
-        "material": "9e53b447-9494-479f-9e73-4e40dca2b0b3",
-        "transforms": null
-      }
-    ],
-    "id": "329b27b1-9f4b-47fd-a009-52ee4ed1e8d1",
-    "name": "Pile AAA",
+    "id": "f27f7f37-5165-49b8-9f41-36d4f15a9170",
+    "name": "Bois de résineux",
     "scopes": ["furniture", "object"]
   },
   {
@@ -1314,105 +941,72 @@
     "elements": [
       {
         "amount": 0.04,
-        "material": { "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+        "material": { "country": "REO", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
         "transforms": [
-          { "country": "FR", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+          { "country": "REO", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
         ]
       },
       {
         "amount": 0.07,
-        "material": { "country": "FR", "id": "169294d5-93d5-4856-b3f0-13ccb5e261b6" },
+        "material": { "country": "REO", "id": "65e40baa-1c85-4f85-a139-e5d55bef3961" },
         "transforms": [
-          { "country": "FR", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+          { "country": "REO", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
         ]
       }
     ],
     "id": "10779a79-f0fc-4f05-9f4d-6a7f2b8d9cc4",
-    "name": "Câble électrique, 2phases+terre, 1.5mm², 1 mètre",
-    "scopes": ["veli"]
+    "name": "Câble électrique domestique, 2phases+terre, 1.5mm², 1 mètre",
+    "scopes": ["object", "veli"]
   },
   {
-    "comment": "Regroupe l'ensemble des composants non détaillés, pour un véhicule de 100kg environ",
+    "comment": "Câble électrique de type H05VVF 3G1.5mm², section 7.4mm, 110g/m (isolant PVC). Adapté pour une puissance jusqu'à 2.5kW pour 20m max",
     "elements": [
       {
-        "amount": 4.0,
+        "amount": 0.36,
+        "material": { "country": "REO", "id": "a363f079-bc3f-424a-a2e1-06b9c76b4fc3" },
+        "transforms": [
+          { "country": "REO", "id": "d077f06e-4ae9-48b7-8019-64523e577b95" }
+        ]
+      },
+      {
+        "amount": 0.64,
+        "material": { "country": "REO", "id": "65e40baa-1c85-4f85-a139-e5d55bef3961" },
+        "transforms": [
+          { "country": "REO", "id": "4a08bcab-5c25-4dec-961a-0f7208f40084" }
+        ]
+      }
+    ],
+    "id": "10779a79-f0fc-4f05-9f4d-6a7f2b8d9cc5",
+    "name": "Câble électrique, 1 kg",
+    "scopes": ["object", "veli"]
+  },
+  {
+    "comment": "Cellule photovoltaïque pour équipement domestique ou véhicule. Le système de fixation doit être comptabilisé séparément.",
+    "elements": [
+      { "amount": 0.018, "material": { "id": "a80dba1a-404d-4f21-bdde-d3c61c3fcfc4" } }
+    ],
+    "id": "c33f0309-95b1-4da8-9b1e-bc6845fcf88b",
+    "name": "Cellule photovoltaïque, 10 Wc",
+    "scopes": ["object", "veli"]
+  },
+  {
+    "comment": "Composition moyenne pour l'ensemble des composants non détaillés",
+    "elements": [
+      {
+        "amount": 0.4,
         "material": "30212fbf-5912-40eb-b2ab-87837361c462",
         "transforms": ["981e74ea-ef7d-40d1-b25e-c5534446474e", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      },
-      {
-        "amount": 4.0,
-        "material": "c5295f47-0307-48a6-8552-3705063af767",
-        "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
-      },
-      { "amount": 1.0, "material": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
-    ],
-    "id": "f134b3fd-0439-4b25-a06e-f1b8fd6e201c",
-    "name": "[Composants] Composants non détaillés - veli actif",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": "Regroupe l'ensemble des composants non détaillés, pour un véhicule de 400kg environ et roulant à 45 ou 90km/h",
-    "elements": [
-      {
-        "amount": 16.0,
-        "material": "30212fbf-5912-40eb-b2ab-87837361c462",
-        "transforms": ["981e74ea-ef7d-40d1-b25e-c5534446474e", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      },
-      {
-        "amount": 16.0,
-        "material": "c5295f47-0307-48a6-8552-3705063af767",
-        "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
-      },
-      { "amount": 4.0, "material": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
-    ],
-    "id": "71086438-51a9-4980-ac3b-f24d5baa4cd5",
-    "name": "[Composants] Composants non détaillés - veli lourd",
-    "scopes": ["veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      { "amount": 1.0, "material": "e1631a47-95b0-46e8-bde3-0f77850fa1d1" }
-    ],
-    "id": "3955d88b-4c39-4e1e-9af1-0a0908ea7d5f",
-    "name": "Emballage carton (1 kg)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": "",
-    "elements": [
-      {
-        "amount": 0.6,
-        "material": "9e71da1a-8e74-462f-becc-cd6f0bbfcccc",
-        "transforms": ["21cef26e-97ee-4707-b316-ac5d7d03d2bd", "9cc381b3-c031-4196-bee8-3be129dfd323"]
       },
       {
         "amount": 0.4,
-        "material": "0245b5e0-e2e4-4bf3-b63f-cb32e93886ba",
-        "transforms": ["16c6b066-2a17-4ef9-8e25-42ac8723a08e", "9cc381b3-c031-4196-bee8-3be129dfd323"]
-      }
+        "material": "c5295f47-0307-48a6-8552-3705063af767",
+        "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
+      },
+      { "amount": 0.1, "material": "51956fb2-304d-4e63-a3ef-b3eed44fde38" }
     ],
-    "id": "82f868be-ac18-4d96-b6bb-6bed7a65e737",
-    "name": "Fibre de carbone (plastique renforcé fibre de carbone)",
-    "scopes": ["furniture", "object", "veli"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      { "amount": 1.0, "material": "c5e8e39e-276f-4a31-8289-1265af9c9a9e" }
-    ],
-    "id": "a5d0097f-1121-407b-acb1-35065d4f9fda",
-    "name": "Emballage plastique (1 kg)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      { "amount": 15.0, "material": "20f5db04-a4c7-48ab-9903-38c65cd70be0" }
-    ],
-    "id": "330c2ce9-f91b-42f3-bcdd-335da7f1d141",
-    "name": "Mousse polyurethane (canapé 3p)",
-    "scopes": ["furniture", "object"]
+    "id": "f134b3fd-0439-4b25-a06e-f1b8fd6e201c",
+    "name": "Composants non détaillés",
+    "scopes": ["veli"]
   },
   {
     "comment": null,
@@ -1735,125 +1329,29 @@
     "scopes": ["furniture", "object"]
   },
   {
-    "comment": null,
+    "comment": "pile alcaline AAA de 11g, hors emballage",
     "elements": [
       {
-        "amount": 1.0,
-        "material": "ac028973-5dfa-47bc-868c-e49be116f53e",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
+        "amount": 11,
+        "material": "9e53b447-9494-479f-9e73-4e40dca2b0b3",
+        "transforms": null
       }
     ],
-    "id": "fc1c8108-4fff-4952-b842-a35125e9c5dc",
-    "name": "Pièce en acier laminé (1kg)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 1.0,
-        "material": "baae8572-db4a-4cb8-8f74-e72ba5ef0116",
-        "transforms": [
-          "d693bd0d-88d4-4370-81ee-597956bb58f0",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
-        ]
-      }
-    ],
-    "id": "6bfe81a6-96e8-4845-a864-0b18be6aa81a",
-    "name": "Pièce en aluminium (1kg)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.001562,
-        "material": "dc58fc13-b036-46ed-ab5f-fd0a112e8b78",
-        "transforms": ["baf8cc1a-767e-452d-b86e-e9399a99cb55"]
-      }
-    ],
-    "id": "c1c8cc20-4e0b-4e80-abcd-17fb7acffde4",
-    "name": "Pièce en bois de feuillus (1kg)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.002325,
-        "material": "53e21f32-88b5-4fb5-96ec-724276519a85",
-        "transforms": ["baf8cc1a-767e-452d-b86e-e9399a99cb55"]
-      }
-    ],
-    "id": "f27f7f37-5165-49b8-9f41-36d4f15a9170",
-    "name": "Pièce en bois de résineux (1kg)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.4,
-        "material": "7cd80a58-6d07-4abc-ab41-624c0d1487c7",
-        "transforms": ["ea284007-49a8-4be1-95fc-452ea180285a", "7319ac9c-5796-412f-a1eb-58e01afa7708"]
-      }
-    ],
-    "id": "ad9d7f23-076b-49c5-93a4-ee1cd7b53973",
-    "name": "Pied chaise acier",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.016,
-        "material": "dc58fc13-b036-46ed-ab5f-fd0a112e8b78",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      }
-    ],
-    "id": "c1400dbc-61a5-4919-8197-02fead63781a",
-    "name": "Planche bois chêne (200 x 40 x 2 cm) ",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.016,
-        "material": "dc58fc13-b036-46ed-ab5f-fd0a112e8b78",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      },
-      { "amount": 0.1, "material": "76fa04fe-e6ab-46a7-91c9-28589035d4f2" }
-    ],
-    "id": "466908f9-a278-4666-b9af-1bd31e73d35d",
-    "name": "Planche bois chêne verni (200 x 40 x 2 cm)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.016,
-        "material": "fba45d5f-64fc-44ae-ac75-9301c95c4657",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      }
-    ],
-    "id": "9b38745b-f3d5-49b6-9102-822add63a1fe",
-    "name": "Planche bois pin (200 x 40 x 2 cm)",
-    "scopes": ["furniture", "object"]
+    "id": "329b27b1-9f4b-47fd-a009-52ee4ed1e8d1",
+    "name": "Pile AAA",
+    "scopes": ["object"]
   },
   {
     "comment": null,
     "elements": [
       {
         "amount": 1.0,
-        "material": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b",
+        "material": "d46b2b8f-7354-4518-a8e1-a4d2a659898e",
         "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
       }
     ],
-    "id": "190276e9-5b90-42d6-8fbd-bc7ddfd4c960",
-    "name": "Plastique PP vierge, moulé",
+    "id": "40c039b2-6d5e-4ebb-9c42-6769e428ec97",
+    "name": "Plastique PET recyclé, moulé",
     "scopes": ["furniture", "object", "veli"]
   },
   {
@@ -1861,12 +1359,12 @@
     "elements": [
       {
         "amount": 1.0,
-        "material": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b",
+        "material": "d46b2b8f-7354-4518-a8e1-a4d2a659898e",
         "transforms": ["4a08bcab-5c25-4dec-961a-0f7208f40084"]
       }
     ],
-    "id": "d59cdd7a-24cb-406d-936f-35773da209ab",
-    "name": "Plastique PP vierge, rigide, autre transformation",
+    "id": "4b368d0b-484c-4949-9c04-25667bc2f442",
+    "name": "Plastique PET recyclé, rigide, autre transformation",
     "scopes": ["furniture", "object", "veli"]
   },
   {
@@ -1900,12 +1398,12 @@
     "elements": [
       {
         "amount": 1.0,
-        "material": "d46b2b8f-7354-4518-a8e1-a4d2a659898e",
+        "material": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b",
         "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
       }
     ],
-    "id": "40c039b2-6d5e-4ebb-9c42-6769e428ec97",
-    "name": "Plastique PET recyclé, moulé",
+    "id": "190276e9-5b90-42d6-8fbd-bc7ddfd4c960",
+    "name": "Plastique PP vierge, moulé",
     "scopes": ["furniture", "object", "veli"]
   },
   {
@@ -1913,70 +1411,49 @@
     "elements": [
       {
         "amount": 1.0,
-        "material": "d46b2b8f-7354-4518-a8e1-a4d2a659898e",
+        "material": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b",
         "transforms": ["4a08bcab-5c25-4dec-961a-0f7208f40084"]
       }
     ],
-    "id": "4b368d0b-484c-4949-9c04-25667bc2f442",
-    "name": "Plastique PET recyclé, rigide, autre transformation",
+    "id": "d59cdd7a-24cb-406d-936f-35773da209ab",
+    "name": "Plastique PP vierge, rigide, autre transformation",
     "scopes": ["furniture", "object", "veli"]
   },
   {
-    "comment": null,
+    "comment": "",
     "elements": [
       {
-        "amount": 0.138,
-        "material": "dc58fc13-b036-46ed-ab5f-fd0a112e8b78",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
-      }
-    ],
-    "id": "05e11d8d-39be-4593-b8fa-fd5bd3de82c1",
-    "name": "Plateau chêne (250 * 110 * 5)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.138,
-        "material": "dc58fc13-b036-46ed-ab5f-fd0a112e8b78",
-        "transforms": ["e232270f-3a08-4536-8d8d-dcb4a2031e7b"]
+        "amount": 0.6,
+        "material": "9e71da1a-8e74-462f-becc-cd6f0bbfcccc",
+        "transforms": ["21cef26e-97ee-4707-b316-ac5d7d03d2bd", "9cc381b3-c031-4196-bee8-3be129dfd323"]
       },
-      { "amount": 0.4, "material": "76fa04fe-e6ab-46a7-91c9-28589035d4f2" }
-    ],
-    "id": "260bdfe2-1bef-4fd6-bf68-6e6174686d0d",
-    "name": "Plateau chêne verni (250 * 110 * 5)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
       {
-        "amount": 0.2,
-        "material": "b87b7c27-6d51-4890-bc41-604586feda5e",
-        "transforms": ["7319ac9c-5796-412f-a1eb-58e01afa7708"]
+        "amount": 0.4,
+        "material": "0245b5e0-e2e4-4bf3-b63f-cb32e93886ba",
+        "transforms": ["16c6b066-2a17-4ef9-8e25-42ac8723a08e", "9cc381b3-c031-4196-bee8-3be129dfd323"]
       }
     ],
-    "id": "01181ac8-bb9e-431d-aee4-f1ca97737d88",
-    "name": "Poignée de porte (laiton)",
-    "scopes": ["furniture", "object"]
+    "id": "82f868be-ac18-4d96-b6bb-6bed7a65e737",
+    "name": "Plastique renforcé fibre de carbone",
+    "scopes": ["furniture", "object", "veli"]
   },
   {
-    "comment": null,
+    "comment": "50% caoutchouc (40% synthétique, 10% naturel), 30% noir de carbone, 12% PET, 7% acier inoxydable, 1% laiton",
     "elements": [
+      { "amount": 0.4, "material": "9c5a7a8e-6483-4da8-9cc2-0a90a30cb93a" },
+      { "amount": 0.1, "material": "37fb6a7e-87cc-46d1-8384-6f9fd89a5826" },
+      { "amount": 0.3, "material": "8ba029b3-c247-4fed-b888-537ec535978d" },
+      { "amount": 0.12, "material": "0e4122f6-f1ce-4d80-afbb-5e366402d8e6" },
       {
-        "amount": 29.0,
-        "material": "7cd80a58-6d07-4abc-ab41-624c0d1487c7",
-        "transforms": [
-          "ea284007-49a8-4be1-95fc-452ea180285a",
-          "7319ac9c-5796-412f-a1eb-58e01afa7708",
-          "d935e937-35e7-471d-8d78-f5c6c1685adf"
-        ]
-      }
+        "amount": 0.07,
+        "material": "30212fbf-5912-40eb-b2ab-87837361c462",
+        "transforms": ["7da5ea9a-8b04-462d-bd02-19ce266dd265"]
+      },
+      { "amount": 0.01, "material": "b87b7c27-6d51-4890-bc41-604586feda5e" }
     ],
-    "id": "b09809e2-9616-49d0-a039-f26d4806d141",
-    "name": "Structure acier (canapé 3p)",
-    "scopes": ["furniture", "object"]
+    "id": "a3a49642-1083-41af-85cb-f47e6770352a",
+    "name": "Pneu",
+    "scopes": ["veli"]
   },
   {
     "comment": null,
@@ -1993,8 +1470,8 @@
       }
     ],
     "id": "76409804-bb92-4bb0-9e87-6d91cfce63ae",
-    "name": "Tissu 1kg (100% coton)",
-    "scopes": ["furniture", "object"]
+    "name": "Tissu 100% coton",
+    "scopes": ["furniture", "object", "veli"]
   },
   {
     "comment": null,
@@ -2011,8 +1488,8 @@
       }
     ],
     "id": "5e0e8932-6183-4912-9a7c-8a282b889a60",
-    "name": "Tissu 1kg (100% polyester) ",
-    "scopes": ["furniture", "object"]
+    "name": "Tissu 100% polyester",
+    "scopes": ["furniture", "object", "veli"]
   },
   {
     "comment": null,
@@ -2039,20 +1516,7 @@
       }
     ],
     "id": "b99b2141-12c8-4a33-bd16-4f9fa10eb3ae",
-    "name": "Tissu 1kg (50%coton 50%polyester)",
-    "scopes": ["furniture", "object"]
-  },
-  {
-    "comment": null,
-    "elements": [
-      {
-        "amount": 0.11,
-        "material": "01d21ed5-9fc6-4d36-a0ea-cfea8035385b",
-        "transforms": ["85b74ce2-2cbc-4d73-a5a2-5c5ffde16319"]
-      }
-    ],
-    "id": "c5d86519-e56a-4ad7-aada-d4f7fffd5628",
-    "name": "Toile protection PP (jardinière pin 80 * 40 * 28)",
-    "scopes": ["furniture", "object"]
+    "name": "Tissu 50% coton + 50% polyester",
+    "scopes": ["furniture", "object", "veli"]
   }
 ]

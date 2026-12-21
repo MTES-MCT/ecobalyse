@@ -11,10 +11,10 @@ module Data.Dataset exposing
     , toRoutePath
     )
 
-import Data.Component as Component
-import Data.Component.ProductCategory as ProductCategory
 import Data.Country.Code as CountryCode
 import Data.Food.Ingredient as Ingredient
+import Data.Generic.Component as Component
+import Data.Generic.ProductCategory as ProductCategory
 import Data.Impact.Definition as Definition
 import Data.Process as Process
 import Data.Sector as Sector exposing (Sector)

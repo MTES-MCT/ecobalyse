@@ -27,7 +27,9 @@ import Data.Complement as Complement
 import Data.Country as Country exposing (Country)
 import Data.Country.Code as CountryCode
 import Data.Db exposing (Db)
-import Data.Impact as Impact exposing (Impacts)
+import Data.Format as DataFormat
+import Data.Generic.AquaticPollution as AquaticPollution
+import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Data.Process as Process exposing (Process)
 import Data.Split as Split exposing (Split)
 import Data.Textile.Db as Textile
@@ -46,7 +48,6 @@ import Length
 import List.Extra as LE
 import Mass exposing (Mass)
 import Quantity
-import Views.Format as Format
 
 
 type alias Stage =
@@ -112,7 +113,7 @@ create : { country : Country, editable : Bool, enabled : Bool, label : Label } -
 create { country, editable, enabled, label } =
     let
         defaultImpacts =
-            Impact.empty
+            ImpactSet.empty
     in
     { airTransportRatio = Split.zero -- Note: this depends on next stage country, so we can't set an accurate default value initially
     , complementsImpacts = Complement.noComplementsImpacts
@@ -145,11 +146,11 @@ create { country, editable, enabled, label } =
 
 emptyPreTreatments : PreTreatments
 emptyPreTreatments =
-    { energy = Impact.empty
+    { energy = ImpactSet.empty
     , heat = Quantity.zero
     , kwh = Quantity.zero
     , operations = []
-    , toxicity = Impact.empty
+    , toxicity = ImpactSet.empty
     }
 
 
@@ -184,7 +185,7 @@ computeMaterialTransportAndImpact { distances, textile } country outputMass mate
     materialInput
         |> Inputs.computeMaterialTransport distances country.code
         |> Transport.applyTransportRatios Split.zero
-        |> computeTransportImpacts Impact.empty textile.wellKnown textile.wellKnown.roadTransport materialMass
+        |> computeTransportImpacts ImpactSet.empty textile.wellKnown textile.wellKnown.roadTransport materialMass
 
 
 computePreTreatment : Country -> Mass -> Process -> PreTreatments
@@ -199,20 +200,20 @@ computePreTreatment country mass process =
             )
     in
     { energy =
-        Impact.sumImpacts
+        ImpactSet.sumImpacts
             [ country.electricityProcess.impacts
-                |> Impact.multiplyBy (Energy.inKilowattHours consumedElec)
+                |> ImpactSet.multiplyBy (Energy.inKilowattHours consumedElec)
             , country.heatProcess.impacts
-                |> Impact.multiplyBy (Energy.inMegajoules consumedHeat)
+                |> ImpactSet.multiplyBy (Energy.inMegajoules consumedHeat)
             ]
     , heat = consumedHeat
     , kwh = consumedElec
     , operations = List.singleton process
     , toxicity =
         process.impacts
-            |> Impact.multiplyBy
+            |> ImpactSet.multiplyBy
                 (country.aquaticPollutionScenario
-                    |> Country.getAquaticPollutionRatio
+                    |> AquaticPollution.textileRatio
                     |> Split.apply massInKg
                 )
     }
@@ -234,11 +235,11 @@ computePreTreatments wellKnown materials { country, inputMass } =
         |> List.foldl
             (\{ energy, heat, kwh, operations, toxicity } acc ->
                 { acc
-                    | energy = Impact.sumImpacts [ acc.energy, energy ]
+                    | energy = ImpactSet.sumImpacts [ acc.energy, energy ]
                     , heat = acc.heat |> Quantity.plus heat
                     , kwh = acc.kwh |> Quantity.plus kwh
                     , operations = LE.unique <| acc.operations ++ operations
-                    , toxicity = Impact.sumImpacts [ acc.toxicity, toxicity ]
+                    , toxicity = ImpactSet.sumImpacts [ acc.toxicity, toxicity ]
                 }
             )
             emptyPreTreatments
@@ -283,7 +284,7 @@ computeTransportImpacts impacts { airTransport, seaTransport } roadProcess mass 
     { air = air
     , impacts =
         impacts
-            |> Impact.mapImpacts
+            |> ImpactSet.mapImpacts
                 (\trigram _ ->
                     let
                         ( roadImpact, seaImpact, airImpact ) =
@@ -457,7 +458,7 @@ updateFromInputs { wellKnown } inputs ({ label, country, complementsImpacts } as
                             -- Note: Much better expressing electricity consumption in kWh than in MJ
                             inputs.product.use.ironingElec
                                 |> Energy.inKilowattHours
-                                |> Format.formatFloat 4
+                                |> DataFormat.float 4
                                 |> (\x -> "Repassage\u{00A0}: " ++ x ++ "\u{00A0}kWh")
                                 |> Just
                         , useNonIroning = Just <| Process.getDisplayName inputs.product.use.nonIroningProcess
@@ -538,7 +539,7 @@ yarnSizeToString yarnSize =
 
 yarnSizeToDtexString : Unit.YarnSize -> String
 yarnSizeToDtexString yarnSize =
-    Format.formatFloat 2 (Unit.yarnSizeInGrams yarnSize) ++ "\u{202F}Dtex"
+    DataFormat.float 2 (Unit.yarnSizeInGrams yarnSize) ++ "\u{202F}Dtex"
 
 
 encode : Stage -> Encode.Value
@@ -553,7 +554,7 @@ encode v =
         , ( "elecKwh", Encode.float (Energy.inKilowattHours v.kwh) )
         , ( "enabled", Encode.bool v.enabled )
         , ( "heatMJ", Encode.float (Energy.inMegajoules v.heat) )
-        , ( "impacts", v.impacts |> Complement.applyComplementsToImpacts (Complement.getTotalComplementsImpacts v.complementsImpacts) |> Impact.encode )
+        , ( "impacts", v.impacts |> Complement.applyComplementsToImpacts (Complement.getTotalComplementsImpacts v.complementsImpacts) |> ImpactSet.encode )
         , ( "inputMass", Encode.float (Mass.inKilograms v.inputMass) )
         , ( "label", Encode.string (Label.toString v.label) )
         , ( "makingDeadStock", v.makingDeadStock |> Maybe.map Split.encodeFloat |> Maybe.withDefault Encode.null )
@@ -575,9 +576,9 @@ encodePreTreatments v =
     Encode.object
         [ ( "elecKwh", Encode.float (Energy.inKilowattHours v.kwh) )
         , ( "heatMJ", Encode.float (Energy.inMegajoules v.heat) )
-        , ( "energy", Impact.encode v.energy )
-        , ( "impacts", Impact.sumImpacts [ v.energy, v.toxicity ] |> Impact.encode )
-        , ( "toxicity", Impact.encode v.toxicity )
+        , ( "energy", ImpactSet.encode v.energy )
+        , ( "impacts", ImpactSet.sumImpacts [ v.energy, v.toxicity ] |> ImpactSet.encode )
+        , ( "toxicity", ImpactSet.encode v.toxicity )
         , ( "operations", v.operations |> List.map Process.getDisplayName |> Encode.list Encode.string )
         ]
 
@@ -608,4 +609,4 @@ encodeProcessInfo v =
 
 getTotalImpactsWithoutComplements : Stage -> Impacts
 getTotalImpactsWithoutComplements { impacts, transport } =
-    Impact.sumImpacts [ impacts, transport.impacts ]
+    ImpactSet.sumImpacts [ impacts, transport.impacts ]

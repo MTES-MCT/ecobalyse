@@ -1,0 +1,16 @@
+{
+  "activityName": "Bitumen sealing, at plant {RER} U",
+  "categories": ["material", "material_type:other"],
+  "comment": "",
+  "displayName": "Revêtement bitume",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "38f4aaa0-b5c8-4ef3-9c69-f7ff94607e3c",
+  "metadata": [
+    { "id": "02606186-c25d-4326-8bd7-dfe27d702810", "scopes": ["object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["object"],
+  "source": "BAFU 2025v2",
+  "unit": "kg"
+}

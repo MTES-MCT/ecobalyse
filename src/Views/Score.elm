@@ -1,12 +1,12 @@
 module Views.Score exposing (view)
 
-import Data.Impact as Impact exposing (Impacts)
+import Data.Impact as Impact
 import Data.Impact.Definition exposing (Definition)
-import Data.Unit as Unit
+import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Html exposing (..)
 import Html.Attributes exposing (..)
 import Mass exposing (Mass)
-import Views.Format as Format
+import Views.Format as RichFormat
 
 
 type alias Config msg =
@@ -24,19 +24,19 @@ view { customInfo, impactDefinition, mass, score, scoreWithoutDurability } =
         [ class "Score card bg-secondary shadow-sm"
         , attribute "data-testid" "score-card"
         , score
-            |> Impact.getImpact impactDefinition.trigram
-            |> Unit.impactToFloat
+            |> ImpactSet.getImpact impactDefinition.trigram
+            |> Impact.toFloat
             |> String.fromFloat
             |> attribute "data-score"
         ]
         [ div [ class "card-body text-center text-nowrap text-white" ]
-            [ div [ class "display-3 lh-1" ] [ Format.formatImpact impactDefinition score ]
+            [ div [ class "display-3 lh-1" ] [ RichFormat.impact impactDefinition score ]
             , div []
                 [ scoreWithoutDurability
-                    |> Maybe.map (\s -> span [] [ Format.formatImpact impactDefinition s, text " hors durabilité" ])
+                    |> Maybe.map (\s -> span [] [ RichFormat.impact impactDefinition s, text " hors durabilité" ])
                     |> Maybe.withDefault (text "")
                 ]
-            , small [] [ text "Pour ", Format.kg mass ]
+            , small [] [ text "Pour ", RichFormat.kilograms mass ]
             ]
         , case customInfo of
             Just html ->

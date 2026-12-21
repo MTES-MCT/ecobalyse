@@ -11,12 +11,16 @@ module Data.Textile.Simulator exposing
 import Array
 import Data.Common.EncodeUtils as EU
 import Data.Complement as Complement
-import Data.Component as Component
 import Data.Country as Country
 import Data.Db exposing (Db)
 import Data.Env as Env
-import Data.Impact as Impact exposing (Impacts)
+import Data.Generic.Config exposing (Config)
+import Data.Generic.LifeCycle as GenericLifeCycle
+import Data.Generic.Query as GenericQuery
+import Data.Generic.Results as Results
+import Data.Impact as Impact
 import Data.Impact.Definition as Definition
+import Data.ImpactSet as ImpactSet exposing (Impacts)
 import Data.Sector as Sector
 import Data.Split as Split
 import Data.Textile.Dyeing as Dyeing
@@ -44,7 +48,7 @@ import Quantity
 
 type alias Simulator =
     { complementsImpacts : Complement.ComplementsImpacts
-    , componentConfig : Component.Config
+    , componentConfig : Config
     , daysOfWear : Duration
     , durability : Unit.HolisticDurability
     , impacts : Impacts
@@ -62,18 +66,18 @@ encode webUrl v =
         [ ( "complementsImpacts", Complement.encodeComplementsImpacts v.complementsImpacts |> Just )
         , ( "daysOfWear", v.daysOfWear |> Duration.inDays |> round |> Encode.int |> Just )
         , ( "durability", v.durability |> Unit.floatDurabilityFromHolistic |> Encode.float |> Just )
-        , ( "impacts", Impact.encode v.impacts |> Just )
-        , ( "impactsWithoutDurability", Impact.encode (getTotalImpactsWithoutDurability v) |> Just )
+        , ( "impacts", ImpactSet.encode v.impacts |> Just )
+        , ( "impactsWithoutDurability", ImpactSet.encode (getTotalImpactsWithoutDurability v) |> Just )
         , ( "inputs", Inputs.encode v.inputs |> Just )
         , ( "lifeCycle", LifeCycle.encode v.inputs v.lifeCycle |> Just )
         , ( "transport", Transport.encode v.transport |> Just )
-        , ( "trimsImpacts", Impact.encode v.trimsImpacts |> Just )
+        , ( "trimsImpacts", ImpactSet.encode v.trimsImpacts |> Just )
         , ( "useNbCycles", Encode.int v.useNbCycles |> Just )
         , ( "webUrl", webUrl |> Maybe.map Encode.string )
         ]
 
 
-init : Db -> Component.Config -> Query -> Result String Simulator
+init : Db -> Config -> Query -> Result String Simulator
 init db componentConfig =
     Query.handleUpcycling
         >> Inputs.fromQuery db
@@ -89,11 +93,11 @@ init db componentConfig =
                                 { nonPhysical = Unit.standardDurability Unit.NonPhysicalDurability
                                 , physical = inputs.physicalDurability |> Maybe.withDefault (Unit.maxDurability Unit.PhysicalDurability)
                                 }
-                            , impacts = Impact.empty
+                            , impacts = ImpactSet.empty
                             , inputs = inputs
                             , lifeCycle = lifeCycle
-                            , transport = Transport.default Impact.empty
-                            , trimsImpacts = Impact.empty
+                            , transport = Transport.default ImpactSet.empty
+                            , trimsImpacts = ImpactSet.empty
                             , useNbCycles = Product.customDaysOfWear product.use
                             }
                        )
@@ -102,7 +106,7 @@ init db componentConfig =
 
 {-| Computes simulation impacts.
 -}
-compute : Db -> Component.Config -> Query -> Result String Simulator
+compute : Db -> Config -> Query -> Result String Simulator
 compute db componentConfig query =
     let
         next fn =
@@ -211,10 +215,10 @@ handleTrimsWeight db ({ componentConfig, inputs } as simulator) =
     -- because they're added at the Making stage and carried through the next stages of the lifecycle
     let
         trimsMass =
-            Component.emptyQuery
-                |> Component.setQueryItems inputs.trims
-                |> Component.compute { config = componentConfig, db = db, sector = Sector.Textile }
-                |> Result.map (.production >> Component.extractMass)
+            GenericQuery.empty
+                |> GenericQuery.setItems inputs.trims
+                |> GenericLifeCycle.compute { config = componentConfig, db = db, sector = Sector.Textile }
+                |> Result.map (.production >> Results.extractMass)
                 |> Result.withDefault Quantity.zero
     in
     simulator
@@ -387,7 +391,7 @@ computeDyeingImpacts { textile } ({ inputs } as simulator) =
                                         stage.outputMass
                                         share
                                 )
-                            |> Impact.sumImpacts
+                            |> ImpactSet.sumImpacts
 
                     preTreatments =
                         stage |> Stage.computePreTreatments textile.wellKnown inputs.materials
@@ -401,7 +405,7 @@ computeDyeingImpacts { textile } ({ inputs } as simulator) =
                 in
                 { stage
                     | heat = Quantity.sum [ stage.heat, heat, preTreatments.heat ]
-                    , impacts = Impact.sumImpacts [ stage.impacts, impacts, dyeingToxicity, preTreatments.energy, preTreatments.toxicity ]
+                    , impacts = ImpactSet.sumImpacts [ stage.impacts, impacts, dyeingToxicity, preTreatments.energy, preTreatments.toxicity ]
                     , kwh = Quantity.sum [ stage.kwh, kwh, preTreatments.kwh ]
                     , preTreatments = preTreatments
                 }
@@ -441,7 +445,7 @@ computePrintingImpacts { textile } ({ inputs } as simulator) =
                         in
                         { stage
                             | heat = stage.heat |> Quantity.plus heat
-                            , impacts = Impact.sumImpacts [ stage.impacts, impacts, printingToxicity ]
+                            , impacts = ImpactSet.sumImpacts [ stage.impacts, impacts, printingToxicity ]
                             , kwh = stage.kwh |> Quantity.plus kwh
                         }
 
@@ -466,7 +470,7 @@ computeFinishingImpacts { textile } simulator =
                 in
                 { stage
                     | heat = stage.heat |> Quantity.plus heat
-                    , impacts = Impact.sumImpacts [ stage.impacts, impacts ]
+                    , impacts = ImpactSet.sumImpacts [ stage.impacts, impacts ]
                     , kwh = stage.kwh |> Quantity.plus kwh
                 }
             )
@@ -502,9 +506,9 @@ computeMaterialImpacts db ({ inputs } as simulator) =
                                 (\{ material, share } ->
                                     stage
                                         |> stageMaterialImpacts db material
-                                        |> Impact.mapImpacts (\_ -> Quantity.multiplyBy (Split.toFloat share))
+                                        |> ImpactSet.mapImpacts (\_ -> Quantity.multiplyBy (Split.toFloat share))
                                 )
-                            |> Impact.sumImpacts
+                            |> ImpactSet.sumImpacts
                 }
             )
 
@@ -544,9 +548,9 @@ computeSpinningImpacts ({ inputs } as simulator) =
                                     stage
                                         |> stageSpinningImpacts material spinning inputs.product
                                         |> .impacts
-                                        |> Impact.mapImpacts (\_ -> Quantity.multiplyBy (Split.toFloat share))
+                                        |> ImpactSet.mapImpacts (\_ -> Quantity.multiplyBy (Split.toFloat share))
                                 )
-                            |> Impact.sumImpacts
+                            |> ImpactSet.sumImpacts
                     , kwh =
                         inputs.materials
                             |> List.map
@@ -753,19 +757,19 @@ computeTotalTransportImpacts simulator =
 
 computeTrims : Db -> Simulator -> Result String Simulator
 computeTrims db ({ componentConfig, durability, inputs } as simulator) =
-    Component.emptyQuery
-        |> Component.setQueryItems inputs.trims
-        |> Component.compute { config = componentConfig, db = db, sector = Sector.Textile }
+    GenericQuery.empty
+        |> GenericQuery.setItems inputs.trims
+        |> GenericLifeCycle.compute { config = componentConfig, db = db, sector = Sector.Textile }
         -- FIXME: atm we don't include eol impacts, would we ever want that for textile?
-        |> Result.map (.production >> Component.extractImpacts)
+        |> Result.map (.production >> Results.extractImpacts)
         |> Result.map
             (\trimsImpacts ->
                 { simulator
                     | impacts =
-                        Impact.sumImpacts
+                        ImpactSet.sumImpacts
                             [ simulator.impacts
                             , trimsImpacts
-                                |> Impact.divideBy (Unit.floatDurabilityFromHolistic durability)
+                                |> ImpactSet.divideBy (Unit.floatDurabilityFromHolistic durability)
                             ]
                     , trimsImpacts = trimsImpacts
                 }
@@ -784,11 +788,11 @@ computeFinalImpacts ({ durability, lifeCycle } as simulator) =
     { simulator
         | complementsImpacts = complementsImpacts
         , impacts =
-            Impact.sumImpacts
+            ImpactSet.sumImpacts
                 [ simulator.impacts
                 , lifeCycle
                     |> LifeCycle.computeFinalImpacts
-                    |> Impact.divideBy (Unit.floatDurabilityFromHolistic durability)
+                    |> ImpactSet.divideBy (Unit.floatDurabilityFromHolistic durability)
                     |> Complement.impactsWithComplements complementsImpacts
                 ]
     }
@@ -800,8 +804,8 @@ getTotalImpactsWithoutComplements { durability, lifeCycle } =
         |> Array.filter .enabled
         |> Array.map Stage.getTotalImpactsWithoutComplements
         |> Array.toList
-        |> Impact.sumImpacts
-        |> Impact.divideBy (Unit.floatDurabilityFromHolistic durability)
+        |> ImpactSet.sumImpacts
+        |> ImpactSet.divideBy (Unit.floatDurabilityFromHolistic durability)
 
 
 getTotalImpactsWithoutDurability : Simulator -> Impacts
@@ -812,7 +816,7 @@ getTotalImpactsWithoutDurability { lifeCycle, trimsImpacts } =
                 |> Array.filter .enabled
                 |> LifeCycle.sumComplementsImpacts
     in
-    Impact.sumImpacts
+    ImpactSet.sumImpacts
         [ lifeCycle
             |> LifeCycle.computeFinalImpacts
             |> Complement.impactsWithComplements complementsImpactsWithoutDurability
@@ -835,7 +839,7 @@ updateLifeCycleStages labels update =
     updateLifeCycle (LifeCycle.updateStages labels update)
 
 
-toStagesImpacts : Definition.Trigram -> Simulator -> Impact.StagesImpacts
+toStagesImpacts : Definition.Trigram -> Simulator -> ImpactSet.StagesImpacts
 toStagesImpacts trigram simulator =
     let
         getImpacts label =
@@ -843,10 +847,10 @@ toStagesImpacts trigram simulator =
                 |> Array.filter .enabled
                 |> LifeCycle.getStage label
                 |> Maybe.map .impacts
-                |> Maybe.withDefault Impact.empty
+                |> Maybe.withDefault ImpactSet.empty
 
         getImpact =
-            Impact.getImpact trigram
+            ImpactSet.getImpact trigram
                 >> Just
 
         applyComplement complementImpact =
@@ -854,7 +858,7 @@ toStagesImpacts trigram simulator =
                 Maybe.map
                     (Quantity.plus
                         (complementImpact
-                            |> Maybe.withDefault Unit.noImpacts
+                            |> Maybe.withDefault Impact.none
                             |> Quantity.multiplyBy (Unit.floatDurabilityFromHolistic simulator.durability)
                         )
                     )
@@ -879,10 +883,10 @@ toStagesImpacts trigram simulator =
         , getImpacts Label.Ennobling
         , getImpacts Label.Making
         ]
-            |> Impact.sumImpacts
+            |> ImpactSet.sumImpacts
             |> getImpact
     , transports = getImpact simulator.transport.impacts
     , trims = getImpact simulator.trimsImpacts
     , usage = getImpacts Label.Use |> getImpact
     }
-        |> Impact.divideStagesImpactsBy (Unit.floatDurabilityFromHolistic simulator.durability)
+        |> ImpactSet.divideStagesImpactsBy (Unit.floatDurabilityFromHolistic simulator.durability)

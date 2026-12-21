@@ -1,17 +1,5 @@
 [
   {
-    "alias": "ei-laine-par-defaut",
-    "cff": null,
-    "defaultCountry": "CN",
-    "geographicOrigin": "Asie - Pacifique",
-    "id": "1fc3e17d-5661-429d-a150-7986eae16d9d",
-    "name": "Laine par défaut",
-    "origin": "NaturalFromAnimal",
-    "primary": false,
-    "processId": "3b45f504-83ac-5d0d-ab96-388850f3ef6f",
-    "recycledFrom": null
-  },
-  {
     "alias": "coton-rdpc",
     "cff": { "manufacturerAllocation": 0.8, "recycledQualityRatio": 0.5 },
     "defaultCountry": "FR",
@@ -48,6 +36,30 @@
     "recycledFrom": null
   },
   {
+    "alias": "ei-laine-par-defaut",
+    "cff": null,
+    "defaultCountry": "CN",
+    "geographicOrigin": "Asie - Pacifique",
+    "id": "1fc3e17d-5661-429d-a150-7986eae16d9d",
+    "name": "Laine par défaut",
+    "origin": "NaturalFromAnimal",
+    "primary": false,
+    "processId": "3b45f504-83ac-5d0d-ab96-388850f3ef6f",
+    "recycledFrom": null
+  },
+  {
+    "alias": "ei-pet",
+    "cff": null,
+    "defaultCountry": "CN",
+    "geographicOrigin": "Asie - Pacifique",
+    "id": "9dba0e95-0c35-4f8b-9267-62ddf47d4984",
+    "name": "Polyester",
+    "origin": "Synthetic",
+    "primary": true,
+    "processId": "61bab541-9097-5680-9884-254c98f25d80",
+    "recycledFrom": null
+  },
+  {
     "alias": "ei-pp",
     "cff": null,
     "defaultCountry": "FR",
@@ -69,18 +81,6 @@
     "origin": "Synthetic",
     "primary": false,
     "processId": "b2340802-bde9-56e4-984f-37110706225e",
-    "recycledFrom": null
-  },
-  {
-    "alias": "ei-pet",
-    "cff": null,
-    "defaultCountry": "CN",
-    "geographicOrigin": "Asie - Pacifique",
-    "id": "9dba0e95-0c35-4f8b-9267-62ddf47d4984",
-    "name": "Polyester",
-    "origin": "Synthetic",
-    "primary": true,
-    "processId": "61bab541-9097-5680-9884-254c98f25d80",
     "recycledFrom": null
   }
 ]

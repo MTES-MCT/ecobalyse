@@ -1,0 +1,16 @@
+{
+  "activityName": "Water use, household, per cycle, 2500 cycles",
+  "categories": ["use"],
+  "comment": "Consumption during life cycle, for 1L/cycle and 2500 cycles",
+  "displayName": "Eau, électroménager, par cycle - durée de vie de 2500 cycles",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "00aed78a-66e3-42d1-9e27-fd791df35ae4",
+  "metadata": [
+    { "id": "31117fd8-6c48-4848-a8e0-97bc226fbfda", "scopes": ["object"] }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["object"],
+  "source": "Ecobalyse_custom_lci",
+  "unit": "L"
+}

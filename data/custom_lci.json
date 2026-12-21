@@ -1174,13 +1174,23 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "zinc-coating-wo-energy",
-    "comment": "65µm Zn, 2mm Fe (60m²/t Fe). Adapted from 'zinc coating, pieces, RER', BAFU:2026. Heat and electricity consumptions are not included.",
+    "alias": "zinc-coating-wo-energy-1l",
+    "comment": "65µm Zn, 2mm Fe (60m²/t Fe), 1 side. Adapted from 'zinc coating, pieces, RER', BAFU:2026. Heat and electricity consumptions are not included.",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 0.03, "name": "zinc coat, pieces, without energy, per m2, RER" }
+    ],
+    "newName": "zinc coating, 1 layer, adapted from BAFU"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "zinc-coating-wo-energy-2l",
+    "comment": "65µm Zn, 2mm Fe (60m²/t Fe), 2 sides. Adapted from 'zinc coating, pieces, RER', BAFU:2026. Heat and electricity consumptions are not included.",
     "database": "Ecobalyse_custom_lci",
     "exchanges": [
       { "amount": 0.06, "name": "zinc coat, pieces, without energy, per m2, RER" }
     ],
-    "newName": "zinc coating, adapted from BAFU"
+    "newName": "zinc coating, 2 layers, adapted from BAFU"
   },
   {
     "activityCreationType": "from_existing",
@@ -1197,13 +1207,23 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "powder-coating-steel-wo-energy",
-    "comment": "80µm coating, 2mm Fe (65m²/t Fe). Adapted from 'Powder coating, steel, RER', BAFU:2026 (65µm Zn). Heat and electricity consumptions are not included.",
+    "alias": "powder-coating-steel-wo-energy-1l",
+    "comment": "80µm coating, 2mm Fe (65m²/t Fe). Adapted from 'Powder coating, steel, RER', BAFU:2026. Heat and electricity consumptions are not included.",
     "database": "Ecobalyse_custom_lci",
     "exchanges": [
       { "amount": 0.065, "name": "powder coat, steel, without energy, per m2, RER" }
     ],
-    "newName": "powder coating, steel, adapted from BAFU"
+    "newName": "powder coating, steel, 1 layer, adapted from BAFU"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "powder-coating-steel-wo-energy-2l",
+    "comment": "80µm coating, 2mm Fe (65m²/t Fe). Adapted from 'Powder coating, steel, RER', BAFU:2026. Heat and electricity consumptions are not included.",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 0.13, "name": "powder coat, steel, without energy, per m2, RER" }
+    ],
+    "newName": "powder coating, steel, 2 layers, adapted from BAFU"
   },
   {
     "activityCreationType": "from_existing",
@@ -1220,13 +1240,23 @@
   },
   {
     "activityCreationType": "from_scratch",
-    "alias": "powder-coating-alu-wo-energy",
-    "comment": "80µm coating, 2mm Al (185m²/t Fe). Adapted from 'Powder coating, aluminium sheet, RER', BAFU:2026 (65µm Zn). Heat and electricity consumptions are not included.",
+    "alias": "powder-coating-alu-wo-energy-1l",
+    "comment": "80µm coating, 2mm Al (185m²/t Al). Adapted from 'Powder coating, aluminium sheet, RER', BAFU:2026. Heat and electricity consumptions are not included.",
     "database": "Ecobalyse_custom_lci",
     "exchanges": [
       { "amount": 0.185, "name": "powder coat, aluminium, without energy, per m2, RER" }
     ],
-    "newName": "powder coating, aluminium, adapted from BAFU"
+    "newName": "powder coating, aluminium, 1 layer, adapted from BAFU"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "powder-coating-alu-wo-energy-2l",
+    "comment": "80µm coating, 2mm Al (185m²/t Al). Adapted from 'Powder coating, aluminium sheet, RER', BAFU:2026. Heat and electricity consumptions are not included.",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 0.37, "name": "powder coat, aluminium, without energy, per m2, RER" }
+    ],
+    "newName": "powder coating, aluminium, 2 layers, adapted from BAFU"
   },
   {
     "activityCreationType": "from_scratch",
@@ -9697,5 +9727,59 @@
       { "amount": 0.1582, "name": "Stretch blow moulding {RER} U" }
     ],
     "newName": "EV other materials, RoW"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "concrete",
+    "comment": "Adapted from BAFU 'Concrete, normal, at plant', 2380 kg/m3",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 0.00042, "name": "Concrete, normal, at plant {CH} U" }
+    ],
+    "newName": "Concrete, 1kg, adapted from BAFU"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "water-use",
+    "comment": "Water use, including consumption and treatment, for 1 liter",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 1, "name": "Tap water, at user {RER} U" },
+      {
+        "amount": 0.001,
+        "name": "Treatment, sewage, to wastewater treatment, class 3 {CH} U"
+      }
+    ],
+    "newName": "Water use, RER"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "water-use-per-cycle",
+    "comment": "Water, household, use during life cycle, for 1L/cycle and 2500 cycles",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 2500, "name": "Water use, RER" }
+    ],
+    "newName": "Water use, household, per cycle, 2500 cycles"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "detergent-use-per-cycle",
+    "comment": "Detergent, household, use during life cycle, for 1g/cycle and 2500 cycles",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 2.5, "name": "Soap, at plant {RER} U" }
+    ],
+    "newName": "Detergent use, household, per cycle, 2500 cycles"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "pv-cell",
+    "comment": "This inventory aims to model PV systems in domestic or mobility devices. Glass or frame must be modelled separately if relevant. It is assumed that other components of the PV system can be neglected. Cell power is 250Wc/m². A 100% efficiency improvement is assumed compare to BAFU data (2004).",
+    "database": "BAFU 2025v2",
+    "exchanges": [
+      { "amount": 2.2, "name": "Photovoltaic cell, single-Si, at plant {CN} U" }
+    ],
+    "newName": "Photovoltaic cell, 1kg"
   }
 ]

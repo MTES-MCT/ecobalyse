@@ -5,20 +5,20 @@ import Data.Country.Code as CountryCode
 import Data.Dataset as Dataset
 import Data.Db exposing (Db)
 import Data.Gitbook as Gitbook
+import Data.Impact as Impact
 import Data.Process as Process
 import Data.Sector exposing (Sector)
 import Data.Split as Split
 import Data.Text as Text
 import Data.Textile.Material as Material exposing (Id, Material)
 import Data.Textile.Material.Origin as Origin
-import Data.Unit as Unit
 import Html exposing (..)
 import Html.Attributes exposing (..)
 import Maybe.Extra as Maybe
 import Page.Explore.Table as Table exposing (Table)
 import Route
 import Views.Alert as Alert
-import Views.Format as Format
+import Views.Format as RichFormat
 import Views.Icon as Icon
 import Views.Link as Link
 
@@ -92,12 +92,12 @@ table db { detailed, sector } =
           , toCell = .recycledFrom >> recycledToString >> text
           }
         , { label = "Complément Microfibres"
-          , toValue = Table.FloatValue <| .origin >> Origin.toMicrofibersComplement >> Unit.impactToFloat
+          , toValue = Table.FloatValue <| .origin >> Origin.toMicrofibersComplement >> Impact.toFloat
           , toCell =
                 .origin
                     >> Origin.toMicrofibersComplement
-                    >> Unit.impactToFloat
-                    >> Format.formatImpactFloat { unit = "\u{202F}Pts/kg", decimals = 2 }
+                    >> Impact.toFloat
+                    >> RichFormat.impactAsFloat { unit = "\u{202F}Pts/kg", decimals = 2 }
                     >> withPill Gitbook.TextileComplementMicrofibers
           }
         , { label = "Procédé de fabrication du fil"
@@ -149,7 +149,7 @@ table db { detailed, sector } =
                 .cffData
                     >> Maybe.map
                         (.manufacturerAllocation
-                            >> Format.splitAsFloat 1
+                            >> RichFormat.splitAsFloat 1
                             >> withPill Gitbook.TextileCircularFootprintFormula
                         )
                     >> Maybe.withDefault (text Table.emptyLabel)
@@ -164,7 +164,7 @@ table db { detailed, sector } =
                 .cffData
                     >> Maybe.map
                         (.recycledQualityRatio
-                            >> Format.splitAsFloat 1
+                            >> RichFormat.splitAsFloat 1
                             >> withPill Gitbook.TextileCircularFootprintFormula
                         )
                     >> Maybe.withDefault (text Table.emptyLabel)

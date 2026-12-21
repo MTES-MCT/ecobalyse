@@ -56,7 +56,19 @@ getApiServerUrl { clientUrl } =
 
 changelog : List News
 changelog =
-    [ { date = "7 septembre 2026"
+    [ { date = "9 décembre 2026"
+      , level = "major"
+      , domains = [ "Générique" ]
+      , md = """Le coefficient de durabilité du simulateur générique ne s’applique plus aux impacts de l’étape d’utilisation.
+                Les autres étapes, les compléments et la composition restent divisées par ce coefficient."""
+      }
+    , { date = "8 décembre 2026"
+      , level = "major"
+      , domains = [ "Textile" ]
+      , md = """**⚠️ L’API textile sera supprimée le 11 janvier 2027.**
+                Elle sera remplacée par l'API générique sur le secteur `apparel`."""
+      }
+    , { date = "7 septembre 2026"
       , level = "major"
       , domains = [ "Générique" ]
       , md = """Ajout de l’API du calculateur générique pour les périmètres `food2`, `object` et `veli` en version bêta\u{00A0}:
