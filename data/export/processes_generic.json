@@ -36227,9 +36227,9 @@
   {
     "activityName": "This process is not linked to a Brightway activity",
     "alias": null,
-    "categories": ["transformation", "material_type:organic_fibers"],
-    "comment": "Même commentaire que `Teinture fibres cellulosiques` (Textile) sauf qu'en plus les impacts sont multipliés par 19% (scénario de pollution aquatique moyen). corr2 : inventaires enrichis (substances chimiques)\nAncien identifiant (12/2024): ecobalyse-teinture-fibres-cellulosiques.",
-    "displayName": "Teinture moyenne (scénario de pollution aquatique moyen)",
+    "categories": ["transformation", "material_type:organic_fibers", "aquaticPollutionDependent"],
+    "comment": "Teinture dont les valeurs électricité et chaleur sont issues de la moyenne entre la teinture continu et discontinu. corr2 : inventaires enrichis (substances chimiques) Ancien identifiant (12/2024): ecobalyse-teinture-fibres-cellulosiques.",
+    "displayName": "Teinture sur fibres cellulosique",
     "elecKwh": 1.0,
     "heatMJ": 24.3,
     "id": "9e396f54-a788-440c-8e3e-5194e46b5317",
@@ -36239,7 +36239,7 @@
     "massPerUnit": null,
     "metadata": { "defaultOrigin": null },
     "qtyVariationRatio": 1.0,
-    "scopes": ["furniture", "object", "veli"],
+    "scopes": ["apparel", "furniture", "object"],
     "source": "Ecobalyse_manual_lcia",
     "unit": "kg",
     "visible": true
@@ -36259,7 +36259,7 @@
     "massPerUnit": null,
     "metadata": { "defaultOrigin": null },
     "qtyVariationRatio": 1.0,
-    "scopes": ["furniture", "object", "veli"],
+    "scopes": ["apparel", "furniture", "object"],
     "source": "Ecobalyse_manual_lcia",
     "unit": "kg",
     "visible": true
