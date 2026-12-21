@@ -27,8 +27,13 @@
     "wtu": 0
   },
   "metadata": [
-    { "id": "db17d908-e1a0-414e-9b9e-1db5bafe7c3b", "scopes": ["apparel", "textile"] },
     {
+      "displayName": "Blanchiment de textile",
+      "id": "db17d908-e1a0-414e-9b9e-1db5bafe7c3b",
+      "scopes": ["apparel", "textile"]
+    },
+    {
+      "displayName": "Blanchiment",
       "id": "4935fdeb-99f7-46ff-8b10-46d07c55860b",
       "scopes": ["furniture", "object", "veli"]
     }
