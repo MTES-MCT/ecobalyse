@@ -38,9 +38,9 @@ WOOL_MD5 = "246b8ec57389086829bce58a689e7904"
 
 # BAFU
 # "BAFU:2026 Version 2 - ecoSpold1" downloaded from https://nexus.openlca.org
-# on Dec. 18th 2026, repackaged with a `bafu-2026-v2/` root folder
+# on Dec. 21h 2026
 BAFU_ECOSPOLD = "bafu-2026-v2.zip"
-BAFU_ECOSPOLD_MD5 = "bde0677a777fde39ba0cb1e4b085160c"
+BAFU_ECOSPOLD_MD5 = "c394f9400874cda32950b00f90ab769a"
 
 # Food
 AGRIBALYSE = "AGB32_final.CSV.zip"  # Agribalyse 3.2
