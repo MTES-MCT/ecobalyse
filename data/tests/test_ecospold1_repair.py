@@ -1,7 +1,7 @@
 import pytest
 from bw2io.extractors.ecospold1 import Ecospold1DataExtractor
 
-from common.bw.ecospold1 import repair, stop_validating_ecospold1
+from common.bw.bafu_ecospold1_importer import repair, stop_validating_ecospold1
 
 # One dataset carrying the four defects openLCA writes into BAFU's EcoSpold 1 package:
 # no namespace, a partial `startDate`, an empty `<timePeriod/>` and `year=""`.
@@ -102,7 +102,7 @@ def test_dates_come_from_the_dataset_itself(tmp_path):
 
 def test_the_year_of_this_package_is_an_hour():
     """A 19 watt laptop, not a 2 microwatt one: `a` labels an hour and is relabelled."""
-    from common.bw.ecospold1 import unit_conversions
+    from common.bw.bafu_ecospold1_importer import unit_conversions
 
     factors = {
         (source, target): multiplier
@@ -122,7 +122,10 @@ def test_gas_unit_migration_puts_the_two_cubic_meters_together():
     """`Nm3` and `m3` name one unit in this package, and half the gas rides on each."""
     from bw2io.strategies import migrate_exchanges
 
-    from common.bw.ecospold1 import UNIT_MIGRATION, register_unit_migration
+    from common.bw.bafu_ecospold1_importer import (
+        UNIT_MIGRATION,
+        register_unit_migration,
+    )
 
     register_unit_migration()
     data = migrate_exchanges(
@@ -150,68 +153,98 @@ def test_gas_unit_migration_puts_the_two_cubic_meters_together():
     assert [exchange["amount"] for exchange in data[0]["exchanges"]] == [2.0, 3.0]
 
 
-def test_the_finnish_power_plant_is_read_in_kilowatt_hours():
-    """Its content says kilowatt hour; left in megajoules its consumer finds no provider."""
-    from common.bw.ecospold1 import fix_reference_units
+def test_carbon_monoxide_of_unstated_origin_is_fossil():
+    """BAFU's results count it as fossil; under its bare name no method gives it a factor."""
+    from common.bw.bafu_ecospold1_importer import UNSTATED_ORIGINS, rename_flows
 
-    data = fix_reference_units(
+    def exchange(categories, kind="biosphere"):
+        return {"name": "Carbon monoxide", "categories": categories, "type": kind}
+
+    air = ("emissions to air", "unspecified")
+    data = rename_flows(
         [
             {
-                "name": "Electricity, natural gas, at power plant",
-                "location": "FI",
-                "unit": "megajoule",
                 "exchanges": [
-                    {"type": "production", "unit": "megajoule", "amount": 1.0},
-                    {"type": "technosphere", "unit": "megajoule", "amount": 14.07},
-                ],
-            },
-            {
-                "name": "Electricity, natural gas, at power plant",
-                "location": "DE",
-                "unit": "megajoule",
-                "exchanges": [],
-            },
-        ]
-    )
-    assert data[0]["unit"] == "kilowatt hour"
-    assert data[0]["exchanges"][0]["unit"] == "kilowatt hour"
-    # Only the reference product is relabelled: the gas it burns is still megajoules.
-    assert data[0]["exchanges"][1]["unit"] == "megajoule"
-    assert data[1]["unit"] == "megajoule"
-
-
-def test_inputs_take_the_location_of_the_supplier_their_number_names():
-    """Most ENTSO-E grid inputs of the package have no location, some say `ENTSO`."""
-    from common.bw.ecospold1 import locate_suppliers_by_number
-
-    grid = "Electricity, medium voltage, production ENTSO-E, at grid"
-
-    def supplier(name, location, number):
-        exchanges = [{"type": "production", "name": name, "code": number}]
-        return {"name": name, "location": location, "exchanges": exchanges}
-
-    rail = {
-        "name": "Transport, freight, rail",
-        "location": "RER",
-        "exchanges": [
-            {"type": "technosphere", "name": grid, "code": 7},
-            {"type": "technosphere", "name": grid, "location": "ENTSO", "code": 7},
-            {"type": "biosphere", "name": "Carbon dioxide, fossil", "code": 99},
+                    exchange(air),
+                    exchange(("emissions to air", "high. pop.")),
+                    exchange(air, "technosphere"),
+                ]
+            }
         ],
-    }
-    data = locate_suppliers_by_number(
-        [supplier(grid, "ENTSO-E", 7), supplier(grid, "CH", 8), rail]
+        UNSTATED_ORIGINS,
     )
-    assert [e.get("location") for e in data[2]["exchanges"]] == [
-        "ENTSO-E",
-        "ENTSO-E",
-        None,
+    assert [e["name"] for e in data[0]["exchanges"]] == [
+        "Carbon monoxide, fossil",
+        "Carbon monoxide",
+        "Carbon monoxide",
     ]
 
-    rail["exchanges"][0]["code"] = 9
-    with pytest.raises(ValueError, match="no dataset numbered 9"):
-        locate_suppliers_by_number([supplier(grid, "ENTSO-E", 7), rail])
-    with pytest.raises(ValueError, match="share a reference product number"):
-        locate_suppliers_by_number(
-            [supplier(grid, "ENTSO-E", 7), supplier(grid, "CH", 7)]
-        )
+
+def test_land_classes_keep_the_name_the_method_rates():
+    """bw2io would rename them to a class the method rates lower, or not at all."""
+    from common.bw.bafu_ecospold1_importer import LAND_CLASSES, rename_flows
+
+    land = ("resources", "land")
+    names = [
+        "Occupation, dump site, benthos",
+        "Transformation, to dump site, benthos",
+        "Occupation, industrial area, benthos",
+        "Transformation, from arable, non-irrigated, diverse-intensive",
+    ]
+    data = rename_flows(
+        [
+            {
+                "exchanges": [
+                    {"name": name, "categories": land, "type": "biosphere"}
+                    for name in names
+                ]
+            }
+        ],
+        LAND_CLASSES,
+    )
+    assert [e["name"] for e in data[0]["exchanges"]] == [
+        "Occupation, dump site",
+        "Transformation, to dump site",
+        "Occupation, industrial area, benthos",
+        "Transformation, from annual crop, non-irrigated, diverse-intensive",
+    ]
+
+
+def test_process_water_keeps_its_geography_under_a_rated_name():
+    """Unrated, the withdrawal vanishes while the release it pairs with is still counted."""
+    from common.bw.bafu_ecospold1_importer import rate_process_water
+
+    def exchange(name, categories):
+        return {"name": name, "categories": categories, "type": "biosphere"}
+
+    data = rate_process_water(
+        [
+            {
+                "exchanges": [
+                    exchange(
+                        "Water, process, unspecified natural origin, CH",
+                        ("resources", "land"),
+                    ),
+                    exchange("Water, CH", ("emissions to water", "unspecified")),
+                    exchange(
+                        "Water, turbine use, unspecified natural origin, MA",
+                        ("resources", "in water"),
+                    ),
+                    exchange(
+                        "Water, turbine use, unspecified natural origin, LT",
+                        ("resources", "in water"),
+                    ),
+                ]
+            }
+        ]
+    )
+    assert [(e["name"], e["categories"]) for e in data[0]["exchanges"]] == [
+        ("Water, unspecified natural origin, CH", ("resources", "in water")),
+        ("Water, CH", ("emissions to water", "unspecified")),
+        ("Water, unspecified natural origin, MA", ("resources", "in water")),
+        # The method rates this one under its own name, and not the other.
+        (
+            "Water, turbine use, unspecified natural origin, LT",
+            ("resources", "in water"),
+        ),
+    ]

@@ -122,7 +122,7 @@
       "description": "Databases the activities of the LCI catalog come from.",
       "enum": [
         "Agribalyse 3.2",
-        "BAFU 2025v2",
+        "BAFU 2026.2",
         "Ecobalyse_custom_lci",
         "Ecobalyse_manual_lcia",
         "Ecoinvent 3.9.1",
