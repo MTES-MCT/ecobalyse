@@ -2,6 +2,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+from ecobalyse_data.bw.strategy import balance_returned_water
 from import_method import (
     add_legacy_flow_synonyms,
     factors_by_flow_id,
@@ -110,6 +111,27 @@ def test_water_of_an_unlisted_region_takes_the_world_average():
         ("SERC out", -42.955),
         ("MRO out", -42.955),
     ]
+
+
+def test_returned_water_counts_as_much_as_withdrawn_water():
+    """Only water use is corrected: another category may hold the same number."""
+
+    def corrected(category, amounts):
+        exchanges = [a_factor("Water", amount) for amount in amounts]
+        method = {"name": ("EF 3.1", category), "exchanges": exchanges}
+        return [cf["amount"] for cf in balance_returned_water([method])[0]["exchanges"]]
+
+    amounts = [42.95, -42.955, -0.042955, -42.95, -6.98, 0]
+
+    assert corrected("Water use", amounts) == [
+        42.95,
+        -42.95,
+        -0.04295,
+        -42.95,
+        -6.98,
+        0,
+    ]
+    assert corrected("Climate change", amounts) == amounts
 
 
 def rename_table() -> list[list[str]]:

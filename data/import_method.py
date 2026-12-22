@@ -27,7 +27,7 @@ from common.impacts import impacts
 from common.import_ import setup_project
 from config import settings
 from ecobalyse_data import s3
-from ecobalyse_data.bw.strategy import noLT, uraniumFRU
+from ecobalyse_data.bw.strategy import balance_returned_water, noLT, uraniumFRU
 from ecobalyse_data.export.land_occupation import LAND_OCCUPATION_METHOD
 from ecobalyse_data.logging import logger
 
@@ -391,6 +391,7 @@ def import_method():
             ]
             ef.strategies.append(noLT)
             ef.strategies.append(uraniumFRU)
+            ef.strategies.append(balance_returned_water)
             ef.apply_strategies()
             logger.debug(f"biosphere3 size: {len(bw2data.Database('biosphere3'))}")  # ty: ignore[invalid-argument-type]
             ef.statistics()
