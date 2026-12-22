@@ -360,7 +360,10 @@ def activity_to_process_with_impacts(
         ),
         bw_activity=bw_activity,
         categories=activity.categories,
-        comment=activity.comment or bw_activity.get("Comment", ""),
+        # SimaPro imports store it as `Comment`, EcoSpold imports as `comment`
+        comment=activity.comment
+        or bw_activity.get("Comment")
+        or bw_activity.get("comment", ""),
         computed_by=computed_by,
         display_name=activity.display_name,
         elec_kwh=activity.elec_kwh or 0,
