@@ -76,7 +76,7 @@
   {
     "activityName": "_18 Meat products, Poultry and meat n.e.c., DK",
     "categories": ["ingredient"],
-    "comment": "",
+    "comment": "Location:  Unspecified\nTechnology:  Unspecified\nTime period:  Unspecified",
     "displayName": "Lait Bio",
     "elecKwh": 0,
     "heatMJ": 0,
@@ -113,7 +113,7 @@
   {
     "activityName": "_22 Vegetable and animal oils and fats, EU27",
     "categories": ["ingredient"],
-    "comment": "",
+    "comment": "Location:  Unspecified\nTechnology:  Unspecified\nTime period:  Unspecified",
     "displayName": "Lait FR",
     "elecKwh": 0,
     "heatMJ": 0,
@@ -261,7 +261,7 @@
   {
     "activityName": "__4 Grain crops, DK",
     "categories": ["ingredient"],
-    "comment": "",
+    "comment": "Location:  Unspecified\nTechnology:  Unspecified\nTime period:  Unspecified",
     "displayName": "Oeuf Bleu-Blanc-Cœur FR",
     "elecKwh": 0,
     "heatMJ": 0,

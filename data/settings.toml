@@ -60,7 +60,7 @@ BIOSPHERE = "biosphere3"
 PROJECT = "ecobalyse"
 # Databases, also the allowed `source` of the LCI catalog activities (`Source` enum)
 AGRIBALYSE = "Agribalyse 3.2"
-BAFU_ECOSPOLD = "BAFU 2026v2"
+BAFU_ECOSPOLD = "BAFU 2026.2"
 CUSTOM_LCI = "Ecobalyse_custom_lci"
 ECOINVENT = "Ecoinvent 3.9.1"
 ECOINVENT_311 = "Ecoinvent 3.11"

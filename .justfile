@@ -19,7 +19,7 @@ default:
 ################################################################################
 ### Data imports
 
-import-all: import-food import-ecoinvent import-bafu-ecospold1 import-method create-activities
+import-all: import-food import-ecoinvent import-bafu import-method create-activities
 
 import-food:
     {{ python-cmd-data }} data/import_food.py
@@ -27,8 +27,8 @@ import-food:
 import-ecoinvent:
     {{ python-cmd-data }} data/import_ecoinvent.py
 
-import-bafu-ecospold1:
-    {{ python-cmd-data }} data/import_bafu_ecospold1.py
+import-bafu:
+    {{ python-cmd-data }} data/import_bafu.py
 
 import-method:
     {{ python-cmd-data }} data/import_method.py

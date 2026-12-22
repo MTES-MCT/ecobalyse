@@ -1,7 +1,7 @@
 import pytest
 from bw2io.extractors.ecospold1 import Ecospold1DataExtractor
 
-from common.bw.ecospold1 import repair, stop_validating_ecospold1
+from common.bw.bafu_ecospold1_importer import repair, stop_validating_ecospold1
 
 # One dataset carrying the four defects openLCA writes into BAFU's EcoSpold 1 package:
 # no namespace, a partial `startDate`, an empty `<timePeriod/>` and `year=""`.
@@ -102,7 +102,7 @@ def test_dates_come_from_the_dataset_itself(tmp_path):
 
 def test_the_year_of_this_package_is_an_hour():
     """A 19 watt laptop, not a 2 microwatt one: `a` labels an hour and is relabelled."""
-    from common.bw.ecospold1 import unit_conversions
+    from common.bw.bafu_ecospold1_importer import unit_conversions
 
     factors = {
         (source, target): multiplier
@@ -122,7 +122,10 @@ def test_gas_unit_migration_puts_the_two_cubic_meters_together():
     """`Nm3` and `m3` name one unit in this package, and half the gas rides on each."""
     from bw2io.strategies import migrate_exchanges
 
-    from common.bw.ecospold1 import UNIT_MIGRATION, register_unit_migration
+    from common.bw.bafu_ecospold1_importer import (
+        UNIT_MIGRATION,
+        register_unit_migration,
+    )
 
     register_unit_migration()
     data = migrate_exchanges(
@@ -152,7 +155,7 @@ def test_gas_unit_migration_puts_the_two_cubic_meters_together():
 
 def test_carbon_monoxide_of_unstated_origin_is_fossil():
     """BAFU's results count it as fossil; under its bare name no method gives it a factor."""
-    from common.bw.ecospold1 import UNSTATED_ORIGINS, rename_flows
+    from common.bw.bafu_ecospold1_importer import UNSTATED_ORIGINS, rename_flows
 
     def exchange(categories, kind="biosphere"):
         return {"name": "Carbon monoxide", "categories": categories, "type": kind}
@@ -179,7 +182,7 @@ def test_carbon_monoxide_of_unstated_origin_is_fossil():
 
 def test_land_classes_keep_the_name_the_method_rates():
     """bw2io would rename them to a class the method rates lower, or not at all."""
-    from common.bw.ecospold1 import LAND_CLASSES, rename_flows
+    from common.bw.bafu_ecospold1_importer import LAND_CLASSES, rename_flows
 
     land = ("resources", "land")
     names = [
@@ -209,7 +212,7 @@ def test_land_classes_keep_the_name_the_method_rates():
 
 def test_process_water_keeps_its_geography_under_a_rated_name():
     """Unrated, the withdrawal vanishes while the release it pairs with is still counted."""
-    from common.bw.ecospold1 import rate_process_water
+    from common.bw.bafu_ecospold1_importer import rate_process_water
 
     def exchange(name, categories):
         return {"name": name, "categories": categories, "type": "biosphere"}

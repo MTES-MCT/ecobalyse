@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 """
 Moves the catalog and the custom LCIs from BAFU 2025v2, imported from a SimaPro export,
-to BAFU 2026v2, imported from its EcoSpold 1 package.
+to BAFU 2026.2, imported from its EcoSpold 1 package.
 
 The native names carry no geography, so it moves to `location`, which every lookup
 already takes into account: `Injection moulding {RER} U` becomes `Injection moulding`
@@ -72,7 +72,7 @@ def main():
     assert to_ecospold1("Injection moulding {RER} U") == ("Injection moulding", "RER")
     assert to_ecospold1("Xx Recycling PET {RER} U") == ("xxx Recycling PET", "RER")
 
-    for path in (DATA_ROOT_DIR / "lci_catalog" / "bafu-2026-1").glob("*.json"):
+    for path in (DATA_ROOT_DIR / "lci_catalog" / "bafu-2026-2").glob("*.json"):
         activity = json.loads(path.read_text(encoding="utf-8"))
         if activity["source"] == OLD:
             activity["activityName"], activity["location"] = to_ecospold1(

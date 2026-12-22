@@ -9970,7 +9970,7 @@
   {
     "activityName": "Brass, at plant",
     "categories": ["material", "material_type:copper"],
-    "comment": "",
+    "comment": "Stands for brass with 70% Cu and 30% Zn. All data are calculated based on assumptions and theoretical models. Their overall quality is poor.;\nUUID: 35204306-4a12-34dc-9938-16add1d942c9\ncopper and zinc including their melting and casting of brass ingots\nLocation: Production data relate to the European average. Transports of inputs relate to the consumption in Switzerland\nTechnology: Assumed energy mix for melting. Abatement of air emissions assumed\nTime period: undefined\nProduction volume: na\nSampling: based on literature and internet \nExtrapolations: none\nUncertainty adjustments: none",
     "displayName": "Laiton",
     "elecKwh": 0,
     "heatMJ": 0,
@@ -9980,7 +9980,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kg"
   },
   {
@@ -9996,13 +9996,13 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kg"
   },
   {
     "activityName": "District heat, at consumer, swiss average, allocation exergy",
     "categories": ["energy"],
-    "comment": "",
+    "comment": "Inventory is valid for the average district heat mix in Switzerland (2.4% light fuel oil from heating plant, 11.3% natural gas from heating plant, 11.3% natural gas from cogen, 23.0% wood in heating plant, 7.3% wood in cogen, 5.6% heat pump, 32.2% heat from municipal incineration and 6.9 % heat from nuclear power plant) including 11% of heat loss while heat transportation. For heat from cogeneration allocation exergy was used.;\nUUID: 05bc9e52-5649-3fa0-8e18-1876d1bc8e59\nIncluded is the infrastructure of the deliverysystem for district heat, the losses and the different energy sources. \nLocation: Data apply to the supply in Switzerland.\nTechnology: average technology\nTime period: Time of publications.\nProduction volume: na\nSampling: based on literature \nExtrapolations: <null>\nUncertainty adjustments: none",
     "displayName": "Mix chaleur (Europe)",
     "elecKwh": 0,
     "heatMJ": 0,
@@ -10012,13 +10012,13 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "MJ"
   },
   {
     "activityName": "Electricity, low voltage, at grid",
     "categories": ["energy", "use"],
-    "comment": "",
+    "comment": "Electricity domestic net consumption shares are based on annual averages for 2023. Losses are distributed across voltage levels with total losses for the same time frame as well as older proxy data for disaggregation. Electricity trade between countries is not included so the consumption reflects the mix of domestic and imported production and domestic losses. The distribution network and direct emissions to air (SF6-emissions) are also included. Remark: This dataset describes the distribution of low voltage electricity. Includes underground and overhead lines, as well as air-, vacuum- and SF6-insulated medium-to-low voltage switching stations. Assumptions for distribution network, losses and emissions are based on older UCTE data. UUID: e9f036ac-dad2-3df3-96f8-5c442a7da084\nIncluded are the shares of corresponding electricity production by technology and country at the busbar. Not included are transformation, transport or distribution losses.\nLocation: Data apply to utilities and auto-producers.\nTechnology: No technology description is provided because the dataset just describes the power plant portfolio of the respective country using current average technology per energy carrier.\nTime period: Time period of statistics used.\nProduction volume: \nSampling: Statistical data\nExtrapolations: \nUncertainty adjustments: none",
     "displayName": "Electricité basse tension, France",
     "elecKwh": 0,
     "heatMJ": 0,
@@ -10028,7 +10028,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["food", "textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10044,7 +10044,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10060,7 +10060,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10076,7 +10076,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10092,7 +10092,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10108,7 +10108,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10124,7 +10124,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10140,13 +10140,13 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
     "activityName": "Electricity, medium voltage, at grid",
     "categories": ["energy"],
-    "comment": "",
+    "comment": "Electricity domestic net consumption shares are based on annual averages for 2023. Losses are distributed across voltage levels with total losses for the same time frame as well as older proxy data for disaggregation. Electricity trade between countries is not included so the consumption reflects the mix of domestic and imported production and domestic losses. The transmission network and direct emissions to air (SF6-emissions) are also included. Remark: This dataset describes the transmission of medium voltage electricity. Includes underground and overhead lines, as well as air-, vacuum- and SF6-insulated high-to-medium voltage switching stations. Assumptions for transmission network, losses and emissions are based on older UCTE data. UUID: 06ea6263-20cc-348b-820b-0d375941c7c3\nIncluded are the shares of corresponding electricity production by technology and country at the busbar. Not included are transformation, transport or distribution losses.\nLocation: Data apply to utilities and auto-producers.\nTechnology: No technology description is provided because the dataset just describes the power plant portfolio of the respective country using current average technology per energy carrier.\nTime period: Time period of statistics used.\nProduction volume: \nSampling: Statistical data\nExtrapolations: \nUncertainty adjustments: none",
     "displayName": "Electricité moyenne tension, France",
     "elecKwh": 0,
     "heatMJ": 0,
@@ -10156,7 +10156,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["food", "textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10172,7 +10172,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10188,7 +10188,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10204,7 +10204,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10220,7 +10220,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10236,7 +10236,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10252,7 +10252,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10268,7 +10268,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10284,7 +10284,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10300,7 +10300,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10316,7 +10316,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10332,7 +10332,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10348,7 +10348,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10364,7 +10364,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10380,7 +10380,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10396,7 +10396,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10412,7 +10412,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10428,7 +10428,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kWh"
   },
   {
@@ -10444,7 +10444,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kg"
   },
   {
@@ -10460,7 +10460,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kg"
   },
   {
@@ -10476,7 +10476,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kg"
   },
   {
@@ -10492,7 +10492,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kg"
   },
   {
@@ -10508,7 +10508,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kg"
   },
   {
@@ -10524,7 +10524,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kg"
   },
   {
@@ -10540,13 +10540,13 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kg"
   },
   {
     "activityName": "Steel, low-alloyed, at plant",
     "categories": ["material", "material_type:ferrous_metals"],
-    "comment": "",
+    "comment": "represents Average of World and European production mix. This is assumed to correspond to the consumption mix in Europe;\nUUID: b9430f24-d0b9-3422-a5ad-f874acbbef18\nMix of differently produced steels and hot rolling\nLocation: <null>\nTechnology: technology mix\nTime period: undefined\nProduction volume: na\nSampling: literature, statistics \nExtrapolations: <null>\nUncertainty adjustments: none",
     "displayName": "Acier, faiblement allié",
     "elecKwh": 0,
     "heatMJ": 0,
@@ -10556,7 +10556,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kg"
   },
   {
@@ -10572,7 +10572,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile", "food"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "t⋅km"
   },
   {
@@ -10588,7 +10588,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "t⋅km"
   },
   {
@@ -10604,7 +10604,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile", "food"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "t⋅km"
   },
   {
@@ -10620,7 +10620,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kg"
   },
   {
@@ -10636,7 +10636,7 @@
     "massPerUnit": null,
     "qtyVariationRatio": 1.0,
     "scopes": ["textile"],
-    "source": "BAFU 2026v2",
+    "source": "BAFU 2026.2",
     "unit": "kg"
   },
   {
