@@ -362,13 +362,11 @@ type alias EnabledSections =
 
 Dans [`index.js`](../index.js), on ajoute donc le flag `flowers` à `enabledSections`.
 
-> 💡 Parcel fige cette valeur dans le bundle au moment du build. Le menu ne change plus tant qu'on ne rebuild pas !
-
 ```js
     enabledSections: {
-      flowers: process.env.ENABLE_FLOWERS_SECTION === "True",
-      food: process.env.ENABLE_FOOD_SECTION === "True",
-      food2: process.env.ENABLE_FOOD2_SECTION === "True",
+      flowers: import.meta.env.ENABLE_FLOWERS_SECTION === "True",
+      food: import.meta.env.ENABLE_FOOD_SECTION === "True",
+      food2: import.meta.env.ENABLE_FOOD2_SECTION === "True",
 ```
 
 Dans la fonction `mainMenuLinks` du module [`Views.Page`](../src/Views/Page.elm), conditionner l'affichage de la nouvelle entrée de menu sectorielle en vérifiant le flag `enabledSections.flowers` :
