@@ -36680,7 +36680,7 @@
     "massPerUnit": null,
     "metadata": { "defaultOrigin": null },
     "qtyVariationRatio": 1.0,
-    "scopes": ["veli"],
+    "scopes": ["veli", "object", "furniture"],
     "source": "BAFU 2025v2",
     "unit": "kg",
     "visible": true
@@ -49055,7 +49055,7 @@
     "massPerUnit": null,
     "metadata": { "defaultOrigin": null },
     "qtyVariationRatio": 1.0,
-    "scopes": ["veli"],
+    "scopes": ["veli", "object"],
     "source": "Ecobalyse_manual_lcia",
     "unit": "kg",
     "visible": true
