@@ -4,9 +4,6 @@ Consistency checks on json files.
 To add a new check define a new function and set it in the CHECKS dict
 """
 
-# The BAFU catalog folder is not named after its database.
-BAFU_BW_DB_NAME = "BAFU 2026.2"
-BAFU_LCI_CAT_DIR_NAME = "bafu-2026-2"
 
 # FIXME (20261104) we need to create or improve schemas for all json files
 # and enforce validity
@@ -148,10 +145,7 @@ def source_path_consistency(activity: dict, activity_path: Path):
     Check that the activities are in the directory corresponding to their source
     """
     source = activity["source"]
-    if source == BAFU_BW_DB_NAME:
-        expected_parent = BAFU_LCI_CAT_DIR_NAME
-    else:
-        expected_parent = re.sub(r" |\.", "-", source.lower())
+    expected_parent = re.sub(r" |\.", "-", source.lower())
     actual_parent = str(activity_path.parent)
     if actual_parent != expected_parent:
         raise AssertionError(
