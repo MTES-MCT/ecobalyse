@@ -1,5 +1,6 @@
 import functools
 import json
+import re
 import tempfile
 import zipfile
 from pathlib import Path
@@ -69,8 +70,9 @@ def export_zipped_csv_to_json(
             global_parameters = []
             metadata = []
 
-            if "AGB3" in input_path.name:
-                # Path the official AGB3 release file
+            if re.search(r"AGB\d", input_path.name):
+                # Patch the official Agribalyse release files (AGB3…, AGB40…),
+                # but not CTCPA whose name also contains "AGB"
                 patch_agb3(csv_file)
 
             _sanitize_undefined_cp1252_bytes(csv_file)

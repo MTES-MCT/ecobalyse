@@ -45,6 +45,7 @@ versions being used.
 Each file lands in a different Brightway CLA database:
 
 - Agribalyse 3.2
+- Agribalyse 4.0
 - PastoEco
 - Ginko
 - CTCPA

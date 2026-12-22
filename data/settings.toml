@@ -47,6 +47,8 @@ BAFU_ECOSPOLD_MD5 = "c3f0527c9a6954766b63660bd0dc3425"
 # Food
 AGRIBALYSE = "AGB32_final.CSV.zip"  # Agribalyse 3.2
 AGRIBALYSE_MD5 = "044fdeb632e6e38711ef05a0ae596c55"
+AGRIBALYSE_40 = "AGB40_final.CSV.zip"  # Agribalyse 4.0
+AGRIBALYSE_40_MD5 = "d31c738a0f3b6eaea2fa5504fc6e530f"
 PASTOECO = "pastoeco.2.CSV.zip"
 PASTOECO_MD5 = "a561b9b5ee4005594034702ae487fb25"
 GINKO = "ginko2025.2.csv.zip"  # additional organic processes
@@ -62,6 +64,7 @@ BIOSPHERE = "biosphere3"
 PROJECT = "ecobalyse"
 # Databases, also the allowed `source` of the LCI catalog activities (`Source` enum)
 AGRIBALYSE = "Agribalyse 3.2"
+AGRIBALYSE_40 = "Agribalyse 4.0"
 BAFU = "BAFU 2025v2"
 BAFU_ECOSPOLD = "BAFU 2026v1"
 CUSTOM_LCI = "Ecobalyse_custom_lci"
