@@ -678,32 +678,54 @@ Note: the detailed public database is checked when its process file is available
 checkStaticDatabases : Flags -> Result (List Error) String
 checkStaticDatabases { componentConfigJson, detailedProcessesJson } =
     let
-        dbsToCheck =
-            List.filterMap identity
-                [ detailedProcessesJson
-                    |> Maybe.map (\detailedJson -> ( "Detailed Db", componentConfigJson, ProdDb.dbFromJsonStrings detailedJson ))
-                , Just ( "Non-detailed Db", componentConfigJson, ProdDb.dbFromJsonStrings ProdJson.processesJson )
-                , Just ( "Fixtures Db", TestJson.componentConfigJson, TestDb.dbFromJsonStrings TestJson.processesJson )
-                ]
+        detailedErrors =
+            detailedProcessesJson
+                |> Maybe.map
+                    (\detailedJson ->
+                        checkStaticDatabase "Detailed Db" componentConfigJson (ProdDb.dbFromJsonStrings detailedJson)
+                    )
+
+        nonDetailedErrors =
+            checkStaticDatabase "Non-detailed Db" componentConfigJson (ProdDb.dbFromJsonStrings ProdJson.processesJson)
+
+        fixtureErrors =
+            checkStaticDatabase "Fixtures Db" TestJson.componentConfigJson (TestDb.dbFromJsonStrings TestJson.processesJson)
+
+        reportedNonDetailedErrors =
+            case detailedErrors of
+                Just detailedDbErrors ->
+                    if errorsWithoutDbName "Detailed Db" detailedDbErrors == errorsWithoutDbName "Non-detailed Db" nonDetailedErrors then
+                        case nonDetailedErrors of
+                            [] ->
+                                []
+
+                            _ ->
+                                [ "Non-detailed Db: same errors as Detailed Db" ]
+
+                    else
+                        nonDetailedErrors
+
+                Nothing ->
+                    nonDetailedErrors
+
+        errors =
+            Maybe.withDefault [] detailedErrors ++ reportedNonDetailedErrors ++ fixtureErrors
 
         dbNames =
-            dbsToCheck
-                |> List.map (\( dbName, _, _ ) -> dbName)
+            (detailedProcessesJson
+                |> Maybe.map (always [ "Detailed Db" ])
+                |> Maybe.withDefault []
+            )
+                ++ [ "Non-detailed Db", "Fixtures Db" ]
     in
-    case
-        dbsToCheck
-            |> List.concatMap
-                (\( dbName, config, dbResult ) ->
-                    checkStaticDatabase dbName config dbResult
-                )
-    of
+    case errors of
         [] ->
             dbNames
                 |> List.map (\dbName -> "✅ " ++ dbName ++ " looks fine")
                 |> String.join "\n"
                 |> Ok
 
-        errors ->
+        _ ->
             Err errors
 
 
@@ -730,6 +752,13 @@ componentById =
                 |> Maybe.map (\componentId -> ( Component.idToString componentId, component ))
         )
         >> Dict.fromList
+
+
+{-| Drops the database-name prefix from section titles so two reports can be compared
+-}
+errorsWithoutDbName : String -> List Error -> List Error
+errorsWithoutDbName dbName =
+    List.map (String.replace (dbName ++ " - ") "")
 
 
 exampleLabel : Example query -> String
