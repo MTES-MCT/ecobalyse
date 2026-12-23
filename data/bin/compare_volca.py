@@ -25,6 +25,7 @@ from contextlib import contextmanager, redirect_stderr
 from math import log
 from pathlib import Path
 from typing import NamedTuple, TypedDict
+from zipfile import ZipFile
 
 import matplotlib.pyplot as plt
 import volca
@@ -43,6 +44,7 @@ from ecobalyse_data.bw.strategy import (
     ACETAMIPRID_LOCATION,
     CREOSOTE,
     CREOSOTE_FLOWS,
+    RETURNED_WATER_FACTORS,
     TRELLIS_WORDS,
     remove_acetamiprid,
     remove_creosote,
@@ -157,6 +159,17 @@ def patches(source: Source) -> str:
     """
     mirrored = "".join(STRATEGY_PATCHES.get(s, "") for s in source.strategies)
     return mirrored + (GINKO_PATCHES if source.file == "GINKO" else "")
+
+
+def balanced_method(method: bytes) -> bytes:
+    """Correct the method file as balance_returned_water does at import. The engine's own
+    patches select a factor by its name, not by its value, so they cannot express this.
+
+    Takes the content of the method's CSV. Returns it with the water factors corrected.
+    """
+    for misrounded, factor in RETURNED_WATER_FACTORS.items():
+        method = method.replace(f";{misrounded};".encode(), f";{factor};".encode())
+    return method
 
 
 def config_toml(files: dict[str, Path]) -> str:
@@ -398,6 +411,10 @@ def engine(binary: str) -> Generator[Server, None, None]:
             key: s3.get_file(settings.dbfiles[key], settings.dbfiles[f"{key}_MD5"])
             for key in keys
         }
+        with ZipFile(files["METHOD"]) as archive:
+            method = archive.read(archive.namelist()[0])
+        files["METHOD"] = Path(tmp) / "method.csv"
+        files["METHOD"].write_bytes(balanced_method(method))
         toml.write_text(config_toml(files))
         with Server(str(toml), port="auto", binary=binary) as server:
             yield server

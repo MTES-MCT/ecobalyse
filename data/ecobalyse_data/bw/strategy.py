@@ -219,6 +219,29 @@ def uraniumFRU(db):
     return new_db
 
 
+# The method withdraws water at 42.95 per m3 but returns part of it at 42.955, so a process
+# that only lets water through gets a negative water use. Written per m3, then per kg.
+RETURNED_WATER_FACTORS = {-42.955: -42.95, -0.042955: -0.04295}
+
+
+def balance_returned_water(db):
+    """Characterize the water returned to nature exactly as the water withdrawn from it.
+
+    Takes the methods. Returns them with the misrounded water use factors corrected."""
+    return [
+        {
+            **method,
+            "exchanges": [
+                {**cf, "amount": RETURNED_WATER_FACTORS.get(cf["amount"], cf["amount"])}
+                for cf in method["exchanges"]
+            ],
+        }
+        if method["name"][1] == "Water use"
+        else method
+        for method in db
+    ]
+
+
 def noLT(db):
     """exclude long term impacts"""
     new_db = []
