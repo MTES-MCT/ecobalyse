@@ -9813,7 +9813,7 @@
         "name": "Hydrogen, gaseous, 700 bar, from electrolysis, from label-certified electricity, at fuelling station {CH} U"
       }
     ],
-    "newName": "Hydrogen for vehicles, average, 200 000 km"
+    "newName": "Hydrogen for vehicles, 50% SMR - 50% RE, 200 000 km"
   },
   {
     "activityCreationType": "from_scratch",
