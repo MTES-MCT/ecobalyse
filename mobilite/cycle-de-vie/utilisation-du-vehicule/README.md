@@ -102,10 +102,12 @@ L'impact des émissions locales en terme de santé humaine dans les zones très 
 
 ### Consommation pour 100km `C_i`
 
-Cette donnée est fournie par l'utilisateur, en respectant la norme adaptée :&#x20;
+Cette donnée est fournie par l'utilisateur, en respectant la méthode adaptée :&#x20;
 
 * WLTC pour les voitures (catégorie M1)
 * MWTC pour les véhicules légers (catégories L)
+* PEMS pour les bus et poids lourds déjà sur le marché
+* WHVC pour les bus et poids lourds avant mise sur le marché ou mis sur le marché récemment
 
 ### Consommation totale (électricité)
 
