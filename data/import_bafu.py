@@ -150,7 +150,7 @@ def main() -> None:
     if (db := settings.bw.BAFU) not in bw2data.databases:
         import_bafu(
             settings.dbfiles.BAFU,
-            settings.dbfiles.BAFU_ECOSPOLD_MD5,
+            settings.dbfiles.BAFU_MD5,
             db,
         )
     else:
