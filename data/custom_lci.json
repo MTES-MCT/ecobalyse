@@ -9710,6 +9710,26 @@
   },
   {
     "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-e10-upstream-75kkm",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 750, "name": "Petrol E10, upstream, 1L" }
+    ],
+    "newName": "Petrol E10, upstream, 75 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
+    "alias": "vehicle-use-e10-direct-co2-emissions-75kkm",
+    "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
+    "database": "Ecobalyse_custom_lci",
+    "exchanges": [
+      { "amount": 750, "name": "Petrol E10, direct CO2 emissions, 1L" }
+    ],
+    "newName": "Petrol E10, direct CO2 emissions, 75 000 km"
+  },
+  {
+    "activityCreationType": "from_scratch",
     "alias": "vehicle-use-e10-upstream-200kkm",
     "comment": "see https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant",
     "database": "Ecobalyse_custom_lci",

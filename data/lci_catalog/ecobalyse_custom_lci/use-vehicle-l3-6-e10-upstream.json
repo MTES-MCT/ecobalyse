@@ -1,0 +1,25 @@
+{
+  "activityName": "Petrol E10, upstream, 75 000 km",
+  "categories": ["use"],
+  "comment": "Impacts de la production de carburant sur la durée de vie, pour une consommation de 1L/100km et une durée de vie de 75 000 km.",
+  "displayName": "L3-5-Motocycles : Essence E10, pour 100km, amont",
+  "elecKwh": 0.0,
+  "heatMJ": 0,
+  "id": "dbaef623-d369-42d9-a6c2-3a53ff76867b",
+  "metadata": [
+    {
+      "displayName": "L3-5-Motocycles : Essence E10, pour 100km, amont",
+      "id": "51ca5dab-8dbe-4433-b88c-42711b2f7ed0",
+      "scopes": ["veli"]
+    },
+    {
+      "displayName": "L6-Quadricycles : Essence E10, pour 100km, amont",
+      "id": "32c96c11-eb76-4900-9169-2880b2c0de8a",
+      "scopes": ["veli"]
+    }
+  ],
+  "qtyVariationRatio": 1,
+  "scopes": ["veli"],
+  "source": "Ecobalyse_custom_lci",
+  "unit": "L"
+}

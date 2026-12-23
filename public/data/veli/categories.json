@@ -39,7 +39,7 @@
   {
     "assembly": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"],
     "consumptions": [
-      { "amount": 8, "processId": "f90da3e9-3a58-46b3-93e5-af389217bfc8" }
+      { "amount": 5, "processId": "c9d7fb7f-b9da-47f7-8255-2dd153660b55" }
     ],
     "cooling": false,
     "id": "77fea635-0fca-423e-8097-05ea7c165d1b",
@@ -91,8 +91,8 @@
   {
     "assembly": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"],
     "consumptions": [
-      { "amount": 5.5, "processId": "abdcf301-11db-4ced-8ab8-f6592ef60756" },
-      { "amount": 5.5, "processId": "58e1c9d2-7b9f-405a-b54e-92c9e9586d45" },
+      { "amount": 5, "processId": "abdcf301-11db-4ced-8ab8-f6592ef60756" },
+      { "amount": 5, "processId": "58e1c9d2-7b9f-405a-b54e-92c9e9586d45" },
       { "amount": 1, "processId": "9c894465-b599-41cd-a39e-a69f1699c024" }
     ],
     "cooling": false,
@@ -115,8 +115,8 @@
   {
     "assembly": ["c51ab87d-f368-4704-a5ec-7ea17ba87d46"],
     "consumptions": [
-      { "amount": 43.9, "processId": "abdcf301-11db-4ced-8ab8-f6592ef60756" },
-      { "amount": 43.9, "processId": "58e1c9d2-7b9f-405a-b54e-92c9e9586d45" }
+      { "amount": 43.9, "processId": "d295de8e-9557-436f-87e1-9a15a2a6cfa7" },
+      { "amount": 43.9, "processId": "095f3dac-480e-496b-af82-9af203188358" }
     ],
     "cooling": false,
     "id": "3404cec6-9a1d-4bf5-aae6-fc55fda5d62c",
