@@ -15,7 +15,7 @@ from config import DATA_ROOT_DIR, settings
 from ecobalyse.json import export_json
 
 OLD = "BAFU 2025v2"
-NEW = settings.bw.BAFU_ECOSPOLD
+NEW = settings.bw.BAFU
 
 # Processes named differently, beyond the `xxx` prefix. Same dataset.
 RENAMES = {
