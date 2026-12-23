@@ -39,12 +39,14 @@ WOOL_MD5 = "246b8ec57389086829bce58a689e7904"
 # BAFU
 # "BAFU:2026 Version 2 - ecoSpold1" downloaded from https://nexus.openlca.org
 # on Dec. 21h 2026
-BAFU_ECOSPOLD = "bafu-2026-v2.zip"
-BAFU_ECOSPOLD_MD5 = "c394f9400874cda32950b00f90ab769a"
+BAFU = "bafu-2026-v2.zip"
+BAFU_MD5 = "c394f9400874cda32950b00f90ab769a"
 
 # Food
 AGRIBALYSE = "AGB32_final.CSV.zip"  # Agribalyse 3.2
 AGRIBALYSE_MD5 = "044fdeb632e6e38711ef05a0ae596c55"
+AGRIBALYSE_40 = "AGB40_final.CSV.zip"  # Agribalyse 4.0
+AGRIBALYSE_40_MD5 = "d31c738a0f3b6eaea2fa5504fc6e530f"
 PASTOECO = "pastoeco.2.CSV.zip"
 PASTOECO_MD5 = "a561b9b5ee4005594034702ae487fb25"
 GINKO = "ginko2025.2.csv.zip"  # additional organic processes
@@ -60,7 +62,8 @@ BIOSPHERE = "biosphere3"
 PROJECT = "ecobalyse"
 # Databases, also the allowed `source` of the LCI catalog activities (`Source` enum)
 AGRIBALYSE = "Agribalyse 3.2"
-BAFU_ECOSPOLD = "BAFU 2026.2"
+AGRIBALYSE_40 = "Agribalyse 4.0"
+BAFU = "BAFU 2026.2"
 CUSTOM_LCI = "Ecobalyse_custom_lci"
 ECOINVENT = "Ecoinvent 3.9.1"
 ECOINVENT_311 = "Ecoinvent 3.11"

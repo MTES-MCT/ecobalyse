@@ -86,6 +86,17 @@ if __name__ == "__main__":
     else:
         logger.info(f"{db} already imported")
 
+    # AGRIBALYSE 4.0
+    if (db := settings.bw.AGRIBALYSE_40) not in bw2data.databases:
+        import_simapro_csv(
+            settings.dbfiles.AGRIBALYSE_40,
+            settings.dbfiles.AGRIBALYSE_40_MD5,
+            db,
+            strategies=[lower_formula_parameters] + STRATEGIES + AGB_STRATEGIES,
+        )
+    else:
+        logger.info(f"{db} already imported")
+
     # PASTO ECO
     if (db := "PastoEco") not in bw2data.databases:
         import_simapro_csv(
