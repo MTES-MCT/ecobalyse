@@ -5,10 +5,10 @@ Le champs `Source` visible dans l'[explorateur des procédés](https://ecobalyse
 \
 Ce champs peut faire référence a des bases de données reconnues telles que :
 
-* BAFU 2025v2 (prochainement remplacé par BAFU:2026v2)
+* BAFU 2026 v2
 * Ecoinvent 3.9.1 (pour les méthodes réglementaires textile et des ingrédients alimentaires)
-* Agribalyse 3.1
-* Base Impacts 2.01
+* Agribalyse 3.2 (prochainement Agribalyse 4.0)
+* Base Impacts 2.01 (prochainement supprimé)
 * D'autres bases de données d'inventaires de cycle de vie (ICV)
 
 Outre ces bases de données standards, certaines sources spécifiques peuvent apparaître :

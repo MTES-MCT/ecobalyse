@@ -157,6 +157,10 @@
 
 ## 🍕 Copy of Alimentaire -EN CONSTRUCTION
 
+```yaml
+hidden: true
+```
+
 * [Cycle de vie des produits alimentaires (old)](copy-of-alimentaire-en-construction/impacts-consideres/README.md)
   * [Etape 1 : ingrédients](copy-of-alimentaire-en-construction/impacts-consideres/etape-1-ingredients/README.md)
     * [📖 La base Agribalyse](copy-of-alimentaire-en-construction/impacts-consideres/etape-1-ingredients/impacts-consideres.md)
@@ -253,37 +257,37 @@
 * [Durabilité](durabilite.md)
 * [🚚 Transport (old)](transport-old.md)
 
-## 🛺 Véhicules
+## 🛺 Mobilité
 
-* [🔴 Durabilité des véhicules](vehicules/durabilite-des-vehicules.md)
-* [Cycle de vie des véhicules](vehicules/cycle-de-vie/README.md)
-  * [🔧 Fabrication des composants](vehicules/cycle-de-vie/fabrication-des-composants/README.md)
-    * [🔋 Batterie](vehicules/cycle-de-vie/fabrication-des-composants/batterie.md)
-    * [⛓️ Autres composants, non quantifiés](vehicules/cycle-de-vie/fabrication-des-composants/autres-composants-non-quantifies.md)
-    * [🚙 Châssis & carrosserie](vehicules/cycle-de-vie/fabrication-des-composants/chassis-and-carrosserie/README.md)
-      * [🔩 Acier et Aluminium - Méthodes détaillées](vehicules/cycle-de-vie/fabrication-des-composants/chassis-and-carrosserie/acier-et-aluminium-methodes-detaillees.md)
-      * [⚙️ Transformation / Finition](vehicules/cycle-de-vie/fabrication-des-composants/chassis-and-carrosserie/transformation-finition.md)
-    * [⚙️ Moteur](vehicules/cycle-de-vie/fabrication-des-composants/moteur.md)
-    * [🛞 Pneumatiques](vehicules/cycle-de-vie/fabrication-des-composants/pneumatiques.md)
-    * [🛞 Jantes / Roues](vehicules/cycle-de-vie/fabrication-des-composants/jantes-roues.md)
-    * [💺 Assise](vehicules/cycle-de-vie/fabrication-des-composants/assise.md)
-    * [💠 Système photovoltaïques](vehicules/cycle-de-vie/fabrication-des-composants/systeme-photovoltaiques.md)
-  * [🪛 Assemblage](vehicules/cycle-de-vie/assemblage.md)
-  * [⚡ Utilisation du véhicule](vehicules/cycle-de-vie/utilisation-du-vehicule/README.md)
-    * [Vehicules légers actifs ou équipés de panneaux photovoltaïques](vehicules/cycle-de-vie/utilisation-du-vehicule/vehicules-legers-actifs-ou-equipes-de-panneaux-photovoltaiques/README.md)
-      * [🚴 Energie apportée par pédalage](vehicules/cycle-de-vie/utilisation-du-vehicule/vehicules-legers-actifs-ou-equipes-de-panneaux-photovoltaiques/energie-apportee-par-pedalage.md)
-      * [☀️ Energie apportée par des panneaux solaires photovoltaïque](vehicules/cycle-de-vie/utilisation-du-vehicule/vehicules-legers-actifs-ou-equipes-de-panneaux-photovoltaiques/energie-apportee-par-des-panneaux-solaires-photovoltaique.md)
-    * [📝 Construction des procédés carburant](vehicules/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant.md)
-  * [🛣️ EN PROGRESSION Utilisation des infrastructures](vehicules/cycle-de-vie/utilisation-des-infrastructures.md)
-  * [🛞 EN PROGRESSION Usures des pneus et freins](vehicules/cycle-de-vie/usures-des-pneus-et-freins.md)
-  * [🔧 EN PROGRESSION Maintenance et remplacement de pièces](vehicules/cycle-de-vie/maintenance-et-remplacement-de-pieces.md)
-  * [🛺 EN PROGRESSION Transport Véhicules](vehicules/cycle-de-vie/transport-vehicules.md)
-  * [♻️ Fin de vie Véhicules](vehicules/cycle-de-vie/fin-de-vie-vehicules.md)
-* [🏙️ EN PROGRESSION Complément : santé humaine en zone très dense](vehicules/complement-sante-humaine-en-zone-tres-dense.md)
-* [EN PROGRESSION Paramétrage](vehicules/parametrage/README.md)
-  * [Caractéristiques du véhicule](vehicules/parametrage/caracteristiques-du-vehicule.md)
-* [Séminaire Veli 06/05/2026](vehicules/seminaire-veli-06-05-2026.md)
-* [EN PROGRESSION Exemples](vehicules/exemples.md)
+* [🔴 Durabilité des véhicules](mobilite/durabilite-des-vehicules.md)
+* [Cycle de vie des véhicules](mobilite/cycle-de-vie/README.md)
+  * [🔧 Fabrication des composants](mobilite/cycle-de-vie/fabrication-des-composants/README.md)
+    * [🔋 Batterie](mobilite/cycle-de-vie/fabrication-des-composants/batterie.md)
+    * [⛓️ Autres composants, non quantifiés](mobilite/cycle-de-vie/fabrication-des-composants/autres-composants-non-quantifies.md)
+    * [🚙 Châssis & carrosserie](mobilite/cycle-de-vie/fabrication-des-composants/chassis-and-carrosserie/README.md)
+      * [🔩 Acier et Aluminium - Méthodes détaillées](mobilite/cycle-de-vie/fabrication-des-composants/chassis-and-carrosserie/acier-et-aluminium-methodes-detaillees.md)
+      * [⚙️ Transformation / Finition](mobilite/cycle-de-vie/fabrication-des-composants/chassis-and-carrosserie/transformation-finition.md)
+    * [⚙️ Moteur](mobilite/cycle-de-vie/fabrication-des-composants/moteur.md)
+    * [🛞 Pneumatiques](mobilite/cycle-de-vie/fabrication-des-composants/pneumatiques.md)
+    * [🛞 Jantes / Roues](mobilite/cycle-de-vie/fabrication-des-composants/jantes-roues.md)
+    * [💺 Assise](mobilite/cycle-de-vie/fabrication-des-composants/assise.md)
+    * [💠 Système photovoltaïques](mobilite/cycle-de-vie/fabrication-des-composants/systeme-photovoltaiques.md)
+  * [🪛 Assemblage](mobilite/cycle-de-vie/assemblage.md)
+  * [⚡ Utilisation du véhicule](mobilite/cycle-de-vie/utilisation-du-vehicule/README.md)
+    * [Vehicules légers actifs ou équipés de panneaux photovoltaïques](mobilite/cycle-de-vie/utilisation-du-vehicule/vehicules-legers-actifs-ou-equipes-de-panneaux-photovoltaiques/README.md)
+      * [🚴 Energie apportée par pédalage](mobilite/cycle-de-vie/utilisation-du-vehicule/vehicules-legers-actifs-ou-equipes-de-panneaux-photovoltaiques/energie-apportee-par-pedalage.md)
+      * [☀️ Energie apportée par des panneaux solaires photovoltaïque](mobilite/cycle-de-vie/utilisation-du-vehicule/vehicules-legers-actifs-ou-equipes-de-panneaux-photovoltaiques/energie-apportee-par-des-panneaux-solaires-photovoltaique.md)
+    * [📝 Construction des procédés carburant](mobilite/cycle-de-vie/utilisation-du-vehicule/construction-des-procedes-carburant.md)
+  * [🛣️ EN PROGRESSION Utilisation des infrastructures](mobilite/cycle-de-vie/utilisation-des-infrastructures.md)
+  * [🛞 EN PROGRESSION Usures des pneus et freins](mobilite/cycle-de-vie/usures-des-pneus-et-freins.md)
+  * [🔧 EN PROGRESSION Maintenance et remplacement de pièces](mobilite/cycle-de-vie/maintenance-et-remplacement-de-pieces.md)
+  * [🛺 EN PROGRESSION Transport Véhicules](mobilite/cycle-de-vie/transport-vehicules.md)
+  * [♻️ Fin de vie Véhicules](mobilite/cycle-de-vie/fin-de-vie-vehicules.md)
+* [🏙️ EN PROGRESSION Complément : santé humaine en zone très dense](mobilite/complement-sante-humaine-en-zone-tres-dense.md)
+* [EN PROGRESSION Paramétrage](mobilite/parametrage/README.md)
+  * [Caractéristiques du véhicule](mobilite/parametrage/caracteristiques-du-vehicule.md)
+* [Séminaire Veli 06/05/2026](mobilite/seminaire-veli-06-05-2026.md)
+* [EN PROGRESSION Exemples](mobilite/exemples.md)
 
 ## Pages en cours de revue
 
@@ -292,6 +296,10 @@
 * [🍕 Transport Alimentaire](pages-en-cours-de-revue/transport-alimentaire.md)
 
 ## <i class="fa-folder-closed">:folder-closed:</i> Archives
+
+```yaml
+hidden: true
+```
 
 * [Pages génériques](archives/pages-generiques/README.md)
   * [🤝 Communauté](archives/pages-generiques/communaute.md)

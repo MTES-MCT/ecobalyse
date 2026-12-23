@@ -64,7 +64,7 @@ Les impacts de ces émissions en termes de santé humaine dans les métropoles d
 
 Les durées de vie retenues pour chaque catégorie de véhicule sont celles indiquées dans les recommandations du projet TransSensus : [TranSensus LCA Consolidated Guidelines](https://lca4transport.eu/wp-content/uploads/2025/07/TranSensus-LCA_Consolidated-Guidelines_public-1.pdf). Elles sont adaptées pour les véhicules intermédiaires.
 
-<table><thead><tr><th width="261.49993896484375">Catégorie de véhicule</th><th width="281.60009765625">Durée de vie (km)</th></tr></thead><tbody><tr><td>VAE, &#x3C;25km/h</td><td>30 000</td></tr><tr><td>Cyclomoteur &#x3C;45km/h</td><td>45 000</td></tr><tr><td>Motos</td><td>75 000</td></tr><tr><td>L6 &#x3C;45km/h)</td><td>75 000</td></tr><tr><td>L7</td><td>150 000</td></tr><tr><td>Voiture</td><td>200 000</td></tr></tbody></table>
+<table><thead><tr><th width="261.49993896484375">Catégorie de véhicule</th><th width="281.60009765625">Durée de vie (km)</th></tr></thead><tbody><tr><td>VAE, &#x3C;25km/h</td><td>30 000</td></tr><tr><td>Cyclomoteur &#x3C;45km/h</td><td>45 000</td></tr><tr><td>Motos</td><td>75 000</td></tr><tr><td>L6 &#x3C;45km/h</td><td>75 000</td></tr><tr><td>L7</td><td>150 000</td></tr><tr><td>Voiture</td><td>200 000</td></tr><tr><td>Bus urbains</td><td>900 000</td></tr><tr><td>Bus et car interurbains</td><td>1 728 000</td></tr></tbody></table>
 
 ## Méthodes de calcul
 
@@ -84,7 +84,7 @@ Avec
 
 * `I_energie` : l'impact environnemental de la consommation d'énergie en phase utilisation, y compris émissions directes , dans l'unité de la catégorie d'impact analysée
 * `C_i` : la consommation de l'énergie i, en unité de l'énergie pour 100km
-* `I_i` : l'impact environnemental sur la durée de vie du véhicule de la consommation d'une unité de l'énergie `i` pour 100km, en unité de la catégorie d'impact analysée par unité de l'énergie (Pts/L par exemple)
+* `I_i,vie` : l'impact environnemental sur la durée de vie du véhicule de la consommation d'une unité de l'énergie `i` pour 100km, en unité de la catégorie d'impact analysée par unité de l'énergie (Pts/L par exemple)
 
 {% hint style="info" %}
 Le pédalage est modélisé sur le même principe, avec des valeurs de consommation prédéfinies par Ecobalyse ([voir page dédiée](https://fabrique-numerique.gitbook.io/ecobalyse/vehicules/cycle-de-vie/utilisation-du-vehicule/vehicules-legers-actifs-ou-equipes-de-panneaux-photovoltaiques/energie-apportee-par-pedalage))
@@ -100,7 +100,16 @@ L'impact des émissions locales en terme de santé humaine dans les zones très 
 
 ## Paramètres retenus pour le coût environnemental
 
-La consommation totale est renseignée par l'utilisateur pour chaque carburant.
+### Consommation pour 100km `C_i`
+
+Cette donnée est fournie par l'utilisateur, en respectant la norme adaptée :&#x20;
+
+* WLTC pour les voitures (catégorie M1)
+* MWTC pour les véhicules légers (catégories L)
+
+### Consommation totale (électricité)
+
+Des procédés La consommation totale est renseignée par l'utilisateur pour chaque carburant.
 
 {% hint style="info" %}
 Ecobalyse ne permet pas encore de préciser séparément la consommation du véhicule, son kilométrage et sa durée de vie en année.
@@ -141,6 +150,12 @@ Avec
 L'électricité est modélisée comme Flux externe (voir [Modélisation de la consommation d'énergie](https://fabrique-numerique.gitbook.io/ecobalyse/methodes-transverses/production/energies-des-etapes-de-transformation)).
 {% endhint %}
 
+{% hint style="info" %}
+Pour les carburants ayant des émissions de CO2 à l'utilisation, les émissions directes de CO2 sont séparées de l'impact de la production de carburant (amont), de façon à offrir plus de transparence dans le résultat.
+{% endhint %}
+
 ### Emissions
 
 Des procédés sont construits par Ecobalyse pour quelques normes, en modélisant les principaux polluants (CO, HCNM/NMVOC, NOx, Particules) comme flux élémentaires dans la biosphère.
+
+Ils sont modélisés en prenant en compte la durée de vie du véhicule.
