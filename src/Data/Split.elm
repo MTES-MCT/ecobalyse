@@ -152,7 +152,11 @@ fromFloat =
 
 fromBoundedFloat : Float -> Float -> Float -> Result String Split
 fromBoundedFloat min max float =
-    if float < min || float > max then
+    let
+        rounded =
+            roundTo config.ratioDecimals float
+    in
+    if rounded < min || rounded > max then
         Err <|
             ("Cette proportion doit être comprise entre "
                 ++ String.fromFloat min
@@ -164,10 +168,7 @@ fromBoundedFloat min max float =
             )
 
     else
-        float
-            |> roundTo config.ratioDecimals
-            |> Split
-            |> Ok
+        Ok (Split rounded)
 
 
 fromPercent : Float -> Result String Split
@@ -228,6 +229,9 @@ applyToQuantity quantity split =
 
 
 {-| Sums splits. The total must be 100% within rounding tolerance.
+
+A successful assemble yields a full split.
+
 -}
 assemble : List Split -> Result String Split
 assemble splits =
@@ -236,7 +240,7 @@ assemble splits =
             splits |> List.map toFloat |> List.sum
     in
     if nearFull total then
-        Ok (Split total)
+        Ok full
 
     else
         Err <|
