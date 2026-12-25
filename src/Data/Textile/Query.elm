@@ -416,15 +416,14 @@ validateMaterials materials =
                     |> List.map (.share >> Split.toFloat)
                     |> List.sum
         in
-        -- Note: taking care of float number rounding precision errors https://en.wikipedia.org/wiki/Round-off_error
-        if not (List.member total [ 1, 0.6 + 0.3 + 0.1 ]) then
+        if Split.nearFull total then
+            Ok materials
+
+        else
             Err <|
                 "La somme des parts de matières doit être égale à 1 (ici : "
                     ++ String.fromFloat total
                     ++ ")"
-
-        else
-            Ok materials
 
 
 

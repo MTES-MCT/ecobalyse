@@ -34,7 +34,7 @@ percent config =
             -- WARNING: be careful when reordering attributes: for obscure reasons,
             -- the `value` one MUST be set AFTER the `step` one.
             , step "1"
-            , value (String.fromFloat (Split.toPercent config.value))
+            , value (Split.toPercentValueString config.value)
             , Attr.disabled config.disabled
             ]
         , id = config.id
