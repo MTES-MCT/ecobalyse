@@ -17,6 +17,7 @@ module Data.Split exposing
     , fromPercent
     , full
     , half
+    , nearFull
     , sixty
     , tenth
     , third
@@ -25,14 +26,15 @@ module Data.Split exposing
     , toFloatString
     , toPercent
     , toPercentString
+    , toPercentValueString
     , twenty
     , two
     , zero
     )
 
-{-| This module manages splits, or "shares", eg: 0.33, or 33%, or a third. Also, the precision will be up to two decimals, so the equivalent of a percent.
+{-| A share in `[0, 1]`, rounded to 6 decimal places.
 
-0.121 or 1.119 will both be rounded to 0.12 or 12%.
+This module manages splits, or "shares", eg: 0.33, or 33%, or a third.
 
 -}
 
@@ -46,6 +48,19 @@ import Quantity exposing (Quantity)
 
 type Split
     = Split Float
+
+
+config : { percentTolerance : Float, ratioDecimals : Int, sumTolerance : Float }
+config =
+    { -- How far a percent may sit outside `[0, 100]` and still be accepted
+      percentTolerance = 1.0e-6
+
+    -- Decimal places kept on a ratio. A percent keeps two fewer (eg. `92.8` is `0.928`)
+    , ratioDecimals = 6
+
+    -- How far a sum of ratios may sit from 1 and still count as 100%
+    , sumTolerance = 1.0e-5
+    }
 
 
 zero : Split
@@ -103,6 +118,24 @@ full =
     Split 1
 
 
+{-| True when `total` is close enough to `1` to count as 100%.
+-}
+nearFull : Float -> Bool
+nearFull total =
+    abs (total - 1) <= config.sumTolerance
+
+
+{-| Round a float to a given number of decimal places.
+-}
+roundTo : Int -> Float -> Float
+roundTo decimals value =
+    let
+        factor =
+            Basics.toFloat (10 ^ decimals)
+    in
+    Basics.toFloat (round (value * factor)) / factor
+
+
 fromBool : Bool -> Split
 fromBool bool =
     if bool then
@@ -119,7 +152,11 @@ fromFloat =
 
 fromBoundedFloat : Float -> Float -> Float -> Result String Split
 fromBoundedFloat min max float =
-    if float < min || float > max then
+    let
+        rounded =
+            roundTo config.ratioDecimals float
+    in
+    if rounded < min || rounded > max then
         Err <|
             ("Cette proportion doit être comprise entre "
                 ++ String.fromFloat min
@@ -131,16 +168,24 @@ fromBoundedFloat min max float =
             )
 
     else
-        Ok <| Split float
+        Ok (Split rounded)
 
 
 fromPercent : Float -> Result String Split
 fromPercent percentFloat =
-    if percentFloat < 0 || percentFloat > 100 then
+    let
+        clamped =
+            clamp 0 100 percentFloat
+    in
+    if abs (percentFloat - clamped) > config.percentTolerance then
         Err ("Une part (en pourcentage) doit être comprise entre 0 et 100 inclus (ici\u{202F}: " ++ String.fromFloat percentFloat ++ ")")
 
     else
-        Ok (Split (percentFloat / 100))
+        clamped
+            / 100
+            |> roundTo config.ratioDecimals
+            |> Split
+            |> Ok
 
 
 toFloat : Split -> Float
@@ -163,9 +208,14 @@ toPercentString decimals =
     toPercent >> FormatNumber.format { frenchLocale | decimals = Exact decimals }
 
 
+toPercentValueString : Split -> String
+toPercentValueString =
+    toPercent >> roundTo (config.ratioDecimals - 2) >> String.fromFloat
+
+
 complement : Split -> Split
 complement (Split float) =
-    Split (1 - float)
+    Split (roundTo config.ratioDecimals (1 - float))
 
 
 apply : Float -> Split -> Float
@@ -178,7 +228,10 @@ applyToQuantity quantity split =
     Quantity.multiplyBy (toFloat split) quantity
 
 
-{-| Sums splits, fails if total is not 100%
+{-| Sums splits. The total must be 100% within rounding tolerance.
+
+A successful assemble yields a full split.
+
 -}
 assemble : List Split -> Result String Split
 assemble splits =
@@ -186,15 +239,14 @@ assemble splits =
         total =
             splits |> List.map toFloat |> List.sum
     in
-    -- Note: taking care of float number rounding precision errors https://en.wikipedia.org/wiki/Round-off_error
-    if not (List.member total [ 1, 0.6 + 0.3 + 0.1 ]) then
+    if nearFull total then
+        Ok full
+
+    else
         Err <|
             "La somme des parts ne doit pas excéder 100%; ici\u{00A0}: "
                 ++ String.fromFloat (total * 100)
                 ++ "%"
-
-    else
-        Ok (Split total)
 
 
 divideBy : Float -> Split -> Float
