@@ -147,10 +147,10 @@ def import_bafu(
 def main() -> None:
     setup_project()
 
-    if (db := settings.bw.BAFU_ECOSPOLD) not in bw2data.databases:
+    if (db := settings.bw.BAFU) not in bw2data.databases:
         import_bafu(
-            settings.dbfiles.BAFU_ECOSPOLD,
-            settings.dbfiles.BAFU_ECOSPOLD_MD5,
+            settings.dbfiles.BAFU,
+            settings.dbfiles.BAFU_MD5,
             db,
         )
     else:
