@@ -10,7 +10,7 @@
       "value": "False"
     },
     "INTERNAL_BACKEND_URL": {
-      "value": "https://staging-ecobalyse.incubateur.net/backend"
+      "value": "https://ecobalyse.beta.gouv.fr/backend"
     },
     "IS_REVIEW_APP": {
       "value": "true"
