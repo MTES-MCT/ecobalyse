@@ -13,7 +13,7 @@
     "not dead"
   ],
   "scripts": {
-    "build": "npm run server:build && rm -rf dist && npm run build:init && parcel build index.html --public-url ./",
+    "build": "npm run server:build && rm -rf dist && npm run build:init && vite build index.html --public-url ./",
     "build:db-check": "elm make src/CheckDb.elm --optimize --output=check-db-app.js 1> /dev/null",
     "build:init": "./bin/update-version.sh && npm run db:build && mkdir -p dist && cp -r public/* dist/",
     "build:server-test-app": "elm make src/ServerTest.elm --optimize --output=server-app.test.js",
@@ -55,9 +55,9 @@
     "start:backend": "uv run backend run -p 8002",
     "start:backend:dev": "uv run backend database upgrade --no-prompt && uv run backend run --reload -p 8002",
     "start:maildev": "maildev --hide-extensions STARTTLS --smtp 1025 --web 1081",
-    "start:parcel": "parcel serve index.html --no-cache",
+    "start:vite": "vite --port=8001",
     "start:public": "cpx \"public/**/*\" dist --watch --no-initial -i .DS_Store",
-    "start:dev": "bin/check-db.sh && npm run build:init && npm run server:compile && concurrently -k -n \"parcel,public,maildev,server,backend\" -c \"green,magenta,cyan,yellow,blue\" \"npm run start:parcel\" \"npm run start:public\" \"npm run start:maildev\" \"npm run server:watch\" \"npm run start:backend:dev\"",
+    "start:dev": "bin/check-db.sh && npm run build:init && npm run server:compile && concurrently -k -n \"vite,public,maildev,server,backend\" -c \"green,magenta,cyan,yellow,blue\" \"npm run start:vite\" \"npm run start:public\" \"npm run start:maildev\" \"npm run server:watch\" \"npm run start:backend:dev\"",
     "start": "PARCEL_ELM_NO_DEBUG=1 npm run start:dev",
     "test:backend": "concurrently -k -s first -n \"maildev,test\" \"npm run start:maildev\" \"while ! lsof -i:1025; do sleep 1; done && uv run pytest\"",
     "test:client": "npm run db:build:test && npx elm-test",
@@ -83,9 +83,6 @@
   },
   "devDependencies": {
     "@apidevtools/swagger-cli": "^4.0.4",
-    "@parcel/transformer-elm": "^2.16.4",
-    "@parcel/transformer-image": "^2.16.4",
-    "@parcel/transformer-sass": "^2.16.4",
     "@playwright/test": "^1.65.1",
     "bootstrap": "^5.3.9",
     "concurrently": "^10.0.7",
@@ -98,11 +95,12 @@
     "jest": "^30.5.2",
     "maildev": "^3.0.0",
     "nodemon": "^3.1.14",
-    "parcel": "^2.16.4",
     "prettier": "^3.10.1",
     "prettier-plugin-sort-json": "^4.3.0",
     "rapidoc": "^9.3.8",
-    "supertest": "^7.3.2"
+    "supertest": "^7.3.2",
+    "vite": "^8.4.2",
+    "vite-plugin-elm": "^4.0.0"
   },
   "cacheDirectories": [
     "elm-stuff",

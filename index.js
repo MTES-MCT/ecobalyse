@@ -8,9 +8,7 @@ const storeKey = store.initializeStoreKey();
 // Remove trailing slash from root because it's used by the Elm API to resolve backend api urls
 const clientUrl = (location.origin + location.pathname).replace(/\/+$/g, "");
 
-// using a `let` statement to avoid this error:
-// @parcel/optimizer-swc: 'const' declarations must be initialized
-let { FORCE_PLAUSIBLE, NODE_ENV, PLAUSIBLE_HOST, PLAUSIBLE_SCRIPT, SENTRY_DSN } = process.env;
+const { FORCE_PLAUSIBLE, NODE_ENV, PLAUSIBLE_HOST, PLAUSIBLE_SCRIPT, SENTRY_DSN } = import.meta.env;
 const plausibleEnabled =
   PLAUSIBLE_HOST && PLAUSIBLE_SCRIPT && (NODE_ENV === "production" || FORCE_PLAUSIBLE);
 
@@ -31,7 +29,7 @@ if (NODE_ENV === "production" && SENTRY_DSN) {
     ],
     // IS_REVIEW_APP is set by `scalingo.json` only on review apps
     // See: https://developers.scalingo.com/scalingo-json-schema/
-    environment: process.env.IS_REVIEW_APP ? "review-app" : NODE_ENV || "development",
+    environment: import.meta.env.IS_REVIEW_APP ? "review-app" : NODE_ENV || "development",
   });
   Sentry.setTag("subsystem", "front-end");
 }
@@ -52,25 +50,25 @@ const app = Elm.Main.init({
   flags: {
     clientUrl,
     enabledSections: {
-      apparel: process.env.ENABLE_APPAREL_SECTION === "True",
-      food: process.env.ENABLE_FOOD_SECTION === "True",
-      food2: process.env.ENABLE_FOOD2_SECTION === "True",
-      furniture: process.env.ENABLE_FURNITURE_SECTION === "True",
-      objects: process.env.ENABLE_OBJECTS_SECTION === "True",
+      apparel: import.meta.env.ENABLE_APPAREL_SECTION === "True",
+      food: import.meta.env.ENABLE_FOOD_SECTION === "True",
+      food2: import.meta.env.ENABLE_FOOD2_SECTION === "True",
+      furniture: import.meta.env.ENABLE_FURNITURE_SECTION === "True",
+      objects: import.meta.env.ENABLE_OBJECTS_SECTION === "True",
       textile: true, // always enabled
-      veli: process.env.ENABLE_VELI_SECTION === "True",
+      veli: import.meta.env.ENABLE_VELI_SECTION === "True",
     },
     rawStore: localStorage[storeKey] || "null",
     matomo: {
-      host: process.env.MATOMO_HOST || "",
-      siteId: process.env.MATOMO_SITE_ID || "",
+      host: import.meta.env.MATOMO_HOST || "",
+      siteId: import.meta.env.MATOMO_SITE_ID || "",
     },
     plausible: {
       // note: used to render the public stats page, not enable tracking
-      host: process.env.PLAUSIBLE_HOST || null,
+      host: import.meta.env.PLAUSIBLE_HOST || null,
     },
-    scalingoAppName: process.env.APP || null,
-    versionPollSeconds: parseInt(process.env.VERSION_POLL_SECONDS) || 300,
+    scalingoAppName: import.meta.env.APP || null,
+    versionPollSeconds: parseInt(import.meta.env.VERSION_POLL_SECONDS) || 300,
   },
 });
 
@@ -90,10 +88,10 @@ app.ports.appStarted.subscribe(() => {
   var _paq = (window._paq = window._paq || []);
   _paq.push(["trackPageView"]);
   _paq.push(["enableLinkTracking"]);
-  var u = `https://${process.env.MATOMO_HOST}/`;
+  var u = `https://${import.meta.env.MATOMO_HOST}/`;
   _paq.push(["setTrackerUrl", u + "matomo.php"]);
   _paq.push(["disableCookies"]);
-  _paq.push(["setSiteId", process.env.MATOMO_SITE_ID]);
+  _paq.push(["setSiteId", import.meta.env.MATOMO_SITE_ID]);
   loadScript(u + "matomo.js");
 
   // Plausible
