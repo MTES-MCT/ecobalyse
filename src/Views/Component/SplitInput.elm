@@ -20,10 +20,7 @@ view { disabled, onChange, share } =
             [ class "form-control text-end incdec-arrows-left"
             , type_ "number"
             , step "1"
-            , share
-                |> Split.toPercent
-                |> String.fromFloat
-                |> value
+            , value (Split.toPercentValueString share)
             , title "Quantité en pourcents"
             , onInput <|
                 \str ->

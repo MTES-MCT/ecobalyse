@@ -163,7 +163,8 @@ roadSeaTransportRatio { road, sea } =
         Split.half
 
     else if Length.inKilometers road < 3000 then
-        Split.quarter
+        -- 0.25
+        Split.fromFloat 0.25 |> Result.withDefault Split.zero
 
     else
         Split.zero
