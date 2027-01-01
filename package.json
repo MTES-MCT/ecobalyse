@@ -70,7 +70,7 @@
   },
   "dependencies": {
     "@sentry/browser": "^10.78.0",
-    "@sentry/node": "^10.78.0",
+    "@sentry/node": "^11.4.0",
     "@sentry/profiling-node": "^10.78.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
