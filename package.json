@@ -69,7 +69,7 @@
     "test": "npm run test:review && npm run test:client && npm run test:jslib && npm run test:backend && npm run test:server"
   },
   "dependencies": {
-    "@sentry/browser": "^10.78.0",
+    "@sentry/browser": "^11.4.0",
     "@sentry/node": "^10.78.0",
     "@sentry/profiling-node": "^10.78.0",
     "cors": "^2.8.6",
