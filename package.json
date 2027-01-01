@@ -101,7 +101,7 @@
     "parcel": "^2.16.4",
     "prettier": "^3.10.1",
     "prettier-plugin-sort-json": "^4.3.0",
-    "rapidoc": "^9.3.8",
+    "rapidoc": "^10.1.0",
     "supertest": "^7.3.2"
   },
   "cacheDirectories": [
